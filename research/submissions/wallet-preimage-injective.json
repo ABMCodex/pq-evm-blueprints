@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove injectivity of the 87-byte wallet preimage and 96-byte dependency claim",
+  "claim": "Targets W3A.PreimageInjectivity and the wire-format portion of W3A.Spec. Proves that the canonical big-endian signing preimage is injective in every typed input field and has exactly 87 bytes; proves the EIP-8288 DepClaim96 encoding is injective in every typed input field and has exactly 96 bytes. The signing preimage uses prefix 0x8141, 64-bit chain ID, 160-bit account, auth tags 1/2/3, 64-bit epoch/lane/sequence, and a 256-bit payload hash. DepClaim96 uses 256/160/32/256/64-bit fields. The helper proves fixed-width big-endian serialization injective for all widths using Euclidean division, then splits concatenations by proved lengths. No injectivity or cryptographic assumption is stipulated.",
+  "novelty": "A completed, kernel-checkable wire-format foundation replacing the unproved encodeTxSignPreimage_injective axiom in the baseline sketch, plus DepClaim96 injectivity. The encodings and generic serialization principle are prior art. The DAG says 83 bytes, but the field widths sum to 87 and wallet.yul explicitly hashes 87 bytes. The theorem follows that deployed baseline layout. This is formalization, not a new cryptographic primitive or a complete bytecode-refinement result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/420c785ecabdca9e02e1c7f4bfbcefecc1cd19ac/baselines/evm-leansphincs-wallet/lean/WalletSpec.lean",
+      "relationship": "Source of the typed field order, three auth modes, and explicit injectivity axiom being discharged. The sketch itself is not imported or trusted."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/420c785ecabdca9e02e1c7f4bfbcefecc1cd19ac/baselines/evm-leansphincs-wallet/src/wallet.yul",
+      "relationship": "Source of exact 87-byte memory layout at offsets 0,2,10,30,31,39,47,55 and 96-byte dependency layout at offsets 0,32,52,56,88. Neither these layouts nor the code are claimed as original."
+    },
+    {
+      "reference": "https://pnp.fun/open/blueprints/leansphincs-mainnet-wallet.blueprint.json",
+      "relationship": "Identifies W3A.Spec and W3A.PreimageInjectivity. The manifest description of an 83-byte preimage differs from the 87-byte implementation."
+    }
+  ],
+  "research_direction": "Wave 3 W3A.PreimageInjectivity: non-vacuous serialization and cross-field domain separation for the 4,814-byte Yul wallet blueprint.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/420c785ecabdca9e02e1c7f4bfbcefecc1cd19ac/baselines/evm-leansphincs-wallet/lean/WalletSpec.lean",
+        "title": "Wave 3 wallet specification sketch",
+        "authors": [
+          "pnp.fun / MuncleUscles"
+        ],
+        "relationship": "Reimplements its exact wire-field specification with bounded natural words and bytes; proves the missing injectivity statement without its axiom.",
+        "priority_evidence": "Present at pinned baseline commit 420c785ecabdca9e02e1c7f4bfbcefecc1cd19ac before this work."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/420c785ecabdca9e02e1c7f4bfbcefecc1cd19ac/baselines/evm-leansphincs-wallet/src/wallet.yul",
+        "title": "leanSPHINCS wallet Yul baseline",
+        "authors": [
+          "pnp.fun / MuncleUscles"
+        ],
+        "relationship": "Uses the preimage field widths/order, 87-byte length, auth tags, and writeDepClaim96 layout.",
+        "priority_evidence": "Pinned baseline explicitly documents and hashes 87 typed bytes and writes the 96-byte dependency record."
+      }
+    ],
+    "discovery_basis": "Inspected all four tracks, live feeds, open research PRs, and three Blueprint DAGs on 2026-12-04. Initially built a KoalaBear proof, but a concurrent same-account PR #2 covered that node during final verification. Closed unsubmitted PR #3 and selected this uncrowded encoding node. No open or credited submission for this node was found; no exhaustive global novelty search is claimed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-preimage-injective.json",
+    "reproduce": "Use pinned Policy v7 tools at 20d4440eff75def39d638b2137382fc80233df3e and run pnp check research/submissions/wallet-preimage-injective.json --lean. Uses ordinary Lean proof terms, no native_decide, bv_decide, external oracle, or added axiom."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe6C6Cc827a7354454A49271d3E29B8feB9B0361c",
+    "contributions": "Claus (cgmello), assisted by OpenAI Codex: collision-aware goal selection; generic byte-serialization proof; typed wallet/dependency encoders; unconditional injectivity and length proofs; baseline comparison and validation. Baseline encodings are attributed above."
+  },
+  "limitations": "The theorem concerns raw serialized bytes, not injectivity of their Keccak digests, QROM signature soundness, runtime execution, replay resistance of the entire state machine, or gas. Fin (256^n) models an n-byte unsigned word and Fin 256 a byte; this is not an EthLib runFrame or ByteArray refinement. In particular chain ID is the baseline uint64 value; wallet.yul masks chainid() to 64 bits, so separation of arbitrary unbounded chain IDs is not claimed. No sub-128-bit security parameter or toy cryptosystem is introduced. Full W3A.Spec (storage/validation) and W3A.MainRefinement remain open. No credited W3A.Spec/PnpTrunk dependency was available at selection."
+}
