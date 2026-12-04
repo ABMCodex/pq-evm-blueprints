@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove the KoalaBear5 fp5Mul limb formulas of LeanPcs8288Verifier multiply at any root of X^5+X^2-1, and the fp5Add/fp5Sub lane steps are canonical",
+  "claim": "For canonical KoalaBear limbs a0..a4, b0..b4 (each < P = 2^31-2^24+1), the five output limbs r0..r4 of the Yul function fp5Mul in baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol, transcribed as exact Nat arithmetic with the OFF5 = 5P^2 offset, are canonical (< P). In every commutative ring R of characteristic P, for every alpha with alpha^5 + alpha^2 = 1, r0 + r1 alpha + ... + r4 alpha^4 equals (a0 + ... + a4 alpha^4)(b0 + ... + b4 alpha^4). Taking alpha = root in KoalaBear5 = AdjoinRoot (X^5+X^2-1) over ZMod P, fp5Mul is exactly multiplication in KoalaBear5. The proof shows OFF5 keeps every EVM sub nonnegative (no wraparound) and vanishes mod P. For the fp5Add/fp5Sub lanes, s - floor((s + 0xffffff)/2^31)*P is canonical and congruent to x+y, resp. x-y (s = x+P-y), for canonical x, y. This is a compact restatement (canonical statement about 22 KB) of the content of PR #6, which was rejected only by the 32768-byte statement limit; no AdjoinRoot instance chain appears in the statement.",
+  "novelty": "The README lists W3B.PackedU256ExtArith as an open node, and WhirVerifierSpec.lean states it only as existence of canonical packed words. No credited research record on this track proves the deployed fp5Mul reduction formulas; the only earlier attempt (PR #6, same author) was rejected before registration for statement size. The statement is generic over any characteristic-P ring with a root of X^5+X^2-1, so it applies to KoalaBear5 and to any representation of it. No dependencies.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Source of the transcribed fp5Add/fp5Sub/fp5Mul formulas and constants P5, BIAS5, SIGN5, OFF5."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+      "relationship": "Defines KoalaBear5 = AdjoinRoot (X^5+X^2-1) and the W3B_PackedU256ExtArith node targeted here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2",
+      "relationship": "Credited irreducibility of X^5+X^2-1 (field structure); not needed for this ring-level refinement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/6",
+      "relationship": "Earlier version by the same author (AdjoinRoot statement), rejected by the checker for exceeding the 32768-byte statement limit before registration; this record supersedes it."
+    }
+  ],
+  "research_direction": "Wave 3 Grand Challenge 1, foundational W3-B blueprint node W3B.PackedU256ExtArith (verified KoalaBear^5 arithmetic for the EIP-8288 + leanPCS EVM verifier).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier SWAR KoalaBear5 arithmetic",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "The verified formulas are transcribed from this contract.",
+        "priority_evidence": "Baseline on the track's main branch."
+      }
+    ],
+    "discovery_basis": "Read the Wave 3 README, the W3-B spec file and the Yul arithmetic functions. Checked the research branch (credited records: W3B.KoalaBearQuinticIrred, wallet preimage injectivity) and open PRs (none) for prior work on this node. Re-derived the reduction X^5 = 1-X^2, X^6 = X-X^3, X^7 = X^2-X^4, X^8 = X^3+X^2-1, and confirmed the deployed limb formulas match. Rebuilt the statement after PR #6's size rejection: reproduced the checker's canonical statement rendering locally and shrank it from ~92 KB to ~22 KB."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/koalabear5-fp5-compact.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/koalabear5-fp5-compact.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x403703e4Bd2116e9E4261989d3F56A678D94C299",
+    "contributions": "Submitted by GitHub @n4vibgen. Prepared with an AI coding agent (Grok Bot), which transcribed the limb formulas, derived the reduction identities, wrote and locally compiled the Lean proof, and measured the canonical statement size. The contract and spec are attributed above."
+  },
+  "limitations": "Limb level only. Limbs are natural numbers and EVM add/mul/sub/mod are modeled by exact Nat arithmetic, justified for mul by the proved nonnegativity and size bounds (intermediates < 2^66, far below 2^256). For fp5Add/fp5Sub the bitwise borrow shr(31, and(add(s, BIAS5), SIGN5)) is modeled per lane by floor((s + 0xffffff)/2^31); that equivalence and the 32-bit lane packing/unpacking (no cross-lane carry) are argued but not formalized. The add/sub part states canonicity and congruence mod P per lane. No refinement against EthLib.Execution.Evm bytecode semantics, and no gas or security claim. fp5Scale and the field inverse are not covered."
+}
