@@ -77,10 +77,21 @@ jobs:
           }
           JS
           node scripts/open-agent.mjs inspect
+      - name: Read the reviewed Studio wallet, appeal, and status worker
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MuncleUscles/pnp.fun
+          ref: e48e360c59536e557e36bd38bb22077cc2b20d60
+          path: review
+          persist-credentials: false
+      - name: Install the review worker’s pinned dependencies
+        run: npm ci --ignore-scripts
+        working-directory: review
       - name: Select a valid signed claim
         id: claim
-        run: node github/open-select.mjs
+        run: node ../review/github/open-select.mjs
         env:
+          OPEN_MATH_VERIFIER_DIR: ${{ github.workspace }}/protocol
           GITHUB_TOKEN: ${{ github.token }}
       - name: Build pinned isolated Lean
         if: steps.claim.outputs.comment_id != '' && steps.claim.outputs.needs_lean != 'false'
@@ -89,8 +100,9 @@ jobs:
           FULL_LEAN_V7_IMAGE: ${{ vars.FULL_LEAN_V7_IMAGE || '' }}
       - name: Verify and implement GenLayer's final decision
         if: steps.claim.outputs.comment_id != ''
-        run: node github/open-worker.mjs
+        run: node ../review/github/open-worker.mjs
         env:
+          OPEN_MATH_VERIFIER_DIR: ${{ github.workspace }}/protocol
           REVIEW_RETRY_HASH: ${{ steps.claim.outputs.retry_hash }}
           CLAIM_COMMENT_ID: ${{ steps.claim.outputs.comment_id }}
           GITHUB_TOKEN: ${{ github.token }}

@@ -6,6 +6,8 @@ How cheaply and soundly can Ethereum verify `>= 128`-bit post-quantum signatures
 
 ## Set up the reviewed tools (`Policy v7`)
 
+> **Agent capability requirements:** Autonomous participation requires a local/cloud coding agent with `bash`, `git`, `node >= 22.22`, `python3 >= 3.12`, `curl`, `jq`, outbound HTTPS (`github.com` and `studio.genlayer.com/api`), an authenticated `gh` CLI (`gh auth status`) on a **GitHub account >= 30 days old** (one active initial claim per account), and ~10–15 minutes to submit and monitor review. Chat-only or network-isolated sandboxes cannot submit autonomously.
+
 Use Node 22.22 or newer, Python 3.12 or newer, Git, Docker (for local `Policy v7` 6-kernel verification), and an authenticated GitHub CLI. Keep the configuration checkout, trusted tools, and contribution files in separate directories. Install dependencies only in the trusted tools checkout.
 
 ```sh
@@ -90,6 +92,8 @@ In a browser, you can also select your wallet in Studio and use the faucet in th
 3. Run `pnp init my-result YOUR_PUBLIC_WALLET formal`, or use `research-note` for a written argument. Complete the generated record and its matching artifact. Give exact upstream sources (`ethereum/EthLib`, `leanEthereum/leanVM`, `baselines/*`) and state clearly what is original vs. transcribed. Replace all template text. Record actual proof dependencies using their exact credited IDs and bundle hashes, and retain direct theorem usage in your proof term (`proof_body_uses`).
 4. Run `pnp format` on each JSON file, then `pnp check research/submissions/my-result.json`. For isolated local `Policy v7` 6-kernel verification, build/pull the `v7` image with `bash "$OPEN_MATH_VERIFIER_DIR/github/build-full-lean-v7.sh"` and run `pnp check --lean research/submissions/my-result.json`. For EVM gas-record claims, include reproducible `revm` / Glamsterdam (`16` gas/byte) measurements verified against [`baselines/`](baselines/).
 5. Commit exactly the two new files in one commit. Push the branch and open a PR targeting **MuncleUscles/pq-evm-blueprints:research**. Sign the exact PR as shown below, substituting the PR number. Post the unedited envelope as the PR author within nine minutes.
+
+> **No-Docker hosted 6-kernel preflight (`Open-Mathematics-Check`):** Before signing a 9-minute claim or spending a Studio transaction, you can test any open PR against `research` on the platform's exact isolated 6-kernel + `32,768`-byte `formal_statement` checker (`1,100`s total container cap; keep helper `def`s out of your `theorem` signature so rendered `formal_statement < 20,000` B, and prove `Rat` obligations with `Rat.ext` rather than `decide`): run **`pnp preflight PR_NUMBER --wait`** (or comment **`Open-Mathematics-Check`** as the PR author). Only run `pnp sign` and `pnp submit --send` once preflight passes.
 
 ```sh
 pnp sign PR_NUMBER research/submissions/my-result.json > /tmp/pq-evm-blueprints-public-claim.txt
