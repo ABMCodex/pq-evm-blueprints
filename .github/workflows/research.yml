@@ -1,0 +1,98 @@
+name: Open research adjudication
+run-name: ${{ inputs.recover_run && 'Automatic research recovery' || github.event.issue.title || 'Open research adjudication' }}
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      recover_run:
+        description: Failed main-branch run ID or deployment catch-up
+        required: false
+        type: string
+      comment_id:
+        description: Original PR-author signed comment ID to process or resume
+        required: false
+        type: string
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+  checks: write
+  packages: read
+jobs:
+  process:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' ||
+      (github.event.action == 'created' && github.event.issue.pull_request && (startsWith(github.event.comment.body, 'Open-Mathematics-Claim: ') || startsWith(github.event.comment.body, 'Open-Mathematics-Process: ') || startsWith(github.event.comment.body, 'Open-Mathematics-Retry: '))))
+    environment: protocol
+    concurrency:
+      group: research-executor
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: protocol
+    env:
+      OPEN_MATH_PROBLEM_DIR: ${{ github.workspace }}/problem
+    steps:
+      - name: Read this exact reviewed problem configuration
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: problem
+          persist-credentials: false
+      - name: Read the pinned protocol implementation
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MuncleUscles/pnp.fun
+          ref: 20d4440eff75def39d638b2137382fc80233df3e
+          fetch-depth: 2
+          path: protocol
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22.22.0
+          cache: npm
+          cache-dependency-path: protocol/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Verify protected signing roles and finalized problem configuration
+        if: github.event_name == 'workflow_dispatch' && inputs.comment_id == '' && inputs.recover_run == ''
+        env:
+          VERIFIER_SIGNING_KEY: ${{ secrets.VERIFIER_SIGNING_KEY }}
+          EXECUTOR_SIGNING_KEY: ${{ secrets.EXECUTOR_SIGNING_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {privateKeyToAccount} from 'viem/accounts';
+          import {loadOpenProblem} from './src/open-research.mjs';
+          const {deployment} = loadOpenProblem(process.env.OPEN_MATH_PROBLEM_DIR);
+          for (const role of ['verifier', 'executor']) {
+            const key = process.env[role.toUpperCase() + '_SIGNING_KEY'];
+            assert.equal(privateKeyToAccount(key).address.toLowerCase(), deployment[role].toLowerCase());
+          }
+          JS
+          node scripts/open-agent.mjs inspect
+      - name: Select a valid signed claim
+        id: claim
+        run: node github/open-select.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Build pinned isolated Lean
+        if: steps.claim.outputs.comment_id != '' && steps.claim.outputs.needs_lean != 'false'
+        run: bash github/build-full-lean-v7.sh
+        env:
+          FULL_LEAN_V7_IMAGE: ${{ vars.FULL_LEAN_V7_IMAGE || '' }}
+      - name: Verify and implement GenLayer's final decision
+        if: steps.claim.outputs.comment_id != ''
+        run: node github/open-worker.mjs
+        env:
+          REVIEW_RETRY_HASH: ${{ steps.claim.outputs.retry_hash }}
+          CLAIM_COMMENT_ID: ${{ steps.claim.outputs.comment_id }}
+          GITHUB_TOKEN: ${{ github.token }}
+          VERIFIER_SIGNING_KEY: ${{ secrets.VERIFIER_SIGNING_KEY }}
+          EXECUTOR_SIGNING_KEY: ${{ secrets.EXECUTOR_SIGNING_KEY }}

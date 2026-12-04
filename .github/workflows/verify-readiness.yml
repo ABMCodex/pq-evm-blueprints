@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: MuncleUscles/pnp.fun
-          ref: 5318706096c4ecf25cad4c0f31e5200b2693c018
+          ref: 20d4440eff75def39d638b2137382fc80233df3e
           path: protocol
           persist-credentials: false
       - name: Build pinned Policy v7 Lean, Mathlib, and EthLib image
