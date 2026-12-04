@@ -1,11 +1,11 @@
 {
   "schema": "blueprint-dag.v1",
   "id": "leansphincs-mainnet-wallet",
-  "problem": "verified-ethereum",
+  "problem": "pq-evm-blueprints",
   "workstream": "W3-A",
   "title": "leanSPHINCS Mainnet AA / Multisig Wallet (3-Mode EIP-8141 + FOCIL)",
   "description": "Multi-layer formalization and Glamsterdam EVM bytecode refinement DAG for a FOCIL-safe k-of-n leanSPHINCS smart account supporting Mode 1 (in-EVM SPHINCS- C13), Mode 2 (EIP-8504 native leanSPHINCS), and Mode 3 (EIP-8288 off-chain WHIR batch claim) with irreversible SETCODEFROM EOA migration.",
-  "policyVersion": 8,
+  "policyVersion": 7,
   "trunkEpoch": 0,
   "trunkCheckpointRef": null,
   "upstreamPins": {
@@ -43,9 +43,15 @@
       "dependsOn": [
         "W3A.Spec"
       ],
-      "status": "pending",
+      "status": "proved",
       "claim": null,
-      "settlement": null,
+      "settlement": {
+        "contributionId": "pr-4-ff6a75b37ff7-7d7c217ac549",
+        "bundleHash": "6050c3e296938bac848612916771358ac74b1dfe8f6707fb5a131daee3498007",
+        "artifactHash": "6050c3e296938bac848612916771358ac74b1dfe8f6707fb5a131daee3498007",
+        "proofBodyUses": [],
+        "settledAt": "2026-12-04T18:33:18Z"
+      },
       "decomposition": null,
       "ratchet": null
     },

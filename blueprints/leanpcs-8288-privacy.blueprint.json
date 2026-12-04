@@ -1,11 +1,11 @@
 {
   "schema": "blueprint-dag.v1",
   "id": "leanpcs-8288-privacy",
-  "problem": "keccak-proving",
+  "problem": "pq-evm-blueprints",
   "workstream": "W3-B",
   "title": "leanPCS (WHIR over KoalaBear^5) & EIP-8288 PQ Privacy Pool Settlement",
   "description": "Collaborative Lean 4 blueprint for KoalaBear quintic extension arithmetic packed in EVM uint256 registers, WHIR multilinear Reed-Solomon folding soundness, Fiat-Shamir Keccak transcript security, verify8288Batch bytecode refinement, malicious-builder soundness, and <20k amortized gas 2-in-2-out PQ privacy joinsplits.",
-  "policyVersion": 8,
+  "policyVersion": 7,
   "trunkEpoch": 0,
   "trunkCheckpointRef": null,
   "upstreamPins": {
@@ -28,9 +28,15 @@
         "topTheorem": "Wave3.PCS.koalaBear_quintic_irreducible"
       },
       "dependsOn": [],
-      "status": "ready",
+      "status": "proved",
       "claim": null,
-      "settlement": null,
+      "settlement": {
+        "contributionId": "pr-2-d3ef11e1c6a4-9381e5a789cd",
+        "bundleHash": "c11c904ced67686f67cb1b73c8356b712e3ec9701eb387009eaeaeaa6b57465c",
+        "artifactHash": "c11c904ced67686f67cb1b73c8356b712e3ec9701eb387009eaeaeaa6b57465c",
+        "proofBodyUses": [],
+        "settledAt": "2026-12-04T18:19:35Z"
+      },
       "decomposition": null,
       "ratchet": null
     },
@@ -46,7 +52,7 @@
       "dependsOn": [
         "W3B.KoalaBearQuinticIrred"
       ],
-      "status": "pending",
+      "status": "ready",
       "claim": null,
       "settlement": null,
       "decomposition": null,
@@ -64,7 +70,7 @@
       "dependsOn": [
         "W3B.KoalaBearQuinticIrred"
       ],
-      "status": "pending",
+      "status": "ready",
       "claim": null,
       "settlement": null,
       "decomposition": null,
@@ -82,7 +88,7 @@
       "dependsOn": [
         "W3B.KoalaBearQuinticIrred"
       ],
-      "status": "pending",
+      "status": "ready",
       "claim": null,
       "settlement": null,
       "decomposition": null,
