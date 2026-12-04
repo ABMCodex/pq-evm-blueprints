@@ -1,33 +1,14 @@
-# W3-A Baseline: 3-Mode `leanSPHINCS` Yul AA & `k-of-n` Multisig EVM Wallet
+# Archived Prototype: Osaka-EVM `wallet.yul` Shim (Superseded by Upstream EIP Specs)
 
-Zero-overhead Yul account-abstraction and `k-of-n` threshold multisig wallet (`runtimeByteLength = 4,814` bytes, `initcode = 4,900` bytes, compiled with `solc 0.8.37 --strict-assembly`) designed for Ethereum's Post-Quantum Account Infrastructure (`PQAI` / `EIP-8141` / `FOCIL` / `EIP-8288`).
+> **Status — Superseded / Do Not Target for New Submissions:**
+> `src/wallet.yul` (`4,814 B` runtime) was authored as an experimental `pnp.fun` prototype to benchmark hash-based signature gas on stock `solc 0.8.37` / Osaka `revm` (where `EIP-8141`, `EIP-8504`, `EIP-8288`, and `EIP-8298` opcodes are not yet present). It is **not** an upstream Ethereum Foundation reference wallet, and its `slot 0` flag / `tload(0x8288)` conventions differ from the actual draft EIPs:
+> - Real **[`EIP-8141`](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8141.md)** + **[`EIP-8504`](https://github.com/ethereum/EIPs/pull/12672)** + **[`EIP-8288`](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8288.md)** accounts inspect non-executing mode-`4` dependency frames (`96 * k` bytes of `(scheme = 0x10, data_hash, pk)` triples) via **`FRAMEPARAM` / `FRAMEDATACOPY`** and execute **`APPROVE`**, with witness/STARK verification outside the EVM.
+> - Real **[`EIP-8298`](https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8298.md)** (`SETCODEFROM`, opcode `0xA7`) retires `secp256k1` EOA origination via pending-`codeHash` adoption + **`EIP-7702`** + **`EIP-3607`**, not a storage flag.
+>
+> **Where to contribute instead:** Target the real upstream EIP & PeerDAS specifications in [`../eip-account-and-peerdas-specs/`](../eip-account-and-peerdas-specs/README.md) or the `>= 128`-bit `WHIR` batch-verifier gas ladder in [`../evm-leanpcs-verifier/`](../evm-leanpcs-verifier/BENCHMARK-128BIT.md). Historical files here remain preserved solely so credited bundle [`pr-4`](https://github.com/MuncleUscles/pq-evm-blueprints/pull/4) retains reproducible provenance.
 
-## Included Baseline Files
+## Historical Files Preserved for Provenance (`pr-4`)
 
-- `src/wallet.yul` — Executable Yul runtime & constructor enforcing irreversible `SETCODEFROM` (`permanentFlag == 0x01`), 2D parallel replay-protected nonce lanes, `FOCIL`-isolated `VERIFY` storage reads, and three forward-compatible authentication modes.
-- `lean/WalletSpec.lean` — `Policy v7` Lean 4.36 specification and refinement blueprint (`EthLib.Execution.Evm` + `EthLib.Cryptography.Sphincs`), decomposing opcode-level verification into 7 composable Blueprint DAG nodes (`W3A.Spec` through `W3A.MainRefinement`).
-- `artifacts/leansphincs-wallet.evm-artifact.v1.json` — Canonical `evm-artifact.v1` descriptor with compiled `initcodeHex`, `runtimeHex`, storage layout, and gas breakdown.
-- `artifacts/vectors.json` — Deterministic cryptographic test vectors across `SPHINCS-` `C13` (`1-of-1` and `2-of-3`), `EthLib` `leanSPHINCS` (`515` permutations), `EIP-8504`, and `EIP-8288` Mode `0x03`.
-
-## Verified Glamsterdam / `revm` Gas Profile (`16` gas/byte Calldata)
-
-| Mode & Configuration | `revm` Execution Gas | Calldata Bytes | Calldata Gas (`16`/B) | Total Gas | `FOCIL` Storage Isolated |
-| --- | ---: | ---: | ---: | ---: | :---: |
-| **Mode `0x01`: `SPHINCS- C13` (`1-of-1`)** | `223,135` (`209,109` compute + Glamsterdam reservoir) | `3,790` B | `60,640` | **`283,775`** | Yes |
-| **Mode `0x01`: `SPHINCS- C13` (`2-of-3`)** | `423,305` | `7,656` B | `122,496` | **`545,801`** | Yes |
-| **Mode `0x01`: `EthLib leanSPHINCS` (`1-of-1`, `515` perms)** | `277,107` | `7,824` B | `125,184` | **`402,291`** | Yes |
-| **Mode `0x02`: Native `EIP-8504` Proof Frame** | `27,350` | `156` B | `2,496` | **`29,846`** | Yes |
-| **Mode `0x03`: `EIP-8288` Merkle Witness ($B=16$)** | `11,372` | `184` B | `2,944` | **`14,316`** | Yes |
-| **Mode `0x03`: `EIP-8288` Direct Slice ($B=1$)** | `27,545` | `51` B | `816` | **`28,361`** | Yes |
-
-*Note:* Mode `0x03` reports the **wallet-side `VERIFY` frame gas** (`14,316`–`28,361` gas) reading `tload(0x8288)` after block-level `LeanPcs8288Verifier` settlement (`6,644,467` block gas under `MCA-128`, crossing `< 25,000` verifier gas/claim at $B^* = 266$; `10,759,524` block gas under `Johnson-128`, $B^* = 431$).
-
-## Open Wave 3 Blueprint Nodes (`lean/WalletSpec.lean`)
-
-1. `W3A.PreimageInjectivity` — Exact byte-level injectivity and cross-mode / cross-chain domain separation of the 83-byte `0x8141` `TxSignPreimage` and 96-byte `DepClaim96`.
-2. `W3A.KeccakScratchpad` — `EthLib.Execution.Evm` memory-safety and zero-clobber refinement of the `0x00..0x3bf` Keccak-256 scratchpad.
-3. `W3A.WotsPlusCLoop` — Bytecode loop equivalence for parameterized `WOTS+C` (`(w=8, v=43, T=151)` `C13` and `(w=4, v=64, T=128)` `EthLib`).
-4. `W3A.ForsPlusCLoop` — Bytecode loop equivalence for `FORS+C` forced-zero bit extraction and `EthLib` `24 × 10` `FORS`.
-5. `W3A.MultisigAndRotation` — Strictly increasing signer-index threshold soundness and epoch-monotonic `rotateSigners` authorization.
-6. `W3A.FocilStorageIsolation` — Proof that `validateFrame` touches exclusively account-local slots (`0x00`, `0x01`, `keccak256(lane, 0x02)`) and `tload(0x8288)` with zero `BALANCE`/`EXTCODESIZE`/`BLOCKHASH`/`COINBASE`/`TIMESTAMP` opcodes.
-7. `W3A.MainRefinement` (`Wave3.Wallet.validateFrame_refines_spec`) — End-to-end `EthLib.Execution.Evm.runFrame` refinement of the 4,814-byte `runtimeHex`.
+- `src/wallet.yul` — Experimental Osaka-EVM Yul prototype (`4,814 B` runtime).
+- `lean/WalletSpec.lean` — Initial `W3-A` specification file referenced by `pr-4`.
+- `artifacts/leansphincs-wallet.evm-artifact.v1.json` & `artifacts/vectors.json` — Historical `revm` gas measurements (`283,775` gas `1-of-1` `SPHINCS- C13`, `545,801` gas `2-of-3`, `402,291` gas `EthLib` `515`-perm `leanSPHINCS`).
