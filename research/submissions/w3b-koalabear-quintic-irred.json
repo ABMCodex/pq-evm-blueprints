@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3B.KoalaBearQuinticIrred: KoalaBear prime, 2-adicity 24, and irreducibility of X^5 + X^2 - 1 over F_p",
+  "claim": "Wave3.PCS.koalaBear_quintic_irreducible proves, with no hypotheses: (1) p = 2130706433 is prime (Lucas/Pratt certificate with witness 3, using Mathlib's lucas_primality); (2) p - 1 = 2^24 * 127 with 127 odd, i.e. p = 2^31 - 2^24 + 1 has 2-adicity exactly 24; (3) the blueprint Prop W3B_KoalaBearQuinticIrred exactly as written in baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean: Irreducible (X^5 + X^2 - 1 : (ZMod p)[X]) and, for every c, X^5 - C c is NOT irreducible. Irreducibility uses a Frobenius test: an irreducible factor h of degree d <= 2 yields a root a in the finite field AdjoinRoot h of size p^d, so a^(p^2) = a; a kernel-checked square-and-multiply chain (explicit intermediate values, all reductions mod p and mod f done by Nat arithmetic) shows X^(p^2) - X is a unit in F_p[X]/(f) via an explicit inverse, a contradiction. Binomials have the root c^852282573 because 5 * 852282573 = 1 + 2(p - 1). This is the root node of the W3-B leanPCS / LeanPcs8288Verifier blueprint DAG: it makes KoalaBear5 := AdjoinRoot koalabearQuinticPoly a field of size p^5 for downstream W3B.PackedU256ExtArith, WhirFoldSoundness and FiatShamirGrinding.",
+  "novelty": "The mathematical facts are classical and easy to confirm with any computer algebra system; the contribution is a complete machine-checked Lean 4.36 / Mathlib proof that passes lean --trust=0 and all six serialized kernels without sorry, native_decide or bv_decide, packaged as a reusable dependency for the W3-B blueprint. No accepted pnp.fun contribution or open pq-evm-blueprints PR covered this node when it was prepared (the track ledger had no rows and no open research PRs). The certificate approach (explicit chain values checked by Nat-literal kernel reduction) keeps every kernel run to seconds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+      "relationship": "Defines the target statement W3B_KoalaBearQuinticIrred and the Rabin-test proof strategy; this artifact restates it verbatim and proves it."
+    },
+    {
+      "reference": "https://doi.org/10.1137/0209024",
+      "relationship": "Rabin's irreducibility test (Probabilistic algorithms in finite fields, SIAM J. Comput. 1980); our degree-<=2 Frobenius gcd/unit check is the standard specialisation for a degree-5 polynomial."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/master/Mathlib/NumberTheory/LucasPrimality.lean",
+      "relationship": "Mathlib's lucas_primality theorem is used directly for the primality certificate of p with witness 3."
+    },
+    {
+      "reference": "https://github.com/Plonky3/Plonky3",
+      "relationship": "KoalaBear prime 2^31 - 2^24 + 1 and its quintic extensions are used by Plonky3/leanVM-style provers; we formalize the field facts those implementations rely on."
+    }
+  ],
+  "research_direction": "Grand Challenge 1 / W3-B blueprint root: verified KoalaBear^5 field for the >=128-bit LeanPcs8288Verifier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1137/0209024",
+        "title": "Probabilistic Algorithms in Finite Fields",
+        "authors": [
+          "Michael O. Rabin"
+        ],
+        "relationship": "Source of the Frobenius-based irreducibility criterion that the Lean proof formalizes for the degree-5 case (factors of degree 1 or 2 must divide X^(p^2) - X).",
+        "priority_evidence": "Published in SIAM Journal on Computing 9(2), 1980; classical and widely cited."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+        "title": "WhirVerifierSpec.lean (W3-B blueprint specification)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Specification of the blueprint node W3B.KoalaBearQuinticIrred whose Prop is proved here; definitions koalaBearPrime, KoalaBear, koalabearQuinticPoly are transcribed from it.",
+        "priority_evidence": "Committed on the pq-evm-blueprints main branch at the opening of Season 1 Wave 3 (2026-12-04)."
+      }
+    ],
+    "discovery_basis": "Known mathematics; this is a formalization. Searched the pq-evm-blueprints ledger (empty), open and closed PRs (none on research), the Wave 3 blueprint manifests (node status ready, no claim) and Mathlib for an existing irreducibility proof of this trinomial (none found). The search did not cover every external Lean project."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3b-koalabear-quintic-irred.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3b-koalabear-quintic-irred.json --lean (Policy v7 image); locally lean --trust=0 plus leanexport and all six kernels accepted the export."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0994564C7abF2582679fd98030699498124c54Ba",
+    "contributions": "Proof design, Python-generated certificates (square-and-multiply chains, inverse of X^(p^2) - X mod f, Lucas chains) and the Lean formalization were produced by an AI agent (Grok Bot) operating for the wallet owner; no other human assistance."
+  },
+  "limitations": "Proves only the field-level facts of node W3B.KoalaBearQuinticIrred. It does not prove anything about the SWAR uint256 packing (W3B.PackedU256ExtArith), WHIR folding or Fiat-Shamir soundness, bytecode refinement, or any gas figure, and it makes no security claim by itself. The statement uses its own copies of koalaBearPrime/KoalaBear/koalabearQuinticPoly (definitionally identical to the spec file, which cannot be imported under Policy v7); downstream bundles should reuse these definitions."
+}
