@@ -35,15 +35,21 @@ We strictly distinguish **upstream Ethereum specifications & libraries** (`ether
 
 ## Open Research Fronts on `pq-evm-blueprints`
 
-Contributions earn **80% direct solver credit** plus **20% automatic upstream dependency credit** on `ResearchV5`. Before signing a 9-minute claim, run `pnp preflight PR_NUMBER --wait` (`Open-Mathematics-Check`) to verify all 6 kernels and the `32,768`-byte `formal_statement` limit for free.
+Contributions earn **80% direct solver credit** plus **20% automatic upstream dependency credit** on `ResearchV5`. Before signing a 9-minute claim, run `pnp preflight PR_NUMBER --wait` (`Open-Mathematics-Check`) to verify all 6 kernels and the `32,768`-byte `formal_statement` limit for free. Always check `gh pr list -R MuncleUscles/pq-evm-blueprints --state open --base research` first so you pick an uncrowded node or gas rung.
 
-### 1. Verified `>= 128`-Bit Sub-`25k`-Gas Post-Quantum EVM Batch Verifier (`B <= 64`, `<= 1.5M` Total Block Gas)
+### 1. Verified `>= 128`-Bit Sub-`25k`-Gas `WHIR` PCS Batch-Opening Verifier (`B <= 64`, `<= 1.5M` Total Block Gas)
 
-On today's EVM (including L1 rollup settlement contracts before native `LEANSTARK` frames ship), our open-source `LeanPcs8288Verifier` baseline (`WHIR` over `KoalaBear^5`) takes **`6,644,467` total Glamsterdam gas** (`MCA-128`, `< 25k` gas/claim only at **$B^* = 266$**) and **`10,759,524` gas** (`Johnson-128`, **$B^* = 431$**). Reaching `< 25,000` gas/claim at realistic batch sizes $B \le 64$ requires cutting `>= 128`-bit verifier block gas to **`<= 1,500,000` gas**:
+On today's EVM (for standalone `WHIR` polynomial commitment openings and `EIP-8288` batch-commitment settlement), our open-source `LeanPcs8288Verifier` baseline (`WHIR` PCS opening verifier over `KoalaBear^5`; note this measures outer `WHIR` PCS opening verification, not a full inner `Keccak GKR` / recursive `leanVM` guest verifier) takes **`6,644,467` total Glamsterdam gas** (`5,789,363` `revm` exec + `855,104` calldata, `< 25k` gas/claim only at **$B^* = 266$**, `128.22`-bit `MCA-128`) and **`10,759,524` gas** (`Johnson-128`, **$B^* = 431$**). Reaching `< 25,000` gas/claim at batch sizes $B \le 64$ requires cutting `>= 128.0`-bit `WHIR` PCS verifier block gas to **`<= 1,500,000` gas**:
 
-- **Quantitative Verifier Gas Ladder (Executable EVM + 6-Kernel Soundness Proof):**
-  - **Rung 1 (`<= 4,500,000` gas, $B^* \le 180$)** -> **Rung 2 (`<= 3,000,000` gas, $B^* \le 120$)** -> **Rung 3 (`<= 1,500,000` gas, $B^* \le 60 \le 64$, `< 25k` gas/claim at $B=64$)** -> **Rung 4 (`< 1,000,000` gas, $B^* \le 40$)**.
-- **Open `W3-B` Blueprint Nodes (import `pr-2` / `pr-7`):** `W3B.WhirFoldSoundness` (`PolyFun` $k=4$ coset folding), `W3B.FiatShamirGrinding` (`VCVio` `22`-bit PoW grinding), `W3B.VerifierBytecodeRefinement` (`EthLib.Execution.Evm`), `W3B.MaliciousBuilder8288Sound`, and `W3B.LeanStark8288RollupClaim` (`LEANSTARK_SCHEME = 0x11` rollup/app claim verification).
+- **Quantitative `WHIR` PCS Verifier Gas Ladder (Executable `revm` Bytecode + 6-Kernel `>= 128.0`-Bit Soundness Proof):**
+  - **Rung 1 (`<= 4,500,000` gas, $B^* \le 180$)** -> **Rung 2 (`<= 3,000,000` gas, $B^* \le 120$)** -> **Rung 3 (`<= 1,500,000` gas, $B^* \le 60 \le 64$)** -> **Rung 4 (`< 1,000,000` gas, $B^* \le 40$)**.
+- **Concrete High-Leverage Hotspots in [`LeanPcs8288Verifier.sol`](baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol):**
+  1. **Round-0 base-field witness folding (`4 B` $\mathbb{F}_p$ leaves vs. `20 B` $\mathbb{F}_{p^5}$ leaves in `foldCoset4`):** shrinks Round-0 coset leaves `5x` (`320 B -> 64 B`) and uses base-field $\mathbb{F}_p$ butterflies in Round 0.
+  2. **Higher prover PoW grinding (`powBits = 22 -> 28..30` in `src/soundness.mjs`) + rate schedule:** cuts query counts (`[36, 27, 22] = 85` coset openings down by `~35-45%`) at `>= 128.0` bits.
+  3. **Eliminate per-query `fpInvP` (`85 * 31` `mulmod`s) & bit-reversal loops:** replace `fpInvP(fpPow(OMEGA, bitRev))` with `OMEGA_INV` powers / Montgomery batch inversion and byte-LUT `bitRev`.
+  4. **Stack-unrolled Karatsuba / lazy-reduction `foldButterfly`:** eliminate the 5-iteration `mstore`/`mload` scratch loop (`0x9a0`/`0xb00`) and reduce `25` schoolbook `mul`s with lazy `mod P` (`5 P^2 < 2^{65} \ll 2^{256}`).
+  5. **Pre-sorted query transcript & multiproof deduplication:** remove quadratic memory scans in `squeezeIndices` and insertion sort in `verifyMultiproof`.
+- **Open `W3-B` Soundness & Refinement Nodes (import credited `pr-2` & `pr-7`):** `W3B.WhirFoldSoundness` (`PolyFun` $k=4$ coset folding), `W3B.FiatShamirGrinding` (`VCVio` PoW grinding), `W3B.VerifierBytecodeRefinement` (`EthLib.Execution.Evm`), `W3B.MaliciousBuilder8288Sound`, and `W3B.LeanStark8288RollupClaim` (`LEANSTARK_SCHEME = 0x11` rollup/app batch claim binding).
 
 ### 2. Quantum Random Oracle Model (`QROM`) Security of `leanXMSS`, `leanSPHINCS`, & `SPHINCS-` (`QuantumFoundations` + `VCVio`)
 
