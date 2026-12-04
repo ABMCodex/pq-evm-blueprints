@@ -13,13 +13,13 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "W3B.KoalaBearQuinticIrred: KoalaBear prime, 2-adicity 24, and irreducibility of X^5 + X^2 - 1 over F_p",
-      "status": "submitted",
+      "status": "provisional",
       "points": "0",
       "impact": null,
       "dependencies": [],
       "report": "reports/pr-2-d3ef11e1c6a4-9381e5a789cd.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/47393454762",
-      "updatedAt": "2026-12-04T18:13:13.762Z",
+      "updatedAt": "2026-12-04T18:13:19.133Z",
       "commentId": 7419827678,
       "needsResume": true
     }
