@@ -1,0 +1,38 @@
+name: Post-Quantum EVM Blueprints Lean v7 readiness
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.open-math/**', '.github/workflows/verify-readiness.yml', '.github/check-verifier.py']
+  push:
+    branches: [main]
+    paths: ['.open-math/**', '.github/workflows/verify-readiness.yml', '.github/check-verifier.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Read this exact reviewed problem configuration
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: problem
+          persist-credentials: false
+      - name: Read the pinned protocol implementation
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MuncleUscles/pnp.fun
+          ref: 5318706096c4ecf25cad4c0f31e5200b2693c018
+          path: protocol
+          persist-credentials: false
+      - name: Build pinned Policy v7 Lean, Mathlib, and EthLib image
+        working-directory: protocol
+        run: bash github/build-full-lean-v7.sh
+        env:
+          FULL_LEAN_V7_IMAGE: ${{ vars.FULL_LEAN_V7_IMAGE || '' }}
+      - name: Check proof acceptance and rejection
+        working-directory: protocol
+        run: python3 ../problem/.github/check-verifier.py ../problem

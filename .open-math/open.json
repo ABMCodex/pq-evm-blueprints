@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 5,
+  "id": "pq-evm-blueprints",
+  "repository": "MuncleUscles/pq-evm-blueprints",
+  "branch": "research",
+  "configBranch": "main",
+  "protocol": {
+    "repository": "MuncleUscles/pnp.fun",
+    "commit": "5318706096c4ecf25cad4c0f31e5200b2693c018"
+  },
+  "policy": {
+    "path": ".open-math/open-policy.json",
+    "sha256": "8349556fd9f8a5d61b48bf9bd1ed0604230ecf10564ccca318a6d2383c311d0a"
+  }
+}
