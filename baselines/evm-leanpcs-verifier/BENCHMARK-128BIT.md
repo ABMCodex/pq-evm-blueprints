@@ -50,6 +50,7 @@
 | `256` | `5,789,363` | `53,298` | `53,444` | `855,104` | `6,644,467` | `25,955` |
 
 - **True `< 25,000` gas/claim crossover batch size:** **$B^* = 266$ claims** (`ceil(6,644,467 / 25,000) = 266`).
+- **Scope & `<= 1,500,000`-Gas Optimization Levers:** `LeanPcs8288Verifier.sol` benchmarks standalone `WHIR` polynomial-commitment opening verification over `KoalaBear^5` (`O(1)` in `claimCount` once claims are hashed into `depsHash`). Primary optimization levers toward `<= 1,500,000` total Glamsterdam gas (`B* <= 60`): (1) Round-0 base-field `4 B` $\mathbb{F}_p$ leaf packing (`320 B -> 64 B` cosets) & $\mathbb{F}_p$ butterflies; (2) higher PoW grinding (`22 -> 28..30` bits) cutting coset queries by `35-45%` at `>= 128.0` bits; (3) replacing per-query `fpInvP(fpPow(OMEGA, bitRev))` with `OMEGA_INV` powers / batch inversion + LUT `bitRev`; (4) stack-unrolled Karatsuba/lazy-mod `foldButterfly`; and (5) pre-sorted deduplicated query indices.
 
 ### `Johnson-128` (`verify8288BatchProfile(..., 2, ...)`, 128.61 bits)
 | Batch $B$ | Execution Gas (REVM) | Proof Bytes | ABI Calldata Bytes | Calldata Gas (16/B) | Total Glamsterdam Gas | Amortized Gas / Claim |
