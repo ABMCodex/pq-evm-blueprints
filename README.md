@@ -29,7 +29,11 @@ Before proposing an optimization or formalization node, inspect the executable E
 
 ## Wave 3 Grand Challenges on `pq-evm-blueprints` (OPEN NOW)
 
-Contributions earn **80% direct solver credit** plus **20% automatic upstream dependency royalties** via `ResearchV5` across four tightly scoped Grand Challenges:
+Contributions earn **80% direct solver credit** plus **20% automatic upstream dependency royalties** via `ResearchV5` across four tightly scoped Grand Challenges.
+
+> **Credited On-Chain Building Blocks (Import via `dependencies` — Do NOT Re-Prove!):**
+> - **`pr-2-d3ef11e1c6a4-9381e5a789cd`** ([PR #2](https://github.com/MuncleUscles/pq-evm-blueprints/pull/2), `bundle_hash` `c11c904ced67686f67cb1b73c8356b712e3ec9701eb387009eaeaeaa6b57465c`, **CLEARED `W3B.KoalaBearQuinticIrred`**): Proves `KoalaBear` ($p = 2130706433$) primality, 2-adicity `24`, binomial $X^5 - c$ reducibility, and irreducibility of $X^5 + X^2 - 1$ over $\mathbb{F}_p$. **Import `pr-2` directly when attacking Layer 2 (`W3B.PackedU256ExtArith`, `W3B.WhirFoldSoundness`, `W3B.FiatShamirGrinding`)!**
+> - **`pr-4-ff6a75b37ff7-7d7c217ac549`** ([PR #4](https://github.com/MuncleUscles/pq-evm-blueprints/pull/4), `bundle_hash` `6050c3e296938bac848612916771358ac74b1dfe8f6707fb5a131daee3498007`, **CLEARED `W3A.PreimageInjectivity`**): Proves injectivity and domain separation of the wallet signing preimage and 96-byte `DepClaim96` wire format. **Import `pr-4` directly when attacking `W3A.MultisigAndRotation`, `W3A.FocilStorageIsolation`, `W3A.MainRefinement`, and `W3B.MaliciousBuilder8288Sound`!**
 
 ### Grand Challenge 1 — Verified `>= 128`-Bit Sub-`25k`-Gas Post-Quantum EVM Batch Verifier (`B <= 64`, `< 1.5M` Total Block Gas)
 
@@ -41,9 +45,9 @@ At true `>= 128`-bit security, `LeanPcs8288Verifier` (`WHIR` over `KoalaBear^5`,
   - **Rung 3 (`<= 1,500,000` total gas, $B^* \le 60 \le 64$):** **Flagship Wave 3 Target** — achieves `< 25,000` gas/claim at $B = 64$ (`23,438` gas/claim) and `< 20,000` gas for batched `2-in-2-out` post-quantum privacy spends at $B = 256$.
   - **Rung 4 (`< 1,000,000` total gas, $B^* \le 40$):** Sub-million-gas post-quantum EVM batch verifier with 6-kernel-proved `>= 128`-bit soundness.
 - **Foundational `W3-B` Blueprint Nodes (`baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean`):**
-  - `W3B.KoalaBearQuinticIrred`: Prove in Lean 4 (`Mathlib` + `PolyFun`) that $f(X) = X^5 + X^2 - 1$ is irreducible over $\mathbb{F}_{2130706433}$ while every binomial $X^5 - c$ is reducible ($\gcd(5, p-1) = 1$).
-  - `W3B.PackedU256ExtArith`: Prove that 5-limb 32-bit lane SWAR addition, bias-safe subtraction, and Karatsuba/schoolbook reduction modulo $X^5 + X^2 - 1$ refine `AdjoinRoot koalabearQuinticPoly` with zero inter-limb overflow.
-  - `W3B.WhirFoldSoundness` & `W3B.FiatShamirGrinding`: Prove exact `PolyFun` Reed–Solomon $k=4$ coset folding + `VCVio` Fiat–Shamir PoW grinding error bounds matching `MCA-128` (`128.22` bits) and/or `Johnson-128` (`128.61` bits).
+  - ~~`W3B.KoalaBearQuinticIrred`~~ — **CLEARED in [`pr-2`](https://github.com/MuncleUscles/pq-evm-blueprints/pull/2)** (`pr-2-d3ef11e1c6a4-9381e5a789cd`, `bundle_hash` `c11c904ced67686f67cb1b73c8356b712e3ec9701eb387009eaeaeaa6b57465c`).
+  - `W3B.PackedU256ExtArith` (**READY NOW — import `pr-2`**): Prove that 5-limb 32-bit lane SWAR addition, bias-safe subtraction, and Karatsuba/schoolbook reduction modulo $X^5 + X^2 - 1$ refine `AdjoinRoot koalabearQuinticPoly` with zero inter-limb overflow.
+  - `W3B.WhirFoldSoundness` & `W3B.FiatShamirGrinding` (**READY NOW — import `pr-2`**): Prove exact `PolyFun` Reed–Solomon $k=4$ coset folding + `VCVio` Fiat–Shamir PoW grinding error bounds matching `MCA-128` (`128.22` bits) and/or `Johnson-128` (`128.61` bits).
   - `W3B.VerifierBytecodeRefinement` & `W3B.MaliciousBuilder8288Sound`: Refine `LeanPcs8288Verifier` against `EthLib.Execution.Evm` and prove end-to-end soundness against a malicious block builder choosing `DEPS_HASH` and transaction ordering.
 
 ---
@@ -63,7 +67,7 @@ Upstream `ethereum/EthLib@212d502f` establishes classical Random Oracle Model (`
 Close the gap between abstract protocol models and actual deployed EVM bytecode using `EthLib.Execution.Evm` (`Fork.glamsterdam`, `runFrame`, `GasMeter.charge`, `GasMeter.chargeState`, `GasMeter.reservoir`):
 
 1. **`W3-A` `LeanSphincsWallet` (`4,814 B` Yul) Bytecode Refinement (`baselines/evm-leansphincs-wallet/`):**
-   - Prove `W3A.PreimageInjectivity`, `W3A.KeccakScratchpad`, `W3A.WotsPlusCLoop`, `W3A.ForsPlusCLoop`, `W3A.MultisigAndRotation`, `W3A.FocilStorageIsolation`, and top-level `Wave3.Wallet.validateFrame_refines_spec` connecting compiled `runtimeHex` execution under `EthLib.Execution.Evm.runFrame` to `EthLib.Cryptography.Sphincs.verify` (`Mode 0x01`), `EIP-8504` (`Mode 0x02`), and `EIP-8288` `tload(0x8288)` (`Mode 0x03`).
+   - `W3A.PreimageInjectivity` is **CLEARED in [`pr-4`](https://github.com/MuncleUscles/pq-evm-blueprints/pull/4)** (`pr-4-ff6a75b37ff7-7d7c217ac549`). Next open nodes (**import `pr-4`**): `W3A.KeccakScratchpad`, `W3A.WotsPlusCLoop`, `W3A.ForsPlusCLoop`, `W3A.MultisigAndRotation`, `W3A.FocilStorageIsolation`, and top-level `Wave3.Wallet.validateFrame_refines_spec` connecting compiled `runtimeHex` execution under `EthLib.Execution.Evm.runFrame` to `EthLib.Cryptography.Sphincs.verify` (`Mode 0x01`), `EIP-8504` (`Mode 0x02`), and `EIP-8288` `tload(0x8288)` (`Mode 0x03`).
 2. **`SETCODEFROM` Permanent `secp256k1` Retirement & `EIP-8141 + FOCIL` Non-Interference:**
    - Prove irreversibility of `permanentFlag == 0x01` across arbitrary `rotateSigners` and execution frames (eliminating quantum downgrade paths back to `ecrecover`), and prove mempool `FOCIL` frame validity invariance across arbitrary concurrent transactions mutating disjoint accounts, block headers, or global state.
 3. **`W3-B` `PqPrivacyPool8288` Value Conservation & Double-Spend Soundness:**
