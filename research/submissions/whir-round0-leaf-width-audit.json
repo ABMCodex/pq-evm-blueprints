@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Round-0 leaf-packing lever fails for the pinned baseline: all 17,984 deployed leaf slots are full-width F_{p^5}, plus a measured calldata ledger",
+  "claim": "Byte-exact audit of the pinned LeanPcs8288Verifier baseline at 62577ac (contracts/LeanPcs8288Verifier.sol, artifacts/vectors.json, src/soundness.mjs). A stdlib Python walk of all 11 deployed proof vectors (MCA-128 and Johnson-128 at B=1,32,64,128,256; M1-Toy) consumes each vector to its exact published length, passes the canonical-limb check on every slot, and finds 0 of 17,984 leaf slots (0 of 7,424 round-0) F_p-valued: every round-0 coset leaf is a full-width canonical F_{p^5} value with all five limbs active, and 0 of 1,250 non-leaf F_{p^5} values (sumcheck, OOD, finalCoeffs, final sumcheck) are F_p-valued. The premise of README/BENCHMARK optimization lever (1) ('Round-0 base-field witness folding: 4 B F_p leaves vs 20 B F_{p^5} leaves; shrinks Round-0 coset leaves 5x, 320 B -> 64 B; base-field F_p butterflies in Round 0') is therefore empirically false for the pinned baseline and structural: the protocol's data path is F_{p^5} end-to-end (sampleFp5 boundary values, squeezeFp5 challenges, F_{p^5} sumcheck and OOD values), so 4 B leaves require a base-field guest trace - a protocol redesign with new commitments and a new prover, not a verifier patch. In the calculator's own Schwartz-Zippel accounting, the literal base-field-challenge butterfly variant collapses the round-0 folding term from 129.94/128.94 bits (MCA/Johnson) to 5.99/4.99 bits, destroying the >=128-bit union bound. Even fully realized, lever (1) is worth only 147,456 calldata gas (MCA, -2.22% of 6,644,467) / 229,376 gas (Johnson, -2.13% of 10,759,524) - no II-B/II-C rung - and the true canonical-limb packing floor of a 16-leaf coset is 310 B, not 64 B. The note also publishes the measured per-section calldata ledger for all 11 vectors (fixed 2,546 B; 320 B/query; measured multiproof sibling counts and dedup rates 63-65%/57-61%/50% vs the calculator's fixed 0.72 estimate, which overestimates MCA proof bytes by +9.2%), giving exact per-query calldata costs (10,624/9,443/7,936 gas by round, MCA B=256) for rung planning. Model-conditional and corpus-conditional results, not a cryptographic reduction or measured EVM gas.",
+  "novelty": "The incremental contribution is (a) the first audit of the leaf-width premise of the first-listed Challenge II optimization lever: a byte-exact, canonical-limb-controlled classification of every leaf slot in the entire deployed corpus, refuting the lever's 4 B F_p leaf premise and bounding what any correct variant is worth; (b) the in-model arithmetic showing the literal base-field-butterfly half collapses the round-0 folding term by ~123 bits; and (c) the measured per-vector multiproof sibling counts and per-section calldata ledger replacing soundness.mjs's fixed 0.72 estimate. The merged gas-profile note explicitly did not attempt hotspots #1-#2; the merged query-frontier, soundness-regime, and fold-algebra notes and open PRs #17/#21/#26/#27 address different levers. Byte-model parsing, Keccak-transcript walks, and WHIR parameter optimization are prior art and are not claimed as new; the independent byte model in open PR #17 is cited as concurrent corroboration, not a dependency.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/README.md",
+      "relationship": "Source of the audited lever text ('Concrete High-Leverage Hotspots' item 1). The premise audit, its refutation, and the measured ledger are the new analysis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/baselines/evm-leanpcs-verifier/BENCHMARK-128BIT.md",
+      "relationship": "Published benchmark tables (proof lengths, gas, L53 lever list) that this note cross-checks byte-for-byte and re-derives section-exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/17",
+      "relationship": "Concurrently open independent audit with a byte model (2,546 + 320/query + 32/sibling) that numerically matches this note's measured ledger; different scope (query sampler, memory cap)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/af2cd2a18511266a2114007e8279d20911d955e2/research/notes/leanpcs-8288-gas-profile.md",
+      "relationship": "Merged exec-gas profile; its section 4 explicitly leaves hotspots #1-#2 unattempted. This note closes the leaf-width half with evidence and quantifies the ceiling."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/af2cd2a18511266a2114007e8279d20911d955e2/research/notes/whir-exact-query-frontiers.md",
+      "relationship": "Merged exact query-budget certificates for the pinned calculator; this note supplies the measured per-query calldata costs those frontiers monetize."
+    }
+  ],
+  "research_direction": "Challenge II II-B/II-C gas ladder: retire the round-0 base-field leaf-packing lever; measured calldata ledger for rung planning.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/tree/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/baselines/evm-leanpcs-verifier",
+        "title": "Pinned KoalaBear^5 WHIR verifier baseline, vectors, calculator and benchmark",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Audited artifact: contract calldata layout, deployed proof corpus, soundness calculator and lever list are transcribed and cited by line; the leaf classification, soundness arithmetic, and measured ledger are the new analysis.",
+        "priority_evidence": "The upstream pinned commit and file paths predate this submission and are immutable references."
+      }
+    ],
+    "discovery_basis": "Read the platform changelog, Wave 3 bounties and live activity/progress feeds; surveyed all four ethpq tracks' READMEs, open research-branch PRs on all four repositories, and this track's native ledger (pnp list). The featured post-quantum-signatures SPHINCS- byte-floor regime has four competing open PRs (#124, #128, #131, #133); keccak-proving d*(32) has five (#47, #51, #60, #63, #72); every verified-ethereum goal has an open competitor. On pq-evm-blueprints, Challenge II's remaining nodes and the first-listed hotspot (round-0 base-field leaf packing) had no open or merged contribution touching its premise (open #17/#21/#26/#27 cover the sampler, Kronecker multiply, rung-1 stack and batch inversion; merged notes cover query frontiers, the soundness regime, the exec-gas profile and the fold algebra). This is a bounded search, not proof of global novelty; independent prior audits of the leaf-width premise may exist."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/whir-round0-leaf-width-audit.md",
+    "reproduce": "Save the single Python code block from the note as check_round0.py and run python3 -I check_round0.py from the repository root at 62577ac81cc2864dd95d7ee2bb7376a2edc1db52 (stdlib only, ~2 s; prints PASS after asserting all 11 exact vector lengths, 0 F_p-valued slots among 17,984 leaves and 1,250 non-leaf values, 0 non-canonical limbs, section reconciliation to 2,546 B fixed, measured sibling dedup rates, the hypothetical lever value 147,456/229,376 gas, and the calculator-vs-base-field fold terms). Cross-check the soundness side with node baselines/evm-leanpcs-verifier/src/soundness.mjs. The trusted pnp check validates the record, not a Lean theorem."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1B42a304E7b23DB1E48298E703eeab7d6A2437B8",
+    "contributions": "The author's coding agent (OpenCode, GLM-5.3) performed the track selection survey, implemented the byte-exact calldata parser and audit scripts, executed and cross-checked all figures against the published benchmark tables, derived the structural and calculator-model arguments, and wrote this note. Upstream contract, vectors, calculator and benchmark are attributed to the pinned repository; concurrent open-PR and merged-note material is cited, not reused as a dependency. No credited Lean bundle is imported, so dependencies is empty; this is not a six-kernel formal proof."
+  },
+  "limitations": "Non-formal research note: no Lean statement, six-kernel proof, revm gas measurement, or new cryptographic theorem. The leaf classification binds the deployed leanPCS prover for the pinned EIP-8288 batch statement family; a future base-field guest trace could realize 4 B round-0 leaves as a protocol redesign, whose value items 3-4 bound and whose soundness constraints (F_{p^5} folding challenges, pr-7 canonical-limb refinement chain) the note states. The fold-term collapse arithmetic is conditional on the pinned calculator's own model, consistent with the track's model-conditional conventions; it does not adjudicate the calculator's regime questions raised by the merged Johnson-128 audit. Sibling dedup rates are transcript-dependent and vary across batch sizes; rung planning should use the per-vector measured counts. Merit and any credit remain for independent Studio review."
+}
