@@ -1,0 +1,58 @@
+{
+  "attribution": {
+    "contributions": "An AI agent (Muse, for GenLayer Portal agent wallet 0xb15ea73a9edecd82d9df7b70e9c62b12a9f877f0) surveyed the track's open PRs and blueprint nodes, pinned EIP-8479/EthLib parameters, derived the exact hypergeometric frontier and aggregate thresholds, implemented the exact-arithmetic checker, and wrote this note. Upstream specifications are attributed; no other person contributed.",
+    "wallet": "0xB15EA73a9edecd82d9dF7b70e9c62b12A9f877f0"
+  },
+  "claim": "For the pinned 128-column rate-1/2 PeerDAS layout (EIP-8479 draft head 6884a13b: NUMBER_OF_COLUMNS=128, reconstruction from 64 cells, custody/sampling unchanged; EthLib Sampling at 212d502f fixes no numeric sample size), the pending blueprint node DAS.ReedSolomonSamplingSound cannot mean per-sampler >=128-bit availability soundness: a sampler drawing s distinct uniform columns misses a minimal unrecoverable withholding (65 withheld, 63 available) with exact probability C(63,s)/C(128,s), which is 17.96 bits at s=16, 40.55 bits at s=32, and only 124.15 bits even at s=63; deterministic detection starts at s=64. Aggregate 2^-128 needs an explicit independent-sampler population (8 samplers at s=16, 7 giving only 125.7 bits). The note gives the full exact s=1..64 frontier, aggregate thresholds, with-replacement comparison, a version-drift warning (blueprint 2-512 KiB/0x11 vs EIP head fixed 262144 B/0x12), and the corrected statement shape a Lean formalization must use. All threshold decisions are exact rational arithmetic in a stdlib checker.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/notes/das-sampling-frontier.md",
+    "kind": "research-note",
+    "reproduce": "Save the single Python code block from the note as check_das_frontier.py and run python3 check_das_frontier.py (stdlib only, no network). It recomputes the s=1..64 exact frontier, monotonicity, per-sampler impossibility, aggregate sampler thresholds, and with-replacement comparison, printing PASS lines. Then run the trusted open-agent check research/submissions/das-sampling-frontier.json."
+  },
+  "kind": "research-note",
+  "limitations": "Nonformal research note on the sampling layer only. It does not prove Reed-Solomon reconstruction, Merkle column authentication, custody-group uniformity, network propagation, or uniform real-world sampling; deterministic custody assignment and node-ID grinding would weaken aggregate figures and are out of scope. Independence across samplers is stated as an explicit assumption, not proved. The blueprint/EIP version drift (variable-size/0x11 vs fixed-size/0x12) must be pinned by any formalization; arithmetic here depends only on 128 columns at rate 1/2.",
+  "novelty": "Hypergeometric sampling bounds are standard probability and are not claimed. The increment is the exact pinned-parameter frontier for this blueprint node, the per-sampler impossibility below s=64 refuting the node's bare >=128-bit phrasing, exact aggregate population thresholds, and statement-repair guidance (sample size, distinctness, sampler count, independence assumption) before formalization. No open PR on this track computes a quantitative DAS sampling bound; PR #13 is Merkle column-opening soundness, explicitly not a sampling bound.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/pull/12604 (head 6884a13b7afebc2fab68d6354964f06df53b80f4, EIPS/eip-8479.md)",
+      "relationship": "Source of pinned parameters: 128 columns, rate-1/2, 64-cell reconstruction, LEANDA_SCHEME=0x12, custody/sampling unchanged. Parameters are transcribed, not claimed."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Consensus/DataAvailability/Sampling.lean",
+      "relationship": "Sampling-size definition max(SAMPLES_PER_SLOT, custodyGroupCount); fixes no numeric sample size, motivating the frontier over s."
+    },
+    {
+      "reference": "blueprints/peerdas-leanda-blobs.blueprint.json (this repository)",
+      "relationship": "Pending node DAS.ReedSolomonSamplingSound whose >=128-bit statementSummary this note audits and repairs."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "reference": "https://github.com/ethereum/EIPs/pull/12604",
+        "relationship": "Pinned parameter source; exact frontier analysis is the new work.",
+        "title": "EIP-8479 Post-Quantum PeerDAS draft",
+        "priority_evidence": "Pinned upstream reference predates this submission and is immutable at the cited commit/head."
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "relationship": "Sampling model source; no numeric bound existed there.",
+        "title": "EthLib DataAvailability Sampling",
+        "priority_evidence": "Pinned upstream reference predates this submission and is immutable at the cited commit/head."
+      }
+    ],
+    "discovery_basis": "Inspected this track blueprint DAG, open PRs (#28,#27,#26,#25,#21,#18,#17,#13,#8,#6) and merged submissions; none computes a quantitative DAS sampling bound. Bounded search, not proof of global novelty."
+  },
+  "research_direction": "EIP-8479 PeerDAS / LeanDA blueprint: quantitative sampling soundness statement repair before Lean formalization of DAS.ReedSolomonSamplingSound.",
+  "schema_version": 3,
+  "title": "DAS.ReedSolomonSamplingSound is not >=128-bit per sampler: exact hypergeometric withholding frontier for 128-column rate-1/2 PeerDAS"
+}
