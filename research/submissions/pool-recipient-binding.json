@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "PqPrivacyPool8288 does not bind the payout recipient: a valid spend can be copied and redirected, even with a sound verifier",
+  "claim": "For the pinned baseline PqPrivacyPool8288 (pq-evm-blueprints main@228432a), the address paid by spend2In2Out is not part of the attested statement: encodeSpendDepClaim96 hashes preimageHash = keccak256(merkleRoot, nf0, nf1, cm0, cm1, feeValue) and packs (privacyCircuitVkHash, pool, MODE_TAG 4, preimageHash, epoch), while the payout goes to feeRecipient or, if it is zero, to msg.sender. So one accepted proof settles equally for every recipient, and anyone who sees a pending spend (mempool watcher, relayer or block builder) can resend the same verify and spend calldata with feeRecipient = self, be included first and take the output; the honest transaction then reverts with NullifierAlreadySpent after the user's notes are consumed. Executable evidence on the unmodified pool (solc 0.8.30 via-IR, @ethereumjs/vm 8, Cancun) with a deliberately sound stand-in verifier writing the same transient slots 0x8288/0x8289: copier +1.0 ETH, honest spend reverts. With the recipient bound into preimageHash and the msg.sender fallback removed, the copy reverts ClaimNotApproved and the honest spend pays +1.0 ETH, for +125 execution gas; DepClaim96 stays 96 bytes. Consequence: the pool needs a RecipientBinding property (claim96(x, r) determines r) that neither W3B.MaliciousBuilder8288Sound (as repaired by pr-47) nor the conservation invariants imply.",
+  "novelty": "No credited record and no open PR examines who is paid by an accepted pool spend. pr-43 shows the pinned verifier accepts any depsHash (forgery); its fix (bind depsHash under a verification key) leaves this issue intact, because the copier reuses an honest proof unchanged and forges nothing. pr-42 (open) proves conservation and nullifier invariants over a spend step that has no recipient; those invariants all hold during the attack, since value leaves exactly once. pr-47 refutes W3B.MaliciousBuilder8288Sound and proves an aligned repair (an injected claim outside the verified set gives a Keccak collision); the attack satisfies that repaired theorem, because the copied claim is byte-for-byte the verified one. New here: (1) the recipient omission in encodeSpendDepClaim96 and the msg.sender fallback, read from the source; (2) an end-to-end front-running PoC on the exact baseline bytecode with a sound verifier; (3) the missing pool-level RecipientBinding property, stated precisely and shown not implied by the existing nodes; (4) a minimal fix keeping the 96-byte DepClaim and batch layout, with its measured cost and a regression test.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/evm-leanpcs-verifier/contracts/PqPrivacyPool8288.sol",
+      "relationship": "The analysed pool. encodeSpendDepClaim96 (L112-131) omits feeRecipient; the payout (L190-193) falls back to msg.sender. Copied byte-identically into the PoC."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "verify8288BatchProfile (L113-130) caches depsHash and claimCount in transient slots; the PoC stand-in verifier reproduces exactly that interface and effect."
+    },
+    {
+      "reference": "pr-43 (credited): LeanPcs8288Verifier accepts honest proofs for every depsHash",
+      "relationship": "Orthogonal. pr-43 is statement forgery in the verifier; this note is a pool-level binding gap that survives pr-43's fix, so the PoC uses a sound verifier on purpose."
+    },
+    {
+      "reference": "pr-47 (credited): W3B.MaliciousBuilder8288Sound is false for every hash function; a 96-byte-aligned repair reduces injection to a Keccak collision",
+      "relationship": "Complementary. The repaired theorem rules out injecting a claim outside the verified set; the copied spend reuses a claim inside it, so the repair does not cover recipient redirection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/42 (open): PqPrivacyPool8288 conservation and nullifier soundness",
+      "relationship": "Its spend model has no recipient, so its invariants cannot detect redirection. Complementary: RecipientBinding is a separate property to add next to it."
+    },
+    {
+      "reference": "Tornado Cash withdraw circuit (tornadocash/tornado-core, circuits/withdraw.circom)",
+      "relationship": "Standard practice the baseline departs from: recipient, relayer and fee are public inputs of the withdrawal proof precisely to stop front-running."
+    }
+  ],
+  "research_direction": "Front (3), EIP-8288 privacy pools: which statement an accepted spend binds, and the missing RecipientBinding property",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "pq-evm-blueprints baselines (pinned)",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/tree/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/evm-leanpcs-verifier",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Source of the pool and verifier analysed here.",
+        "priority_evidence": "Commit 228432a on main."
+      },
+      {
+        "title": "Recipient-binding PoC (pinned commit)",
+        "reference": "https://github.com/JspIIV/pq-evm-blueprints/tree/788534b099888608ff50537855806452dec0be4d/poc",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "All executable evidence for this note: pinned pool, fixed pool, harness and runner.",
+        "priority_evidence": "Commit 788534b099888608ff50537855806452dec0be4d on branch pool-recipient-poc."
+      }
+    ],
+    "discovery_basis": "Read the README, the leanpcs-8288-privacy blueprint (including W3B.MaliciousBuilder8288Sound), both baseline contracts in full, all credited research notes on the research branch, and the titles, bodies and diffs of all open and closed PRs (searched for feeRecipient, recipient, msg.sender, front-run and mempool). None discusses who an accepted spend pays. The finding came from comparing the inputs of encodeSpendDepClaim96 with the arguments of spend2In2Out, and was confirmed by running the exact baseline bytecode."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/pool-recipient-binding.md",
+    "reproduce": "git clone -b pool-recipient-poc https://github.com/JspIIV/pq-evm-blueprints (commit 788534b099888608ff50537855806452dec0be4d); cd poc; npm ci; node poc.mjs -> pinned pool: copier succeeds +1.0 ETH, honest spend reverts NullifierAlreadySpent; fixed pool: copier reverts ClaimNotApproved, honest spend succeeds +1.0 ETH; exit code 0. SHA-256 prefixes of the sources are listed in the note."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "All work by JspIIV with an AI agent: reading the pool and verifier source, identifying the missing recipient binding, writing the sound stand-in verifier, the settle harness and the runner, writing and measuring the fix, and writing the note. No third-party code beyond a byte-identical copy of the baseline pool (MIT) and the fixed variant derived from it."
+  },
+  "limitations": "Non-formal: argued from the source and demonstrated by execution, not proved in Lean. The PoC uses a sound stand-in verifier rather than LeanPcs8288Verifier, because pr-43 shows the pinned verifier accepts anything and would mask the point. Gas is execution gas in @ethereumjs/vm (Cancun), not a Glamsterdam revm measurement, and covers only the settle call. The fix requires the privacy circuit to take the recipient as a public input; that circuit is not in the baseline, so only the contract side is implemented. The isClaimApproved path has the same omission but only the direct-witness path is exercised."
+}
