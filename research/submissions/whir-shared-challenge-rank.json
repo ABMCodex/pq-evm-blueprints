@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Exact common-collision probabilities at all 16 ranks for WHIR cosets sharing four fold challenges",
+  "claim": "For fixed sites and leaf-table differences in one 16-point WHIR folding round, let r be the rank over KoalaBear^5 after each row is converted into coefficients in the shared multilinear challenge basis. For four independent challenges with maximum atom rho <= 1/2 and identical law, the exact worst-case probability that all differences vanish is the sum of rho^(4-popcount(j))*(1-rho)^popcount(j) for 0 <= j < 16-r. We prove the upper bound by slicing the tensor of challenge evaluations, certify the resulting 169 polynomial inequalities over the entire bias interval, and exhibit sharp coset tables for each rank. With the deployed sampleFp5 applied to four independent uniform words, ranks 8 and 9 give rho and 3*rho^2-3*rho^3+rho^4 respectively. The same alpha buffer is used at all sites in the Solidity loop.",
+  "novelty": "PR 14 bounds one fixed pair of distinct coset tables under uniform challenges. PRs 39 and 40 study the concrete field sampler. This work connects those results to simultaneous collisions under shared alphas, where counting sites alone cannot yield independent trials. It gives matching bounds for every row rank, transport back to actual coset data, and a certificate valid for nonuniform sampling. The generalized weight theory for product codes predates this application.",
+  "prior_art": [
+    {
+      "reference": "https://doi.org/10.1023/B%3ADESI.0000035465.76668.89",
+      "relationship": "Prior product-code weight hierarchy. The uniform case here specializes this theory, and replicated evaluation points model rational sampling weights."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Pinned definitions of sampleFp5, four butterfly stages, alpha memory allocation and reuse across the queried cosets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/14",
+      "relationship": "Credited fold-to-polynomial identity and upper bound for one discrepancy under uniform fresh challenges."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/40",
+      "relationship": "Gives the numerator and denominator of the deployed maximum atom used to instantiate our rank table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/39",
+      "relationship": "Previous research note deriving the sampler density for field-root error accounting."
+    }
+  ],
+  "research_direction": "W3B.WhirFoldSoundness — joint detection of fixed coset discrepancies under a shared four-coordinate fold",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1023/B%3ADESI.0000035465.76668.89",
+        "title": "On the Weight Hierarchy of Product Codes",
+        "authors": [
+          "Conchita Martínez-Pérez",
+          "Wolfgang Willems"
+        ],
+        "relationship": "Prior product-code weight hierarchy. The uniform case here specializes this theory, and replicated evaluation points model rational sampling weights.",
+        "priority_evidence": "Published in Designs, Codes and Cryptography in 2004."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Pinned definitions of sampleFp5, four butterfly stages, alpha memory allocation and reuse across the queried cosets.",
+        "priority_evidence": "Public baseline at main commit 228432a314d98b8da7e27be35ec46505bfd7c094."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/14",
+        "title": "Verify foldCoset4 over KoalaBear",
+        "authors": [
+          "pq-evm-blueprints PR 14 contributors"
+        ],
+        "relationship": "Credited fold-to-polynomial identity and upper bound for one discrepancy under uniform fresh challenges.",
+        "priority_evidence": "PR 14 is on the research branch at merge 814d964eaa7b7cd6fd4dc876329f38d315f2796a."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/40",
+        "title": "Exact sampleFp5 fibers",
+        "authors": [
+          "gladcow"
+        ],
+        "relationship": "Gives the numerator and denominator of the deployed maximum atom used to instantiate our rank table.",
+        "priority_evidence": "The public PR head 2fc1264aa8e767f945e6f1beca1eed24bc5acb22 predates this submission."
+      }
+    ],
+    "discovery_basis": "Checked all four track briefs, the reference bounties, live initiative progress and the research PR queue. Reviewed the pinned Solidity loop, credited fold identity, prior sampler work and product-code weight literature. This submission claims an implementation-specific specialization."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/whir-shared-challenge-rank.md",
+    "reproduce": "Extract the single Python code fence in research/notes/whir-shared-challenge-rank.md and run it with python3 -I. Expected last line: PASS: 169 slice inequalities, 212 subspaces, 256 fold outputs, 272 rank events. The written induction explains how the coefficient checks cover all field sizes and biases in scope."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xff7aB829dC83904b73461087ca18F4C0f0290ac7",
+    "contributions": "Prepared for leekt by OpenAI Codex with a parallel Codex mathematical reviewer. We derived and checked the dimension recurrence, transported the extremizers into the pinned coset basis, computed the rank bounds, and wrote and ran the independent finite checks. Upstream code and previous theorems are attributed in the note."
+  },
+  "limitations": "Written proof with an executable finite certificate. The result conditions on differences and sites fixed before four fresh draws. It does not establish rank after adaptive index selection, a Fiat–Shamir reduction, a WHIR proximity bound, 256-bit transcript security, or a change in block gas. The bit figures quantify one ideal algebraic event only."
+}
