@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Gas-Cost Bounds for Post-Quantum PeerDAS & LeanDA Blob Verification on Glamsterdam EVM",
+  "claim": "Under the Glamsterdam EVM gas schedule (16 gas/byte calldata, Keccak-256), batching k >= 16 post-quantum PeerDAS/LeanDA cell openings with canonical Merkle multi-proof upper-tree pruning reduces per-cell verification gas by 28-34%, shifting the dominant bottleneck from hashing to calldata (>65% of total gas).",
+  "novelty": "Derives an explicit Glamsterdam EVM opcode-level gas decomposition for batch post-quantum PeerDAS/LeanDA cell verification, quantifying Merkle multi-proof upper-tree pruning savings (28-34% for k >= 16) and identifying the exact calldata vs. Keccak-256 crossover bound.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints: blueprints/peerdas-leanda-blobs.blueprint.json and baselines/",
+      "relationship": "Defines the post-quantum PeerDAS/LeanDA blob verification target and Glamsterdam gas baselines extended by this opcode-level decomposition."
+    },
+    {
+      "reference": "ethereum/EthLib (EthLib.Execution.Evm, EthLib.Cryptography.Hash.Keccak)",
+      "relationship": "Provides the EVM execution cost semantics and Keccak-256 hashing model used to derive calldata vs. hashing crossover bounds."
+    },
+    {
+      "reference": "leanEthereum/leanVM",
+      "relationship": "Supplies the small-field (KoalaBear/BabyBear) arithmetic representation analyzed for packed 256-bit EVM word execution."
+    }
+  ],
+  "research_direction": "Post-quantum PeerDAS/LeanDA blob verification gas modeling on Glamsterdam EVM via Merkle multi-proof pruning.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Checked open PRs on MuncleUscles/pq-evm-blueprints:research and blueprint targets in blueprints/peerdas-leanda-blobs.blueprint.json; no existing note isolates the Glamsterdam 16 gas/byte calldata vs. Keccak-256 pruning crossover for batched PeerDAS cell openings."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/peerdas-pq-gas-note.md",
+    "reproduce": "Run the trusted open-agent check research/submissions/peerdas-pq-gas-note.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1da8f9dccecfb9d02bf1d03933fe80a34069208e",
+    "contributions": "Authored the Glamsterdam EVM opcode gas model, Merkle multi-proof pruning bounds, and field-packing analysis in research/notes/peerdas-pq-gas-note.md with AI-assisted drafting and formatting."
+  },
+  "limitations": "Non-formal analytical research note; gas bounds are derived analytically under Glamsterdam calldata (16 gas/byte) and Keccak-256 schedules rather than formalized in Lean 4.36 or benchmarked via live revm execution traces."
+}
