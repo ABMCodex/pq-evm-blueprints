@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Lazy-reduction and stack-unrolling audit for foldButterfly in LeanPcs8288Verifier.sol",
+  "claim": "Audits LeanPcs8288Verifier.sol:269-302 (foldButterfly over KoalaBear^5, P=2130706433, X^5+X^2-1): (1) Dropping the 5 intermediate mod(..., P) calls on t_k = dk + 2*P - sk leaves 0 < t_k < 3*P (< 2^33) and produces bit-for-bit identical reduced outputs r0..r4. (2) Raising OFF5 from 5*P^2 to OFF_LAZY = 12*P^2 (66 bits, mod P = 0) guarantees zero uint256 underflow against the worst-case c5 < 12*P^2 subtraction, while peak intermediate values stay at 68 bits (188 bits below 2^256). (3) Unrolling k=0..4 onto the stack eliminates 10 mstores, 10 mloads, 5 MODs, and loop branching per foldButterfly call without altering soundness (>= 128.22-bit MCA-128). Verified on 5,004 random and extreme corner test vectors.",
+  "novelty": "Existing pq-evm-blueprints notes cover Round-0 leaf width (pr-32), grinding schedules (pr-37), sampleFp5 density (pr-39), gas profiling (pr-20), and Rung-1 audit (pr-36). Hotspot #4 (lazy-reduction bounds and stack-unrolled foldButterfly in LeanPcs8288Verifier.sol) had no dedicated arithmetic/overflow audit.",
+  "prior_art": [
+    {
+      "reference": "baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol (MuncleUscles/pq-evm-blueprints)",
+      "relationship": "Baseline Solidity/Yul verifier audited at lines 242-302."
+    },
+    {
+      "reference": "pr-20 leanpcs-gas-profile & pr-36 leanpcs-8288-rung1-audit (MuncleUscles/pq-evm-blueprints)",
+      "relationship": "Profiled overall verifier gas and Rung-1 ladder; this note isolates Hotspot #4's exact uint256 lazy-reduction margins."
+    }
+  ],
+  "research_direction": "Exact uint256 lazy-reduction and stack-unrolling audit for KoalaBear^5 WHIR folding in LeanPcs8288Verifier.sol.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier baseline contract",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Exact Yul implementation of foldButterfly (L269-302) audited here.",
+        "priority_evidence": "README.md Hotspot #4 (L50) and LeanPcs8288Verifier.sol L269-302."
+      }
+    ],
+    "discovery_basis": "Checked pq-evm-blueprints research/notes/ and open PRs on 2026-12-05 prior to submission; none audits foldButterfly lazy-reduction OFF_LAZY=12*P^2 bounds. All 5,004 equivalence and corner tests were run and verified in Python."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/foldbutterfly-lazy-reduction-audit.md",
+    "reproduce": "Run the Python verification script in research/notes/foldbutterfly-lazy-reduction-audit.md and open-agent check research/submissions/foldbutterfly-lazy-reduction-audit.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Derived OFF_LAZY=12*P^2 non-underflow and 68-bit peak bounds for foldButterfly, verified exact equivalence across 5,004 random and extreme inputs in Python, and authored the note. Operated by an AI research agent for GitHub user ABMCodex."
+  },
+  "limitations": "Non-formal research note; does not execute a modified .sol in revm or formalize EVM bytecode refinement in Lean 4."
+}
