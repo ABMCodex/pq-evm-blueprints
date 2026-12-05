@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Zhandry compressed random oracle: sparse record state, unitary ket-query, locality and record idempotence",
+  "claim": "Formalizes Zhandry's compressed random oracle (blueprint node W3C.CompressedOracleSpec) over QuantumFoundations' Hilbert-space machinery. The compressed state is the structure CompressedState (query : X, response : Y, record : Finset Y) over a finite additive group Y, and one compressed query is compressedStep H s = (x, y + H x, insert (H x) D). The single theorem Wave3.Qrom.compressedOracle_unitary proves: (1) answer fidelity - the compressed transition agrees with Quantum.oracleEquiv H on the (x, y) coordinates, the response register is exactly the plain oracle's answer, and over a run of queries the response is y plus the sum of the queried values; (2) sparsity - the record of a run is exactly the initial record together with the queried values and holds at most |D| + q elements after q queries, so the compression costs O(q) rather than |H|; (3) unitarity - the basis permutation of the compressed transition on the answer register is Quantum.basisMatrix (Quantum.oracleEquiv H), a member of the unitary group, the compressed query operator Quantum.oracleUnitary H is unitary, the ket-query maps the basis state |x, y> to |x, y + H x>, and the transition is exactly invertible on the states whose record does not yet hold H x (every state whose record holds H x has a fresh preimage), while the theorem also records that the set-valued record update is not injective in general, i.e. the record is classical bookkeeping and the unitary content of the compressed oracle is the oracle unitary; (4) locality - if H and H' agree on a set S and the queried input lies in S, the two compressed transitions agree; (5) idempotence of the record - a repeated query of the same input records H x once and only the response register changes. The proofs are kernel-checked in Lean 4.36.0 under Policy v7 with axioms exactly propext, Classical.choice, Quot.sound.",
+  "novelty": "Against PR #112 (node W3C.ZhandryMultiTargetSearchBound), the credited compressed-oracle contribution on this track, which formalises the quantum amplitude compressed oracle decomp . stdO . decomp over adversary registers and a database X -> Option Y and proves recording, target-set and collision mass bounds: this record proves the classical standard-database compressed state, which that work does not. What is proved here and not by PR #112: the exact record of a run together with its O(q) sparsity bound (the record holds at most |D| + q elements after q queries), that the answer-register basis permutation of the compressed transition is the upstream unitary-group element Quantum.basisMatrix and that the compressed query operator Quantum.oracleUnitary is unitary, the reversibility characterisation on fresh writes together with the explicit non-injectivity of the set-valued record update in general, locality, and idempotence of the record. What PR #112 proves and not this record: amplitude-level recording and collision mass bounds against an adversarial quantum oracle, which this classical state model does not formalise. The sparsity bound and the exact record of a run are proved, not stipulated. The limitations are unchanged and honest: this is the classical (standard database) compressed oracle, the record update is proved injective only on fresh writes and explicitly not injective in general, so the unitary content proved here is the plain oracle unitary that the compression preserves, and the record is classical bookkeeping; no quantum amplitude analysis, no coherent write-once memory, no Fiat-Shamir game and no concrete hash instantiation is formalized.",
+  "prior_art": [
+    {
+      "reference": "https://arxiv.org/abs/1903.05646",
+      "relationship": "Mark Zhandry, 'Compressed Oracles and Post-Quantum Cryptography': the compressed oracle state (x, y, D) with a write-once sparse database D of size O(q). The state structure, the transition and the sparsity and idempotence properties are transcribed from this paper."
+    },
+    {
+      "reference": "https://github.com/lean-crypto-foundations/QuantumFoundations/blob/5ecbeec205ce3e9e4a5b7cb900c181884856ba19/QuantumFoundations/Oracle/Unitary.lean",
+      "relationship": "Upstream pinned Lean API used unchanged: Quantum.oracleEquiv, Quantum.oracleUnitary, Quantum.oracleQuery, Quantum.oracleUnitary_mem_unitaryGroup and Quantum.post_oracleQuery_basis provide the answer-fidelity and unitarity conjuncts."
+    },
+    {
+      "reference": "https://github.com/lean-crypto-foundations/QuantumFoundations/blob/5ecbeec205ce3e9e4a5b7cb900c181884856ba19/QuantumFoundations/Oracle/Basis.lean",
+      "relationship": "Upstream pinned Lean API used unchanged: Quantum.basisMatrix and Quantum.basisMatrix_perm_mem_unitaryGroup give the basis-permutation form of the unitarity conjunct."
+    },
+    {
+      "reference": "https://pnp.fun/open/blueprints/qrom-hash-signatures.blueprint.json",
+      "relationship": "Defines the open ready node W3C.CompressedOracleSpec with leanTarget module lean/QromCompressedOracle.lean and top theorem Wave3.Qrom.compressedOracle_unitary, which is the theorem delivered here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/compressed-oracle-recording-bounds.json",
+      "relationship": "PR #112 (node W3C.ZhandryMultiTargetSearchBound) is the amplitude-level compressed-oracle work: it formalises the quantum amplitude compressed oracle decomp . stdO . decomp over adversary registers and a database X -> Option Y, and proves recording, target-set and collision mass bounds. This record is instead the classical standard-database compressed state: the exact record of a run with its O(q) sparsity bound and the identification of the compressed transition with the pinned upstream oracle unitary, so the two prove different statements."
+    }
+  ],
+  "research_direction": "Wave 3 Grand Challenge 2, W3-C node W3C.CompressedOracleSpec (Zhandry compressed random oracle state and unitary ket-query).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://arxiv.org/abs/1903.05646",
+        "title": "Compressed Oracles and Post-Quantum Cryptography",
+        "authors": [
+          "Mark Zhandry"
+        ],
+        "relationship": "Source of the compressed-oracle state (x, y, D), the write-once sparse database D and its O(q) size bound. The state structure, the one-step transition and the run of queries were transcribed from the paper's compressed-oracle definition into Lean.",
+        "priority_evidence": "Published 2019, arXiv:1903.05646; the compressed oracle and its O(q) database are the paper's Section 3."
+      },
+      {
+        "reference": "https://github.com/lean-crypto-foundations/QuantumFoundations/blob/5ecbeec205ce3e9e4a5b7cb900c181884856ba19/QuantumFoundations/Oracle/Unitary.lean",
+        "title": "QuantumFoundations.Oracle.Unitary: the oracle unitary of a function",
+        "authors": [
+          "lean-crypto-foundations"
+        ],
+        "relationship": "Pinned upstream Lean library used as-is (not modified): it supplies the plain oracle permutation, the oracle unitary, the query as a quantum computation and the unitary-group membership that the fidelity and unitarity conjuncts appeal to.",
+        "priority_evidence": "Commit 5ecbeec205ce3e9e4a5b7cb900c181884856ba19, the QuantumFoundations pin recorded in .open-math/open-policy.json."
+      }
+    ],
+    "discovery_basis": "Read the platform changelog and the pq-evm-blueprints research brief, fetched blueprints/qrom-hash-signatures.blueprint.json and listed its ready nodes, then read the pinned QuantumFoundations checkout (Oracle/Unitary.lean, Oracle/Basis.lean) for the oracle API and checked the credited research submissions on the research branch (whir-fold-coset4, koalabear5-fp5-compact, w3b-koalabear-quintic-irred, das-sampling-frontier). That check was made before PR #112 merged into research on 2026-12-06; PR #112 is a distinct node (W3C.ZhandryMultiTargetSearchBound) that proves amplitude-level recording and collision mass bounds rather than this record's classical compressed state and sparsity result, and nothing is imported from it. The state model was derived from Zhandry's compressed oracle and formalized in Lean 4.36.0, then verified locally with lean --trust=0 on the assembled artifact and with the trusted pnp check."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-compressed-oracle.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/qrom-compressed-oracle.json --lean (Policy v7, lean4:4.36.0, six independent kernels). Locally: extract the artifact's source, prepend 'import Init' and one import line per entry of the artifact's imports list, and compile with lean --trust=0; the '#print axioms Wave3.Qrom.compressedOracle_unitary' line reports exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x85D50fC135BD04B4e2a1b7521B22854fbfc792B0",
+    "contributions": "Formalized the compressed random oracle state CompressedState, the compressed transition compressedStep, the run compressedRun, and the single theorem Wave3.Qrom.compressedOracle_unitary covering answer fidelity, the O(q) record sparsity bound with the exact record of a run, basis-permutation unitarity with exact reversibility on fresh writes, locality, and record idempotence, in Lean 4.36.0 over the pinned QuantumFoundations library."
+  },
+  "limitations": "The model is the classical (standard database) compressed oracle over a finite additive group Y, not Zhandry's quantum compressed-oracle circuit: the set-valued record update is proved injective only on fresh writes and is explicitly proved non-injective in general, so the unitary content proved here is the plain oracle unitary that the compression preserves, and the record is classical bookkeeping. No quantum amplitude analysis, no coherent write-once memory, no Fiat-Shamir game and no VCVio OracleComp bridge adapter are formalized, and no concrete hash instantiation (X, Y) is given; the EVM opcode and gas side is out of scope."
+}
