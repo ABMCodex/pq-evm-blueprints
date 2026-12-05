@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The random-oracle step of W3D.L1PrevrandaoRollupBias: selective capture is exactly 1-(1-p)^m for distinct oracle inputs and every balanced committee sampler",
+  "claim": "Selected theorem Wave3.RollupPq.prevrandao_selective_bias_rom proves, in a counting random-oracle model, the modelling step that the W3-D scaffold leaves to the prover. The docstring of PrevrandaoSelectiveBias says that 'distinct L2 slots yield independent uniform draws' is the ROM content a proof must justify. PR 73, the credited closure of that Prop, assumes it, and the published review of PR 73 records that limit. It uses Lean 4.36.0, 14 Mathlib imports and no dependencies. The model is a uniformly random function O from a finite input type X to a finite seed space T, counted over Fintype.piFinset. The adversary may submit at any input of a choice set C, the oracle inputs of the L2 slots that share one PREVRANDAO value. A sampler sigma maps seeds to committees. Any seed derivation that hashes a distinct input for each slot of the window is an instance, and the theorem does not fix one. hyperTail and selectiveCapture are the scaffold's definitions, copied verbatim. It has six conjuncts. (1) Exact law. For every nonempty T, every B inside T and every C, the fraction of oracles with some x in C and O x in B equals selectiveCapture(|B|/|T|, |C|) = 1 - (1 - |B|/|T|)^|C|. This is an identity in Q with no independence hypothesis. Independence across distinct inputs comes from the product structure of the function space. (2) Exact hypergeometric tail. Call sigma c-balanced on T if every seed gives a k-member committee and every k-subset of the N validators has exactly c seeds, with c > 0. Then for every adversarial set A the fraction of seeds whose committee holds at least t members of A equals hyperTail N |A| k t. The proof counts the k-subsets meeting A in exactly j points as C(|A|,j) * C(N-|A|,k-j) by an explicit bijection. (3) Window law. Under (2) and k <= N the capture probability is selectiveCapture (hyperTail N |A| k t) |C|. With |C| = 1 it equals hyperTail, so binding the seed to one oracle input per PREVRANDAO value removes the bias. With |C| >= 2 and 0 < hyperTail < 1 it is strictly above hyperTail and at most |C| * hyperTail. These are the scaffold's two inequalities, now stated for the model's probability. (4) Non-vacuity. Drawing the committee itself uniformly, sigma = id on the k-subsets, is 1-balanced for all N and k, and hyperTail 2 1 1 1 = 1/2. (5) The union bound is tight within a factor 2. (m/2) * p <= selectiveCapture p m whenever (m-1) * p <= 1 and 0 <= p <= 1. With the union bound, selective submission over m inputs then costs between log2(m) - 1 and log2(m) bits. (6) For the scaffold's 48-slot witness, 250 ms blocks under 12 s L1 slots, p <= 2^-134 gives selectiveCapture p 48 <= 2^-128, and every p in [0,1] above 2^-128/24 gives selectiveCapture p 48 > 2^-128. So the window costs between log2(24), about 4.58, and 6 bits of per-draw margin. Binding the seed to a single input avoids the cost. The theorem characterizes this classical counting model. It is not a QROM game and not a security reduction for a deployed contract.",
+  "novelty": "PR 73 by sh4den, merged and credited on 2026-12-05, proves PrevrandaoSelectiveBias, the inequality p < 1-(1-p)^m <= m*p for the stipulated formula, plus a Bonferroni lower bound and two N=100 instances. PR 70 by JspIIV proved the same Prop and its author closed it as superseded. Neither Lean source contains a probability space or a counting argument. The PR 73 record lists independence of the m draws as a modelling assumption, and its review says the assumption is not derived from any seed derivation or random-oracle argument. This bundle proves that step and does not restate the Prop. New here: (a) the formula derived as an exact count over random functions, for arbitrary seed spaces, bad sets and choice sets; (b) the scaffold's hyperTail identified with the bad-seed fraction of any balanced sampler, with the hypergeometric count proved, not assumed; (c) the |C| = 1 zero-bias case inside the model; (d) the factor-2 tightness of the union bound and the two-sided 2^-128 rule for the 48-slot window. The mathematics is classical: independent trials, the hypergeometric distribution, the Bernoulli and Bonferroni inequalities. The contribution is the machine-checked formalization against the scaffold's exact definitions, which turns selectiveCapture from a stipulated formula into a derived one. The two inequalities in conjunct (3) rest on the same Bernoulli arithmetic as PR 73 and are not claimed as new. PR 73 is not imported as a dependency because conjunct (6) needs the union bound for every p in [0,1], and PR 73's selected theorem states it only for hyperTail values with t <= k <= N. The bundle re-proves Bernoulli and Bonferroni as short internal lemmas.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Scaffold for the seven W3-D nodes, merged in PR 67. It defines hyperTail, selectiveCapture and the target Prop, and names the ROM step proved here. hyperTail and selectiveCapture are copied verbatim under its MIT licence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/73",
+      "relationship": "Merged and credited as record pr-73-5809d7b23c90-6890a1782c34. It proves PrevrandaoSelectiveBias, a Bonferroni lower bound and two N=100 instances for the stipulated formula. Its record and its review state that independence of the draws is assumed, not derived."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/70",
+      "relationship": "Proved the same Prop from Bernoulli's inequality and listed the ROM independence step as not proved. Its author closed it as superseded by PR 73."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-4399",
+      "relationship": "Defines the PREVRANDAO opcode value that the window shares. Its own L1 proposer bias is outside this model."
+    }
+  ],
+  "research_direction": "W3-D node W3D.L1PrevrandaoRollupBias: derive the random-oracle modelling step that the scaffold names and credited PR 73 assumes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean, the W3-D scaffold",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Source of the two transcribed definitions and of the statement of the open modelling step.",
+        "priority_evidence": "Merged into main in PR 67 on 2026-12-05 at 17:25 UTC, before work on this node started."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/73",
+        "title": "W3D.L1PrevrandaoRollupBias closed: selective-draw capture bias, sharp Bonferroni bound, and 5%→92% / 20%→99.99% instances",
+        "authors": [
+          "sh4den"
+        ],
+        "relationship": "Credited closure of the arithmetic Prop with a Bonferroni bound. This bundle derives the independence assumption that PR 73 states, and re-proves Bernoulli and Bonferroni as internal lemmas for conjuncts (3), (5) and (6).",
+        "priority_evidence": "Opened 2026-12-05 17:58 UTC and merged 18:23 UTC, before this PR was opened."
+      }
+    ],
+    "discovery_basis": "On 2026-12-05 the agent read the platform changelog, the Wave 3 bounties, the activity and progress feeds, the four track briefs and the open research-branch PRs of all four repositories. The featured SPHINCS- gas-floor regime had competing open PRs, post-quantum-signatures 142, 150 and 153, so the W3-D blueprint added that day was chosen. PRs 70 and 73 appeared on this node while the proof was being written. The agent read their records and Lean sources, then the published review of PR 73 after it merged, and refocused the statement on the step they leave open. A keyword search of all research PRs on this track for prevrandao, committee, sortition, oracle, grinding, bias, seed, hypergeometric, VRF and piFinset finds no other PR with a random-function model of committee seeds. The search did not cover literature outside the track repositories beyond EIP-4399. The underlying probability facts are textbook material, so this is presented as a formalization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-prevrandao-rom-step.json",
+    "reproduce": "Run pnp check research/submissions/w3d-prevrandao-rom-step.json --lean with the Policy v7 image, or the hosted preflight on the PR. The same steps were also run outside Docker with the binaries of the Lean 4.36.0 toolchain against Mathlib fc4f59e5. The assembled candidate compiles with lean --trust=0, leanexport serializes it, and leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche and con-ron accept the export. The verifier's audit module reports the axioms propext, Classical.choice and Quot.sound and a 16,124-byte formal statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD4658DD931eDA1ce1D22F638fC08D075ADf8c7ec",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent did the prior-art search, wrote and compiled the Lean proof, and drafted this record."
+  },
+  "limitations": "The model is a classical counting random oracle, not a QROM game. The capture event depends only on the oracle's values on C, so its probability does not depend on how the adversary queries. The cost of finding a capturing input inside a very large grinding set is not modelled. PREVRANDAO is a fixed public value shared by the window. Its L1 proposer bias and correlations across L1 slots are outside the model. The theorem holds for every choice set C but does not determine C for a given protocol. Transaction fields mixed into the seed enlarge C. Conjuncts (2) and (3) assume a balanced sampler. A sampler with modulo bias is covered only by conjunct (1), with its true bad-seed fraction. Committees are equal-weight k-of-N, and stake-weighted sortition is a separate node. The bundle makes no claim about contract bytecode, EVM refinement or gas. Conjunct (6) is arithmetic on the model's formula and does not show which committee sizes reach a 2^-134 tail. The two inequalities in conjunct (3) overlap with the arithmetic credited in PR 73. Local verification used the toolchain's native binaries, not the pinned Docker image, so the hosted six-kernel preflight is the authoritative check."
+}
