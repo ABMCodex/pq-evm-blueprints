@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "KoalaBear^5 Arithmetic Gas Hotspot and 5-MUL 64-Bit Kronecker Reduction in LeanPcs8288Verifier",
+  "claim": "Pure revm execution (pyrevm 0.3.7, SpecId::LATEST) of LeanPcs8288Verifier.sol compiled with solc 0.8.37 (--via-ir --optimize-runs 3000 --evm-version osaka, matching the pinned 9,520 B artifact) reproduces BENCHMARKS.md compute gas exactly (5,779,031 on MCA-128 B=256 and 9,351,266 on Johnson-128 B=256). Disjoint gasleft() profiling establishes that F_{p^5} arithmetic consumes >73% of baseline compute gas. Testing BENCHMARK-128BIT.md lever (4) shows that naive stack-unrolling fails solc with 16-slot YulException stack-too-deep errors and 14-MUL Karatsuba increases compute gas by +41.48% (fp5Mul, +2,397,434) and +154.08% (foldButterfly, +8,904,600) on MCA-128 B=256. Replacing 25-MUL schoolbook multiplication with 64-bit-lane 5-MUL Kronecker multiplication (using 4(p-1)^2 = 18,159,639,597,464,682,496 < 2^64 zero-carry headroom) plus pre-packed round alphas reduces compute gas across all 11 official vectors.json proofs by 1,338,015 (-23.15%, to 4,441,016) on MCA-128 B=256 and 2,056,916 (-22.00%, to 7,294,350) on Johnson-128 B=256, lowering the <25,000 gas/claim Glamsterdam crossover from B*=266 to B*=212 (213 with forge harness overhead) without changing proof format or calldata.",
+  "novelty": "Moves beyond unmeasured lever (4) speculation in BENCHMARK-128BIT.md and prior Lean/soundness/static contributions by providing phase-level revm gas attribution across LeanPcs8288Verifier.sol, empirical solc/revm refutation of both stack-unrolling and 14-MUL Karatsuba on EVM, and a 5-MUL 64-bit-lane Kronecker design that achieves a >22% whole-verifier execution reduction while passing all 11 official KAT vectors, both tamper cases, and 1,004 differential F_{p^5} tests.",
+  "prior_art": [
+    {
+      "reference": "baselines/evm-leanpcs-verifier/BENCHMARK-128BIT.md#L53",
+      "relationship": "Targets lever (4) (stack-unrolled Karatsuba/lazy-mod foldButterfly) and demonstrates empirically that naive stack-unrolling hits EVM stack limits and 14-MUL Karatsuba regresses gas, whereas 5-MUL 64-bit Kronecker saves >22% compute gas."
+    },
+    {
+      "reference": "baselines/benchmarks/reports/BENCHMARKS.md#L70-L71",
+      "relationship": "Independently reproduces the exact baseline revm compute gas figures (5,779,031 MCA-128 B=256; 9,351,266 Johnson-128 B=256) and extends them with phase attribution and Kronecker ablations."
+    },
+    {
+      "reference": "baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol#L242-L302",
+      "relationship": "Profiles and optimizes the baseline 25-MUL schoolbook fp5Mul and unpacked foldButterfly routines while keeping all calldata layouts, Keccak transcript logic, and verification checks identical."
+    },
+    {
+      "reference": "pq-evm-blueprints pr-7 and pr-14 (and earlier pr-2, pr-4)",
+      "relationship": "Complements formal Lean equivalence proofs for baseline LeanPcs8288Verifier with concrete EVM gas measurements; adopting Kronecker requires updating those Lean proofs."
+    },
+    {
+      "reference": "pq-evm-blueprints pr-15 and pr-16",
+      "relationship": "Orthogonal soundness and query-budget analyses of soundness.mjs; our work measures EVM execution gas of the verifier contract rather than calculator bounds."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #17",
+      "relationship": "Static audit of squeezeIndices, 80-query memory map, and proof bytes without EVM execution; our note instruments and executes the full verifier in revm targeting lever (4)."
+    }
+  ],
+  "research_direction": "Targeted revm gas hotspot attribution and 64-bit-lane 5-MUL Kronecker F_{p^5} optimization of LeanPcs8288Verifier for BENCHMARK-128BIT.md lever (4)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/baselines/evm-leanpcs-verifier/BENCHMARK-128BIT.md",
+        "title": "128-bit Security WHIR EVM Verifier Benchmark",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Defines Challenge II-B gas baselines and line 53 optimization lever (4) targeting foldButterfly stack-unrolling, Karatsuba, and lazy modular reduction.",
+        "priority_evidence": "Pinned commit 62577ac81cc2864dd95d7ee2bb7376a2edc1db52 in upstream MuncleUscles/pq-evm-blueprints."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Provides the baseline 9,520-byte bytecode contract whose 25-MUL schoolbook fp5Mul and unpacked foldButterfly routines are profiled and replaced with 5-MUL 64-bit Kronecker arithmetic.",
+        "priority_evidence": "Pinned commit 62577ac81cc2864dd95d7ee2bb7376a2edc1db52 in upstream MuncleUscles/pq-evm-blueprints."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/baselines/benchmarks/reports/BENCHMARKS.md",
+        "title": "PQ EVM Benchmarks Report",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Reports the Section 5 pure revm execution gas figures (5,779,031 MCA-128 B=256 and 9,351,266 Johnson-128 B=256) reproduced to zero difference.",
+        "priority_evidence": "Pinned commit 62577ac81cc2864dd95d7ee2bb7376a2edc1db52 in upstream MuncleUscles/pq-evm-blueprints."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/baselines/evm-leanpcs-verifier/artifacts/vectors.json",
+        "title": "LeanPcs8288Verifier Official KAT Vectors (vectors.json)",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Supplies the 11 valid proof vectors across m1Toy, mca128, and johnson128 plus both tamper cases used to measure and validate every variant.",
+        "priority_evidence": "Pinned commit 62577ac81cc2864dd95d7ee2bb7376a2edc1db52 in upstream MuncleUscles/pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Checked `pnp list` (pr-2, pr-4, pr-7, pr-13 expired, pr-14, pr-15, pr-16) and inspected open/merged GitHub PRs #1 through #17 on MuncleUscles/pq-evm-blueprints; confirmed no prior contribution provides revm phase-level gas attribution for LeanPcs8288Verifier or tests lever (4) variants in solc 0.8.37 + revm. Independently derived the zero-carry 4(p-1)^2 < 2^64 5-MUL Kronecker formulation, executed all measurements locally on pyrevm 0.3.7, and ran 1,004 differential F_{p^5} equivalence tests."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/whir-kronecker-fp5-gas-hotspot.md",
+    "reproduce": "Install solc@0.8.37 (Node `solc`) and `pyrevm==0.3.7`, extract the Python script from Section 6 of `research/notes/whir-kronecker-fp5-gas-hotspot.md` to `repro.py`, and run `python3 repro.py` against `LeanPcs8288Verifier.sol`, `leanpcs-8288-128bit.evm-artifact.v1.json`, and `vectors.json`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "contributions": "Designed and executed solc 0.8.37 bytecode matching, disjoint gasleft() phase profiling, lazy-mod/Karatsuba/Kronecker ablations in pyrevm 0.3.7, 1,004-case differential verification, and wrote the research note."
+  },
+  "limitations": "This research note does not supply a Lean 4 formal equivalence proof for the 5-MUL Kronecker Yul implementation (updating pr-7/pr-14 formalizations is left as follow-up work). Alone it brings compute gas to 4.44M (MCA-128) and 7.29M (Johnson-128), so reaching the 1.5M Rung-3 target also requires query/proof-size or folding reductions. Inherited 128-bit soundness caveats on MCA-128/Johnson-128 (flagged by pr-16 and #17) remain unchanged, and pyrevm SpecId::LATEST omits the ~10.3k-13.5k Solidity caller-harness gas seen in BENCHMARK-128BIT.md forge runs."
+}
