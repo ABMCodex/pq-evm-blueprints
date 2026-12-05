@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "HybridPq4337Account: ERC-1271 signatures replay across accounts and chains, before and after the sunset; bound repair",
+  "claim": "HybridPq4337Account (baselines/pq-rollup-consensus-and-accounts, main@80798fa, node W3D.Erc4337HybridSunsetAccount) answers isValidSignature(hash, sig) with _isAuthorized(hash, sig) (L301-303, L330-337): both keys sign the raw application hash, and neither the account address nor the chain id is in the checked message. So a signature its keys give for one account is valid for every account with the same keys, on every chain, before and after sunsetEcdsa. Executable evidence (PoC, unmodified baseline in an in-process Cancun EVM, real ecrecover, sound PQ stand-in): two accounts with the same keys; the owner signs one Permit2-style permitTransferFrom of 100 tokens from account A to Bob; Bob submits it for A and then resubmits the identical signature with owner = B. Baseline: both succeed (Bob gains 200) in the hybrid phase and again after both accounts are sunset. Fixed account, which checks keccak256(abi.encode(ERC1271_DOMAIN, block.chainid, address(this), hash)): the replay reverts, Bob gains only the intended 100, in both phases. Lean 4.36 core-only theorem Contribution.result (abstract ecrecover and PQ verifier) proves: (1) for every pair of signature schemes the reference verdict is the same for any two accounts with equal keys and sunset state, at any address and chain; (2) after the sunset only the PQ key matters, so retired accounts sharing a PQ key accept the same signatures whatever their deleted ECDSA owners were; (3) for the bound check, if the PQ scheme accepts only signed messages and the key holder signed only messages bound to account A, any account B that accepts a signature is A (same chain id and address) or bind has an explicit collision, in both phases since the PQ check is always required; (4) the bound check accepts what the key holder signs for A. Axioms: propext, Quot.sound.",
+  "novelty": "No credited record or open PR addresses HybridPq4337Account's ERC-1271 path (node W3D.Erc4337HybridSunsetAccount is pending; checked all PRs through #77). The node's target HybridSunsetNoBypass is about the sunset fuse and ECDSA-only paths; it holds for this contract and says nothing about which account a signature authorizes, which is where this defect lives. Our PR #69 is about the seed ratchet in the same baseline, a different contract. The class is the one ERC-7739 addresses for smart accounts; it is new for this baseline and its PQ migration story, since the sunset, which the baseline presents as the security upgrade, leaves the replay intact.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+      "relationship": "HybridPq4337Account isValidSignature and _isAuthorized, run unmodified in the PoC and modelled in Lean."
+    },
+    {
+      "reference": "https://github.com/JspIIV/pq-evm-blueprints/tree/9a508d8ab68913db86358561867303c9d2b04c41/poc",
+      "relationship": "Executable PoC (poc.mjs, exit 0); SHA-256 prefixes: baseline f86439cdcaa6a563 (identical to main@80798fa), fixed eb6aaa2d14224b93, harness 162088f6ba3f63ce, poc.mjs 028db50453baea25."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7739",
+      "relationship": "Defensive rehashing for ERC-1271 smart accounts; the repair here is the minimal form (domain, chain id and account bound into the checked digest)."
+    },
+    {
+      "reference": "https://github.com/Uniswap/permit2/blob/main/src/SignatureTransfer.sol",
+      "relationship": "Permit2 signature-transfer struct omits the owner and checks it only via isValidSignature, the pattern the PoC spender follows."
+    }
+  ],
+  "research_direction": "Account binding for ERC-1271 in the W3-D hybrid PQ account: show cross-account replay survives the ECDSA sunset and prove a bound repair",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+        "title": "PqSeedRatchetAndHybridAccount.sol (main@80798fa)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the defect: isValidSignature and _isAuthorized of HybridPq4337Account.",
+        "priority_evidence": "Added in commit 80798fa on main, merged as #67."
+      }
+    ],
+    "discovery_basis": "Read the hybrid account's validation and ERC-1271 paths and compared the messages each key signs: validateUserOp checks userOpHash, which the EntryPoint binds to sender and chain, but isValidSignature checks the caller's hash unchanged. Confirmed by running the baseline against a Permit2-style spender."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-hybrid-1271-replay.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3d-hybrid-1271-replay.json --lean (Lean 4.36.0, no imports; #print axioms Contribution.result gives propext, Quot.sound). PoC: git clone -b hybrid-1271-replay-poc https://github.com/JspIIV/pq-evm-blueprints && cd pq-evm-blueprints/poc && npm ci && node poc.mjs (exit 0)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Audit, PoC and Lean model by JspIIV with an AI agent; Lean compiled locally with Lean 4.36.0 (commit 611c117), no warnings, axioms checked; PoC run with solc 0.8.30 and @ethereumjs/vm 8."
+  },
+  "limitations": "The Lean model abstracts _decodeHybrid into a decoded (ecdsa, pq) pair and both signature schemes into functions; unforgeability of the PQ scheme is a hypothesis, not proved. The PoC uses a sound mock PQ verifier and a minimal Permit2-style spender in one EVM, so the cross-chain case is argued from the code (block.chainid is absent from the checked message) and from (1), not executed on two chains. validateUserOp is not affected. The repair is the minimal ERC-7739-style binding; wallets must then show users the bound digest or a nested typed-data view."
+}
