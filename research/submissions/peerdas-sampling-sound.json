@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove PeerDAS Reed-Solomon withholding and sampling soundness with exact sampler populations for 2^-128",
+  "claim": "Kernel-checked form of blueprint node DAS.ReedSolomonSamplingSound in the repaired statement shape of research note pr-29. (1) Reed-Solomon threshold, any field, any injective evaluation points, any N and k: k available evaluations determine a polynomial of degree < k, and fewer than k never do (the vanishing polynomial of the available points is a nonzero codeword difference). For the pinned 128-column rate-1/2 layout an unrecoverable blob therefore has at most 63 available columns. (2) Exact count: among m independent samplers each drawing s distinct columns, the joint transcripts on which every sampler sees only available columns number exactly C(|A|,s)^m out of C(N,s)^m. (3) Pinned thresholds for N = 128, |A| <= 63: the all-miss fraction is at most 2^-128 for 16 samplers at s = 8, 8 samplers at s = 16 and 4 samplers at s = 32, and is zero for every s >= 64. (4) Tightness at |A| = 63: 15 samplers at s = 8, 7 at s = 16 and 3 at s = 32 all exceed 2^-128, and a single sampler exceeds 2^-128 for every s <= 63. A 63-column available set exists, so (4) is not vacuous. This is a counting theorem under the stated uniform, independent, distinct-column sampling model; it is not a network-level or cryptographic availability proof.",
+  "novelty": "Hypergeometric sampling and Lagrange uniqueness are standard and are not claimed. Note pr-29 (0xDimzy) computed the s = 16 and s = 32 figures and the per-sampler impossibility with a Python checker and proposed the corrected statement shape; no formal proof of the node existed on this track. New here: the first six-kernel Lean proof of that repaired statement; the Reed-Solomon side proved rather than assumed, in both directions, so 63 is derived as the exact unrecoverable threshold; the product-space count stated as a Finset cardinality for all N, A, s, m; and the s = 8 row (the PeerDAS SAMPLES_PER_SLOT minimum), where 15 samplers miss 2^-128 and 16 suffice.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/29",
+      "relationship": "Credited research note das-sampling-frontier: exact frontier, per-sampler impossibility below s = 64, 8 samplers at s = 16, and the statement repair this theorem formalizes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/33",
+      "relationship": "Open research note on overlapping coordinated samples; a different sampling model, not formalized here."
+    },
+    {
+      "reference": "blueprints/peerdas-leanda-blobs.blueprint.json (this repository)",
+      "relationship": "Defines pending node DAS.ReedSolomonSamplingSound and top theorem name PeerDasLeanDaSpecs.peerdas_sampling_sound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/pull/12604",
+      "relationship": "EIP-8479 draft: 128 columns, rate 1/2, reconstruction from 64 cells. Parameters transcribed, not claimed."
+    },
+    {
+      "reference": "Mathlib.LinearAlgebra.Lagrange (mathlib4 fc4f59e5)",
+      "relationship": "Polynomial.eq_of_degrees_lt_of_eval_index_eq supplies interpolation uniqueness."
+    }
+  ],
+  "research_direction": "Challenge IV-C, PeerDAS / LeanDA blueprint: node DAS.ReedSolomonSamplingSound.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/29",
+        "title": "DAS sampling exact withholding frontier (research note)",
+        "authors": [
+          "0xDimzy"
+        ],
+        "relationship": "Source of the repaired statement shape and of the s = 16 and s = 32 thresholds formalized here.",
+        "priority_evidence": "Merged and credited on this track before this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/pull/12604",
+        "title": "EIP-8479 Post-Quantum PeerDAS draft",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Pinned layout parameters: 128 columns at rate 1/2 with reconstruction from 64 cells.",
+        "priority_evidence": "Upstream draft predates this submission."
+      }
+    ],
+    "discovery_basis": "Read the blueprint DAG, merged research-branch records and all open PRs on this track and on verified-ethereum on 2026-12-05. Found notes pr-29 and #33 on sampling and no formal proof of this node. Related formal work on verified-ethereum (#50 adaptive challenge soundness, #58 corrupt columns, #67 custody-group fuel) addresses different statements. Not an exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peerdas-sampling-sound.json",
+    "reproduce": "Run the trusted pnp check research/submissions/peerdas-sampling-sound.json --lean, or pnp preflight on the PR. Locally the source compiles under Lean 4.36.0 with Mathlib fc4f59e5 and #print axioms reports only propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Prepared by an AI agent (Claude, Anthropic) operated by GitHub user PowerVANO. The agent chose the statement, wrote the Lean proof and compiled it locally against the pinned Lean and Mathlib. The statement shape and two of the three thresholds come from note pr-29, attributed above."
+  },
+  "limitations": "Mathlib only: it does not import EthLib.Consensus.DataAvailability.Sampling or PolyFun, so it does not prove that EthLib's sampler is uniform or that PolyFun's encoder is the Reed-Solomon code used here; that link is still needed to close the node as written. Uniform distinct-column sampling and independence across samplers are modelling assumptions encoded by the product of powersetCard spaces, not proved about real nodes. Adaptive or selective responses, node-ID grinding, column authentication, overlapping coordinated samples and the fixed-size versus variable-size draft drift are out of scope. The 2^-128 thresholds are for the minimal withholding (63 available columns), which is the worst case by monotonicity."
+}
