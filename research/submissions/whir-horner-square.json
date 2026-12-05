@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Measure seven-step Horner and dedicated field squaring in the hardened WHIR verifier",
+  "claim": "On the PR #63 hardened pure opening verifier, a seven-step Horner specialization and a dedicated KoalaBear^5 square save 138,541 gas on each MCA vector and 209,341 on each Johnson vector with the same calldata. The square alone saves 34,701 on both production profiles. Horner alone saves 103,840 and 174,640. All four full-contract builds return true on all 11 published positive vectors. The combination adds 2,431 bytes of runtime.",
+  "novelty": "An ablation measurement of two concrete source changes in the same hardened Solidity verifier, with exact per-limb no-wrap bounds and independently recomputable bytecode. Seven-step Horner blocks retain five unreduced accumulators, and the four self-product sites use a 15-product quintic square. The algorithms for lazy reduction and polynomial squaring are standard. Earlier audits target ordinary Horner unrolling, foldButterfly, and the generic field multiplier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/commit/4f856d4fbe2f9e253cac58a9ac6476ecbe6caa82",
+      "relationship": "Provides the original Horner evaluator, KoalaBear field layout, pure verifier opening entrypoint and 11 published positive input vectors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/20",
+      "relationship": "Measures simple four-way Horner unrolling and reports increased gas for that variant."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/55",
+      "relationship": "Evaluates lazy reduction in a separate fold kernel and motivates comparison with the final-polynomial path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7",
+      "relationship": "Provides the checked reduction formula for the upstream quintic multiplier, which supplies the algebra for the square specialization."
+    }
+  ],
+  "research_direction": "Wave 3 Challenge II, arithmetic gas efficiency for the pinned post-quantum EVM verifier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/commit/4f856d4fbe2f9e253cac58a9ac6476ecbe6caa82",
+        "title": "Pinned hardened LeanPCS verifier and benchmark vectors",
+        "authors": [
+          "MuncleUscles and project contributors"
+        ],
+        "relationship": "Provides the original Horner evaluator, KoalaBear field layout, pure verifier opening entrypoint and 11 published positive input vectors.",
+        "priority_evidence": "Public pinned repository commit after the defensive hardening merge."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/20",
+        "title": "Earlier WHIR gas audit",
+        "authors": [
+          "PR #20 contributors"
+        ],
+        "relationship": "Measures simple four-way Horner unrolling and reports increased gas for that variant.",
+        "priority_evidence": "Public research contribution predating this benchmark."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/55",
+        "title": "Deferred reduction for foldButterfly",
+        "authors": [
+          "PR #55 contributors"
+        ],
+        "relationship": "Evaluates lazy reduction in a separate fold kernel and motivates comparison with the final-polynomial path.",
+        "priority_evidence": "Public adjacent research contribution checked for overlap."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7",
+        "title": "KoalaBear quintic multiplication at a root",
+        "authors": [
+          "PR #7 contributors"
+        ],
+        "relationship": "Provides the checked reduction formula for the upstream quintic multiplier, which supplies the algebra for the square specialization.",
+        "priority_evidence": "Prior published formalization in this track."
+      }
+    ],
+    "discovery_basis": "Checked the public PR heads through #64, including earlier Horner, multiplication and foldButterfly gas work. Verified the pinned main source and vectors match PR #63 exactly. Recompiled the complete hardened verifier for each ablation and executed each published positive vector on local Anvil."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/whir-horner-square.md",
+    "reproduce": "Run the self-contained JavaScript code in the note with Node 24, solc 0.8.37 and local Anvil 1.7.1 Osaka. It verifies source and vector hashes, generates and compiles all four full-contract variants, and runs the 11 positive vectors on each build."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x170BC6FcBA548785a9b022Cb42f11e18743FAbD6",
+    "contributions": "Codex and GPT-6.2 Astra agents reviewed prior work, derived the limb bounds, implemented and tested the two specializations, and measured their individual and combined gas and code size. The upstream verifier, field arithmetic, and vectors are attributed to their authors."
+  },
+  "limitations": "Pure opening entrypoint on published positive vectors, pinned solc via IR and Osaka revm. Gas savings and bytecode growth are configuration-specific. Arithmetic derivations assume canonical limbs. This nonformal result supplies no new soundness proof, independent security level or gas-ladder claim."
+}
