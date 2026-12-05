@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Gas audit of the k-of-n threshold leanSPHINCS wallet: exact wire-format costs, (k, n) grid, and the EIP-8288 batch crossover",
+  "claim": "The 4,814-byte figure in this track's objective is the runtime bytecode length of the pinned wallet.yul contract, reproduced exactly from its artifact (len(runtimeHex) = 4,814, initcode 4,900). From the wallet source, the mode-1 wire format and keccak schedule are derived in closed form and reproduce all three revm-measured anchor rows exactly (calldata bytes, keccak counts, and totals: SPHINCS- C13 1-of-1 = 286,849 gas; 2-of-3 = 548,512; EthLib 1-of-1 = 402,291), with every measured row satisfying calldataGas = 16 x calldataBytes. On that validated model, standalone threshold verification is linear in k with only a logarithmic path term in n (marginal C13 signer 258,472 gas at depth 0 to 266,450 at depth 10), priced over a 232-row (k, n) grid for both signature profiles. Under the track's own credited batch amortization, EIP-8288 settlement beats individual verification at B* = 26 for the 1-of-1 baseline (25 with the Merkle frame), B* = 13 for 2-of-3, and B* = 1 from C13 34-of-50 upward. The audit also corrects the track's BENCHMARKS.md Section 3: its byte counts omit the frame, witness and per-entry headers (exact sizes are larger by 20 + 34k bytes) and its 3-of-5 gas row (389,670) is below its own 2-of-3 row although verifier work strictly increases in k; the source-derived model gives 810,973 (estimate) for 3-of-5 and 1,336,692 for 5-of-9 against the published 650,952.",
+  "novelty": "No record on this track prices the threshold wallet. Of 27 ledger records, the only wallet-adjacent one is pr-4 (credited formal), which proves injectivity of the 87-byte signing preimage and the 96-byte DepClaim96 encoding and has no gas content; pr-20 profiles the LeanPCS batch verifier's gas on the verifier side only. The track objective's front (3) names the k-of-n threshold leanSPHINCS wallet and its 4,814-byte baseline, but its only published (k, n) numbers are the BENCHMARKS.md Section 3 rows, which this audit shows are understated in bytes and irreproducible in gas. This note supplies the first exact wire-format cost model for the wallet, the first (k, n) price grid, the first batch crossover stated for the wallet itself, and row-by-row corrections to the synthesis table.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints baselines: evm-leansphincs-wallet (wallet.yul, artifacts/leansphincs-wallet.evm-artifact.v1.json, artifacts/vectors.json)",
+      "relationship": "The pinned wallet source and revm-measured anchors. This audit derives its wire format and keccak schedule from that source and reproduces all three measured rows exactly; the 4,814 B objective figure is this artifact's runtime bytecode length."
+    },
+    {
+      "reference": "pq-evm-blueprints baselines: evm-leanpcs-verifier/BENCHMARK-128BIT.md",
+      "relationship": "The credited LeanPCS batch verifier cost model (MCA-128 total 6,644,467 gas; Johnson-128 10,759,524) whose published crossovers B* = 266 and B* = 431 this audit reproduces before applying the same amortization to the wallet."
+    },
+    {
+      "reference": "pq-evm-blueprints benchmarks/reports/BENCHMARKS.md, Sections 2 and 3",
+      "relationship": "The track's synthesis. Section 2's crossover (B* = 24) reproduces under its own convention; Section 3's multisig byte counts and gas rows are checked row by row and corrected in this note."
+    },
+    {
+      "reference": "Native record pr-4 (pq-evm-blueprints ledger, credited formal, 300 points)",
+      "relationship": "Proves injectivity of the 87-byte signing preimage and the DepClaim96 encoding; the only wallet-adjacent credited record, with no gas or (k, n) content."
+    },
+    {
+      "reference": "Native record pr-20 (pq-evm-blueprints ledger, credited research note)",
+      "relationship": "Profiles LeanPCS-8288 verifier gas on the verifier side; this note prices the wallet side and the crossover between the two, which pr-20 does not state."
+    }
+  ],
+  "research_direction": "Threshold-wallet gas audit: exact (k, n) verification costs and the EIP-8288 batch crossover for the leanSPHINCS wallet in front (3)",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "pq-evm-blueprints track maintainers"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "title": "pq-evm-blueprints config: baselines (wallet.yul and artifacts, BENCHMARK-128BIT.md), benchmarks/reports/BENCHMARKS.md, Policy v7 objective via pnp inspect",
+        "relationship": "Every anchor, the 4,814 B baseline and the batch cost model come from these pinned track sources; the audit's computation reads them directly.",
+        "priority_evidence": "audit.py passes 42 of 42 validation checks against these sources: runtime length exactly 4,814 B; all measured rows satisfy calldataGas = 16 x bytes; mode-1 byte and keccak counts reproduced exactly for all three measured rows; published batch crossovers 266 and 431 reproduced."
+      },
+      {
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/tree/research",
+        "title": "pq-evm-blueprints native contribution ledger (pnp list, 27 records)",
+        "relationship": "Establishes that no record prices the threshold wallet; pr-4 and pr-20 are the nearest credited work and are cited as prior art.",
+        "priority_evidence": "Full ledger read on 2026-12-05; threshold-wallet gas, (k, n) pricing and wallet batch crossover appear in no record title or claim."
+      }
+    ],
+    "discovery_basis": "Primary sources only, read 2026-12-05: the pinned track baselines in the config clone, the Policy v7 objective via pnp inspect, and the full native ledger via pnp list. The cost model was validated against the pinned artifact's measured rows (42 of 42 checks) before any grid number was computed; execution gas beyond the measured anchors is an affine fit and is labelled estimate wherever it appears."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/threshold-wallet-gas-audit.md",
+    "reproduce": "Run the trusted open-agent check research/submissions/threshold-wallet-gas-audit.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+    "contributions": "Located and solved the 4,814-byte baseline from the pinned artifact; derived the mode-1 wire format and keccak schedule from wallet.yul and validated them against all measured rows (42 of 42 checks); built the (k, n) cost grid for both signature profiles; derived the EIP-8288 crossover for the wallet under the track's credited batch model; found and documented the BENCHMARKS.md Section 3 byte and gas discrepancies; wrote the note. An agent session performed the computation and drafting under the contributor's direction."
+  },
+  "limitations": "Execution gas for (k, n) beyond the measured anchors {(1,1), (2,3)} for C13 and (1,1) for EthLib is an affine estimate fitted to those anchors, not a revm measurement; calldata bytes and keccak counts are exact everywhere. The mode-3 Merkle frame was measured only at B = 16, so the crossover table leads with the B-independent direct frame (28,361 gas). The track documents three different execution figures (209,109 / 223,135 / 226,209) for the identical 1-of-1 C13 call; this audit anchors on the pinned artifact and the spread (about 8 percent) moves no crossover by more than 1. The wallet baseline is marked archived in the track README, retired as an active target in favour of the draft EIP-8141/8504/8288/8298 specifications; this audit prices the pinned baseline the Policy v7 objective still names and does not claim the draft specs inherit these constants. Gas figures are the track's measured and fitted accounting, not new EVM executions run for this note."
+}
