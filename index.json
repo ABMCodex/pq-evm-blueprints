@@ -20,13 +20,16 @@
       "impactReserve": "0",
       "reserveReturned": "0",
       "reserveSettled": true,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-15-55b69add791c-07bdeb9aedb7",
+        "status": "not-requested"
+      },
       "dependencies": [],
       "report": "reports/pr-15-55b69add791c-07bdeb9aedb7.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/47474609472",
-      "updatedAt": "2026-12-05T03:52:12.097Z",
+      "updatedAt": "2026-12-05T03:52:18.815Z",
       "commentId": 7431259082,
-      "needsResume": true
+      "needsResume": false
     },
     {
       "id": "pr-13-3a1a821dc324-edf7bc819364",
