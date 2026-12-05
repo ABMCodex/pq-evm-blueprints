@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3D.L1PrevrandaoRollupBias closed: selective-draw capture bias with sharp Bonferroni bound and 5%->92% / 20%->99.99% instances",
+  "claim": "Lean 4.36 + Mathlib theorem Contribution.result proves three things. hyperTail, selectiveCapture, RollupTiming, window and PrevrandaoSelectiveBias are copied verbatim from PqRollupConsensusSpec.lean. (1) Contribution.PrevrandaoSelectiveBias, the node's target top proposition: for every cadence with 2*l2BlockMillis <= l1SlotMillis, and every committee tail p = hyperTail N a k t in (0,1), p < 1-(1-p)^window <= window*p. The proof shows window >= 2 from the cadence hypothesis, and (1-p)^m <= (1-p)^2 < 1-p gives the strict boost; Bernoulli's inequality, proved by induction, gives the union bound. (2) The union bound is sharp to second order: for all p in [0,1] and all m, m*p - m(m-1)/2*p^2 <= 1-(1-p)^m (Bonferroni, by induction). (3) Exact instances at the spec's 250 ms / 12 s timing (window = 48), with 100 validators, a 5-seat committee and capture meaning >= 3 adversarial seats. hyperTail 100 20 5 3 = 4005504/75287520 < 6% and capture > 92%. hyperTail 100 33 5 3 = 15042192/75287520 < 21% and capture > 99.99%. So a 20%-stake adversary that selects among one PREVRANDAO epoch's draws captures a 5-member majority more than 92% of the time, against 5.3% for a single draw. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "W3D.L1PrevrandaoRollupBias was added in #67 with status 'ready' and has no prior submission. PR #69 targets the separate W3D.HashOnionSeedRatchet node. This closes the node's stated top proposition exactly, over the spec's own definitions, and adds two things the spec does not ask for. A matching second-order lower bound shows the m*p union bound cannot be improved to first order. Exact rational instances quantify the risk at the spec's own Arbitrum-like cadence: majority capture rises from 5.3% to over 92% at 20% stake. These make the bias concrete for downstream W3D.WeightedRejectionSortition and W3D.StatelessPqVrfEvm, which depend on this node.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Source of hyperTail, selectiveCapture, RollupTiming, window, PrevrandaoSelectiveBias and arbitrumLikeTiming, transcribed verbatim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/blueprints/pq-rollup-consensus-and-accounts.blueprint.json",
+      "relationship": "Defines W3D.L1PrevrandaoRollupBias (ready), on which W3D.StatelessPqVrfEvm depends."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/69",
+      "relationship": "Open PR on the sibling node W3D.HashOnionSeedRatchet; disjoint."
+    }
+  ],
+  "research_direction": "Close W3D.L1PrevrandaoRollupBias exactly and quantify the selective-draw committee-capture risk at the spec's 48-slot cadence.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean, node W3D.L1PrevrandaoRollupBias",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Target proposition and definitions formalized and proved.",
+        "priority_evidence": "Added to pq-evm-blueprints main in merged PR #67."
+      }
+    ],
+    "discovery_basis": "Listed all non-proved nodes in every blueprints/*.blueprint.json and matched them against all PR titles on pq-evm-blueprints and verified-ethereum. Only W3D.HashOnionSeedRatchet (#69) among the W3D nodes had a submission. Bernoulli's and Bonferroni's inequalities are classical; the contribution is their exact application to the spec's definitions and the computed instances."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-prevrandao-selective-bias.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3d-prevrandao-selective-bias.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2f5762345B235d6F9F0111aA15756Ec595A3b265",
+    "contributions": "Proof and instances written with Claude Code (Anthropic) assistance; compiled against Lean 4.36.0 and Mathlib fc4f59e5, with #print axioms showing propext, Classical.choice and Quot.sound."
+  },
+  "limitations": "As the spec itself notes, the modelling step that distinct L2 slots yield independent uniform committee draws is assumed through selectiveCapture, not derived from a concrete seed derivation in the ROM. The theorem is about the spec's model. The inequalities are classical (Bernoulli, Bonferroni). The instances use the hypergeometric model with 100 validators and a 5-seat majority threshold; other committee sizes need recomputation. Nothing about EVM bytecode, the seed ratchet, or mitigations such as the StatelessPqVrfEvm node is proved."
+}
