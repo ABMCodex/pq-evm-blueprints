@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3D.WeightedRejectionSortition: the committee tail left open by pr-74, capture <= binomTail k t beta for stake-weighted draws without replacement",
+  "claim": "A kernel-checked proof of the step that blueprint node W3D.WeightedRejectionSortition asserts in its doc comment and that the credited pr-74 left unproved: from the per-draw adversarial bound to the committee capture tail. remainingStake and binomTail are copied verbatim from PqRollupConsensusSpec.lean. Two definitions are new. capture p adv t j hist c is the probability that an adapted draw process ends with at least t adversarial draws, by exact recursion over the draws: p hist i is the conditional probability of drawing i after the history hist, j draws remain, c adversarial draws were made. stakeDraw w is the scaffold's accepted-draw law of clause (a) of the credited target: probability 0 for a validator already selected, w i / remainingStake w S otherwise, S the set selected so far; so capture (stakeDraw w) adv t k [] 0 is the exact probability that k stake-weighted draws without replacement select at least t adversarial validators. The selected theorem Wave3.RollupPq.committee_capture_bound proves: (1) Adapted domination. For any finite index type, any history-dependent kernel p and any beta in [0,1]: if after every history shorter than k the conditional probabilities are nonnegative, sum to at most 1 and give the adversarial set at most beta, then capture is at most binomTail k t beta. No independence is assumed; the bound may depend on the whole history. (2) Stake-weighted sortition. For every n, k, t, stake vector w, adversarial set adv and bound hmax on honest stakes with (k-1)*hmax < W (the hypotheses of pr-74's clause (b)), and every beta <= 1 with beta' = A / (W - (k-1)*hmax) <= beta, the exact capture probability of the k-draw committee is at most binomTail k t beta; beta = min(1, beta') is always admissible. (3) The node's own figure: if 4*hmax < W and 4*hmax + 3*A <= W, five draws select three or more adversarial validators with probability at most 17/81. (4) The condition beta <= 1 cannot be dropped, although the hypotheses of pr-74's clause (b) allow beta' > 1: for three unit stakes, two of them adversarial, hmax = 1 and k = 3 those hypotheses hold, beta' = 2, binomTail 3 2 2 = -4, and the capture probability at t = 2 is 1. So the doc comment's sentence 'stochastic domination then gives capture <= binomTail k t beta'' needs the cap at 1 (or the extra hypothesis A + (k-1)*hmax <= W). Supporting lemmas, all checked: Pascal's rule for the tail (binomTail_succ), its monotonicity in t and nonnegativity on [0,1], binomTail k 0 = 1, and adv_stakeDraw_le, the per-draw bound restated for a history (proved here again, not imported). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "pr-74 (credited) proves the node's Prop: the exact one-draw law and the per-draw bound. Its limitations say that the stochastic-domination step to capture <= binomTail k t beta' 'is not part of the Prop and is not proved here'. The scaffold states that step only in a doc comment. The open draft PR 97 (maho0638, research note, unsigned, preflight failed when read on 2026-12-05) names the same gap and proposes a different, sharper count-conditioned Bellman envelope, supported by a Python enumeration of 131,004 small cases and described there as 'not a formal proof'. This record does not formalize that envelope; it proves, in Lean and for all parameters, the binomial tail that the node itself states, for the exact weighted process, and shows that the statement needs beta <= 1. Checked on 2026-12-05 by listing every PR title on pq-evm-blueprints, verified-ethereum, post-quantum-signatures and keccak-proving, and by searching the research branches for sortition, binomTail, stochastic domination and committee capture: the only matches are pr-74 and PR 97. The credited prevrandao records (pr-73, pr-82) bound selective submission over independent uniform committee draws with a hypergeometric tail and do not treat weighted draws without replacement. The mathematics is the standard coupling-free induction for adapted Bernoulli sequences (condition on the first draw, Pascal's rule, monotone tail); what is new is the checked statement for the scaffold's process and the counterexample to the uncapped form.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/74",
+      "relationship": "Credited proof of WeightedRejectionSortitionExact: exact one-draw law (a), per-draw bound (b), 17/81 (c). Leaves the domination step open; this record supplies it. Clause (b) is reproved here for histories rather than imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/97",
+      "relationship": "Open draft research note: a count-conditioned Bellman envelope for the same gap, checked by Python enumeration, not formal. Different (sharper, state-dependent) bound; not formalized or used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Track baseline: remainingStake and binomTail copied verbatim; the node's doc comment states the domination step proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/73",
+      "relationship": "Credited: selective-draw capture for W3D.L1PrevrandaoRollupBias with a hypergeometric tail over independent draws. Different node and process."
+    }
+  ],
+  "research_direction": "Node W3D.WeightedRejectionSortition: committee capture tail for stake-weighted sortition without replacement",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean (pq-evm-blueprints baseline)",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Source of remainingStake, binomTail and of the doc comment whose last step is proved.",
+        "priority_evidence": "Baseline at main 620c1f6, read on 2026-12-05."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/74",
+        "title": "W3D.WeightedRejectionSortition: weighted_rejection_sortition_exact proved",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Credited record whose stated limitation this record closes.",
+        "priority_evidence": "Merged before this submission; read on 2026-12-05."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-05: the track README and AGENTS.md, the five blueprints, PqRollupConsensusSpec.lean, the credited pr-74 record, the open PR 97 note, and every PR title of the four pnp tracks. The definitions capture and stakeDraw, the statement and the proofs are new."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-sortition-committee-tail.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/w3d-sortition-committee-tail.json, then the hosted pnp preflight PR_NUMBER --wait for the six-checker run of Wave3.RollupPq.committee_capture_bound (a few seconds of Lean). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Chose the gap after surveying the blueprints and the four tracks' PRs; designed the definitions and the statement; wrote the Lean. An AI agent session (Claude) performed the survey and the Lean development under the contributor's direction."
+  },
+  "limitations": "Partial progress on the node: it proves the committee tail from the draw law; it does not model the seed source, the rejection loop's running time, or any EVM implementation. capture is a definition of this record: the exact recursion for k successive draws whose conditional law is the scaffold's accepted-draw law. That the on-chain sampler realises this law for each draw is clause (a) of pr-74 and is taken as the modelling step; independence of the coins across draws is built into the recursion and is not derived from a hash or VRF model. When the remaining stake is zero before k draws are made, stakeDraw is identically 0 and capture counts no mass for that branch, so the committee is incomplete and the bound is then trivially conservative. Probabilities are rational numbers computed by finite sums; no measure-theoretic object is constructed, and clause (1) is stated for finite index types. The bound binomTail k t beta is the one in the node's doc comment; it is not tight for sampling without replacement (the open PR 97 proposes a sharper state-dependent envelope, not treated here), and no lower bound on capture is proved beyond the single example of clause (4). Clause (3) uses the sufficient condition 4*hmax + 3*A <= W; other committee sizes need their own evaluation of binomTail. hmax is a supplied bound on honest stakes; nothing is claimed about how a deployment enforces it."
+}
