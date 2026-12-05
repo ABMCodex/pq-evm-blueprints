@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3D.HashOnionSeedRatchet: with collision-free hashes, skipping slots in advanceSeedSlotIndexed reaches exactly 2^T seeds; a chained catch-up repair leaves T+1",
+  "claim": "Lean 4.36 + Mathlib (fc4f59e5) theorem Contribution.result, four clauses, about one queue advanced by one operator through advanceSeedSlotIndexed of PqSeedRatchetAndHybridAccount.sol (main@6c59adb), which is also the setting left by pr-69's repair (one owner per queue). The README says of the single-tip path that the operator 'can only publish or withhold. That is 0 bits of grinding', and of this path 'Only publish-or-withhold remains', with no count. The two differ: here a slot's reveal is accepted only in that slot (slot == currentSlot()), so a skipped slot never updates the seed, and each slot is a free bit. Model (abstract hashes, no uint64 bounds): `runSlots` folds seed' = G(seed, p) over a list with one entry per slot (some p = an accepted call in that slot, none = no call), which is what the current-slot and queueNextSlot checks allow; the window is the T = |cs| slots from the registered startSlot, with a registered root and queueNextSlot <= startSlot. A call is accepted when some proof passes `AcceptsSlot (walk N)`: the window check, proof.length == treeDepth and the loop of _verifyPositionalMerkle. (1) For every schedule cs of T <= 2^D slot preimages (root = the depth-D tree over the slot leaves, unused positions padded with a default value) and injective pair and leaf hashes N, L, the set of seeds reachable over the T slots equals the set of folds of G over the sublists of cs. (2) If G is injective, the start seed is not an output of G and cs has no repeats, that set has exactly 2^T elements. So the operator chooses among 2^T seeds, all computable from its own schedule in advance. (3) Repair, as a state machine `fixStep`: the slot preimages form a hash chain, H(c(i+1)) = c(i), with c(0) registered as the tip; the queue stores its last accepted reveal (the anchor) and the number n of chain values consumed; a call revealing p at slot offset t is accepted iff H^[t+1-n](p) = anchor, and it mixes the t+1-n chain values since the anchor, recomputed from p, into the seed oldest first. For every list of T calls with arbitrary reveals (a rejected call changes nothing): (a) if H is injective, the reachable seeds are exactly the folds of G over the prefixes c(1..n), n <= T; (b) on the run that reveals c(t+1) in every slot t, the repaired seed equals `runSlots` on the same reveals, i.e. the reference update; (c) if G is injective and the start seed is not an output of G there are exactly T+1 such prefix folds, so with (a) exactly T+1 reachable seeds when H is injective too. (4) Injective H, N, G over the naturals with 0 outside the range of G exist. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Credited pr-69 refutes 'only publish-or-withhold remains' on other grounds: a second operator can seed the same queue, and advanceSeed can re-seed a used slot; its repair binds each queue to one owner. Neither its five clauses nor its limitations address what a single owner gains by skipping slots. This record starts where that repair ends: with one owner and only the slot-indexed path, publish-or-withhold alone reaches exactly 2^T seeds (clauses 1-2), and a different repair removes that (clause 3). The README acknowledges publish-or-withhold on the slot-indexed path but leaves its reachable set unquantified, and it rates the same phrase at 0 bits on the single-tip path; the count shows the two paths are not alike (2^T against the T+1 prefixes). That skipping a slot biases a commit-reveal beacon is known for RANDAO, whose mix changes only when a block is proposed, and is not claimed as new. What is new for this node is the exact reachable set (the sublists of the schedule), and a repair proved to cut it to the T+1 prefixes while giving the reference update on the fully published chain schedule. No Merkle-binding result is claimed: PR 59 (closed, rejected on merit) was a position-bound Merkle argument judged a repeat of credited pr-13, and here binding of the contract's check is only a step inside the proof of clause (1), under injective hashes. None of the 43 records on research at 89cb00c and no PR through #107, open, merged or closed (titles and bodies searched 2026-12-05 23:30Z), states the skip count, the sublist characterisation or a catch-up repair for this node; open PR 102 (opened 2026-12-05 22:32Z) is a gas reduction of the same call with authenticated checkpoints and does not analyse skipped slots. The declared target HashOnionRatchetSound is not proved here: pr-69 showed it is weak, and PR 71, which proved it alone, was withdrawn.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/6c59adb901c4d8f1aea2373041623459c8833994/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+      "relationship": "Reference contract modelled here: advanceSeedSlotIndexed (current-slot check, queueNextSlot, window, proof length, _verifyPositionalMerkle, seed update)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/6c59adb901c4d8f1aea2373041623459c8833994/baselines/pq-rollup-consensus-and-accounts/README.md",
+      "relationship": "Quoted: single-tip, one queue, 'the operator can only publish or withhold. That is 0 bits of grinding'; slot-indexed, 'Only publish-or-withhold remains'. The second is given no count; clauses (1)-(2) supply it: 2^T seeds over T slots."
+    },
+    {
+      "reference": "pr-69 (credited): https://github.com/MuncleUscles/pq-evm-blueprints/pull/69",
+      "relationship": "State-machine results on the same contract (any operator seeds any queue; advanceSeed re-seeds a used slot; k! is not a bound) and an owner-bound repair. Skip freedom of a single owner is not in it and survives its repair."
+    },
+    {
+      "reference": "PR 59 (closed, rejected on merit): https://github.com/MuncleUscles/pq-evm-blueprints/pull/59",
+      "relationship": "Position-bound Merkle repair with an explicit collision on another node, judged a repeat of pr-13. No such result is claimed here; binding is only a proof step of clause (1)."
+    },
+    {
+      "reference": "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/beacon-chain.md",
+      "relationship": "Ethereum phase0 process_randao: the RANDAO mix is updated inside block processing, so a skipped slot leaves it unchanged (read at master, 2026-12-05). The skip bias of clauses (1)-(2) is the same phenomenon in this contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/6c59adb901c4d8f1aea2373041623459c8833994/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Defines the target HashOnionRatchetSound and SlotCommitment; neither constrains skipped slots. The target is not proved in this record."
+    }
+  ],
+  "research_direction": "Measure what publish-or-withhold is worth in the slot-indexed seed ratchet of W3D.HashOnionSeedRatchet, and repair it",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/6c59adb901c4d8f1aea2373041623459c8833994/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+        "title": "PqSeedRatchetAndHybridAccount.sol (main@6c59adb)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the modelled call: the checks and the seed update of advanceSeedSlotIndexed and the loop of _verifyPositionalMerkle.",
+        "priority_evidence": "Added to main in commit 80798fa (PR #67), read at 6c59adb."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/6c59adb901c4d8f1aea2373041623459c8833994/baselines/pq-rollup-consensus-and-accounts/README.md",
+        "title": "README.md of the W3-D baseline (main@6c59adb)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the two quoted bias statements that the theorem sharpens.",
+        "priority_evidence": "Added to main in commit 80798fa (PR #67), read at 6c59adb."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/69",
+        "title": "W3D.HashOnionSeedRatchet: any operator can seed any queue and re-seed a used slot; queue-bound repair proved",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Credited record this work extends: its repair leaves one owner per queue, and this record analyses what that owner can still do by skipping slots.",
+        "priority_evidence": "Merged to research and credited on 2026-12-05 20:40Z as pr-69-22b06d7cc2a7-f8d2380a05ec."
+      },
+      {
+        "reference": "https://github.com/ethereum/consensus-specs/blob/master/specs/phase0/beacon-chain.md",
+        "title": "Ethereum consensus specs, phase0 beacon chain (process_randao)",
+        "authors": [
+          "Ethereum consensus-specs contributors"
+        ],
+        "relationship": "Existing beacon whose mix changes only when a slot's block is proposed; the known analogue of the skip bias shown here.",
+        "priority_evidence": "Public specification, read at master on 2026-12-05; skip bias as a phenomenon is prior art and is not claimed here."
+      }
+    ],
+    "discovery_basis": "Read the node's contract, spec, README and blueprint entry at main@6c59adb and the 43 records on research at 89cb00c; searched the titles and bodies of every PR through #107, open, merged and closed (2026-12-05 23:30Z), by substring for onion, ratchet, withh, skip, grind and advanceSeed (hits on this node: PRs 67, 69, 71, 102); read pr-69's artifact and limitations, the verdicts on PRs 59 and 72 and the closing notes of PRs 70-72. The skip count came from asking what a withheld slot does to later seeds: in the single-tip chain the withheld value must still be revealed next, in the slot-indexed path its slot can never be advanced again. The repair came from asking how to make the seed after a reveal independent of earlier skips without changing fully published runs. Not searched: literature on commit-reveal beacons beyond the RANDAO specification, and other pnp tracks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hash-onion-slot-skip-freedom.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hash-onion-slot-skip-freedom.json --lean. Locally: prepend the bundle's imports to the source and compile with Lean 4.36.0 and Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9291E4C41a65b31670539F94D740d3957DC0eFB2",
+    "contributions": "Model, statements and proof plan by Claude Fable 5.2, an AI agent working for chimera-defi, which read the contract and README, fixed the definitions and theorem statements, merged the parts and re-checked the whole file (Lean 4.36.0, Mathlib fc4f59e5, leanchecker, axioms). Proofs of the two reachable-set lemmas were written by gpt-6.1-sol and of the counting lemmas by Claude Sonnet 5.5, against the fixed statements. An independent read by gpt-6.1-sol checked the model against the contract and the wording."
+  },
+  "limitations": "A model of one queue and one operator over one window, not EthLib.Execution.Evm execution of the bytecode. The current-slot and queueNextSlot checks are built in as one list entry per slot, not derived from a clock; the window starts at the registered startSlot and the operator is assumed able to transact in every slot; the nonzero-root check, uint64 bounds, other queues, other operators and the single-tip path are not modelled. Clause (1) takes the root to be the tree of a full schedule and allows repeated values, so a skipped value can still enter at another slot; the count needs no repeats. Hypotheses: (1) injective N, L; (2) and the count in (3c) injective G with the start seed outside its range; (3a) injective H; (3b) only the chain equations, and it compares the two updates on the chain schedule, not EVM acceptance. These are statements about collision-free hashes, as the README's k! count is: over bytes32 there are collisions and at most 2^256 seeds, so 'exactly 2^T' is not a statement about Keccak; there is no collision extractor. Clause (4) exhibits H, N, G only, not an injective L or a chain. What the 2^T choices are worth depends on the seed's consumer, which is not modelled. The repair is a Lean state machine, not Solidity: no gas is measured, a call after g skipped slots costs about 2g hashes, a long gap can exceed a block, and the node's 15,000-gas target stays open. Not a clause, only read off the proof of (3a) (lemma inv, injective H): the only reveal accepted at slot offset t is c(t+1), so queues sharing a chain and a start slot would accept the same reveal in a slot, with catch-up batches that can differ; multi-queue behaviour is not otherwise analysed. The repair keeps the choice of when to stop revealing (T+1 outcomes), which the single-tip path also has; that the single-tip path reaches the same prefix set is the README's statement, not re-proved. The declared target HashOnionRatchetSound is not proved."
+}
