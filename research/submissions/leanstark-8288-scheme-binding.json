@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3B.LeanStark8288RollupClaim: EIP-8288's scheme-blind get_deps_hash forces leanSPHINCS = leanSTARK validity; tagged triples bind",
+  "claim": "Lean 4.36 core-only theorem Contribution.result about W3B.LeanStark8288RollupClaim, modeling EIP-8288 at ethereum/EIPs@7188434f. The recursive STARK dispatches each direct dependency on scheme (0x10 -> verify_leanSPHINCS, 0x11 -> verify_leanSTARK), but get_deps_hash = DEPS_HASH(concat(t.data_hash + t.verification_key_hash)) omits the scheme. Dependencies are canonical: 32-byte data_hash and vk_hash, scheme in {0x10, 0x11}. Validity and DEPS_HASH are arbitrary. Circuit acceptance is modeled as: some canonical, valid dependency list hashes to the public input. (1) Necessity, for every DEPS_HASH: if acceptance of block_deps_hash implies that every block dependency is valid under its scheme, then vS d v <-> vT d v for all 32-byte d, v. Witness: block [(0x10,d,v)] is accepted via the circuit list [(0x11,d,v)] with the identical digest, and symmetrically. So 0x11 cannot be enabled soundly under the pinned digest unless the two schemes' validity relations coincide, and a leanSTARK proof for (pub_input_hash, vk_hash) would discharge a leanSPHINCS dependency with the same bytes, and conversely. (2) Repair, for every DEPS_HASH: hashing the 96-byte wire triples 0^31 || scheme || data_hash || vk_hash, acceptance of the block digest yields either validity of every canonical block dependency under its own scheme or an explicit x != y with DEPS_HASH x = DEPS_HASH y. The proof uses injectivity of flattening fixed 96-byte rows and of the tagged row on canonical triples. Axioms: propext, Quot.sound.",
+  "novelty": "EIP-8288 already reserves LEANSTARK_SCHEME 'until get_deps_hash is defined for it' (lines 75 and 165) without saying what a definition must satisfy. This result supplies the machine-checked reason and a proven definition. Under the pinned digest, any sound enabling of 0x11 forces the two validity relations to coincide, whatever hash is used. The tagged 96-byte digest is sound up to a DEPS_HASH collision. Research notes verified-ethereum #23 and #47 (open, non-formal) list a scheme-byte divergence between EIP-8288 and leanVM's claim encoding. This result concerns the internal consistency of EIP-8288's own circuit and header digest and is formal. verified-ethereum #13 (open) binds 0x10-only claims to the leanVM statement. pq-evm-blueprints #18 covers zero-hash substitution, #28 frame-mode codec and pr-4 DepClaim96 encoding; none addresses scheme binding. No PR or research file names W3B.LeanStark8288RollupClaim.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8288.md",
+      "relationship": "Source of get_deps_hash, the scheme-dispatching recursive STARK statement and the LEANSTARK_SCHEME reservation modeled here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/blueprints/leanpcs-8288-privacy.blueprint.json",
+      "relationship": "Defines the pending lemma node W3B.LeanStark8288RollupClaim (zero cross-scheme confusion between 0x10 and 0x11 triples)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/23",
+      "relationship": "Open non-formal audit listing a scheme-byte divergence between EIP-8288 and leanVM; complementary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/13",
+      "relationship": "Open formal binding of 0x10 EIP-8288 claims to the leanVM statement; does not treat 0x11."
+    }
+  ],
+  "research_direction": "Close W3B.LeanStark8288RollupClaim: prove the pinned scheme-blind digest cannot bind 0x11 and prove a tagged-triple digest that does.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8288.md",
+        "title": "EIP-8288: In-mempool signature and proof aggregation",
+        "authors": [
+          "EIP-8288 authors"
+        ],
+        "relationship": "Digest, circuit statement and scheme constants transcribed.",
+        "priority_evidence": "Draft EIP on ethereum/EIPs master, pinned at commit 7188434f."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/23",
+        "title": "EIP-8288 vs leanVM public-input encoding audit",
+        "authors": [
+          "latest63"
+        ],
+        "relationship": "Informal mention of scheme-byte divergence across EIP-8288 and leanVM.",
+        "priority_evidence": "Open research-note PR on verified-ethereum."
+      }
+    ],
+    "discovery_basis": "Read EIP-8288 at 7188434f in full around dependencies, get_deps_hash and the recursive STARK statement. Searched all PRs on pq-evm-blueprints, verified-ethereum and post-quantum-signatures, and the research branch, for LeanStark, 0x11, cross-scheme and scheme-binding work. Only non-formal divergence notes (#23, #47) and the 0x10-only binding (#13) were found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanstark-8288-scheme-binding.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanstark-8288-scheme-binding.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2f5762345B235d6F9F0111aA15756Ec595A3b265",
+    "contributions": "Model, counterexample and Lean proof written with Claude Code (Anthropic) assistance; compiled locally on Lean 4.36.0 (611c117), with #print axioms showing propext and Quot.sound."
+  },
+  "limitations": "The model covers direct dependencies only. Recursive inner proofs, discards and deduplicate_and_sort are abstracted; the scheme-blind discard step get_deps_hash([d]) has the same defect but is not formalized. Validity relations and DEPS_HASH are abstract, so the repair is a reduction to a collision, not a probability bound. No leanVM circuit, EVM bytecode or verifier refinement is proved. The necessity result shows confusion is unavoidable unless the relations coincide; it does not exhibit concrete colliding leanSPHINCS and leanSTARK instances. The tagged digest is one sufficient repair, and any injective scheme-binding row works the same way."
+}
