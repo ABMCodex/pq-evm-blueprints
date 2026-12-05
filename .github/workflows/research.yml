@@ -81,7 +81,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: MuncleUscles/pnp.fun
-          ref: d60b16fc6939b5d8028138b869cd87d1b75c126f
+          ref: 99c19f53d9f8a9099f5c273f3f187bda33c2c027
           path: review
           persist-credentials: false
       - name: Install the review worker’s pinned dependencies
