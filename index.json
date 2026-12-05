@@ -20,13 +20,29 @@
       "impactReserve": "120",
       "reserveReturned": "0",
       "reserveSettled": false,
-      "impact": null,
+      "impact": {
+        "downstream": "pr-14-249b515f6933-271367bb95c4",
+        "status": "provisional",
+        "budget": 120,
+        "band_points": 40,
+        "paid_points": "0",
+        "returned_points": "0",
+        "allocations": [
+          {
+            "band": 1,
+            "id": "pr-2-d3ef11e1c6a4-9381e5a789cd",
+            "points": "40",
+            "reason": "The downstream proof body uses the eligible prior artifact's first component as a Fact (Nat.Prime P) to apply ZMod.pow_card_sub_one_eq_one for nonzero x in the fpInvP inverse proof. This is concrete, verified, non-citational reuse, but only the known prime infrastructure is used and it is replaceable by another primality proof, so it merits modest infrastructure impact rather than substantive discovery credit."
+          }
+        ],
+        "reason": "One eligible prior artifact was actually used in the downstream proof body as the primality fact for the KoalaBear modulus. The use is necessary for the field inversion step but is known, replaceable infrastructure, so a single band is appropriate. No other eligible ID is listed, and no reserve is spent beyond that one band."
+      },
       "dependencies": [
         "pr-2-d3ef11e1c6a4-9381e5a789cd"
       ],
       "report": "reports/pr-14-249b515f6933-271367bb95c4.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/47481000772",
-      "updatedAt": "2026-12-05T05:11:45.599Z",
+      "updatedAt": "2026-12-05T05:11:52.040Z",
       "commentId": 7432216431,
       "needsResume": true
     },
