@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Verify a 37-MULMOD KoalaBear inversion replacement for the WHIR verifier",
+  "claim": "An explicit 37-operation addition-chain register program reads only earlier registers and reaches exponent 2130706431. For every natural input, its MULMOD evaluation at p=2130706433 is canonical and equals x^(p-2) modulo p. When x is nonzero modulo p, x times that output is 1 modulo p. The selected Lean theorem verifies this replacement schedule; the current upstream helper uses a different schedule.",
+  "novelty": "A proof for a specific shorter, loop-free replacement for fpInvP, including complete register dependency and instruction-count certificates. A generic theorem proves evaluation modulo any natural modulus realizes exponent addition. Fermat inversion and addition-chain exponentiation are known. PR #14 gives arithmetic correctness for a different source schedule. PR #65 changes Horner evaluation and extension-field squaring without modifying this inversion helper.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4f856d4fbe2f9e253cac58a9ac6476ecbe6caa82/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Defines the original fpInvP and arithmetic role in the hardened verifier. The proposed operation list replaces this helper."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2",
+      "relationship": "The formally imported KoalaBear primality theorem is reused directly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/14",
+      "relationship": "Proves the Fermat endpoint for the older fpInvP schedule. Our result certifies another explicit schedule with 37 valid multiplication steps."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/27",
+      "relationship": "Batch inversion offers a different optimization when denominators can be combined."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/65",
+      "relationship": "Earlier WHIR contribution covers separate Horner and extension squaring routines. No definition or result from that note enters this inversion proof."
+    }
+  ],
+  "research_direction": "W3-B WHIR verifier arithmetic refinement. This certificate applies to per-query KoalaBear inversion in the fixed baseline.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4f856d4fbe2f9e253cac58a9ac6476ecbe6caa82/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "Hardened LeanPcs8288Verifier baseline",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Defines the original fpInvP and arithmetic role in the hardened verifier. The proposed operation list replaces this helper.",
+        "priority_evidence": "Public pinned source or public earlier proof identified in the project history."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2",
+        "title": "KoalaBear quintic and prime certificate",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "The formally imported KoalaBear primality theorem is reused directly.",
+        "priority_evidence": "Public pinned source or public earlier proof identified in the project history."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/14",
+        "title": "WHIR fold and original inversion proof",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Proves the Fermat endpoint for the older fpInvP schedule. Our result certifies another explicit schedule with 37 valid multiplication steps.",
+        "priority_evidence": "Public pinned source or public earlier proof identified in the project history."
+      }
+    ],
+    "discovery_basis": "Compared the pinned Yul, the original inversion theorem in PR #14, batch inversion work, and PR #65. Derived the exponent by appending four six-bit blocks to 126, implemented the replacement, and compared every source-register pair from the generated Yul with the formalized schedule."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/koalabear-inv37-correct.json",
+    "reproduce": "Run the project checker on the record with --lean. Select KoalaBearInv37.result. Its clauses certify operation count, valid source registers, exact exponent, and universal output correctness."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2-d3ef11e1c6a4-9381e5a789cd",
+      "use": "Uses the first component of Wave3.PCS.koalaBear_quintic_irreducible to obtain Nat.Prime 2130706433 and apply Fermat.",
+      "importance": "Supplies the primality proof needed for the nonzero-residue inverse conclusion."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x170BC6FcBA548785a9b022Cb42f11e18743FAbD6",
+    "contributions": "Codex and GPT-6.2 Astra agents derived the replacement schedule, wrote and checked the modular evaluation induction and the register certificate, and reused the credited project primality proof and Mathlib Fermat theorem."
+  },
+  "limitations": "Proved for an explicit model of MULMOD by a nonzero Nat modulus, covering every possible EVM word input as a natural number. The theorem does not verify compiled EVM bytecode, machine gas, full protocol soundness, or global minimality of the chain."
+}
