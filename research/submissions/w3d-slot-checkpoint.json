@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "construction",
+  "title": "A commitment-backed slot-indexed ratchet at 14,899 steady-state execution gas at depth 20",
+  "claim": "The standalone slot-indexed path stores Keccak commitments to (operator root, start slot) and (queue seed, next slot). The caller opens both. Lean proves that an accepted modeled step agrees with the reference positional fold, freshness test and seed transition, or gives a concrete collision in the pair hash. It also proves honest openings succeed under the nonzero storage guards. At depth 20 on a deterministic cold, steady-state Osaka transaction the solc 0.8.37 viaIR candidate uses 14,899 execution gas against 23,404 for the same-vector baseline. The first write uses 31,671 against 57,595. Calldata grows from 804 to 900 bytes. The included executable harness checks both successful transitions against independently computed seeds, events and on-chain state.",
+  "novelty": "A storage commitment replaces two separately updated per-queue values and moves the operator start slot to an authenticated witness. A paired positional Merkle fold skips every other loop-control step. The new source-level proof covers the paired fold at arbitrary depth, the empty-state sentinel, authenticated openings, freshness and preservation of a valid next queue state. The reference contract and earlier PRs supply the seed update, positional ordering and queue-binding problem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+      "relationship": "Source of the seed/domain construction, slot and positional Merkle checks, event, and reference runtime. The design changes storage openings and operator queue namespaces."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/baselines/pq-rollup-consensus-and-accounts/README.md",
+      "relationship": "Published baseline reports approximately 23,018 execution gas at depth 20 and identifies the 15,000 execution-gas target."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/69",
+      "relationship": "Earlier queue-binding repair motivates naming each queue by its operator and local ID. We use a per-operator namespace in the standalone path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/71",
+      "relationship": "Proves the original hash-onion ratchet target for an abstract transition. Our proof refines the storage opening and paired positional fold of a different implementation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/commit/f92fe61735435ccdf4f6e46de574830551a0df7b",
+      "relationship": "Studies skipped-slot histories. This contribution preserves the baseline single-advance transition and its treatment of skipped slots."
+    }
+  ],
+  "research_direction": "W3D.HashOnionSeedRatchet: slot-indexed position-bound verification at the 15,000 execution-gas target.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+        "relationship": "Source of the seed/domain construction, slot and positional Merkle checks, event, and reference runtime. The design changes storage openings and operator queue namespaces.",
+        "title": "W3-D slot-indexed baseline",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "priority_evidence": "The cited repository commit predates the prototype."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/69",
+        "relationship": "Earlier queue-binding repair motivates naming each queue by its operator and local ID. We use a per-operator namespace in the standalone path.",
+        "title": "Queue-binding repair",
+        "authors": [
+          "JspIIV"
+        ],
+        "priority_evidence": "The merged PR identifies the queue ownership issue."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/commit/f92fe61735435ccdf4f6e46de574830551a0df7b",
+        "relationship": "Studies skipped-slot histories. This contribution preserves the baseline single-advance transition and its treatment of skipped slots.",
+        "title": "Slot-indexed ratchet histories with skipped slots",
+        "authors": [
+          "chimera-defi"
+        ],
+        "priority_evidence": "Canonical merge of PR 94 on the scope of slot-indexed histories."
+      }
+    ],
+    "discovery_basis": "Measured cold reads, two changed storage words and the event on the canonical baseline. Designed an authenticated storage witness and paired-path loop, then verified positive executions and proved source-level forward and reverse transition conditions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-slot-checkpoint.json",
+    "reproduce": "Run pnp check research/submissions/w3d-slot-checkpoint.json --lean. The artifact contains the full Solidity and Node measurement harness in marked source comments. Extract them following the PR instructions and run against the pinned baseline on Anvil 1.7.1 Osaka with solc 0.8.37, viaIR and optimizer runs 200."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x170BC6FcBA548785a9b022Cb42f11e18743FAbD6",
+    "contributions": "Codex designed and implemented the commitment-backed storage path, built the deterministic Osaka transaction and trace harness, and wrote the Lean proofs. The original seed construction and earlier queue- and position-binding work are cited."
+  },
+  "limitations": "The proof models one operator/queue and assumes the caller has passed the shared current-slot, length, range and arithmetic guards. It abstracts Keccak, ABI encoding, bytecode and machine gas. Exact finite-word semantics and a compiler-to-EVM refinement remain open. The candidate changes the ABI, adds 96 calldata bytes, gives each operator its own queue namespace and provides a witness-checking getter. It implements only the slot-indexed path. First writes and depth-32 steady writes exceed 15k. At depth 32 the candidate uses 16,645 execution gas versus 26,335 but its tested transaction receipt is 65,940 versus 64,483. Results are local deterministic measurements under an empty access list."
+}
