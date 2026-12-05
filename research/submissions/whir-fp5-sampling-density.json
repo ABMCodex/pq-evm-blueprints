@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Exact sampleFp5 density and model-conditional WHIR field-error correction",
+  "claim": "At main commit 228432a314d98b8da7e27be35ec46505bfd7c094, sampleFp5 maps five disjoint uniform 50-bit slices modulo p=2130706433. Exact fibers are Q=528416 and R=536342496; the largest extension-element atom is (528417/2^50)^5 and its sharp density relative to uniform F_(p^5) is 1.0000070804182628. The exact six-class total variation distance is 7.518762930673032e-7. A fixed polynomial root-set bound degree/p^5 becomes degree*(528417/2^50)^5, not an additive TV penalty. Replacing only the pinned calculator field terms yields 128.215530207560 MCA bits and 128.614367301516 Johnson bits; both original main labels remain above 128. The rate-1/8 Johnson label remains above 128 and mu20 remains below. Exact rational threshold checks include a rational sqrt(2) enclosure, and seven exhaustive small analogue models independently validate fibers, event-mass bounds and TV. These are model-conditional calculator statements under fresh uniform hash outputs, not protocol-security claims.",
+  "novelty": "The incremental audit connects the concrete 50-bit modulo sampler to the calculator's uniform-field Schwartz-Zippel terms: exact joint distribution and TV, a sharp multiplicative maximum-atom correction, and precise unchanged threshold classifications for all four non-toy profiles. Prior work studies query-budget optimization, proximity-model assumptions, gas/leaf widths, correlated index slices, or grinding composition. This work does not repeat those claims. Modulo-bias counting and polynomial root bounds are standard, not new theorems; the contribution is the source-specific, independently reproducible refinement/accounting result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Audited immutable sampleFp5 implementation. Its slicing and modulo constants are transcribed; their distribution and calculator connection are analyzed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/evm-leanpcs-verifier/src/soundness.mjs",
+      "relationship": "Audited field-root error terms and query schedules. Existing query/proximity terms are retained, not promoted to a cryptographic reduction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/15",
+      "relationship": "Prior exact query-budget optimization under the pinned calculator; it is not a concrete field-sampler density analysis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/16",
+      "relationship": "Prior analysis of MCA/Johnson model assumptions; its separation of model arithmetic and protocol security is retained."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/17",
+      "relationship": "Concurrent query-index sampler audit concerns overlapping 16-bit windows, scratch memory and proof lengths. Here the five 50-bit field slices are disjoint; its issues are neither repeated nor repaired."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/32",
+      "relationship": "Credited leaf-width audit mentions sampleFp5 as an extension-valued data source, without deriving its probability distribution. No leaf-width or gas claim is repeated."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/37",
+      "relationship": "Concurrent formal calculator grinding certificate; this nonformal audit supplies a concrete field-distribution correction and does not claim its formal theorem."
+    }
+  ],
+  "research_direction": "W3B.FiatShamirGrinding / VerifierBytecodeRefinement: concrete field-challenge distribution accounting",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "Pinned sampleFp5 implementation",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Existing implementation under audit; no ownership claimed. New work derives exact atom/TV bounds and their calculator implications.",
+        "priority_evidence": "Immutable main commit 228432a314d98b8da7e27be35ec46505bfd7c094 predates this submission."
+      }
+    ],
+    "discovery_basis": "Reviewed all four ethpq track PR lists and the live pq-evm-blueprints ledger (20 credited records). Read accepted notes #32/#35/#130 as workflow examples, the current blueprint objective and source baseline, and competing PR descriptions #17/#27/#36/#37. Searched repository PRs and research notes for sampleFp5, 50-bit and sampling-bias coverage. Selected the field-distribution refinement, distinct from correlated query-index extraction."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/whir-fp5-sampling-density.md",
+    "reproduce": "Extract the Python block as check_sampling.py outside the repo; run python3 -I check_sampling.py /path/to/config-checkout containing main commit 228432a314d98b8da7e27be35ec46505bfd7c094. It reads source via git show, uses exact Fraction/integer arithmetic, checks seven exhaustive analogue models and all four non-toy profile thresholds, and prints PASS. No repository code is executed."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4903792a8a9d61d6702e3987ba696a8d926a57b0",
+    "contributions": "Codex acting for dldw1314 performed prior-art and scope review, derived the exact distribution/root-count correction, authored and ran the stdlib certificate, and wrote this note. Upstream implementation/calculator and existing analyses are explicitly cited. No credited formal proof bundle is imported."
+  },
+  "limitations": "Nonformal research note, not Lean/six-kernel evidence. Assumes a fresh uniform hash output for the sampler; no automatic freshness for fixed public inputs, adaptive query selection or grinding. Corrects only field-root terms while retaining the calculator's proximity/query assumptions; does not establish full ROM/QROM soundness, repair PR #17, change source code, measure gas or demonstrate an attack. Standard modulo counting/root bounds are not claimed as novel mathematics. Displayed bit decimals are explanatory; rational inequalities establish classifications."
+}
