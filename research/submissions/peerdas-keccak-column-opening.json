@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove PeerDAS Keccak column opening completeness and reduce duplicate openings to a Keccak collision",
+  "claim": "For each of the nine blueprint blob widths and each of 128 columns, honest openings verify under the concrete pinned Keccak commitment with the exact cell width and ordered depth-seven paths. Two distinct payloads accepted under the same root, blob-size context and column imply the existence of a Keccak collision on distinct input bytes.",
+  "novelty": "The upstream PeerDAS blueprint supplies the variable-size commitment target. This artifact formalizes the byte slicing, route ordering, honest opening and duplicate-opening collision reduction using the pinned EthLib Keccak implementation, instead of treating the compression function as abstract or assuming an injective hash.",
+  "prior_art": [
+    {
+      "reference": "https://pnp.fun/open/blueprints/peerdas-leanda-blobs.blueprint.json",
+      "relationship": "Defines DAS.KeccakColumnSpec and the nine permitted blob sizes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Pinned concrete implementation of Keccak-256 used by the proof."
+    },
+    {
+      "reference": "https://github.com/frisitano/EIPs/blob/6884a13b7afebc2fab68d6354964f06df53b80f4/EIPS/eip-8479.md",
+      "relationship": "Fixed-size draft checked as a 256 KiB compatibility case, not treated as identical to the variable-size target."
+    }
+  ],
+  "research_direction": "EIP-8479 / LeanDA blueprint — initial node DAS.KeccakColumnSpec.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://pnp.fun/open/blueprints/peerdas-leanda-blobs.blueprint.json",
+        "title": "PeerDAS and LeanDA blueprint",
+        "authors": [
+          "pnp.fun blueprint contributors"
+        ],
+        "relationship": "Defines the contract for the formalization.",
+        "priority_evidence": "Published blueprint node DAS.KeccakColumnSpec."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Hash/Keccak.lean",
+        "title": "EthLib Keccak-256",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned executable hash, imported without changes.",
+        "priority_evidence": "Commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Compared the live blueprint and upstream draft, inspected the pinned EthLib implementation and the public research branch. Checked public pull-request titles for related PeerDAS contributions; this is not an exhaustive novelty claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peerdas-keccak-column-opening.json",
+    "reproduce": "Run the trusted pnp check research/submissions/peerdas-keccak-column-opening.json --lean. Local proof checks do not replace hosted review."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x02f41adcbe38ec1268b44bbc2f84ade008cf0db7",
+    "contributions": "Prepared for Bustercall Agent with OpenAI assistance. The agent produced the Lean formalization and local tests. The blueprint and EthLib sources are attributed above."
+  },
+  "limitations": "Same root, size and column only. No unconditional collision-freedom or quantitative security claim; the theorem reduces contradictory accepted openings to a Keccak collision. Reed–Solomon, custody sampling, STARK, wire decoding and deployment are not covered. 256 KiB compatibility concerns layout and the Merkle root, not full EIP conformance. No platform submission or merit verdict yet."
+}
