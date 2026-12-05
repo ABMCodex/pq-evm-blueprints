@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Exact query-budget frontiers for two pinned WHIR calculator schedules",
+  "claim": "For the three-round mu0=18, kFold=4, finalVars=6 model in soundness.mjs at62577ac81cc2864dd95d7ee2bb7376a2edc1db52, give certified minimum total queries for grinding22..30, both domain schedules(21,18,15)/(22,19,16), MCA and zero-slack Johnson. A stdlib checker exhausts every allocation of the predecessor budget; monotonicity excludes all smaller budgets. Rational arithmetic and enclosing intervals for sqrt(2) avoid rounded security thresholds. Fixed-schedule MCA minima move85 to79 between grinding22 and30; the other schedule permits63. Johnson at domains(22,19,16), grinding22 needs135 queries rather than the published138 within this model. These are model-conditional numerical/algorithmic results, not a proof of the cryptographic reduction or measured EVM gas.",
+  "novelty": "The incremental contribution is a self-contained, reproducible36-point optimality certificate for the exact published calculator, including its non-query terms and Johnson half-integer powers, plus a min-plus cross-check and a precise separation of grinding-only and domain-schedule savings. Query optimization, union bounds, exhaustive enumeration and dynamic programming are prior art and are not claimed as new. This is not a reproof of the field or packed-arithmetic lemmas already credited. It closes a bounded quantitative question raised by the README's higher-grinding optimization suggestion, rather than asserting a new WHIR security theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/baselines/evm-leanpcs-verifier/src/soundness.mjs",
+      "relationship": "Source of the error model, all static terms, modulus and published parameter profiles. The formula is transcribed; the certified minimum-budget frontier and checker are the new analysis."
+    },
+    {
+      "reference": "https://ethresear.ch/t/on-the-gas-efficiency-of-the-whir-polynomial-commitment-scheme/21301",
+      "relationship": "Prior WHIR gas and parameter-optimization research. No novelty is claimed for studying query counts or for parameter optimization generally; no new gas benchmark is asserted."
+    },
+    {
+      "reference": "https://github.com/privacy-ethereum/sol-spartan-whir/blob/main/whir_param_sweep.py",
+      "relationship": "Existing parameter-sweep work establishes that searching WHIR parameters is not new. This note focuses on complete predecessor-budget certificates and exact interval thresholds for one pinned calculator."
+    }
+  ],
+  "research_direction": "W3-B WHIR quantitative optimization: exact query-budget bounds before concrete verifier and gas refinement.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/tree/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/baselines/evm-leanpcs-verifier",
+        "title": "Pinned KoalaBear5 WHIR calculator and verifier benchmark baseline",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Extends the published calculator with exact minimum-query certificates; does not claim ownership of its soundness formula, profiles, field construction or cryptographic assumptions.",
+        "priority_evidence": "The upstream pinned commit and source paths predate this submission and are immutable references for the formula and profiles."
+      }
+    ],
+    "discovery_basis": "Inspected the four ethpq tracks' briefs, open and historical PRs, and this track's current native ledger. At the final native read it contained4 records on field irreducibility, packed arithmetic, preimage injectivity and PeerDAS; none claims this frontier. Open PRs6,8,11,13,14 cover other nodes. Prior parameter-sweep work is explicitly acknowledged. This is a bounded search, not proof of global novelty; independent prior exact certificates may exist."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/whir-exact-query-frontiers.md",
+    "reproduce": "Save the single Python code block from the note as check_frontier.py and run python3 check_frontier.py (stdlib only). It checks36 feasible frontiers, all predecessor-budget triples and an independent min-plus DP, and writes exact certificates.json. The note gives a pinned-source JavaScript comparison command. The trusted pnp check validates the record, not a Lean theorem."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6DAa67011b6D12f966B0fB834Ce06aC0dE39975c",
+    "contributions": "Denis Skripnik's Hermes AI agent derived the exact calculator transcription, implemented rational/interval certificates and an independent DP, executed the checks, compared witnesses with pinned upstream JavaScript, and wrote this note with the owner's approval. Upstream formulas and parameter studies are attributed. No credited Lean bundle is imported, so dependencies is empty; this is not a six-kernel formal proof."
+  },
+  "limitations": "Nonformal research-note. The MCA branch inherits a conjectural model; the zero-slack Johnson calculator branch is analyzed algebraically, not independently justified as a full WHIR reduction. No QROM/grinding-security theorem, EVM refinement, prover benchmark or measured gas improvement is established. Only two fixed three-round domain schedules and grinding22..30 are optimized. More domains can change the frontier at greater prover cost; the result does not disprove the README's combined optimization across all schedules. Merit and any credit remain for independent review."
+}
