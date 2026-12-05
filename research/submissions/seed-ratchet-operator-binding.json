@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3D.HashOnionSeedRatchet: the reference ratchet lets any operator seed any queue and re-seed used slots; queue-bound repair proved",
+  "claim": "Lean 4.36 core-only theorem Contribution.result models PqHashOnionSeedRatchet (baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol, main@80798fa) as a state machine that keeps every check of advanceSeed and advanceSeedSlotIndexed, with H, G, slotLeaf and the per-operator position-bound commitment arbitrary functions over Nat words, addresses and queue ids. It proves, for every choice of those functions: (1) operators are not bound to queues, so with N registered operators (registration is permissionless) N distinct seeds are reachable for one queue in one slot through the slot-indexed path whenever G does not collide; the node and README claim only publish-or-withhold remains. (2) advanceSeed writes the same queueSeed and ignores queueNextSlot, so a queue whose slot is used (advanceSeedSlotIndexed reverts SlotAlreadyUsed) is still re-seeded in that slot by any operator holding a tip. (3) The k! bound of clause (b) is not a bound on the contract: for k = 2 queues and the next two chain preimages the contract accepts all four assignments, which give four pairwise distinct seed vectors (k^k = 4 > 2! = 2) in a concrete model with injective G, checked by decide. (4) Clause (c) of HashOnionRatchetSound is provable from its own hypotheses for every type, including a constant commitment that admits every preimage, so it cannot certify (1) or (2) (theorem clauseC_always in the same source, outside result). (5) Repair: the reference step behind one guard that binds each slot-indexed queue to one owner operator and keeps the single-tip path off those queues. The repaired machine gives the same seed for any two accepted reveals of one queue in one slot or an explicit leaf collision, never changes that seed again within the slot, and accepts the owner's honest reveal. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "W3D.HashOnionSeedRatchet was added to pq-evm-blueprints main at 80798fa and has no credited record or open PR (checked all PRs through #67). The defects are in the reference contract, not in the abstract Prop: the target's clauses (a)-(d) are true but (b) counts only bijective assignments and (c) quantifies over one commitment with no operator or queue, so a proof of the target would not cover the operator/queue binding or the interaction of the two advance paths that the contract gets wrong. pr-47 and pr-59 used a refute-and-repair method on other nodes; this is the first result on W3-D.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+      "relationship": "Reference contract modelled here: registerOperator L96-105, advanceSeed L110-117, advanceSeedSlotIndexed L123-143."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Defines SlotCommitment, assignSeeds and HashOnionRatchetSound; clause (c) is transcribed and shown to hold trivially."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/README.md",
+      "relationship": "States that every queue advanced in a slot consumes the same preimage and that a single chain gives up to k! seed vectors; both are refuted for the contract."
+    },
+    {
+      "reference": "pr-47 (credited): W3B.MaliciousBuilder8288Sound is false for every hash function",
+      "relationship": "Same refute-and-repair method on a different node."
+    }
+  ],
+  "research_direction": "Repair W3D.HashOnionSeedRatchet: bind slot-indexed queues to one operator and separate the single-tip path, with the contract-level bias refuted",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+        "title": "PqSeedRatchetAndHybridAccount.sol (main@80798fa)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the modelled checks and state.",
+        "priority_evidence": "Added in commit 80798fa on main, merged as #67."
+      }
+    ],
+    "discovery_basis": "Read the new W3-D baseline contract, its README, PqRollupConsensusSpec.lean and the blueprint, then all open and merged PRs. The defect was found by checking which state each advance path reads and writes: queueSeed is keyed by queue only, the slot path checks the sender's root but never which operator owns the queue, and the tip path never reads queueNextSlot."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/seed-ratchet-operator-binding.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/seed-ratchet-operator-binding.json --lean. Locally: lean on the source with Lean 4.36.0 (611c117), no imports; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Contract audit, state-machine model, refutations and repaired statement by JspIIV with an AI agent; compiled locally with Lean 4.36.0 (commit 611c117), no warnings, axioms checked."
+  },
+  "limitations": "State-machine model, not EthLib.Execution.Evm execution of the bytecode, and no gas claim. Hashes are abstract functions; Merkle position binding is taken as the per-operator committed leaf, as in the spec's SlotCommitment. Registration is modelled as fixed commitments, which only removes attacker options. Distinctness in (1) is conditional on G not colliding, and (3) is shown for k = 2 in one concrete model. The repair is one design (queue owner plus disjoint queues); a staked registry that rotates owners per epoch would need the same two properties per epoch."
+}
