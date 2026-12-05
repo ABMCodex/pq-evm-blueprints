@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "FOCIL frame eligibility is absent: exact inclusion-list erasure and STATICCALL prefix counterexamples",
+  "claim": "For EIP-7805 at ethereum/EIPs@7188434ff8a816c192663fb8b150ae344ad52fa3, the execution-layer inclusionListSatisfied result is invariant under removal of all canonically decoded EIP-8141 frame entries, with block, post-block state and resource capacities fixed. This follows from unconditional frame exclusion before appendability checks and independent evaluation of entries. Thus authorization non-interference cannot by itself imply current FOCIL inclusion protection. Separately, an executable sender-local SLOAD gate succeeds in static execution, an ordinary zero-value call from a distinct account changes the slot while preserving the target account's nonce/code/balance, and the identical static gate then reverts. This demonstrates the required state-agreement premise; STATICCALL does not freeze read dependencies. We distinguish authorization, transaction admissibility and FOCIL eligibility, and propose non-vacuous proof obligations for EIPAA.FocilFrameIsolation and its downstream composition. These results do not refute the blueprint's literal conditional goal, do not claim full EIP-8141 execution or Lean verification, and do not claim that erasing entries preserves inclusion-list consensus validity or commitment bytes.",
+  "novelty": "An integration result for the pending EIPAA.FocilFrameIsolation node: exact EL erasure characterization, an independently executed EVM storage-prefix countermodel, and a three-obligation decomposition separating authorization stability, transaction admissibility and inclusion eligibility. The upstream skip rule, STATICCALL semantics, nonce rule and required mempool revalidation are explicitly credited as known specification facts. Credited pq-evm-blueprints #35 analyzes mode-4 forward-compatibility divergences and missing guards; this note does not repackage those findings. All four tracks, current open research PRs and live ledger records were inspected for overlap; no competing FOCIL-specific submission was found. We claim bounded incremental integration value, not literature-wide discovery or milestone closure.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-7805.md#L117-L141",
+      "relationship": "Source of the ordered EL skip/appendability rules, independent per-entry evaluation and exclusion of frame transactions. The exclusion is existing specification content; our contribution derives its exact erasure consequence for the named blueprint."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8141.md",
+      "relationship": "Source of VERIFY static semantics, sender-local SLOAD permission, sender nonce gate and mempool revalidation obligations. We instantiate an explicit storage-prefix countermodel and separate these premises from FOCIL eligibility."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/blueprints/pq-account-eips.blueprint.json",
+      "relationship": "Named pending target EIPAA.FocilFrameIsolation and downstream ForwardCompat8504To8288. Our note preserves the conditional goal while specifying missing composition and non-vacuity obligations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/35",
+      "relationship": "Credited account forward-compatibility audit covers five interface divergences and missing mode/padding guards. Those known differences motivate pinning interfaces but are not claimed as new results here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/46",
+      "relationship": "Formal mode-4 serialization, zero-hash substitution and forward compatibility concern stable transaction evidence, not current FOCIL frame eligibility or preservation of mutable sender storage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/59",
+      "relationship": "Sponsor charge distinctions affect full transaction admissibility. We do not claim a new sponsor analysis and keep those payment conditions separate from authorization and FOCIL eligibility."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/28",
+      "relationship": "Frame-mode codec and flag separation concerns interface encoding. Our FOCIL result does not depend on a new codec or re-prove that work."
+    }
+  ],
+  "research_direction": "EIPAA.FocilFrameIsolation: non-vacuous composition of authorization, appendability and inclusion eligibility",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-7805.md",
+        "title": "EIP-7805: Fork-choice enforced Inclusion Lists",
+        "authors": [
+          "Thomas Thiery",
+          "Francesco D’Amato",
+          "Julian Ma",
+          "Barnabé Monnot",
+          "Terence Tsao",
+          "Jihoon Song",
+          "Jacob Kaufmann"
+        ],
+        "relationship": "Existing EL control flow supplies the frame exclusion and per-entry independence used by the erasure argument.",
+        "priority_evidence": "Immutable EIPs commit 7188434ff8a816c192663fb8b150ae344ad52fa3; the exclusion predates this integration note."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "Vitalik Buterin and the EIP-8141 authors listed in the source"
+        ],
+        "relationship": "Existing VERIFY, sender-local read, nonce and revalidation rules supply the premises of the executable countermodel.",
+        "priority_evidence": "Immutable EIPs commit 7188434ff8a816c192663fb8b150ae344ad52fa3; these rules are attributed as existing design."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/blueprints/pq-account-eips.blueprint.json",
+        "title": "Wave 3 post-quantum account blueprint",
+        "authors": [
+          "MuncleUscles / pnp.fun contributors"
+        ],
+        "relationship": "Pending EIPAA.FocilFrameIsolation and its downstream composition are the specific research targets clarified by this note.",
+        "priority_evidence": "Immutable blueprint commit 228432a314d98b8da7e27be35ec46505bfd7c094, inspected before selecting this contribution."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/35",
+        "title": "EIP-8504 to EIP-8288 forward-compatibility divergence and guards",
+        "authors": [
+          "ikwuoz"
+        ],
+        "relationship": "Earlier credited audit establishes draft interface divergences; we exclude that work from our novelty claims and address FOCIL eligibility instead.",
+        "priority_evidence": "Credited ledger record pr-35-fa0c8bfc4d40-832078e65ec1 was checked before submission."
+      }
+    ],
+    "discovery_basis": "Inspected the December 5 changelog, Wave 3 bounties, activity/progress feeds, all four track briefs and AGENTS files, authenticated open research PR lists, relevant accepted artifacts, and paginated live ledgers. FOCIL/7805/isolation searches found no competing FOCIL-specific PR. This is a bounded repository/source audit, not a comprehensive literature search. Known upstream rules are integrated rather than claimed as discoveries."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/focil-frame-eligibility.md",
+    "reproduce": "Run pnp check research/submissions/focil-frame-eligibility.json. Execute the self-contained Python block in the note with Python >=3.12. The note also contains a pinned EthereumJS standard-EVM reproduction for the storage/STATICCALL gate; it does not execute the EIP-8141 APPROVE opcode."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x496b8912160669faa03d162dAa152C4421d5DA48",
+    "contributions": "Submitted by juan-abia with Codex assistance. Codex agents performed the source audit, derived the EL erasure characterization and countermodels, implemented and ran the reproductions, independently reviewed scope and prior-art overlap, and prepared this single integrated note. Upstream specification rules and prior interface results are attributed above."
+  },
+  "limitations": "Research note, not a Lean theorem, six-kernel proof, EthLib refinement, full EIP-8141 client execution, gas record or bounty milestone closure. EL erasure holds with a fixed payload/state/capacity and does not establish validity of altered inclusion-list envelopes. The Python model tests explicit decision predicates; the separate JavaScript reproduction executes the standard-EVM storage gate. EthereumJS validates the standard-EVM gate with APPROVE replaced by RETURN; draft frame validation and all proof/payment preconditions are outside that execution. The literal conditional FocilFrameIsolation goal remains open. No vulnerability in deployed Ethereum or novel cryptographic weakness is claimed; EIPs are mutable drafts."
+}
