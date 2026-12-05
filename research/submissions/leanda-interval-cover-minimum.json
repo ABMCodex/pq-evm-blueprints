@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact minimum exterior sibling count for arbitrary contiguous LeanDA Merkle slice openings",
+  "claim": "For a nonempty interval [l,r) in a complete ordered binary tree of 2^d leaves, an exact cover of its exterior by disjoint full subtrees needs popcount(l)+popcount(2^d−r) sibling roots. Lean constructs aligned covers of both sides, proves their exact spans and counts, and proves the lower bound even when alignment is relaxed. A full binary reconstruction using k revealed cells and s siblings performs k+s−1 pair hashes. At the pinned EIP-8479 geometry, [0,2) has six siblings and [63,65) has twelve. Their hash-plus-flat-calldata components are 69,730 and 73,054 gas respectively; compact contiguous L1 openings can differ even at the same payload length.",
+  "novelty": "An exact, position-sensitive result for every contiguous interval, including slices that cross the central boundary. Provides an attainable minimum for the exterior witness geometry, rather than an average over locations. The included independently implemented Keccak fixture reconstructs the pinned tree shape for all 8,256 intervals; [63,65) uniquely reaches twelve sibling roots in that fixture traversal. Binary dyadic decomposition itself is standard. PR #81 covers aligned power-of-two ranges; PR #68 estimates generic pruning.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/frisitano/EIPs/blob/6884a13b7afebc2fab68d6354964f06df53b80f4/EIPS/eip-8479.md",
+      "relationship": "Defines 128 ordered 2,048-byte cells, a seven-level complete binary Merkle tree and its Keccak commitment. The native response path rules are separately specified."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/81",
+      "relationship": "Gives exact hashing and payload accounting for one cell, an entire blob, and aligned power-of-two slices. Its limitations explicitly exclude non-aligned multiproofs. We use its accounting assumptions and recover its aligned examples."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/68",
+      "relationship": "Studies generic shared-path pruning estimates as a function of batch size. Our exact positional formula distinguishes equal-sized adjacent slices at different offsets."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/59",
+      "relationship": "Proves position binding for a single Merkle path with a collision exception. This result counts the minimal exact exterior cover for a contiguous range and uses no hash-binding assumption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/blueprints/peerdas-leanda-blobs.blueprint.json",
+      "relationship": "DAS.RollupPointOpeningBridge and DAS.RollupOpeningGasRecord motivate separately accounting for the authenticated blob slice component."
+    }
+  ],
+  "research_direction": "DAS.RollupPointOpeningBridge and DAS.RollupOpeningGasRecord: exact compact interval-witness geometry for the Merkle slice component.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/frisitano/EIPs/blob/6884a13b7afebc2fab68d6354964f06df53b80f4/EIPS/eip-8479.md",
+        "relationship": "Defines 128 ordered 2,048-byte cells, a seven-level complete binary Merkle tree and its Keccak commitment. The native response path rules are separately specified.",
+        "title": "EIP-8479 Post-Quantum PeerDAS draft",
+        "authors": [
+          "EIP-8479 authors"
+        ],
+        "priority_evidence": "The pinned EIP draft defines the tree and cell sizes."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/81",
+        "relationship": "Gives exact hashing and payload accounting for one cell, an entire blob, and aligned power-of-two slices. Its limitations explicitly exclude non-aligned multiproofs. We use its accounting assumptions and recover its aligned examples.",
+        "title": "Exact L1 accounting for aligned LeanDA slices",
+        "authors": [
+          "ytulogan"
+        ],
+        "priority_evidence": "PR #81 explicitly limits its result to aligned power-of-two slices."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/68",
+        "relationship": "Studies generic shared-path pruning estimates as a function of batch size. Our exact positional formula distinguishes equal-sized adjacent slices at different offsets.",
+        "title": "PeerDAS and LeanDA PQ blob-verification gas bounds",
+        "authors": [
+          "PR #68 contributors"
+        ],
+        "priority_evidence": "Earlier PR #68 gives a batch pruning estimate."
+      }
+    ],
+    "discovery_basis": "Compared PR #81 and #68 to the pinned EIP, separated the two exterior ranges, and built canonically aligned covers from their binary expansions. Proved that every sum of powers of two has at least the popcount many terms. Independently reconstructed every nonempty contiguous slice on a deterministic 128-cell tree."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanda-interval-cover-minimum.json",
+    "reproduce": "Run pnp check research/submissions/leanda-interval-cover-minimum.json --lean. The selected theorem IntervalOpening.result contains the universal cover and counting results and four modeled numerical checks. Extract the inert verify_intervals.cjs fixture from the source comment; run with js-sha3@0.8.0 to verify all 8,256 Merkle openings."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x170BC6FcBA548785a9b022Cb42f11e18743FAbD6",
+    "contributions": "Codex formalized the dyadic exterior cover, alignment, minimum cardinality and accounting boundaries, then checked the results against the pinned EIP and an exhaustive positive Keccak reconstruction. The EIP authors and prior estimates are attributed separately."
+  },
+  "limitations": "Model: a compact L1 rollup multiproof for one contiguous nonempty interval, using uncached 32-byte roots of a disjoint full-subtree cover of the exterior. The root, interval endpoints and tree shape are known to the verifier. Equal digest deduplication, shared external caches, alternate proof encodings and empty intervals have different assumptions. The pinned tree contains exactly 128 leaves, with no padding. The native blobpool and sidecar wire rules govern different interfaces. Gas numbers cover only raw cell/sibling bytes at 16 gas per byte and Keccak operations; ABI, non-hash execution, memory, intrinsic gas, WHIR evaluation and Reed–Solomon correctness remain outside the result. The fixture validates Merkle openings of synthetic cell bytes."
+}
