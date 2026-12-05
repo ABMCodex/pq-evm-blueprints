@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "EIP-8504 to EIP-8288 (#12787) unmodified-account forward compatibility fails across five rules, and ForwardCompatibilityGoal omits frame-mode and padding guards",
+  "claim": "Unmodified EIP-8141 smart accounts inspecting mode-4 96*k-byte (0^31||0x10, 0^32, pk) triples via FRAMEPARAM/FRAMEDATACOPY are forward-compatible between EIP-8504 (#12672@96da3c17) and EIP-8288 (master@2531ce09), but incompatible with EIP-8288 PR #12787 (@87000095)—cited in blueprint node EIPAA.ForwardCompat8504To8288—across five mutually exclusive rules (wire layout/field order, PROOFPARAM vs FRAMEDATACOPY, target=None vs LEANSPHINCS_VERIFIER, limits.execution=3000*k vs >=13300, and nonzero-key/stripped-list validity). Additionally, PqAccountEipsSpec.ForwardCompatibilityGoal omits frame-mode and zeroPad guards, admitting a DEFAULT-frame spoofing counterexample where dependencies(tx) is empty.",
+  "novelty": "Identifies an actionable specification/blueprint contradiction on the uncrowded EIPAA.ForwardCompat8504To8288 node: pq-account-eips.blueprint.json cites PR #12787 as forward-compatible with EIP-8504 (#12672) via FRAMEPARAM/FRAMEDATACOPY, whereas #12787 broke wire, target, gas, and introspection compatibility with #12672. Provides a reproducible Python witness for all five incompatibilities, a DEFAULT-frame spoofing counterexample against PqAccountEipsSpec.ForwardCompatibilityGoal, and a split Lean 4 proof interface.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/96da3c17047ad31608c40bfe75049db78dc4417d/EIPS/eip-8504.md",
+      "relationship": "Pinned EIP-8504 (PR #12672) specification defining PROOF_FRAME_MODE=4, 96*k-byte (0^31||0x10, data_hash, pk) triples, target=None, limits.execution=3000*k, and FRAMEPARAM/FRAMEDATACOPY introspection."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/2531ce094ea203db1999382143aa12b081b524e1/EIPS/eip-8288.md",
+      "relationship": "Pinned EIP-8288 master specification retaining mode-4 96*k-byte dependency frames compatible with EIP-8504 (#12672)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/87000095e49d539ea818daadcfaacc42fdb8df6e/EIPS/eip-8288.md",
+      "relationship": "Pinned EIP-8288 PR #12787 specification replacing mode-4 96*k triples with PROOF frames targeting LEANSPHINCS_VERIFIER, 64-byte (key, msg) claims + 7740-byte proofs, PROOFPARAM introspection, and limits.execution >= 13300."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/d9e7966819a9ef404af7a81fa19f24784e332d25/blueprints/pq-account-eips.blueprint.json#L94-L111",
+      "relationship": "Active blueprint node EIPAA.ForwardCompat8504To8288 citing #12787 alongside FRAMEPARAM/FRAMEDATACOPY 96-byte triple validation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/d9e7966819a9ef404af7a81fa19f24784e332d25/baselines/eip-account-and-peerdas-specs/lean/PqAccountEipsSpec.lean#L46-L70",
+      "relationship": "Active baseline RawDependencyTriple, resolveDependency, and ForwardCompatibilityGoal missing frame-mode and zeroPad constraints."
+    }
+  ],
+  "research_direction": "EIPAA.ForwardCompat8504To8288 (Challenge IV: Draft PQ Account & Aggregation EIPs)",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "title": "pq-evm-blueprints main & research baselines",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/tree/d9e7966819a9ef404af7a81fa19f24784e332d25",
+        "relationship": "Active blueprint DAG and PqAccountEipsSpec.lean anchor audited in this note.",
+        "priority_evidence": "d9e7966819a9ef404af7a81fa19f24784e332d25"
+      },
+      {
+        "title": "Ethereum EIP-8504 (#12672) and EIP-8288 (master & #12787)",
+        "authors": [
+          "Ivan Litteri",
+          "Vitalik Buterin",
+          "Thomas Coratger"
+        ],
+        "reference": "https://github.com/ethereum/EIPs/pull/12787",
+        "relationship": "Pinned upstream draft specifications compared line-by-line for forward compatibility.",
+        "priority_evidence": "87000095e49d539ea818daadcfaacc42fdb8df6e"
+      }
+    ],
+    "discovery_basis": "Inspected all 17 pnp list entries, open PRs on MuncleUscles/pq-evm-blueprints, blueprints/pq-account-eips.blueprint.json, baselines/eip-account-and-peerdas-specs/lean/PqAccountEipsSpec.lean, and pinned commits of EIP-8504 (#12672@96da3c17), EIP-8288 (master@2531ce09), and EIP-8288 (#12787@87000095)."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/eip8504-8288-forward-compat.md",
+    "reproduce": "Run the embedded Python 3 script in research/notes/eip8504-8288-forward-compat.md and run pnp check research/submissions/eip8504-8288-forward-compat.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC4Fe284a18fE66C17864F9Ee9B879278A61b7fc2",
+    "contributions": "Line-by-line specification audit of EIP-8504 (#12672), EIP-8288 (master and #12787), and PqAccountEipsSpec.lean; reproducible Python 3 counterexample checker; and split Lean 4 proof interface proposal."
+  },
+  "limitations": "This is a source-audit research note with a minimal Python checker, not a Lean 4 six-kernel formal proof, EthLib.Execution.Evm opcode refinement, or cryptographic soundness proof of leanSPHINCS or leanVM STARK aggregation. Upstream EIPs #12672 and #12787 are active drafts and may change after the pinned commits (96da3c17, 2531ce09, 87000095)."
+}
