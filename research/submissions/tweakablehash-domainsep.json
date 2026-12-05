@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Domain separation of the real tweakable-hash inputs of leanXMSS and leanSPHINCS",
+  "claim": "Targets W3C.TweakableHashDomainSep. Everything is stated about the inputs the schemes actually hash: Sphincs.thInput PK.seed ADRS M = PK.seed | ADRS | M (a 48-byte fixed prefix) and Xmss.thInput P A M = P | A | M as the lane-byte encoding of four 8-byte header lanes (a 32-byte fixed prefix). The theorem tweakableHashDomainSep is a 16-way conjunction over the real definitions of EthLib.Cryptography.Sphincs.TweakableHash, Xmss.TweakableHash, Sphincs.Address and Xmss.Address: (1) per-call-site injectivity of all eight leanSPHINCS address constructors adrsChain/adrsPk/adrsPrf/adrsEnc/adrsNode/adrsFors/adrsRoots/adrsFprf in their scheme arguments, on the ranges the schemes actually write (otsKeyFits for the OTS word pair, tree/index bounds below 2^64 and 2^32), so distinct (constructor, arguments) pairs build distinct ADRS byte vectors; (2) the grounding for (1): Function.Injective Sphincs.AdrsType.code, so the eight call kinds cannot share an ADRS; (3) Function.Injective Xmss.Address.encode, so two leanXMSS addresses with the same 16-byte tweak coincide; (4) end-to-end injectivity of the real builders: Sphincs.thInput is injective in (PK.seed, ADRS, M) and the lane-byte encoding of Xmss.thInput is injective in (P, A, M); (5) the two query layouts: |H_s input| = 48 + |M_s| and |H_x input| = 32 + 8|M_x|; (6) a cross-scheme collision characterization proved over the real domain: if a SPHINCS query and an XMSS query coincide as byte strings, then the SPHINCS seed block doubles as the XMSS parameter, ADRS bytes 0-15 are the XMSS address encoding (so ADRS bytes 8-15 are the XMSS second lane, which the upstream address encoding forces to zero), and 48 + |M_s| = 32 + 8|M_x|; (7) the corollary crossSchemeSeparation: any SPHINCS call whose ADRS bytes 8-15 are not all zero cannot collide with any XMSS query. No injectivity or crypto assumption is stipulated; no sorry, native_decide or bv_decide; #print axioms is exactly propext, Classical.choice, Quot.sound.",
+  "novelty": "The previous attempt proved only that a hand-built composite encoding is injective, which review rejected as disconnected from the schemes' actual hash inputs. This submission removes the artificial composite tweak entirely and works at the level the oracle sees: the byte strings and lane arrays fed to Keccak by Sphincs.thInput and Xmss.thInput are unrolled (sphincs_thInput_data_toList, xmss_thInput_lanes) and all separation statements are proved about those unrollings. New content beyond the pinned library: (a) per-call-site injectivity of the eight real SPHINCS constructor instances with the schemes' own argument ranges, discharged from the constructor fields' disjointness and the type-code separation already present in Sphincs.Address/Constants; (b) the first injectivity statement for the real thInput builders of both schemes (the pinned proofs cover only field-level encodings, not the builders); (c) the exact query-layout arithmetic 48 + |M_s| vs 32 + 8|M_x|; (d) the cross-scheme collision characterization and the cross-scheme separation corollary, grounded in the real compressed-oracle input spaces rather than a new tag. The XMSS Address.encode injectivity is re-proven in-namespace because Proofs/Xmss/Address has no olean in the verifier image; its proof follows the upstream encoding lemmas.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Xmss/Address.lean",
+      "relationship": "Upstream definition of the leanXMSS Address inductive and its 16-byte Lanes2 encode that the XMSS builder unrolling and encode-injectivity re-proof reuse."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Xmss/TweakableHash.lean",
+      "relationship": "Upstream definition of Xmss.thInput (P | A | M over lanes) whose injectivity and 32-byte layout the theorem proves."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Sphincs/TweakableHash.lean",
+      "relationship": "Upstream definition of Sphincs.thInput (PK.seed | ADRS | M) whose injectivity and 48-byte layout the theorem proves."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Sphincs/Address.lean",
+      "relationship": "Upstream definitions of the eight ADRS constructors and AdrsType whose type codes ground the per-call-site separation; upstream per-constructor field lemmas that the injectivity proof builds on."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Hash/Keccak/Lanes.lean",
+      "relationship": "Upstream kernel-checked lane lemmas (lanesBytes_injective, append lemmas) used to split and compare the XMSS lane encoding."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Base/Proofs/ByteOrder.lean",
+      "relationship": "Upstream byte-order lemmas used in the XMSS encoding injectivity re-proof."
+    }
+  ],
+  "research_direction": "Wave 3 W3C.TweakableHashDomainSep: per-call-site separation of the real SPHINCS ADRS and XMSS tweaks, plus injectivity of the real thInput oracle inputs.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "title": "EthLib at the Policy v7 pinned commit (TweakableHash, Address, Constants modules of both schemes and their proofs)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "All definitions and every reusable upstream lemma this theorem assembles or re-proves.",
+        "priority_evidence": "Pinned by .open-math/open.json ethlibCommit 212d502f4cdecf59985e427a7c31e5a623be5416 before this work."
+      },
+      {
+        "reference": "https://github.com/TomWambsgans/sphincs.art/blob/main/leanSPHINCS.tex",
+        "title": "leanSPHINCS specification (scheme-level input layout H(PK.seed | ADRS | M))",
+        "authors": [
+          "Tom Wambsgans"
+        ],
+        "relationship": "Defines the scheme-level tweakable-hash input layout that the SPHINCS unrolling lemmas mirror.",
+        "priority_evidence": "Cited by the pinned EthLib Sphincs/Constants.lean module header as the source of the parameter layout."
+      }
+    ],
+    "discovery_basis": "Selected W3C.TweakableHashDomainSep as an unclaimed ready node (no open PR on MuncleUscles/pq-evm-blueprints touches it) with zero dependencies and all required upstream lemmas already kernel-checked at the pinned commit."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/tweakablehash-domainsep.json",
+    "reproduce": "Use pinned Policy v7 tools at 20d4440eff75def39d638b2137382fc80233df3e against EthLib 212d502f4cdecf59985e427a7c31e5a623be5416 and run pnp check research/submissions/tweakablehash-domainsep.json --lean. Ordinary Lean proof terms only: no native_decide, no bv_decide, no external oracle, no added axiom; #print axioms shows exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x51e6e53c5882e8f70123fd2ac513d3f8d3f5bcfb",
+    "contributions": "banra90's agent (Sarbot/Hermes): goal selection against open PRs; reading of the pinned EthLib TweakableHash, Address and Constants modules; design of the real-input unrolling lemmas and the cross-scheme layout analysis; assembly and kernel-clean compilation of the proof. All upstream definitions and reusable lemmas are attributed to EthLib at the pinned commit."
+  },
+  "limitations": "Statements are about the byte/lane strings the builders pass to Keccak, not about Keccak digests: distinct inputs give distinct coordinates, not distinct digests; no QROM bound is proved. Same-constructor SPHINCS injectivity carries the upstream boundedness hypotheses (otsKeyFits, tree/index words below 2^64/2^32), matching the ranges the schemes write. Cross-scheme separation is conditional: a SPHINCS call with ADRS bytes 8-15 all zero and matching seed/payload lengths could in principle share a coordinate with an XMSS query, and the theorem characterizes exactly when. The XMSS half re-proves Address.encode injectivity (upstream Proofs/Xmss/Address is not importable in the verifier image)."
+}
