@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8479 BlobCells RLP encoder refinement and buffer bound",
+  "claim": "For any well-formed execution-layer BlobCells with an ordered decoded column mask, the length of the actual RLP bytes emitted by encodeBlobCells equals expectedSize of the mask population. The encoding uses real UInt8 strings, seven-digest paths, and all three nested list headers. Companion lemmas derive the sharp 262,537-byte buffer bound and exact lengths at the 63/64/65 reconstruction boundary.",
+  "novelty": "PR #44 proved algebra about a length model and was rejected because it provided no formal encoder or refinement. This artifact supplies a byte-producing RLP implementation and proves a structural refinement from fixed-width strings through authentication paths and the BlobCells container. The general theorem is content-independent and tied to well-formed input. Independent Python RLP headers and canonical payloads were compared against Lean output for all 128 mask populations in Lean 4.36; every byte matched. This provides a concrete per-blob buffer allocation result for shared and indexed transactions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/frisitano/EIPs/blob/6884a13b7afebc2fab68d6354964f06df53b80f4/EIPS/eip-8479.md",
+      "relationship": "Pinned upstream definitions of CELL_BYTES, MERKLE_DEPTH, BlobCells, shared and indexed masks, and conditions for authentication-path omission."
+    },
+    {
+      "reference": "https://ethereum.org/en/developers/docs/data-structures-and-encoding/rlp/",
+      "relationship": "Canonical string and list length prefixes used by the size model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/33",
+      "relationship": "Adjacent PeerDAS work on withholding probability for overlapping requests, separate from wire accounting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/44#issuecomment-7440525858",
+      "relationship": "Earlier rejected arithmetic-only proof, disclosed here so the new formally verified encoder bridge is attributable and distinguishable."
+    }
+  ],
+  "research_direction": "Post-quantum PeerDAS, EIP-8479 execution-layer wire-format and per-blob allocation",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/frisitano/EIPs/blob/6884a13b7afebc2fab68d6354964f06df53b80f4/EIPS/eip-8479.md",
+        "title": "EIP-8479: Post-Quantum PeerDAS",
+        "authors": [
+          "Francesco Risitano",
+          "Thomas Coratger",
+          "Tom Wambsgans",
+          "Benedikt Wagner"
+        ],
+        "relationship": "Pinned upstream wire format and reconstruction threshold; the size theorem and crossover are derived here.",
+        "priority_evidence": "Pinned draft revision 6884a13b7afebc2fab68d6354964f06df53b80f4."
+      }
+    ],
+    "discovery_basis": "Compared the pinned upstream draft with current research-branch PRs and PR #44 verdict. This extends the rejected prior submission by mechanizing the byte-emitting encoder, formal input width and path-count rules, and a proof relating its emitted bytes to the independently stated size formula."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8479-blobcells-rlp-refinement.json",
+    "reproduce": "Run the pinned Policy v7 preflight on research/submissions/eip8479-blobcells-rlp-refinement.json. The exported theorem is the byte-length refinement; encoded_size_bound and reconstruction_boundary in the same Lean source derive the boundary corollaries. Independent reference byte comparisons used Lean 4.36 and Python rlp 4.1.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4903792a8a9d61d6702e3987ba696a8d926a57b0",
+    "contributions": "The owner delegated to Codex the byte-producing encoder, Lean formalization, comparison harness, and submission record. No third-party source code was copied into the proof."
+  },
+  "limitations": "Covers one execution-layer BlobCells item with already-decoded ascending column indices, fixed-size cells, and correctly shaped authentication paths. Does not check cryptographic path validity, decode network-wire masks, prove Reed–Solomon recovery, or account for the surrounding Cells transaction envelope. The RLP writer is scoped to payloads below 2^24 bytes, which contains every well-formed item in scope."
+}
