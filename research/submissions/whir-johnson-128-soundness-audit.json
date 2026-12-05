@@ -1,0 +1,103 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "WHIR Johnson-128 baseline: at most 95.4 bits under the proven MCA bound; MCA-128 assumption reported false; proven schedule needs 341 queries",
+  "claim": "Audit of baselines/evm-leanpcs-verifier/src/soundness.mjs at main 62577ac8, which yields Johnson-128 = 128.61 bits ('unconditional', README L20, BOUNTIES L14/L83) and MCA-128 = 128.22 bits. (1) MCA up to Johnson, a conjecture in WHIR (ePrint 2024/1586 Conj. 4.11(1)), is now proven (BCGM25, ePrint 2025/2051 Thm 9.2), but with error (tau+1/2)^7/(3 rho^1.5) n^2/|F|, tau >= 3. The calculator's fold term 2^k|D|/p^5 (L67-69) is the unique-decoding shape. (2) Applying WHIR Thm 5.2 fold codes RS[F, L_i^(2^s), m_i - s], s = 1..4: Johnson-128's first fold (n = 2^21, rho = 1/16) is 2^-95.88 and the 12 folds sum to 2^-95.40. Optimising tau over the full Thm 5.2 sum gives at most 95.40 bits, independent of query counts. (3) Reaching 2^-128 needs log2|F| >= 187.54 (p^6 = 185.93 is short, p^7 suffices). Over p^5 one fold term is <= 2^-128 only for n <= 2^7.94 at any rate. (4) Even BCHKS25's linear-in-n line bound (ePrint 2025/2055 Thm 1.5, not MCA) would give 2^-118.02, and the Omega(n/q) scalar-combiner lower bound (arXiv 2611.15128) leaves about 4.9 bits for any future constant. (5) The query term is evaluated at slack 0. Under the proven bound each Johnson-128 query term is below 128 bits at tau = 3 (121.55/124.49/124.77), and the OOD term omits the l^2/2 list factor. (6) MCA-128 uses MCA up to capacity (Conj. 4.11(2)), which Crites-Stewart (ePrint 2025/2046) state is false as formulated. It also falls to 127.81 bits at eta = 0.001 in the calculator itself. (7) Exact minimum proven unique-decoding schedules (WHIR Cor. 4.10 + Thm 5.2, calculator grinding, certified against every vector with one query fewer) are 341 = (118,113,110) queries at the Johnson-128 domains with 22 grinding bits, 316 with 30, and 361 / 334 at the MCA-128 domains, versus 138 / 85 in the calculator. Consequence: the II-C baseline is not a proven 128-bit configuration, and proven 128-bit WHIR over KoalaBear^5 currently means unique decoding, a larger field, or an unpublished Johnson-regime analysis.",
+  "novelty": "No credited record (pr-2, pr-4, pr-7) or other PR evaluates the calculator's error model against published proximity-gap theorems. PR #15 (merged into research) certifies minimum query budgets inside the calculator's own formulas and explicitly does not test that model. Open PRs #3, #6, #8, #11, #13 and #14 concern field arithmetic, scratchpad Keccak, PeerDAS and fold arithmetic. New here: applying the 2025 MCA-up-to-Johnson theorem (BCGM25), with the correct fold-code indexing of WHIR Thm 5.2, to the pinned profiles; the 95.4-bit cap and the field size (p^7) or domain size that a proven Johnson-regime 128 bits would need; the bound that a linear-in-n bound or the Omega(n/q) floor would give; the observation that MCA-128's assumption has been reported false; and certified minimum query counts for a proven unique-decoding 128-bit schedule at the pinned domains.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/baselines/evm-leanpcs-verifier/src/soundness.mjs",
+      "relationship": "The audited calculator (L36, L58-73, profiles L150-179). Its figures are reproduced both in node and by transcription."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/15",
+      "relationship": "Exact query-budget frontiers inside the calculator's model (135 Johnson / 85 MCA). Complementary: this note tests the model itself and gives the proven unique-decoding counterpart."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2024/1586",
+      "relationship": "WHIR: Thm 4.3, Thm 4.7, Lemma 4.9 / Cor. 4.10, Conj. 4.11 and Thm 5.2 (fold codes C^(i,s) = RS[F, L_i^(2^s), m_i - s]) supply the round-by-round error structure."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/2051",
+      "relationship": "BCGM25 Def. 9.1 / Thm 9.2: MCA for polynomial generators up to Johnson with error (tau+1/2)^7 n^2 / (3 rho^1.5 |F|); the proven bound applied."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/2055",
+      "relationship": "BCHKS25 Thm 1.5: line correlated agreement up to Johnson with O(n) exceptional z, used as a hypothetical best case."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2025/2046",
+      "relationship": "Crites-Stewart: states that WHIR's MCA up-to-capacity conjecture is false as formulated; this bears on MCA-128."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2611.15128",
+      "relationship": "Chiesa-Weissenberg-Yogev-Zheng: Omega(n/q) worst-case MCA error for scalar combiners, used to bound the remaining room."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2",
+      "relationship": "Credited KoalaBear prime and quintic irreducibility result that fixes |F| = p^5."
+    }
+  ],
+  "research_direction": "Challenge II soundness gate: the WHIR baseline profiles against current proven (mutual) correlated-agreement theorems",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2024/1586",
+        "title": "WHIR: Reed-Solomon Proximity Testing with Super-Fast Verification",
+        "authors": [
+          "Gal Arnon",
+          "Alessandro Chiesa",
+          "Giacomo Fenzi",
+          "Eylon Yogev"
+        ],
+        "relationship": "Error terms and fold-code indexing applied to the baseline parameters.",
+        "priority_evidence": "ePrint 2024/1586, 2024."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2025/2051",
+        "title": "All Polynomial Generators Preserve Distance with Mutual Correlated Agreement",
+        "authors": [
+          "Sarah Bordage",
+          "Alessandro Chiesa",
+          "Ziyi Guan",
+          "Ignacio Manzur"
+        ],
+        "relationship": "The proven MCA bound up to Johnson.",
+        "priority_evidence": "ePrint 2025/2051, received 2025-11-06, revised 2026-05-19."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2025/2046",
+        "title": "On Reed-Solomon Proximity Gaps Conjectures",
+        "authors": [
+          "Elizabeth Crites",
+          "Alistair Stewart"
+        ],
+        "relationship": "Reported falsity of the up-to-capacity MCA conjecture.",
+        "priority_evidence": "ePrint 2025/2046, received 2025-11-05."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/tree/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/baselines/evm-leanpcs-verifier",
+        "title": "LeanPcs8288Verifier 128-bit baseline and soundness calculator",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "The audited parameters and calculator.",
+        "priority_evidence": "Published on main before this note."
+      }
+    ],
+    "discovery_basis": "Read soundness.mjs, BENCHMARK-128BIT.md, README and BOUNTIES at 62577ac8 and ran the calculator. Read the WHIR statements (Thm 4.3, 4.7, 5.2, Cor. 4.10, Conj. 4.11), BCGM25 Def. 9.1 / Thm 9.2, BCHKS25 Thm 1.5, the Crites-Stewart abstract and the arXiv 2611.15128 abstract. Checked all ledger records and PRs 1-15 on this repository, plus the QROM audit on verified-ethereum, for overlap. An earlier unpublished draft of this audit mis-indexed the fold code (m = mu, n = |L|); the self-check section documents the correction."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/whir-johnson-128-soundness-audit.md",
+    "reproduce": "Run the trusted open-agent check research/submissions/whir-johnson-128-soundness-audit.json. Save the Python block at the end of the note as w.py and run python3 -I w.py (stdlib only, about 7 s). It asserts the calculator figures 128.61/128.22 and the slack values 127.81/122.47, the fold exponents -95.88 (BCGM25), -83.69 (WHIR Thm 4.7) and -119.49 (BCHKS25), the 95.40-bit cap and the tau-dependence of the query terms. It prints the required field size 187.54 and the certified unique-decoding minima 341/316/361/334, then PASS. The node one-liner in the note reproduces the calculator from the pinned soundness.mjs."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf69A259a7DfA29322e0a5F85477ba76aD8AE4F02",
+    "contributions": "Work in this contribution: running and transcribing the baseline calculator, matching its terms to WHIR Theorem 5.2 with the correct fold-code indexing, applying the BCGM25 and BCHKS25 bounds and the Omega(n/q) floor, the field-size and domain-size thresholds, the slack and list-size analysis, the exact certified unique-decoding query minima, the independent re-derivation, and the written note. Analysis and verification by the author; drafting was AI-assisted, and every claim and number was independently checked."
+  },
+  "limitations": "Non-formal. Formulas were read from the papers' PDF text layers and should be checked against the typeset versions; a different leading constant shifts the 95.4-bit cap by a few bits but not the n^2 scaling. Unpublished or newer MCA results could improve the Johnson regime, within the roughly 4.9 bits that the Omega(n/q) floor leaves. Round-by-round soundness with the calculator's grinding convention is assumed, not proved, and the Fiat-Shamir step is not analysed. The Crites-Stewart counterexample is not instantiated at KoalaBear^5. No gas, bytecode or Lean claim is made, and the deployed verifier's parameters are not audited."
+}
