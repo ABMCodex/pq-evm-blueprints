@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 frame-data guards and the exact adaptive word-read bound",
+  "claim": "For the pinned EIP-8141 draft, equal-length accessible payloads of at most 2^256 bytes agree exactly when all FRAMEDATALOAD words agree, and exactly when all FRAMEDATACOPY source windows agree. The transaction, caller and target guards apply even to a zero-length copy. Two adaptive load transcripts coincide iff bytes agree throughout the visited windows. Distinguishing every n-byte payload takes exactly ceil(n/32) loads in the worst case, including three for 96 bytes.",
+  "novelty": "On the zero payload, t loads visit at most 32t byte positions. Changing any missed byte preserves every answer and chosen offset. Aligned loads attain the bound even at empty input and the address-space boundary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/eip-account-and-peerdas-specs/README.md",
+      "relationship": "Wave 3 blueprint for draft account EIPs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/35",
+      "relationship": "Audits compatibility across draft revisions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/28",
+      "relationship": "Formalizes wire-mode and flag encoding."
+    }
+  ],
+  "research_direction": "EIPAA.FrameIntrospectionSpec. Guarded frame-data access and sharp adaptive reconstruction in EIP-8141.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8141.md",
+        "title": "EIP-8141 Frame Transaction",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Defines frame_data guards, including in nested calls, padded loads, copies and public length.",
+        "priority_evidence": "EIPs revision 7188434f predates this proof."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Execution",
+        "title": "Ethereum EthLib EVM memory and big-endian byte order",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Uses loadWord and bufferBytes. Three CC0 lemmas from the EVM Memory proof module are reproduced with attribution in the artifact.",
+        "priority_evidence": "Policy v7 pins EthLib revision 212d502f."
+      }
+    ],
+    "discovery_basis": "Compared Wave 3 queues, ledger entries and the pinned draft. Prior mode and compatibility work is cited. The contribution is the integration and adaptive lower bound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-data-observation.json",
+    "reproduce": "pnp check research/submissions/frame-data-observation.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xff7aB829dC83904b73461087ca18F4C0f0290ac7",
+    "contributions": "leekt with Codex modeled frame-source access, proved the query bound against EthLib and verified the artifact."
+  },
+  "limitations": "Compares known, equal public lengths. Right-zero padding hides trailing zeros if length is unknown. The 96-byte result requires accessible data. The model covers source bytes and caller/target proof flags. Destination memory, gas, stack failures, other opcodes and cryptographic security lie outside scope."
+}
