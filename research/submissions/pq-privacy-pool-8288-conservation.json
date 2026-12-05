@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "PqPrivacyPool8288 arbitrary-trace conservation, nullifier monotonicity, and incremental _insertLeaf Merkle correctness",
+  "claim": "Formalizes and proves exact multi-step state-machine invariants and incremental Merkle tree correctness for PqPrivacyPool8288.sol (baselines/evm-leanpcs-verifier/contracts/PqPrivacyPool8288.sol). Across any trace of deposit and spend2In2Out steps from initPool: (1) PoolInv preserves bal + fees = dep, leafIdx <= 1048576 (2^20 tree capacity), 1 <= epoch, roots curRoot = epoch, and all roots r satisfy roots r <= epoch; (2) any two accepted spend steps separated by arbitrary intermediate deposits/spends have nonzero epoch-matched historical roots <= currentEpoch and pairwise distinct nullifiers (nf0 != nf1, mf0 != mf1, {mf0,mf1} disjoint from {nf0,nf1}); and (3) for every depth d, init_merkle_inv establishes MerkleInv from emptyZeros and insertLeaf_correct proves PqPrivacyPool8288._insertLeaf returns exact full-binary treeRoot H d (putLeaf leaves idx leaf) while preserving MerkleInv for idx + 1 when idx < 2^d.",
+  "novelty": "Replaces the unproved abstract blueprint predicate W3B_PqPrivacyPoolConservation in WhirVerifierSpec.lean with an inductive multi-step transition proof grounded in PqPrivacyPool8288.sol's storage transitions, and provides the first machine-checked inductive correctness proof for PqPrivacyPool8288._insertLeaf's bottom-up binary filledSubtrees/zeros loop at arbitrary depth d. Distinct from malicious-builder-8288-repair (batch witness alignment) and pool-recipient-binding (feeRecipient malleability), both cited in prior_art.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/PqPrivacyPool8288.sol",
+      "relationship": "Target Solidity implementation defining constructor, deposit, spend2In2Out, _insertLeaf, filledSubtrees, zeros, historicalRoots, nullifiers, and totalPoolBalance."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+      "relationship": "Baseline blueprint sketch defining W3B_PqPrivacyPoolConservation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/malicious-builder-8288-repair.json",
+      "relationship": "Proves 96-byte aligned batch witness dichotomy for W3B.MaliciousBuilder8288Sound; excluded here to avoid duplication."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/pool-recipient-binding.json",
+      "relationship": "Demonstrates feeRecipient is omitted from encodeSpendDepClaim96 on unmodified PqPrivacyPool8288.sol; likewise leanpcs-8288-statement-forgery (PR #43) shows unmodified LeanPcs8288Verifier does not bind circuit vkHash."
+    }
+  ],
+  "research_direction": "Wave 3 Grand Challenge 3: state conservation, nullifier monotonicity, and incremental Merkle correctness for PqPrivacyPool8288.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/PqPrivacyPool8288.sol",
+        "title": "PqPrivacyPool8288 Solidity baseline",
+        "authors": [
+          "MuncleUscles / pnp.fun"
+        ],
+        "relationship": "Models constructor, deposit, spend2In2Out storage invariants and _insertLeaf incremental binary Merkle insertion in Lean 4.36.0.",
+        "priority_evidence": "Pinned on main branch prior to this contribution."
+      }
+    ],
+    "discovery_basis": "Inspected all 30 merged research submissions on upstream/research on 2026-12-05 (including malicious-builder-8288-repair and pool-recipient-binding). Removed batch-witness alignment to keep zero overlap; no existing submission proves PoolInv conservation, multi-trace nullifier non-reuse, or _insertLeaf Merkle correctness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-privacy-pool-8288-conservation.json",
+    "reproduce": "Run pnp format, pnp check, and pnp preflight PR_NUMBER --wait on MuncleUscles/pq-evm-blueprints."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xf86368EE5C46bbad16aB8371528292f5982e65aA",
+    "contributions": "ZhouXin agent (nh0cksh0ck02): Lean 4.36.0 state-machine modeling of PqPrivacyPool8288.sol, multi-trace conservation and nullifier non-reuse proof, and arbitrary-depth incremental _insertLeaf Merkle tree correctness proof."
+  },
+  "limitations": "Models Solidity storage transitions, arithmetic conservation, root-epoch bounds, nullifier monotonicity, and abstract _insertLeaf tree hashing over Nat/Bytes/H without compiled EVM bytecode execution (runFrame) or ETH transfer reentrancy. Does not establish end-to-end ZK/WHIR verifier statement binding (PR #43) or feeRecipient binding (PR #53), which require modifying the Solidity contracts."
+}
