@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3D.StatelessPqVrfEvm: the target holds at collision := True for any VRF; a Merkle-committed slot-table VRF meets it with an explicit hash collision",
+  "claim": "Lean 4.36 + Mathlib (fc4f59e5) theorem Wave3.RollupPq.result, with Vrf, VrfInput and StatelessPqVrfSound copied verbatim from PqRollupConsensusSpec.lean (Node 4, target of W3D.StatelessPqVrfEvm). (1) The target takes collision : Prop as a free parameter. At collision := True its uniqueness clause and its zero-ordering-freedom clause hold for every verifier, so the target reduces to completeness. A concrete verifier that accepts every output meets it. (2) Repair and construction: the operator commits once to the Merkle root of 2^n hashed secret slot leaves. For input x the output is out(leaf, seed, queue) at leaf sch(x) mod 2^n, where sch is any slot schedule such as epoch * slotsPerEpoch + slot, and the proof is the leaf plus its authentication path. Verification is n node hashes, one leaf hash and one output hash, with no per-operator state. For every leafH, node, out, sch and n the construction meets StatelessPqVrfSound with collision := MerkleCollision, an explicit pair of distinct inputs on which leafH or node agree. Completeness is an honest-opening fold. Uniqueness peels the two paths from the root and returns a node collision at the first divergence, else a leaf-hash collision, else equal outputs. The list clause, accepted outputs across any queue list being a function of (pk, inputs), follows pointwise. (3) The explicit form discriminates: with injective toy hashing on List Nat no collision exists, so the construction meets the target at collision := False, while the accept-all verifier provably does not. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No open or merged PR addresses W3D.StatelessPqVrfEvm; all pq-evm-blueprints PRs through #90 were checked. Its dependencies W3D.L1PrevrandaoRollupBias and W3D.WeightedRejectionSortition are now credited. This shows the node's algebraic target is vacuous as written. It gives a stateless construction whose uniqueness reduces to an explicit hash collision instead of a free proposition, with a machine-checked proof for all hashes, slot schedules and heights. The construction also answers why a signature-derived PQ VRF does not fit: hashing a SPHINCS-style signature is not unique, because the verifier accepts any randomizer R and never recomputes PRF_msg (EthLib Sphincs/Digest.lean says so).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/233032b/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Defines Vrf, VrfInput and StatelessPqVrfSound, the algebraic target of W3D.StatelessPqVrfEvm. All three are copied verbatim and the bundled theorem is stated over them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/233032b/blueprints/pq-rollup-consensus-and-accounts.blueprint.json",
+      "relationship": "Lists W3D.StatelessPqVrfEvm with leanTarget stateless_pq_vrf_gas_bound and the 250k, 100k and 50k gas rungs; this record addresses the algebraic part only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/13",
+      "relationship": "Credited DAS.KeccakColumnSpec proves a Keccak Merkle column opening and a collision reduction for the PeerDAS layout. The fold argument here is the same idea over abstract hashes, used for a different object: a committed slot table with seed and queue bound outputs."
+    }
+  ],
+  "research_direction": "Close or repair blueprint node W3D.StatelessPqVrfEvm: expose the vacuity of StatelessPqVrfSound and give a construction meeting it with an explicit collision",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/233032b/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean, Node 4",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the target definitions, copied verbatim.",
+        "priority_evidence": "Added on main in commit 80798fa, merged as #67."
+      }
+    ],
+    "discovery_basis": "Read the Node 4 definitions after the W3D dependencies were credited and noticed collision is an unconstrained Prop, which makes clauses two and three trivial at True. Then designed a hash-only construction that meets the target with collision fixed to an explicit hash collision, and checked all open and merged PRs; none touches this node."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-stateless-vrf.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3d-stateless-vrf.json --lean. Locally: Lean 4.36.0 (611c117) with Mathlib fc4f59e5 via lake env lean; #print axioms Wave3.RollupPq.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Proof by JspIIV with an AI agent; compiled locally with Lean 4.36.0 (commit 611c117) and Mathlib fc4f59e5, axioms checked."
+  },
+  "limitations": "Algebraic part only. No pseudorandomness game (VCVio PRF) and no revm gas measurement are claimed; the verifier cost of n + 2 hashes is an operation count, not measured gas. The table is bounded: slots beyond 2^n wrap and reuse a leaf, after which that leaf is public, so outputs stay unique but are no longer unpredictable. The operator must pick n to cover the key lifetime, for example 2^25 slots for about twelve years at 12 s. Uniqueness is relative to the explicit collision predicate, not an unconditional statement about Keccak."
+}
