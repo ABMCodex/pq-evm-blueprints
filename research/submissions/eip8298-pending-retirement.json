@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "EIP-8298: pending-codeHash is not ECDSA retirement before frame commit",
+  "claim": "A valid SETCODEFROM result records a pending code hash but does not change the current codeHash. EIP-8298 rollback semantics therefore provide a concrete counterexample to any invariant that derives EIP-3607 ECDSA retirement from opcode success before the enclosing frame commits. The active blueprint also says DELEGATECALL/CALLCODE are rejected, while the inspected EIP revision permits them when the loaded code hash is the current account's own-code hash; this is a reproducible specification/blueprint inconsistency. Retirement is derivable only after successful deferred write; the active PqAccountEipsSpec models neither pending state nor frame rollback.",
+  "novelty": "An actionable state-transition gap in the active EIPAA.SetCodeFromSemantics/IrreversibleEcdsaRetirement blueprint: a minimal executable trace distinguishes recording, revert, and commit, and connects the distinction to the exact EIP-3607/EIP-7702 retirement consequence. This is not a wallet deployment, arithmetic certificate, or invented bytecode model.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/2531ce094ea203db1999382143aa12b081b524e1/EIPS/eip-8298.md#the-setcodefrom-instruction",
+      "relationship": "Normative recording, unchanged codeHash, and frame rollback rules."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/2531ce094ea203db1999382143aa12b081b524e1/EIPS/eip-8298.md#deferred-effect",
+      "relationship": "Normative successful frame/top-level deferred write semantics."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Execution/Evm/Delegation.lean#L25-L51",
+      "relationship": "Pinned EthLib EIP-7702 delegation indicator and decoder; it contains no pending-codeHash transition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/62577ac81cc2864dd95d7ee2bb7376a2edc1db52/baselines/eip-account-and-peerdas-specs/lean/PqAccountEipsSpec.lean#L72-L93",
+      "relationship": "Active baseline predicates for code state, ECDSA origination, and redelegation; missing pending/frame state is the identified gap."
+    }
+  ],
+  "research_direction": "EIPAA.SetCodeFromSemantics + EIPAA.IrreversibleEcdsaRetirement",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/tree/936876e1693c464cfd7fb7a092fdb63550dd54de",
+        "title": "upstream/research baseline",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Active target and open-PR selection anchor",
+        "priority_evidence": "936876e1693c464cfd7fb7a092fdb63550dd54de"
+      }
+    ],
+    "discovery_basis": "Inspected the active README, PqAccountEipsSpec, EIP-8298 text, pinned EthLib Delegation, changelog, and open research PR titles. Retired evm-leansphincs-wallet was not used."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/eip8298-pending-retirement.md",
+    "reproduce": "From the draft directory run python3 -I check.py; the stdlib-only assertions print PASS and cover successful recording, revert restoration, deferred commit, and pre-commit code visibility."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x46BBB725cDbA8E8671037584164473a2AAc8F3aD",
+    "contributions": "Source audit, counterexample trace, and reproducible checker for EIP-8298 pending-codeHash commit/revert semantics and the missing ECDSA-retirement transition bridge in the active EIPAA blueprint."
+  },
+  "limitations": "This is an honest research note, not a Lean theorem or six-kernel proof, EthLib runFrame refinement, client implementation audit, or consensus claim. The EIP wording appears internally consistent; the contribution identifies the missing formal bridge and supplies a counterexample to an overly strong intermediate invariant. EIP-8141 atomic-batch composition and creation-frame exceptional return behavior remain formalization work. The note does not call or deploy any baseline wallet."
+}
