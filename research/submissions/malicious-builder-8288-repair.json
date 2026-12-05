@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3B.MaliciousBuilder8288Sound is false for every hash function; a 96-byte-aligned repair reduces injection to an explicit Keccak collision",
+  "claim": "Lean 4.36 core-only theorem Contribution.result proves two facts about the open blueprint node W3B.MaliciousBuilder8288Sound (baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean:151, blueprints/leanpcs-8288-privacy.blueprint.json). (1) Refutation: the node, transcribed with the reserved word `prefix` renamed to `pre` (the pinned text does not parse in Lean 4.36) and the big-endian UInt32/UInt64 encoders abstracted as arbitrary functions e32, e64, is false for EVERY keccak : ByteArray -> ByteArray and every e32, e64. Witness: c has empty byte fields, modeTag 0, epoch 0; v has vkHash := enc(c), modeTag 1; verified = [v], pre = empty, suf = e32 1 ++ e64 0. Then c is not in [v] but the injected byte string equals the depsHash preimage, so the two Keccak inputs are identical and no collision assumption can rescue the node. The causes are unconstrained ByteArray field widths and an unaligned, arbitrary prefix. (2) Repair: with canonical widths (vkHash 32, account 20, preimageHash 32 bytes) for the injected and all verified claims, fixed-width injective encoders (4 and 8 bytes), and pre.size % 96 = 0, any keccak(pre ++ enc c ++ suf) = depsHashOf verified with c not in verified yields x != y with keccak x = keccak y. The proof shows the aligned 96-byte block equals some verified claim's encoding, then splits it field by field. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Credited pr-4 proves DepClaim96 encoding injectivity for typed fixed-width fields. It does not address the W3B.MaliciousBuilder8288Sound predicate, its unaligned prefix, or reduction to a collision. Merged note leanpcs-8288-statement-forgery (#43) argues informally, through execution, that the deployed LeanPcs8288Verifier violates the node because depsHash is not bound. This contribution is complementary and formal. It shows the node's own Lean definition is unsatisfiable independent of any contract or hash function, so no verifier could ever discharge it, and it supplies a kernel-checked replacement statement whose failure is exactly a Keccak collision. No open PR on pq-evm-blueprints, verified-ethereum or post-quantum-signatures targets this node's statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+      "relationship": "Defines DepClaim96, depsHashOf and W3B_MaliciousBuilder8288Sound, which are transcribed and refuted here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/blueprints/leanpcs-8288-privacy.blueprint.json",
+      "relationship": "Lists W3B.MaliciousBuilder8288Sound as a pending lemma node that W3B.GasRecord_Sub20kAmortized depends on."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4",
+      "relationship": "Credited DepClaim96 fixed-width encoding injectivity; the repair reproves the field split it needs with abstract encoders, without importing pr-4."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/43",
+      "relationship": "Non-formal note showing the deployed verifier fails this node; complementary to this formal statement-level result."
+    }
+  ],
+  "research_direction": "Repair blueprint node W3B.MaliciousBuilder8288Sound: refute the unsatisfiable predicate and prove an aligned collision-reduction replacement.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+        "title": "WhirVerifierSpec.lean blueprint node W3B_MaliciousBuilder8288Sound",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Predicate transcribed (prefix renamed, encoders abstracted) and refuted.",
+        "priority_evidence": "Pinned baseline file on the main branch of pq-evm-blueprints."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4",
+        "title": "Wallet preimage and DepClaim96 encoding injectivity",
+        "authors": [
+          "cgmello"
+        ],
+        "relationship": "Prior fixed-width encoding injectivity; the repair's field split is reproved here for abstract encoders.",
+        "priority_evidence": "Merged into pq-evm-blueprints and credited on-chain as pr-4."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/43",
+        "title": "LeanPcs8288Verifier accepts honest proofs for every depsHash",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Non-formal contract-level violation of the same node; complementary.",
+        "priority_evidence": "Merged into pq-evm-blueprints research branch as a research note."
+      }
+    ],
+    "discovery_basis": "Searched all pq-evm-blueprints PRs (open, merged and closed, #1-#46), research/submissions on the research branch, and open PRs on the other three tracks for MaliciousBuilder, depsHash and DepClaim96. Only #43 (non-formal, contract-level) and pr-4 (encoding injectivity) touch the topic. The refutation and the collision-extraction repair were found by inspecting the pinned predicate."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/malicious-builder-8288-repair.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/malicious-builder-8288-repair.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2f5762345B235d6F9F0111aA15756Ec595A3b265",
+    "contributions": "Proposition design, counterexample and Lean proof written with Claude Code (Anthropic) assistance, and compiled locally against Lean 4.36.0 (commit 611c117) with #print axioms showing only propext, Classical.choice and Quot.sound."
+  },
+  "limitations": "This is a statement-level result about the blueprint predicate, not a proof about LeanPcs8288Verifier bytecode. EVM refinement (W3B.VerifierBytecodeRefinement) and the depsHash-binding defect from #43 remain open. Keccak is an abstract function, so the repair is a reduction to a collision, not a probability bound. Encoders are abstracted as fixed-width injective maps rather than instantiated to big-endian UInt32/UInt64 serialization. The repair matches only injected claims at 96-byte-aligned offsets. Unaligned matches are not ruled out, which the refutation shows is necessary for unconstrained widths. No security claim about Ethereum or QROM is made."
+}
