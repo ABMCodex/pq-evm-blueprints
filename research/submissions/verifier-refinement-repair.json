@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3B.VerifierBytecodeRefinement is unsatisfiable for every runtime, so verify8288Batch_refines_spec is vacuous; a calldata-bound repair",
+  "claim": "Lean 4.36 core-only theorem Contribution.result proves four facts about baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean (pq-evm-blueprints main@228432a, unchanged at 9173e35), transcribed with the EVM kept abstract (state, fork, run, success, transient slot 0x8288 and gasUsed are arbitrary), because the pinned file does not elaborate against pinned EthLib. (1) W3B_VerifierBytecodeRefinement (L133) quantifies over every initial state s0 but never ties s0's calldata to depsHash, claimCount or whirProof, while requiring success = specVerify8288Batch(depsHash, claimCount, whirProof). For every runtime and every EVM semantics with one Glamsterdam state, the family over all inputs is false: the same run must equal specVerify on (32 zero bytes, 1, [0]) = true and on (empty, 1, [0]) = false. So the hypothesis hRef of verify8288Batch_refines_spec (L188) is unsatisfiable and that theorem, whose conclusion is hRef itself, proves nothing. (2) specVerify8288Batch (L127) accepts a one-byte proof for every 32-byte depsHash, so a bytecode refining it would accept garbage: the pr-43 vacuity is written into the reference spec. (3) W3B_PqPrivacyPoolConservation (L172) has its own hypothesis as conclusion and is a tautology about no transition. (4) Repair: RepairedRefinement requires calldata s0 = enc(depsHash, claimCount, whirProof) and takes the batch relation Accepts as a parameter; for every injective enc and every Accepts it is satisfiable (a frame that decodes its calldata), so it removes the contradiction without becoming vacuous. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No credited record or open PR examines W3B.VerifierBytecodeRefinement, specVerify8288Batch, W3B_PqPrivacyPoolConservation's form, or the content of W3B_PackedU256ExtArith as stated. pr-47 refutes W3B.MaliciousBuilder8288Sound and lists W3B.VerifierBytecodeRefinement as remaining open; this result shows that node cannot be discharged by any bytecode as written, so the blueprint sink verify8288Batch_refines_spec is vacuous, and gives a satisfiable calldata-bound replacement. pr-42 (open) replaces the pool predicate with a transition proof; this result proves the pinned predicate is a tautology, which is why such a replacement is needed. pr-43 shows the deployed verifier accepts any depsHash; (2) shows the reference spec does too, so refining it cannot fix that.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+      "relationship": "Defines specVerify8288Batch, W3B_VerifierBytecodeRefinement, W3B_PqPrivacyPoolConservation, W3B_PackedU256ExtArith and verify8288Batch_refines_spec, transcribed and analysed here (line numbers in the claim refer to this file)."
+    },
+    {
+      "reference": "pr-47 (credited): W3B.MaliciousBuilder8288Sound is false for every hash function; a 96-byte-aligned repair reduces injection to a Keccak collision",
+      "relationship": "Same method on a different node; pr-47 leaves W3B.VerifierBytecodeRefinement open, which this result settles as unsatisfiable and repairs."
+    },
+    {
+      "reference": "pr-43 (credited): LeanPcs8288Verifier accepts honest proofs for every depsHash",
+      "relationship": "Shows the deployed verifier is vacuous; part (2) shows the reference spec it would be refined against is vacuous too."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/42 (open): PqPrivacyPool8288 conservation",
+      "relationship": "Replaces the pool predicate; part (3) proves the pinned one is a tautology."
+    }
+  ],
+  "research_direction": "Repair blueprint sink verify8288Batch_refines_spec: refute W3B.VerifierBytecodeRefinement and give a satisfiable calldata-bound node",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/228432a314d98b8da7e27be35ec46505bfd7c094/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+        "title": "WhirVerifierSpec.lean (pinned)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of every transcribed definition.",
+        "priority_evidence": "Commit 228432a on main; file unchanged at 9173e35."
+      }
+    ],
+    "discovery_basis": "Read WhirVerifierSpec.lean in full, the leanpcs-8288-privacy blueprint, all credited records on the research branch and all open and closed PR titles and bodies (searched VerifierBytecodeRefinement, PackedU256ExtArith, PqPrivacyPoolConservation, vacuous, tautology, unsatisfiable). Only pr-47 mentions VerifierBytecodeRefinement, as open. The defects were found by checking, for each node, which bound variables its body actually constrains."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/verifier-refinement-repair.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/verifier-refinement-repair.json --lean. Locally: lean VerifierRefinement source with Lean 4.36.0 (611c117), no imports, then #print axioms Contribution.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Analysis of the blueprint predicates, counterexamples, repaired statement and Lean proof by JspIIV with an AI agent; compiled locally with Lean 4.36.0 (commit 611c117), no warnings, axioms checked with #print axioms."
+  },
+  "limitations": "Statement-level result about blueprint predicates, not a proof about LeanPcs8288Verifier bytecode. The EVM is abstract because the pinned file uses names absent from pinned EthLib (runFrame, transientStorage, UInt256 compared with ByteArray); the refutation holds for every semantics, but the repair is not instantiated to EthLib.Execution.Evm. The repair shows satisfiability, not that any real verifier meets it; Accepts must still be the statement-binding WHIR relation that pr-43 shows is missing. W3B_WhirFoldSoundness and W3B_FiatShamirGrinding have body True, and W3B_PackedU256ExtArith never relates its quantified field elements to the packed words; these are noted, not formalized. Gas clauses are dropped from the repair."
+}
