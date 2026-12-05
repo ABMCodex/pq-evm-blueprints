@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Exact packed KoalaBear5 add/sub: word-level arithmetic and lane-separation argument",
+  "claim": "For two lists of exactly five canonical limbs below P=2130706433, the exact fp5Add/fp5Sub expressions at baseline commit 8f6376a return the packing of coordinatewise modular addition/subtraction. The written argument proves no inter-lane carry in either input stage or bias addition; exact extraction of all correction bits by packed AND then SHR 31; no inter-lane borrow in correction; canonical output limbs; and compatibility with the actual pinned EthLib U256 ADD/SUB/MUL/AND/SHR definitions, including modulo 2^256 bounds. This is a written representation proof with a reproducible integer model, not a machine-checked certificate. Scalar reduction facts and the algorithm are existing work.",
+  "novelty": "The credited PR #7 already proves scalar lane canonicality/residue meaning and separate multiplication identities. Its reviewed limitations exclude packed-lane bitwise equivalence and cross-lane interference. This note supplies the missing whole-word argument: radix-block AND, simultaneous sparse-bit extraction, divisibility of the masked word by 2^31, coordinatewise correction bounds, and transport through the exact 256-bit operations. It makes no originality claim for modular scalar reduction, contract expressions, multiplication or field construction. The finite reproduction corroborates transcription and edge cases; the universal statement rests on the explicit written argument.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/8f6376a0903a9d4f0aceab00003e4175e8260da1/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Exact immutable source of fp5Add/fp5Sub and the repeated-lane constants. The note transcribes these expressions and gives the written packed-word argument; contract authorship and the algorithm are prior work."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7",
+      "relationship": "Credited source of the known scalar reduction/canonicity and residue facts, ID pr-7-7c409471d769-af2139ca6349 and bundle 4b0de359f036c73564765d6b99b9fea4e882fc196a181079010b6fa0e80a1f9d. The note attributes its scalar argument to this work; it claims no machine-checked import or new scalar arithmetic."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Execution/Evm/Instructions/Arithmetic.lean",
+      "relationship": "Exact pinned ADD/SUB/MUL definitions used to interpret the written modulo-2^256 argument. The archived unsuccessful formal companion imports these operations; the current Markdown note claims no checked import or lift proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Execution/Evm/Instructions/Bitwise.lean",
+      "relationship": "Exact pinned AND/SHR definitions used in the written bit-projection argument. The archived unsuccessful formal companion imports them; the present note is written evidence without a formal-proof badge."
+    },
+    {
+      "reference": "https://github.com/zakazaka95/pq-evm-blueprints/blob/8e93f2a284261a0006ccff1d061f57a3fd1527e5/research/artifacts/fp5-swar-packed-add-sub.json",
+      "relationship": "Immutable archived unsuccessful formal companion, SHA-256 7e427b2125cb687a6f8210983b67868b79e7911929a14237c946bea3712b0d50 (19572 bytes). Its final official preflight failed after 67 seconds with an empty compiler/exporter error; no exact-head diagnostic establishes that failure cause. It is supporting history, not a verified certificate."
+    }
+  ],
+  "research_direction": "Explain exact packed-word conformance and lane separation for the current KoalaBear5 EVM arithmetic baseline.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/8f6376a0903a9d4f0aceab00003e4175e8260da1/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "Pinned LeanPcs8288Verifier packed field arithmetic baseline",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Source of the concrete constants, exact packed expressions and canonical five-limb representation; their authorship and algorithm are retained. This note supplies a written whole-word projection/carry/borrow argument.",
+        "priority_evidence": "Baseline main commit 8f6376a0903a9d4f0aceab00003e4175e8260da1 was inspected before selecting the theorem."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7",
+        "title": "Credited scalar KoalaBear5 field arithmetic",
+        "authors": [
+          "Contributors credited in pq-evm-blueprints PR #7"
+        ],
+        "relationship": "Credited source of the known scalar lane-reduction facts and case-split proof idea. These retain explicit ID/hash attribution in the written note, receive no originality claim and are not represented as machine-checked proof-body reuse.",
+        "priority_evidence": "Native latest-final get verified status credited and exact artifact SHA-256 4b0de359f036c73564765d6b99b9fea4e882fc196a181079010b6fa0e80a1f9d on 2026-12-04."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Execution/Evm/Instructions/Bitwise.lean",
+        "title": "Pinned EthLib EVM word semantics",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned actual word-operation definitions used to interpret the expression-level argument. This written note neither imports a formal proof certificate nor claims compiled-bytecode correctness.",
+        "priority_evidence": "Track-approved upstream commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Read current main AGENTS/README/policy/config for post-quantum-signatures and pq-evm-blueprints. Enumerated every native ledger ID page (57 registered signature records in two pages; three blueprint records in one page) and reconciled them with complete fresh public evidence indices (51 credited signature entries; three credited blueprint entries, no missing registered ID). Read all open research PR titles (33 signature; two blueprint), all three blueprint submissions/artifacts, and the exact PR #7 native verdict. The open blueprint PRs concern prior fp5 arithmetic and a retired wallet KECCAK scratchpad; no complete packed add/sub refinement was found in this bounded search. This is not an exhaustive global novelty claim. The same packed-word claim was attempted formally; exact-policy compiler resource failures are disclosed in the written note. This is a locally prepared alternative format for that one contribution, not an additional independent result."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/fp5-swar-packed-add-sub.md",
+    "reproduce": "Read the stated canonical-input theorem and five-step arithmetic argument against the linked immutable Solidity/EthLib sources. Run the standard-library Python block in the note for exact 256-bit edge/generated fixtures and exhaustive small-radix analogues. Format/check both files with the pinned client; research-note checks do not run Lean or award a formal-proof badge."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0ec9902A59b5a19132d2C4F82599868698Ccec67",
+    "contributions": "Prepared by zakazaka95 with OpenAI Codex assistance. Transcribes the published baseline expressions and pinned EthLib operation definitions; develops the explicit radix-mask/shift, carry/borrow and word-wrap argument. The scalar facts and case split retain attribution to credited PR #7 (ID pr-7-7c409471d769-af2139ca6349, artifact 4b0de359f036c73564765d6b99b9fea4e882fc196a181079010b6fa0e80a1f9d). No new scalar algorithm is claimed."
+  },
+  "limitations": "Written research-note evidence only; no successful isolated Lean/six-kernel verification. Exact e7a head had an independently diagnosed compiler OOM under unchanged 8 GiB limits. Final formal head 8e93f2a284261a0006ccff1d061f57a3fd1527e5 failed official preflight after 67 seconds (check 145485478493, run 47460429459) with an empty compiler/exporter error; its cause is not established. The note links the immutable archived companion and hash, without treating it as a certificate. Finite integer checks corroborate the argument, not a universal machine proof. Inputs require five canonical limbs and zero unused high 96 bits. Excludes arbitrary words, fp5Mul/fp5Scale, compiled Solidity/Yul or interpreter execution, full verifier correctness, gas, benchmarks and security bounds. Prior scalar arithmetic retains attribution; no formal dependency or proof badge is claimed."
+}
