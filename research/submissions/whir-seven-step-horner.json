@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Verify the seven-step WHIR Horner kernel on packed canonical KoalaBear coefficients",
+  "claim": "For all 64 canonical five-limb coefficients and every natural evaluation point, the modeled nine-block WHIR Horner calculation agrees bit-for-bit with packing the five per-step field recurrences. Every canonical prefix of at most seven multiply-adds stays below 2^256. Packing and extraction recover each canonical limb. A concrete eight-step input overflows and yields 1547813731 after EVM-word wrapping, versus 2130706432 under field reduction.",
+  "novelty": "Formalize the measured PR #65 Horner specialization, not its separate field-squaring kernel. The theorem covers arbitrary canonical five-limb coefficients and points, establishes the safe block size with explicit EVM-word wrapping, and supplies a sharp eight-step counterexample. PR #65 measured gas and checked positive vectors; its overflow reasoning is the starting point. This submission claims a checked arithmetic refinement and its boundary, not new gas or a new modular-reduction algorithm.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/65",
+      "relationship": "Merged research note introducing and benchmarking the seven-step Horner kernel. Its arithmetic argument is formalized here. A research note supplies no importable Lean theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4f856d4fbe2f9e253cac58a9ac6476ecbe6caa82/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Defines the five-limb KoalaBear representation, parsing/extraction conventions, and original evalFinalPolyBase recurrence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/20",
+      "relationship": "Reports the gas costs of a different four-way Horner unrolling. This theorem does not compare implementations by gas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/55",
+      "relationship": "Studies delayed arithmetic reductions inside foldButterfly, a different kernel."
+    }
+  ],
+  "research_direction": "W3-B WHIR verifier arithmetic refinement: certify the 64-coefficient final-polynomial Horner specialization and its word-width boundary.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/65",
+        "title": "Measured Horner and quintic square specializations",
+        "authors": [
+          "Prior PR #65 contributors"
+        ],
+        "relationship": "Merged research note introducing and benchmarking the seven-step Horner kernel. Its arithmetic argument is formalized here. A research note supplies no importable Lean theorem.",
+        "priority_evidence": "The linked merged research note or pinned source predates this formalization."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4f856d4fbe2f9e253cac58a9ac6476ecbe6caa82/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "Hardened LeanPcs8288Verifier baseline",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Defines the five-limb KoalaBear representation, parsing/extraction conventions, and original evalFinalPolyBase recurrence.",
+        "priority_evidence": "The linked merged research note or pinned source predates this formalization."
+      }
+    ],
+    "discovery_basis": "Started from the prior PR #65 result, inspected its kernel and the pinned upstream Yul, wrote a limb-level recurrence with explicit 256-bit EVM wrapping for multiply and add, and proved universal refinement and a concrete counterexample for eight steps. The proof uses stock Lean Init facts and imports no project-specific proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-seven-step-horner.json",
+    "reproduce": "Run the trusted project checker on the submission JSON with --lean. The selected KoalaBearHorner.result includes seven-step safety, all-input packed equality, canonical-limb round trip and the explicit eight-step mismatch."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x170BC6FcBA548785a9b022Cb42f11e18743FAbD6",
+    "contributions": "Codex and GPT-6.2 Astra agents built the natural-number and word arithmetic models, formalized the bounds and packed equivalence, and checked the concrete eighth-step discrepancy. The merged PR #65 optimization and pinned source are cited as prior work; no credited Lean bundle is imported."
+  },
+  "limitations": "Assumes canonical input limbs and coefficients already ordered as the descending Yul pointer walk: one leading seed followed by nine rows of seven. The theorem compares packed output with the field recurrence, not the upstream SWAR packed-add instructions, EVM compiler, memory addressing, complete verifier, measured gas, or cryptographic security."
+}
