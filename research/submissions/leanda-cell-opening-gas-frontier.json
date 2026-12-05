@@ -1,0 +1,97 @@
+{
+  "attribution": {
+    "contributions": "All work is the author's: the gas model and accounting boundary, the checker script (implementation of the EIP-8479 Merkle construction, instrumented verifier, closed-form formulas, crossover search), every computed figure, and the note text. Upstream inputs are the pinned public specifications listed under provenance (EIP-8479 draft, EIP-4844, the track blueprint and benchmark convention, EthLib terminology); no third-party code or text is incorporated beyond short normative excerpts needed to pin the construction.",
+    "wallet": "0x61390db6CCD747d8236D521F15492839cbf28A18"
+  },
+  "claim": "For the EIP-8479 LeanDA commitment (ethereum/EIPs PR #12604 head 6884a13b: 128 cells of 2,048 bytes, leaf = keccak256(cell), depth-7 binary Merkle root), the exact L1 cost of one cell opening on the track's Glamsterdam accounting boundary (calldata at 16 gas/byte plus all KECCAK256 gas at 30 + 6/word; 21,000 intrinsic, ABI and non-hash overhead excluded symmetrically) is 2,272 calldata bytes and 37,060 gas total (36,352 calldata + 708 hashing: one 414-gas cell hash and seven 42-gas node hashes), versus 53,072 gas for the EIP-4844 0x0a point-evaluation precompile on the same boundary (50,000 flat + 192 input bytes) — 16,012 gas less, while authenticating 2,048 codeword bytes instead of one field element. Over the blueprint's variable-size range (blob 2^k bytes, k = 11..19, 128 cells, depth 7), the single-cell total T(c) = 16*(c + 224) + (30 + 6*ceil(c/32)) + 294 for cell size c rises from 4,170 gas (2 KiB) to 70,212 gas (512 KiB) and crosses the precompile total exactly once: cheaper iff c <= 3,037 bytes (blob <= 388,736 bytes), so 512 KiB is the only admissible power-of-two size more expensive than the precompile it replaces. At the pinned size, an aligned slice of c cells costs exactly c*2,048 + (7 - log2 c)*32 calldata bytes and 2c - 1 + (7 - log2 c) Keccak evaluations; the 64-cell reconstruction-threshold slice costs 2,126,848 gas (saving exactly 244,992 gas over 64 individual openings) and full-blob root recomputation costs 58,326 hash gas over 255 evaluations (4,252,630 gas with the blob as calldata). Every figure is produced by a checker in the note that implements the EIP's compute_blob_merkle_root, verifies all 128 single-cell openings at all nine sizes and every aligned slice opening with real Keccak-256, and asserts instrumented hash counts equal the closed-form formulas on every row. These are exact component costs under the stated boundary, not a measured revm frame and not a proof of the opening's soundness.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/notes/leanda-cell-opening-gas-frontier.md",
+    "kind": "research-note",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanda-cell-opening-gas-frontier.json. To reproduce the numbers: extract the checker from Appendix A of research/notes/leanda-cell-opening-gas-frontier.md into leanda_check_compact.py and run `python3 leanda_check_compact.py` (requires Python 3 and eth_hash); it prints both tables and the crossover, ending with 'All instrumented verifications passed; formulas == instrumented counts everywhere.'"
+  },
+  "kind": "research-note",
+  "limitations": "Costs are the exact calldata + KECCAK256 component under the stated boundary, not a measured revm frame: a deployed verifier adds non-hash EVM overhead (dispatch, loops, memory, ABI), so frame totals will exceed these figures; the note shows the Table 1 classification is unchanged under a flat +25% overhead allowance. The comparator is asymmetric by construction (the precompile's 50,000 is all-in) and the two openings prove different statements (2,048 authenticated codeword bytes vs one field-element evaluation); the comparison is the per-opening L1 price of each scheme's authentication primitive, not interchangeability. The variable-size rows generalize the fixed-size EIP draft head along the track blueprint's ValidVariableBlobBytes range. Out of scope: the LeanDA STARK (EIP-8288) verification cost, multi-blob batching, non-aligned/scattered multiproofs, blob-gas accounting, and any formal soundness proof of the opening (the blueprint's collision-reduction goal; pr-13 / PR #13 territory).",
+  "novelty": "No credited contribution on this track prices the EIP-8479 cell/slice opening, and the one open note in the area (PR #68) gives only a generic analytical sketch for batched sampled cells: symbolic in cell count and depth, an added ~24 gas/node stack/memory allowance, no pinned-parameter totals and no precompile comparison. pr-29 (credited) computes the sampling withholding probabilities of the same 128-column layout but no opening cost; pr-13 (expired) and open PR #13 pursue formal Keccak column-opening soundness/completeness with no gas accounting; pr-20 (credited) profiles the unrelated LeanPcs8288Verifier WHIR contract. The incremental work is the first exact calldata + KECCAK256 frontier for the LeanDA opening that blueprint node DAS.RollupPointOpeningBridge must budget on L1: the nine-size table, the exact 3,037-byte crossover against the 0x0a precompile total, and the closed-form slice/multiproof costs, all machine-checked against an instrumented implementation of the EIP construction.",
+  "prior_art": [
+    {
+      "reference": "pr-29-60cfaf95d40d-f233979e1b37 (credited, this track): DAS.ReedSolomonSamplingSound is not >=128-bit per sampler — exact hypergeometric withholding frontier for 128-column PeerDAS",
+      "relationship": "Same 128-column rate-1/2 layout and same EIP-8479 draft head. pr-29 computes sampling withholding probabilities and flags the blueprint-vs-draft drift; it contains no opening cost. This note prices the cell/slice openings of the same construction and relies on, but does not re-claim, pr-29's drift warning."
+    },
+    {
+      "reference": "pr-13-3a1a821dc324-edf7bc819364 (expired, this track) and open PR #13 in MuncleUscles/pq-evm-blueprints: Keccak column opening completeness/soundness",
+      "relationship": "Formal soundness and completeness of the same Keccak column-opening predicate. No gas accounting there; this note is the quantitative complement and proves no soundness itself."
+    },
+    {
+      "reference": "pr-20-5027d6a07599-9be7a9ac1604 (credited, this track): LeanPCS-8288 verifier gas profile — in-context hotspots, one verified micro-improvement",
+      "relationship": "A different contract and proof system (WHIR PCS verifier). Cited only for its measured ~21.5% non-hash overhead share, used as context for this note's accounting boundary; no numbers are reused."
+    },
+    {
+      "reference": "ethereum/EIPs PR #12604, EIP-8479 at head 6884a13b7afebc2fab68d6354964f06df53b80f4",
+      "relationship": "The upstream draft whose constants and compute_blob_merkle_root construction this note prices exactly; the note is an audit of that construction's L1 cost, not a modification of it."
+    },
+    {
+      "reference": "EIP-4844 (Final), eips.ethereum.org/EIPS/eip-4844",
+      "relationship": "Supplies the comparator only: POINT_EVALUATION_PRECOMPILE_GAS = 50000 and the exactly 192-byte precompile input, giving the 53,072-gas boundary total used in the frontier."
+    },
+    {
+      "reference": "Open PR #68 in MuncleUscles/pq-evm-blueprints: Research note: PeerDAS & LeanDA PQ blob verification gas bounds",
+      "relationship": "Concurrent open note on LeanDA cell-verification gas under the same Glamsterdam schedule. Generic batched-cell model with multi-proof pruning and an analytical 28-34% saving claim; no exact totals at the pinned EIP-8479 parameters, no slice table, and no comparison against the EIP-4844 point-evaluation precompile total that this note computes exactly."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Searched the full contribution ledger for this track via pnp list (40 records as of 2026-12-06) and read the claims of the nearest neighbours in full via pnp show (pr-29, pr-13, pr-20, pr-15, pr-16); listed all 25 open PRs targeting the research branch via gh (including #68, #66, #57, #44) and read PR #68 in full. The EIP-8479 neighbours price other things: pr-44 (rejected) and PR #44 sparse BlobCells RLP byte accounting, pr-51 (credited) the BlobCells RLP encoder refinement, pr-59 (rejected) a bridge soundness refutation. None prices the cell/slice opening verification gas exactly at the pinned parameters. Limits: the search covers this track's ledger and open PRs as of 2026-12-06; work on other tracks is a different problem ledger and is not claimed as searched exhaustively.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "Francesco Risitano",
+          "Thomas Coratger",
+          "Tom Wambsgans",
+          "Benedikt Wagner"
+        ],
+        "priority_evidence": "Draft PR head commit 6884a13b7afebc2fab68d6354964f06df53b80f4 predates this submission and is an immutable reference for the constants and root construction.",
+        "reference": "https://github.com/ethereum/EIPs/pull/12604 at head 6884a13b7afebc2fab68d6354964f06df53b80f4, file EIPS/eip-8479.md",
+        "relationship": "The pinned construction this note prices: NUMBER_OF_COLUMNS = 128, CELL_BYTES = 2048, BLOB_BYTES = 262144, MERKLE_DEPTH = 7, compute_blob_merkle_root. No ownership of the design is claimed.",
+        "title": "EIP-8479: Post-Quantum PeerDAS (draft)"
+      },
+      {
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "priority_evidence": "Track baselines at the pinned protocol commit 20d4440eff75def39d638b2137382fc80233df3e predate this submission.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/tree/20d4440eff75def39d638b2137382fc80233df3e/baselines (eip-account-and-peerdas-specs/lean/PeerDasLeanDaSpec.lean; evm-leanpcs-verifier/BENCHMARK-128BIT.md)",
+        "relationship": "Supplies the blueprint node DAS.RollupPointOpeningBridge, the ValidVariableBlobBytes range 2^11..2^19 swept in Table 1, and the track calldata convention of 16 gas/byte.",
+        "title": "Post-Quantum PeerDAS and Rollup Blob blueprint spec; W3-B 128-bit benchmark baseline"
+      },
+      {
+        "authors": [
+          "Vitalik Buterin",
+          "Dankrad Feist",
+          "Diederik Loerakker",
+          "George Kadianakis",
+          "Matt Garnett",
+          "Mofi Taiwo",
+          "Ansgar Dietrichs"
+        ],
+        "priority_evidence": "Final EIP, published at eips.ethereum.org long before this submission.",
+        "reference": "https://eips.ethereum.org/EIPS/eip-4844",
+        "relationship": "Comparator only: POINT_EVALUATION_PRECOMPILE_GAS = 50000 and the exactly 192-byte precompile input give the 53,072-gas boundary total.",
+        "title": "EIP-4844: Shard Blob Transactions"
+      },
+      {
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Pinned upstream commit 212d502f4cdecf59985e427a7c31e5a623be5416 predates this submission.",
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Consensus/DataAvailability",
+        "relationship": "Terminology grounding only (blob extended and cut into 128 cells; column i holds cell i of every row). No EthLib code or text is incorporated.",
+        "title": "EthLib Consensus DataAvailability (Blob, Column)"
+      }
+    ]
+  },
+  "research_direction": "EIP-8479 LeanDA PeerDAS: exact L1 gas accounting for Keccak cell and slice openings",
+  "schema_version": 3,
+  "title": "Exact L1 gas frontier for EIP-8479 LeanDA cell and slice openings"
+}
