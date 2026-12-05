@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Verify LeanPcs8288Verifier fpInvP, WHIR roots/LUT, limb foldButterfly, and 4-stage foldCoset4 soundness",
+  "claim": "For deployed Yul code/constants in baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol over KoalaBear P=2^31-2^24+1=2130706433 (reusing credited Nat.Prime P from pr-2-d3ef11e1c6a4-9381e5a789cd): (1) 31-mulmod fpInvP(x) returns canonical <P equal to x^(P-2) mod P and x*fpInvP(x)=1 in ZMod P for nonzero x; (2) INV_16*16=1 mod P, OMEGA_7..OMEGA_22 satisfy OMEGA_k^(2^(k-1))=-1 mod P, OMEGA_22^(2^18)=w16=148625052, and all 8 32-bit lanes j<8 of INV_ZETA_BITREV_LUT equal w16^(-bitrev_3(j)) mod P; (3) for canonical 5-limb inputs <P, Yul foldButterfly has zero uint256 underflow, outputs canonical limbs <P, and in any char-P CommRing R with alpha^5+alpha^2=1 equals (u+v)+a*((u-v)*yInv-(u+v)); (4) in any char-P CommRing R with xBase*invX=1, 4-stage foldCoset4 on bit-reversed 16-point coset xBase*w16^(bitrev_4(m)) of F(X)=sum_{d<16} X^d f_d(X^16) equals sum_{d<16} eq_4(a0,a1,a2,a3,d)*f_d; (5) over any char-P Field K and Nodup S:List K, distinct 16-point cosets u!=v collide on <=4*|S|^3 tuples in S^4 (<=4/P^5 < 2^-152.9 per round over KoalaBear5).",
+  "novelty": "Closes the arithmetic and k=4 coset-folding soundness gaps noted in credited PR #7 (which excluded fpInvP, foldButterfly, and foldCoset4) and advances open ready Blueprint node W3B.WhirFoldSoundness in blueprints/leanpcs-8288-privacy.blueprint.json, reusing credited pr-2 primality inside the Lean kernel.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Source Yul fpInvP, foldButterfly, foldCoset4 and constants P, OFF5, TWO_P, INV_16, INV_ZETA_BITREV_LUT, OMEGA_7..OMEGA_22."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/blueprints/leanpcs-8288-privacy.blueprint.json",
+      "relationship": "Defines open ready node W3B.WhirFoldSoundness depending on W3B.KoalaBearQuinticIrred."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2",
+      "relationship": "Credited dep pr-2-d3ef11e1c6a4-9381e5a789cd proving Nat.Prime P (reused in kernel for fpInvP Fermat inversion)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7",
+      "relationship": "Credited W3B.PackedU256ExtArith (fp5Mul/Add/Sub); explicitly left fpInvP, foldButterfly, foldCoset4 uncovered."
+    }
+  ],
+  "research_direction": "Wave 3 Grand Challenge 1, W3-B node W3B.WhirFoldSoundness (k=4 WHIR coset folding, fpInvP, soundness).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier fpInvP, foldButterfly, and foldCoset4",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Verified addition chain, constants, limb butterfly, and 4-stage coset fold transcribed from this contract.",
+        "priority_evidence": "Baseline on main branch."
+      }
+    ],
+    "discovery_basis": "Audited blueprints/leanpcs-8288-privacy.blueprint.json, credited PRs #2/#7, and LeanPcs8288Verifier.sol; derived and formalized the 4-stage bit-reversed radix-16 folding identity and 4*|S|^3 Schwartz-Zippel bound in Lean 4.36."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-fold-coset4.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/whir-fold-coset4.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2-d3ef11e1c6a4-9381e5a789cd",
+      "use": "Imports Wave3.PCS.koalaBear_quintic_irreducible.1 (Nat.Prime P) inside kernel for fpInvP Fermat inversion.",
+      "importance": "Required so ZMod P is a field and x^(P-1)=1 for nonzero x."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xE82BF8F617376CBB442DD8375C5811E4d61Aa764",
+    "contributions": "GitHub @AndreyJackKali (TaskMarket worker wallet: 0x9dc4E39fe0BC2C13d08Cc67ccA4eb104A2f54d53). Formalized fpInvP, constants, foldButterfly, foldCoset4, and <=4*|S|^3 soundness reusing pr-2."
+  },
+  "limitations": "Arithmetic/algebraic model: limbs are Nat with proved nonnegativity and <2^66 bounds (<<2^256). Bitwise 32-bit lane packing, EVM opcode refinement, Keccak Merkle multiproofs, and multi-round RS proximity-gap list-decoding soundness are out of scope; Part 5 proves exact per-round algebraic folding soundness (<=4/|K|)."
+}
