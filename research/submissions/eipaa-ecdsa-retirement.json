@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIPAA.IrreversibleEcdsaRetirement: ecdsa_retirement_irreversible proved over an EIP-8298 frame model, with the commit and EIP-6780 hypotheses shown necessary",
+  "claim": "Core Lean 4.36 theorem EipAccountSpecs.ecdsa_retirement_irreversible, the leanTarget of blueprint node EIPAA.IrreversibleEcdsaRetirement, with AccountCodeState, EcdsaOriginatable and Eip7702Redelegatable copied verbatim from PqAccountEipsSpec.lean. The baseline has no transitions, so the theorem fixes a one-account model of EIP-8298 as written (EIPs@06f4e92): committed code, the pending code hash, a stack of frame-entry pending values, and whether the account was created in this transaction. Events: EIP-7702 authorization (accepted only for empty code or a delegation indicator; the zero address clears), frame entry, frame exit by success or by revert/halt (restoring the pending hash at entry), SETCODEFROM (only in a frame running the account's own code: regular code, its delegation target, or its initcode; source must be non-empty and not start with 0xEF), the write at the end of a top-level frame, and end of transaction with EIP-6780 deletion of accounts created in it. (1) For every hash function, every account state with committed regular code that was not created in the current transaction, and every event sequence, the account stays EcdsaOriginatable = false and Eip7702Redelegatable = false; later adoptions by the adopted code only change which regular code it holds. (2) The model is not vacuous: delegate to a migrator, adopt in its frame, return, commit retires an empty EOA. (3) The commit hypothesis is needed: the same run with the adopting frame reverting leaves the key usable although SETCODEFROM succeeded, the gap the credited note eip8298-pending-retirement describes. (4) The not-created-in-this-transaction hypothesis is needed: an account under construction that adopts, commits and self-destructs ends with empty code, because EIP-8298 writes before EIP-6780 deletes. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No open or merged pq-evm-blueprints PR proves EIPAA.IrreversibleEcdsaRetirement (checked through #92). The credited note pr-23 here only proposes the pending/revert/commit interface. On the verified-ethereum track, note pr-30 argues retirement permanence in prose with a finite model, and pr-31 was rejected because its selected theorem assumed a clean run that excluded every event touching the account. Here the selected theorem quantifies over every event sequence, including SETCODEFROM and EIP-7702 authorizations aimed at the account, with only two hypotheses, and each is shown necessary by a counterexample in the same statement. It also shows the node's carve-out 'unless the adopted template itself executes another SETCODEFROM' is not needed for retirement: re-adoption only swaps regular code.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/6c59adb901c4d8f1aea2373041623459c8833994/baselines/eip-account-and-peerdas-specs/lean/PqAccountEipsSpec.lean",
+      "relationship": "Defines AccountCodeState, EcdsaOriginatable and Eip7702Redelegatable for this node; copied verbatim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/6c59adb901c4d8f1aea2373041623459c8833994/blueprints/pq-account-eips.blueprint.json",
+      "relationship": "Lists EIPAA.IrreversibleEcdsaRetirement with leanTarget EipAccountSpecs.ecdsa_retirement_irreversible, depending on EIPAA.SetCodeFromSemantics."
+    },
+    {
+      "reference": "research/submissions/eip8298-pending-retirement.json (pr-23, credited): pending codeHash is not ECDSA retirement before frame commit",
+      "relationship": "Research note that proposes the pending/revert/commit interface; this result formalizes it and proves the retirement theorem on it. Part (3) is its observation as a Lean counterexample."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/06f4e92ed06a8a123e39df4e437119583b621e86/EIPS/eip-8298.md",
+      "relationship": "Normative source of the transition rules modelled: own-code condition, source validity, revert semantics of pending hashes, top-level write, ordering before EIP-6780 deletion, and the ECDSA transaction origination section."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/30",
+      "relationship": "Merged research note on the verified-ethereum track arguing in prose, with a finite model, that retirement is permanent under every code-writing path. This result proves the corresponding statement in Lean for every event sequence over this repo's baseline types and adds the two necessity counterexamples."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/31",
+      "relationship": "Rejected Lean formalization on the verified-ethereum track whose selected theorem assumed a clean run excluding events on the account. The selected theorem here has no such assumption."
+    }
+  ],
+  "research_direction": "Close blueprint node EIPAA.IrreversibleEcdsaRetirement by proving its leanTarget ecdsa_retirement_irreversible",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/06f4e92ed06a8a123e39df4e437119583b621e86/EIPS/eip-8298.md",
+        "title": "EIP-8298: SETCODEFROM code reuse instruction",
+        "authors": [
+          "EIP-8298 authors"
+        ],
+        "relationship": "Source of the transition rules.",
+        "priority_evidence": "ethereum/EIPs master at commit 06f4e92, committed 2026-12-04."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/6c59adb901c4d8f1aea2373041623459c8833994/baselines/eip-account-and-peerdas-specs/lean/PqAccountEipsSpec.lean",
+        "title": "PqAccountEipsSpec.lean (main@6c59adb)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the target predicates.",
+        "priority_evidence": "Present on pq-evm-blueprints main at commit 6c59adb."
+      }
+    ],
+    "discovery_basis": "Read the pq-account-eips blueprint, PqAccountEipsSpec.lean, EIP-8298 in full and the credited note pr-23, then searched all pq-evm-blueprints PRs for IrreversibleEcdsaRetirement and ecdsa_retirement; none proves it. Also read verified-ethereum pr-30 and pr-31 and the review that rejected pr-31. The EIP-6780 case came from the EIP-8298 sentence that the write precedes the deletion of accounts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eipaa-ecdsa-retirement.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/eipaa-ecdsa-retirement.json --lean. Locally: lean on the source with Lean 4.36.0 (611c117), no imports; #print axioms EipAccountSpecs.ecdsa_retirement_irreversible gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC5Dcc18f5b320CBc9873c01Ba3df2876690D002C",
+    "contributions": "Model and proof by JspIIV with an AI agent; compiled locally with Lean 4.36.0 (commit 611c117), core only, no warnings, axioms checked."
+  },
+  "limitations": "A one-account abstract model, not EthLib execution or a client implementation. Code is a code hash; the hash function is arbitrary, so the result does not depend on Keccak. Creation collisions, nonces, gas and system-contract halts are not modelled; they only remove behaviours. Other accounts appear only through the events they cause. The model allows the top-level write whenever no frame of this account is open, which over-approximates the EIP and so only strengthens (1). EIP-8141 frame transactions and atomic-batch rollback across frames are not modelled; the note pr-23 flags the latter."
+}
