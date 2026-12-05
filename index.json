@@ -13,7 +13,7 @@
       "evidenceKind": "formal",
       "verification": "verified",
       "title": "Verify LeanPcs8288Verifier fpInvP, WHIR roots/LUT, limb foldButterfly, and 4-stage foldCoset4 soundness",
-      "status": "provisional",
+      "status": "approved",
       "points": "0",
       "impact": null,
       "dependencies": [
@@ -21,7 +21,7 @@
       ],
       "report": "reports/pr-14-249b515f6933-271367bb95c4.json",
       "run": "https://github.com/MuncleUscles/pq-evm-blueprints/actions/runs/47481000772",
-      "updatedAt": "2026-12-05T05:08:58.535Z",
+      "updatedAt": "2026-12-05T05:09:04.783Z",
       "commentId": 7432216431,
       "needsResume": true
     },
