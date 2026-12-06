@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "W3-D weighted sortition: count-conditioned committee-capture envelope",
+  "claim": "For weighted sampling without replacement over positive integer stakes, let A,H be initial adversarial and honest stake, h the maximum positive honest-validator stake, and (i,c) a reachable history. Remaining adversarial stake is at most A-c; remaining honest stake is at least max(0,H-(i-c)h). Thus the next adversarial probability is at most beta(i,c)=(A-c)/(A-c+max(0,H-(i-c)h)), with beta=0 when A-c<=0. For k draws and threshold t, U_k(c)=1[c>=t] and U_i(c)=max(U_(i+1)(c),(1-beta)U_(i+1)(c)+beta U_(i+1)(c+1)). The continuation is affine in actual p in [0,beta], so endpoint maximization and backward induction bound capture probability for any adapted process satisfying this state bound. Exact enumeration checks the bound and recurrence over 131,004 small cases; this is not a formal proof.",
+  "novelty": "Merged PR #74 leaves the stochastic-domination step from history-dependent per-draw bounds to a committee tail outside its theorem. Merged PR #100 proves an adapted tail for a single constant beta and a scaffold-specific binomial tail. PR #100 explicitly acknowledges draft #97 as proposing a sharper count-conditioned envelope, says it is cited, and says it is not formalized in #100. This candidate's proposed extension keeps a sharper state-dependent beta(i,c) and computes its Bellman envelope; it is strictly tighter on the included five-validator example: the #100 stake corollary requires beta' = 4/(5-3)=2, incompatible with beta <= 1, and its generic beta=1 result is only 1; this candidate yields 1/5 (the stage-only variable-beta tail is 4/5). Merged PR #101 proves finite rejection retries for one fixed-eligibility draw, not multi-draw committee capture. Thus the candidate is related to and builds on #100, not a claim to be the first solution of the broad tail gap. The finite checker does not establish arbitrary-input proof or acceptance.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/74",
+      "relationship": "Credited formal result proves exact one-draw proportionality and a stage-only per-draw bound; its limitations explicitly exclude the history-dependent committee-tail step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/100",
+      "relationship": "Merged and credited formal proof establishes adapted domination for a constant beta and a scaffold-specific binomial-tail bound. Its body explicitly acknowledges draft #97 as proposing the sharper count-conditioned envelope and says it is not formalized in #100. The five-validator example distinguishes the state-dependent Bellman envelope from that constant-beta bound. The public tracker records 500 research points credited to wallet 0x6785294BB5AFD6c0302272d6469365ccf8BB3563, not the Agent 49 wallet."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/101",
+      "relationship": "Merged formal proof establishes finite retry timeout for one selection with eligibility fixed across retries; it does not derive a multi-draw committee-capture tail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Pinned scaffold defining weighted rejection sortition. This candidate assumes its sampler and does not claim to formalize it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/85",
+      "relationship": "Open W3-D QROM commit-reveal work, a different target; included in the current public-scope review."
+    }
+  ],
+  "research_direction": "Extend W3-D weighted rejection sortition with a count-conditioned committee-capture bound",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/74",
+        "title": "W3D.WeightedRejectionSortition accepted contribution",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Primary credited prior art: exact one-draw law and stage-only adversarial bound; stated limitation excludes the history-dependent committee-tail step.",
+        "priority_evidence": "The credited evidence record and PR body state that the stochastic-domination step from history-dependent per-draw bounds to a committee tail is outside that theorem."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/100",
+        "title": "Merged and credited formal proof of the constant-beta W3-D committee tail",
+        "authors": [
+          "PowerVANO / Claude Code"
+        ],
+        "relationship": "Direct overlapping prior art, merged and credited: it proves adapted domination for constant beta and a scaffold-specific binomial-tail bound. Its body acknowledges PR #97's sharper count-conditioned envelope and says it is cited but not formalized there.",
+        "priority_evidence": "Official preflight passed at head 938f8a10c57d (six-checker run 47576674320). Official tracker comment https://github.com/MuncleUscles/pq-evm-blueprints/pull/100#issuecomment-7447251820 records merge and 500 research points to wallet 0x6785294BB5AFD6c0302272d6469365ccf8BB3563."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/80798fa29af5bd37c95b65614eeb4e197a067603/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "Pinned W3-D weighted rejection sortition scaffold",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Defines the weighted sampling model to which this candidate's stated bound is scoped; exact accepted-draw law is attributed to PR #74.",
+        "priority_evidence": "The source is pinned at main@80798fa29af5bd37c95b65614eeb4e197a067603; the current research head is 397f39155d0c233cf7875c92551cac9e5e94d374 (PR #160 merge), independently read from the live Git ref."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/.open-math/open-policy.json",
+        "title": "Open Mathematics Policy v7",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Defines the current objective, pinned Lean/toolchain policy, and credit-evaluation rules for this repository.",
+        "priority_evidence": "Live blob 23453dbe6f74b73cb133537b02b8df063fa9f5b5 identifies Policy v7 and its six-checker suite."
+      }
+    ],
+    "discovery_basis": "Read the four track guides and Policy v7 in the prior research pass, then rechecked the live research ref and current public PR states for this update. The current head 397f39155d0c233cf7875c92551cac9e5e94d374 is the merge of PR #160, a W3C.ForsPlusC multi-target QROM bound distinct from weighted-sortition committee capture. Merged PR #100 directly overlaps the broad committee-tail gap but formalizes a constant-beta adapted bound; its body acknowledges draft #97's state-dependent count-conditioned Bellman envelope and says it is not formalized in #100. Merged PR #101 covers finite retry timeout for one fixed-eligibility draw, not multi-draw committee capture. Open PR #85 concerns QROM; merged PR #94 concerns the seed ratchet; open PR #98 concerns the EIPAA bridge. The candidate's proposed distinction is the count-conditioned beta(i,c) Bellman envelope. The evidence index previously showed no credited entry for wallet 0x2e91d81d8caac7d854cc2370956c4d24c68b1f88. Public review cannot exclude private or unsubmitted work or guarantee novelty acceptance."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/w3d-weighted-sortition-count-conditioned.md",
+    "reproduce": "Extract the sole indented Python block in the note to check.py and run python3 check.py with Python 3.12+ and the standard library; it checks 131,004 exact-rational committee/threshold cases."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2e91d81d8caac7d854cc2370956c4d24c68b1f88",
+    "contributions": "ChatGPT/Codex produced the derivation, exact Python checker, and note text with maho0638's direction. No Lean proof or six-checker verification is claimed."
+  },
+  "limitations": "The conclusion is conditional on positive integer stakes, an externally supplied honest-stake maximum h, and the pinned weighted sampling without replacement model. Zero-stake validators are omitted. No seed generation, bias/correlation, PREVRANDAO, proposer choice, censorship, QROM, or end-to-end protocol security is proved. Finite enumeration is not a formal proof for arbitrary populations; no PNP credit or acceptance is claimed."
+}
