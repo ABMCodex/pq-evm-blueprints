@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3A.ForsPlusCLoop: C13 FORS+C window arithmetic, forced-zero domain separation and the loop-order root invariant",
+  "claim": "Lean 4.36.0 + Mathlib (fc4f59e5) theorem Wave3.Wallet.ForsC13.fors_c13_loop, ten clauses, for the SPHINCS- C13 fallback profile of the LeanSphincsWallet (`verifySphincsC13`). Setting: a 256-bit `H_msg` digest `d`; tree `t` reads the 16-bit window leafIdx(d,t) = (d / 2^(240-16t)) % 2^16, and the deployed verifier rejects unless the z = 16 forced-zero window (d / 2^128) % 2^16 is zero. (1) Every window is below 2^16. (2) The forced-zero test is exactly tree 7's window being zero, which is what makes tree 7 the profile's single height-0 leaf. (3) The address map (t,s) -> t*2^16 + s is injective on 8 * 2^16 tree/leaf pairs, so the eight trees never share an ADRS leaf field. (4) Every address is below 2^19 = 524,288. (5) The forced-zero test is equivalent to d % 2^144 < 2^128, i.e. it reads only the top 16 bits of the low 144 bits. (6) The test is periodic with period 2^144. (7) Below 2^256 the grounded digests are exactly the cells d = j*2^144 + r with j < 2^112 and r < 2^128: exactly 2^112 * 2^128 = 2^240 of the 2^256 digests, an exact 2^-16 acceptance density. (8) Loop order: for the honest tree node H leaf, where an inner node hashes its left child then its right child with H, folding the honest sibling path of leaf idx < 2^h through the deployed rule (even index keeps the node on the left, odd index moves it to the right) reaches node H leaf h 0, the root. (9) Every honest sibling path has length h, 16 nodes per C13 tree. (10) The forced-zero rule is not deterministically satisfiable within a fixed budget: grounded digests exist (0 is one), yet for every attempt budget t there is a t-tuple of digests that all fail (the constant digest 2^128), so no termination bound for the 8-bit forsCtr loop follows from the rule. Axioms: propext, Classical.choice, Quot.sound; no sorry.",
+  "novelty": "No record on research@3475437c treats the FORS+C side of the wallet: the merged WOTS+C record (w3a-wots-loop-profile) covers chain endpoints and TH1 counts only, and the merged preimage record covers the wire preimage. The wallet blueprint and the Grand Challenge 3 brief name W3A.ForsPlusCLoop as a separate node. This record supplies the digest-window arithmetic that the C13 verifier actually executes: the eight 16-bit windows, the identification of the z = 16 check with tree 7's window, injective tree/leaf addresses on 524,288 slots, the exact 2^240-cell decomposition of grounded digests below 2^256, and the loop-order invariant that the 16-step fold of an honest sibling path rebuilds the committed root. The mathematics is elementary but exact: the counting is a bijection between grounded digests and (j, r) cells, and the loop invariant is an induction on the height with the parity rule handled by omega. Nothing here reuses or re-derives the WOTS+C endpoint theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/3475437c57dbc37c8f25f2cda6fdae8aefa44a27/README.md",
+      "relationship": "Research brief, Grand Challenge 3 item 1, explicitly lists W3A.ForsPlusCLoop among the LeanSphincsWallet refinement nodes; this record proves its digest-window and loop-order half."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul",
+      "relationship": "The deployed verifySphincsC13 loop formalised here: 84-byte H_msg, the mask128 digest, the forced-zero test at bits [128,144), the 7 height-16 trees plus the height-0 tree 7, and the even/odd hash-order rule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/3475437c57dbc37c8f25f2cda6fdae8aefa44a27/research/submissions/w3a-wots-loop-profile.json",
+      "relationship": "Merged sibling WOTS+C endpoint record; this record covers the FORS half of the same verifier and does not reprove the chain endpoints or TH1 counts."
+    },
+    {
+      "reference": "https://doi.org/10.6028/NIST.FIPS.205",
+      "relationship": "FIPS 205 section 8 defines parametric FORS; the C13 fallback is the 8-tree, height-16, z = 16 grinding profile with a final height-0 tree."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Sphincs/Fors.lean",
+      "relationship": "EthLib's FORS specification (24 trees of height 10, no grinding) is the definitional reference for tree openings and recovery; the C13 profile changes the shape, so the loop arithmetic is proved from the deployed Yul instead of imported."
+    }
+  ],
+  "research_direction": "Wave 3 W3-A W3A.ForsPlusCLoop: C13 FORS+C digest windows, forced-zero domain separation and the sibling-path order invariant.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul",
+        "title": "LeanSphincsWallet Yul verifier, verifySphincsC13 (main@f1196683)",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Fixes the exact window shifts (sub(240, mul(t,16))), the forced-zero mask at bits [128,144), the tree/leaf ADRS fields and the even/odd order rule proved here.",
+        "priority_evidence": "Read at main@f1196683 on 2026-12-06; no FORS record exists on research@3475437c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/3475437c57dbc37c8f25f2cda6fdae8aefa44a27/README.md",
+        "title": "Research brief, Grand Challenge 3 (research@3475437c)",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Names W3A.ForsPlusCLoop as an open wallet node alongside W3A.KeccakScratchpad and W3A.FocilStorageIsolation.",
+        "priority_evidence": "Read on 2026-12-06; the node list is unclaimed on the branch."
+      }
+    ],
+    "discovery_basis": "Read the wallet Yul baseline and the research brief at 3475437c, listed the 60+ merged submission titles and the open PRs; none of them treats the C13 FORS digest windows or the loop order. The file was written against Lean 4.36.0 with Mathlib fc4f59e5 and compiled locally; EthLib was not imported because its FORS module is the 24x10 profile and the pinned toolchain build is not available in this environment."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3a-fors-c13-loop.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3a-fors-c13-loop.json --lean. Locally: prepend imports Mathlib.Data.List.Basic and Mathlib.Tactic to the artifact source and compile with Lean 4.36.0 and Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842; #print axioms Wave3.Wallet.ForsC13.fors_c13_loop gives propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9eB8FA4074B7717AC33B6EE1415Eb68618b42C60",
+    "contributions": "Definitions, statements and proofs by a DeepSeek-V4.1-Flash coding agent working for the wallet owner in one session on Lean 4.36.0 with Mathlib fc4f59e5. No upstream proof was ported."
+  },
+  "limitations": "(1) This is not a bytecode refinement: the Yul instructions, memory writes, calldata pointers and the H_msg preimage bytes are not modelled, the digest is an abstract word and the hash is an abstract H. EthLib was not imported: its FORS module is the 24x10 profile while the C13 fallback is 8x16 with z = 16, so the loop arithmetic is proved from the deployed Yul instead. (2) Clause (8) is completeness for honest paths only; no soundness, forgery or collision-resistance statement is proved. (3) Clauses (5)-(7) assume a uniformly ranged digest below 2^256; the real H_msg distribution is not modelled. (4) Clause (10) shows that the forced-zero rule alone gives no deterministic termination bound; the 8-bit forsCtr budget is code-inspected, not formalised. (5) The 1,920-byte FORS signature segment is read from the Yul, not proved here."
+}
