@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The 1,227-byte SPHINCS- 3,204-byte verifier runtime in EthLib: every path segment decided, authentication path, chain and FORS loops proved",
+  "claim": "Selected theorem Spx.climbFull: for the runtime pg (1,227 bytes, EthLib NatCode; jump targets valid by EthLib valid_of_walk), 3,300-byte calldata d and any state of the authentication-path loop shape (pc 1063, level count N < 20, node offset p with p + 16N <= 3300, return address 268 or 1050), the runtime climbs N levels and returns: a Lead to the state with climb d s b N x y p v on the stack and exactly 245N + 45 more gas. climb is the specification's authentication path over EthLib's word functions: th (top 16 bytes of keccak of pkSeed | address | inputs), adr, nd (a 16-byte calldata node).\n\nThe bundle also decides, with decide +kernel on srun, every path segment of the runtime on 3,300-byte calldata (entry and md_9 rejection, FORS steps, the transition to the WOTS chains and the digit-sum rejection, chain and outer WOTS steps, the last chain, the final comparison and RETURN) and proves the loops chainW (a WOTS+C chain of k steps, 150 gas a step), forsStep (one FORS tree, 4,246 gas) and entry (message digest and first tree). Lean 4.36.0, EthLib 212d502f, axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "No credited record decides the paths of a SPHINCS verifier runtime or proves its loops in EthLib. PR 120 runs four rejecting inputs of another runtime; its accepting path is measured only.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+      "relationship": "Source of the parameter set (n,h,d,k,a,z,w,l,T) = (16,13,1,10,16,16,16,32,335)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/120",
+      "relationship": "Source of the byte layout (calldata pkSeed | pkRoot | m | sig; Th = top 16 bytes of keccak256(pkSeed | adrs | xs)); its Yul and Lean are not used."
+    }
+  ],
+  "research_direction": "W3D.SphincsMinus3204YulVerifier: path segments and loops of the verifier runtime in EthLib",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/120",
+        "title": "pq-evm-blueprints PR 120 (byte layout of the 3,204-byte signature)",
+        "authors": [
+          "chimera-defi"
+        ],
+        "relationship": "The calldata and signature layout and the tweakable-hash convention that the runtime implements.",
+        "priority_evidence": "Merged 2026-12-06T06:55:24Z (GitHub API, read 2026-12-06)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+        "title": "post-quantum-signatures PR 132 (3,204 B / 316-hash single-tree set)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The parameter tuple (n,h,d,k,a,z,w,l,T) = (16,13,1,10,16,16,16,32,335) that the runtime implements.",
+        "priority_evidence": "Merged 2026-12-05 (GitHub API, read 2026-12-06)."
+      }
+    ],
+    "discovery_basis": "Read the W3-D blueprint, the baseline PqRollupConsensusSpec.lean and PR 120 (record, artifact and public harness) to learn the layout; wrote the runtime in hand assembly (asm.py) and checked it on PR 120's 5 valid and 14 rejected inputs before proving."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-minus-3204-runtime-segments.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sphincs-minus-3204-runtime-segments.json --lean (Policy v7). Locally: submissions/pq-evm-blueprints/sphincs3204/hosted_check.py runs pnp.fun verify_full_lean.py at 20d4440 on the chain (build_bundles.py writes the bundles; gas_repro.py reproduces the gas figures with no installs)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-214-20e57052bed2-8cef7b3043cb",
+      "use": "Every segment fact of the runtime becomes a Lead between EthLib frames through Lead.seg and srun_sound; climbFull is stated as (And.intro leadFrame climbFull0).2, so leadFrame occurs in its proof term.",
+      "importance": "All path segments and loop lemmas of the runtime rest on the soundness of the symbolic executor."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "contributions": "acastellana, with Claude Opus 5.5. Credits: chimera-defi (pq-evm-blueprints PR 120: the byte layout of the 3,204-byte signature and its verify, which spx restates); MuncleUscles (post-quantum-signatures PR 132: the parameter set; the pq-evm-blueprints baseline PqRollupConsensusSpec.lean: the target predicate); the EthLib contributors (ethereum/EthLib: the interpreter, NatCode and the runFrame lemmas these proofs use)."
+  },
+  "limitations": "Program-specific: the runtime pg only, calldata of 3,300 bytes, fusaka, Nat meter. climbFull is a loop lemma; the end-to-end statement is the next bundle's. The specification functions (climb, chain, th, adr, nd) are stated here, matching PR 120's layout by reading and on test inputs."
+}
