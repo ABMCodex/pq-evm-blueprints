@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3A.WotsPlusCLoop: digest-to-chain endpoint reconstruction and exact TH1 counts for both wallet profiles",
+  "claim": "For every 256-bit digest and starting pointer, a source-level model of wallet.yul extracts the high 43 three-bit digits (C13) or 64 two-bit digits (EthLib profile) and runs each guarded WOTS+C chain from its digit to w−1. The sum check passes exactly when this loop performs 150 or 64 TH1 calls, respectively, and the signature cursor advances 688 or 1,024 bytes. For any indexed hash function and seed family, if each read returns the corresponding signed prefix at that digit, the ordered compression inputs equal every full public chain endpoint. One explicit 256-bit test word per profile witnesses that its guard can pass.",
+  "novelty": "The blueprint already gives the work identity on a supplied valid digit list. We derive its hypotheses from the two profiles and concrete digest extraction, execute the guarded loop, and connect the recovered endpoint sequence to full chains at the correct calldata offsets. Nearby PR 8 concerns the KECCAK256 scratchpad and PR 120 concerns the distinct 3,204-byte verifier. The chain composition identity and WOTS construction are standard.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul#L367-L395",
+      "relationship": "Source of the SHR/AND digit rule, guard and counter increments, 16-byte reads, endpoint order and post-loop rejection. The profile arguments are at lines 302–304 and 360–362."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/lean/WalletSpec.lean#L146-L175",
+      "relationship": "The blueprint states constant work on a supplied list with length, bound and sum hypotheses. The work identity and profile constants come from this specification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/8",
+      "relationship": "Adjacent scratchpad opcode refinement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/120",
+      "relationship": "Different verifier and parameter set in W3D.SphincsMinus3204YulVerifier."
+    }
+  ],
+  "research_direction": "W3A.WotsPlusCLoop: source-level refinement of the nested loops before WOTS public-key compression in both profiles of the 4,814-byte wallet.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul#L367-L395",
+        "title": "verifyWotsAndTree, digest extraction and chain reconstruction",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the SHR/AND digit rule, guard and counter increments, 16-byte reads, endpoint order and post-loop rejection. The profile arguments are at lines 302–304 and 360–362.",
+        "priority_evidence": "Public repository at main commit f119668374212f8d956129e9148fc190a769e507."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/lean/WalletSpec.lean#L146-L175",
+        "title": "WalletSpec, W3A.WotsPlusCLoop",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "The blueprint states constant work on a supplied list with length, bound and sum hypotheses. The work identity and profile constants come from this specification.",
+        "priority_evidence": "Public repository at main commit f119668374212f8d956129e9148fc190a769e507."
+      }
+    ],
+    "discovery_basis": "Compared the two canonical files with titles and relevant descriptions of open research PRs, historical PR titles, and the artifacts and submissions on research. The new proof models the chain phase of the pinned implementation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3a-wots-loop-profile.json",
+    "reproduce": "Run pnp check research/submissions/w3a-wots-loop-profile.json --lean with the pinned tools. WalletWots.result covers both profiles, full-chain endpoint reconstruction, pointer and work accounting, and the accepting digest witnesses."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "contributions": "Prepared by OpenAI Codex for playfaculty. Codex inspected the source and prior art, developed the loop model, induction proofs and concrete digest vectors, and checked the formal artifact."
+  },
+  "limitations": "The semantics start with a digest word and a reader for 128-bit signature chunks represented by an arbitrary node type. Digest formation, ADRS encoding and the concrete TH1 implementation remain parameters. Pointer arithmetic models in-bounds signature offsets. The theorem ends immediately before WOTS public-key compression; Merkle authentication, compiled EVM bytecode equivalence, gas pricing and unforgeability are beyond its scope. The sample words witness the digest guard without constructing Keccak preimages."
+}
