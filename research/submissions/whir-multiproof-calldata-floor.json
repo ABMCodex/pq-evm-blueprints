@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "The calldata side of the EIP-8288 WHIR ladder: exact expected multiproof size, a certified 382,752-gas proof-size floor, and a 9.18% scope bound",
+  "claim": "This note gives the exact expected size of the pinned LeanPcs8288Verifier Merkle multiproof and the resulting calldata picture for Challenge II. (1) For q distinct uniform leaves in a depth-d binary tree the deployed sorted multiproof sends S = 2 - q + sum_{l=1}^{d-1} A_l hashes (A_l occupied nodes at level l), and E[A_l] = 2^(d-l)(1 - C(2^d-2^l,q)/C(2^d,q)) exactly, so E[S] is exact rational: MCA (394.626, 226.526, 125.860) = 747.011; Johnson (633.744, 388.846, 220.266) = 1,242.857; toy 51.133. (2) With the wire ledger 2,546 + 320*sum(q) + 32*S (toy 926 + ...) the model predicts all 11 deployed proof vectors within +-0.78% (MCA 53,650.4 B expected vs 53,234..53,970 measured; Johnson 86,477.4 vs 85,874..87,122; toy 5,442.2 vs 5,406); every vector parses exactly and its fixed residual is exactly 2,546 B (926 B toy); measured sibling counts match E[S] within 4.2% (MCA) and 3.6% (Johnson). (3) The 0.72 heuristic in src/soundness.mjs L117 overstates MCA proof bytes by 4,481 B (+8.35%) and Johnson by 9,235 B (+10.68%); the exact per-round kept fractions are 0.645/0.599/0.520 and 0.629/0.576/0.496, so the sibling rate is schedule-dependent. (4) The exact minimum multiproof m(q,d) (DP; m(36,17)=14, m(27,14)=11, m(22,11)=8) plus the exact query frontier of the three-rate family (85/79 queries at domains (21,18,15) for grinding 22/30; 68/63 at (22,19,16), every predecessor triple infeasible in the calculator model) give a certified floor for any >=128-bit MCA proof with <=30 grinding bits: 2,546 + 320*63 + 32*(15+12+11) = 23,922 B = 382,752 calldata gas. The deployed proof spends 855,104 published calldata gas, so at most 472,352 gas (9.18% of the 5,144,467-gas Rung-3 gap) is reachable from calldata; >=90.8% must come from execution gas or a format change. (5) At equal 22-bit grinding, domains (22,19,16) with q=(27,22,19) give 46,031 expected bytes (-14.20%, -121,909 gas); at 30 bits q=(25,21,17) gives 43,111 B (-19.64%); at the deployed domains extra grinding is worth only -6.07% (50,395 B). The embedded stdlib checker recomputes every figure and prints PASS.",
+  "novelty": "The new content is (a) the exact sampler expectation E[S] of the deployed multiproof and its exact rational evaluation, with the identity S = 2 - q + sum A_l; (b) exhaustive validation of the resulting wire/byte model on all 11 deployed vectors, including the exact 2,546/926-byte residual; (c) the exact per-round sibling kept fractions and the quantified 0.72-heuristic error (8.35%/10.68%); (d) the certified calldata floor (23,922 B, 382,752 gas) from an exact minimum-multiproof DP combined with the exact query frontier, and the resulting 9.18% scope bound on the II-B Rung-3 gap; and (e) the byte-optimal admissible schedule and allocation. Merged note #15 gives exact query budgets for two fixed domain schedules but no byte or floor analysis; this note re-certifies four frontier points and adds bytes, floors and the scope bound. Merged note #32 measures per-vector sibling counts and the 2,546+320/query+32/sibling ledger but does not derive the expectation or a floor. Open PR #17 analyses the sampler truncation and a byte model using measured counts; it does not give the expectation, minimum, floor or schedule optimum. Merged #20 profiles execution gas and does not model the calldata side. Merged #125 measures V7 gas and ABI calldata bytes on a fork contract; it measures bytes but neither models the multiproof expectation nor certifies a floor. The 0.72 constant and the ~9% proof-byte overestimate were flagged by measurement in #32; the exact schedule-dependent kept fractions and the 382,752-gas floor are new. Subset-expectation and Merkle-multiproof combinatorics are standard tools and are not claimed as new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Pinned verifier whose calldata ledger (320 B per coset, uint16 sibling count, 32 B siblings) is transcribed and parsed; the expectation, floor and scope bound are the new analysis."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/artifacts/vectors.json",
+      "relationship": "The 11 deployed proof vectors parsed byte-exactly; this note supplies the exact model that predicts their sizes, not a new corpus."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/15",
+      "relationship": "Merged exact query-budget frontiers for two fixed domain schedules; this note re-certifies four of its points in exact integer arithmetic and adds the byte and floor analysis it explicitly left open."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/32",
+      "relationship": "Merged measured calldata ledger and round-0 lever audit; this note derives the exact expectation and floor rather than re-measuring counts, and quantifies the 0.72 heuristic exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/17",
+      "relationship": "Open sampler and byte-model PR; different scope (16-bit window truncation, memory cap, measured-count byte model), no expectation, minimum or floor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/36",
+      "relationship": "Merged Rung-1 audit with the execution-gas ceiling; this note is the calldata counterpart and bounds the other side of the Rung-3 gap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/125",
+      "relationship": "Merged measured V7 gas record on a fork contract with measured ABI calldata bytes; this note models the pinned baseline's multiproof and certifies a byte floor, orthogonal to that measured record."
+    }
+  ],
+  "research_direction": "Challenge II II-B/II-C calldata: exact multiproof expectation, certified proof-size floor, and the Rung-3 scope bound.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/tree/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier",
+        "title": "Pinned KoalaBear^5 WHIR verifier baseline, vectors, calculator and benchmark",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Audited artifact: contract calldata layout, deployed proof corpus, calculator model and benchmark are cited by file and line; the expectation, validation, floor and schedule optimum are the new analysis.",
+        "priority_evidence": "The pinned files predate this submission and are immutable references."
+      }
+    ],
+    "discovery_basis": "Read the platform changelog, README, BOUNTIES and AGENTS; listed all open research-branch PRs on pq-evm-blueprints and all merged notes and submissions on research; searched for multiproof, sibling, calldata, expectation and floor terms. The gas ladder, query frontiers, sampler bias, statement binding and transcript order are heavily covered; no note derives the multiproof size expectation, a calldata floor or a Rung-3 calldata scope bound. This is a bounded search, not a proof of global novelty."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/whir-multiproof-calldata-floor.md",
+    "reproduce": "From a main checkout at f119668374212f8d956129e9148fc190a769e507, save the single Python block in the note as check_mp.py and run python -I check_mp.py (stdlib, ~0.3 s); it prints PASS after parsing all 11 vectors, checking E[S] against every measured sibling count, the exact 2,546/926-byte residuals, the 0.72 deltas, the m(q,d) values, the 23,922-byte floor and the four frontier certificates."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "The author's coding agent (Claude Code, Opus 5) performed the track survey, derived the multiproof identity and expectation, implemented the exact parser and DP, computed and cross-checked every figure against the pinned vectors and calculator, and wrote the note. The upstream contract, vectors, calculator and benchmark are attributed to the pinned repository; merged notes and open PRs are cited, not reused as dependencies. No credited Lean bundle is imported, so dependencies is empty; this is not a six-kernel formal proof."
+  },
+  "limitations": "Non-formal: no Lean statement, six-kernel proof, revm measurement or new cryptographic theorem. The expectation is for a uniform distinct query sampler; the deployed squeezeIndices uses 16-bit windows and truncates the last window for depth-17/18 round-0 trees (open PR #17), an effect the 11-vector agreement bounds empirically but does not model. The byte model is calldata only (16 gas/byte) and makes no execution-gas claim. The floor holds for the pinned wire format and the three-rate family at <=30 grinding bits, not across format redesigns; it is not attainable by a real sampler and is a planning bound. The query frontier and union bound are the pinned calculator's model, not a cryptographic soundness proof."
+}
