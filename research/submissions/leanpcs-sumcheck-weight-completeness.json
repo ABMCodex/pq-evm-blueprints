@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "LeanPcs8288Verifier sum-check layer: the honest prover passes all 18 round tests and the final test claim == cFinal * W_total, for every challenge",
+  "claim": "A kernel-checked completeness proof for the algebraic checks of the leanPCS-8288 WHIR verifier, the 'sumcheck consistency' part of the open node W3B.WhirFoldSoundness. The model is a hand transcription of LeanPcs8288Verifier.sol at main 620c1f65 for the 128-bit profiles (mu0 = 18, three rounds of four variables, finalVars = 6), over an arbitrary commutative ring R in place of the packed field: the round test 2*c0 + c1 + c2 == claim (L685-L686, L852-L853), the next claim c0 + alpha*(c1 + alpha*c2) (L699, L866), the initial claim yPub0 + gPub*yPub1 + gamma0*yOod0 (L665-L668), the claim update after rounds 0 and 1 by the out-of-domain answer and the folded query values with powers of gamma (L810-L815), the in-place fold of the 64 final coefficients (L869-L880), evalPowKernel (L535-L548), W_total (L886-L915) and the final test claim == cFinal * wTotal (L917). The selected theorem WhirSumcheck.leanpcs_sumcheck_complete proves, for every R, every coefficient table f, every gPub, every value of the 18 round challenges and the three batching challenges, and every list of evaluation points per round (the out-of-domain point, then the shift points of the opened cosets): accept holds for the honest prover, that is, all 18 round tests and the final test pass. The honest prover has public values f 0 and f 1, answers the evaluations of the table folded so far at those points, sends as round messages the three coefficients of the round polynomial of sum_k f_k * w_k for the current table and weight table, and sends the 12-fold table as final coefficients. So no challenge value makes an honest proof fail. Further theorems in the same artifact, kernel-checked but outside the selected statement: kern_eq (evalPowKernel is the multilinear extension of k -> z^k), iter_eq (t in-place folds are a partial multilinear evaluation, so cFinal is the multilinear extension of the final coefficients at the last six challenges), pubW_eq (the first term of W_total is the extension of the weight 1 on coefficient 0 and gPub on coefficient 1), wTotal_eq (W_total is the full fold of the accumulated weight table) and bat_loop (the Horner form of the gamma batch equals the Yul accumulation loop). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No formal record or PR on the track treats the sum-check tests, evalPowKernel or W_total. The merged research note pr-43 states in prose that W_total = eq(0,a) + gPub*eq(e0,a) + sum_j gamma_j*K(z_j;a) with K the multilinear extension of b -> z^int(b), and shows by execution that an honest prover for a degree-1 table is accepted; its limits say 'It is not proved in Lean'. This record is the machine-checked counterpart: acceptance for every table and every challenge value, with those identities as lemmas. It adds nothing to pr-43's finding and does not repair it. Formal neighbours cover other components of the same contract: pr-14 (fpInvP, foldButterfly, foldCoset4), pr-79 (seven-step Horner), pr-7 (fp5Mul limbs), pr-113 (the Merkle multiproof; same contributor). pr-37 counts a sum-check term in its Fiat-Shamir bound without modelling the tests. The open PR 56 targets W3B.WhirFoldSoundness on the soundness side. Checked on 2026-12-06 by listing every PR title on the four pnp tracks and searching the research branch for sumcheck, evalPowKernel and W_total. Sum-check completeness is textbook; what is new on the track is the checked statement for this verifier's exact test sequence, claim updates and weight formula.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The contract transcribed: L535-L548, L665-L699, L804-L817, L838-L917. Track baseline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+      "relationship": "Blueprint scaffold; W3B_WhirFoldSoundness names 'sumcheck consistency'. This record is a completeness component, not a proof of the node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/43",
+      "relationship": "Merged research note: states the W_total and kernel identities in prose and demonstrates acceptance of an honest degree-1 table by execution; not formal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/14",
+      "relationship": "Credited: foldCoset4 of the same contract, which produces the folded query values taken here as honest answers. Complementary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/113",
+      "relationship": "Credited (same contributor): the Merkle multiproof of the same contract. Disjoint component."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/37",
+      "relationship": "Merged: Fiat-Shamir grinding union bound with a sum-check field term. The tests are not modelled."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/56",
+      "relationship": "Open: W3B.WhirFoldSoundness via fold proximity and Reed-Solomon decoding. Soundness side; no sum-check test model."
+    }
+  ],
+  "research_direction": "Node W3B.WhirFoldSoundness (sumcheck consistency): completeness of the sum-check and W_total checks of LeanPcs8288Verifier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The checks transcribed; code remains the track's.",
+        "priority_evidence": "On main at 620c1f65 before this submission; read on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/43",
+        "title": "Research note: LeanPcs8288Verifier accepts honest proofs for every depsHash",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "Prose statement of the weight identities formalized here.",
+        "priority_evidence": "Merged on the research branch before this submission."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: the track README and AGENTS.md, WhirVerifierSpec.lean, LeanPcs8288Verifier.sol in full, the records of pr-14, pr-37, pr-43 and pr-79, the open PRs 17, 56 and 103, and every PR title of the four pnp tracks. The model, the honest-prover definitions, the statement and the proofs are this record's."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-sumcheck-weight-completeness.json",
+    "reproduce": "pnp check research/submissions/leanpcs-sumcheck-weight-completeness.json, then the hosted pnp preflight PR_NUMBER --wait for WhirSumcheck.leanpcs_sumcheck_complete. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Chose the target, read the contract, transcribed the checks, designed the statement and wrote the Lean. An AI agent session (Claude) performed the survey, the transcription and the Lean development under the contributor's direction."
+  },
+  "limitations": "Completeness only: nothing here bounds what a dishonest prover can do; no proximity, Reed-Solomon or Fiat-Shamir argument is made. Partial progress on W3B.WhirFoldSoundness, not a proof of the node, and a model of the checks, not EVM bytecode. The model is a hand transcription with line citations; its fidelity is by inspection. R is an arbitrary commutative ring: the packed KoalaBear^5 arithmetic (pr-7), evalPowKernelBase's limb form and canonical encodings are abstracted to ring operations. Challenges are universally quantified; the Keccak transcript that derives them, proof of work, calldata parsing and the Merkle openings (pr-113) are not modelled. The honest answers for opened cosets are taken to be evaluations of the next folded table at the shift points; that foldCoset4 computes them is pr-14's result and is not linked here. The round-2 check of folded values against evalFinalPolyBase (L819-L833) is not part of accept. Point lists have arbitrary length, so the query counts and the single out-of-domain point per round are instances, not constraints. Only the mu0 = 18, finalVars = 6 shape is stated (both 128-bit profiles); the toy profile is not covered. The gamma batch is in Horner form; bat_loop relates it to the Yul loop outside the selected theorem, as are the multilinear-extension identities. To fit size limits the definitions use ad, mu, sb, pw, z0, u1 for +, *, -, ^, 0, 1 and Nat.rec for the recursions. The statement restates, for all tables, what pr-43 showed by execution for one family; it does not change that note's conclusion that the verified relation is vacuous."
+}
