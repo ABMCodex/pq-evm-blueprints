@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove the 5-MUL Kronecker foldButterfly with alpha pre-packing returns exactly the deployed fold-step word on every canonical KoalaBear5 input",
+  "claim": "KronBf.result models EVM words as natural numbers below 2^256, with add, sub, mul and shl reduced mod 2^256, shr as floor division, and/or as bitwise operations (band, bor), mod as bmod and mulmod x y P = x*y mod P. The per-lane step t_k = mod(sub(add(mulmod(sub(add(u_k,P),v_k),yInv,P),2P),s_k),P), identical in both kernels, is the shared helper bfT. kronBf transcribes, operation for operation, variant 4n of the credited research note whir-kronecker-fp5-gas-hotspot: the per-round alpha pre-packing into 0x900..0x980 followed by the 5-MUL Kronecker foldButterfly (s = add(u,v) kept packed, t_k packed into t012 and t34). baseBf transcribes the deployed LeanPcs8288Verifier.sol fold step: the per-round alpha unpacking (L517-521) followed by foldButterfly (L346-381), with the loop body as bfLane. For any canonical packed alpha = pack(a0..a4), u = pack(u0..u4), v = pack(v0..v4) (every limb < P = 2^31-2^24+1) and any yInv, the theorem proves kronBf alpha u v yInv = baseBf alpha u v yInv, the full 256-bit word, and that this word is pack(r0..r4) with every r_i < P. Proof outline: the five 256-bit products never wrap. Every base-2^64 digit of L and H is a sum of at most four products a_i*t_j < P^2, so it is below 2^64 and the masks extract the schoolbook coefficients exactly. c4 is the sum of three such 64-bit slices; that sum can exceed 2^64 but is used whole, never masked. The packed s = add(u,v) has lanes u_k+v_k < 2^32, so its 32-bit lanes are exactly the deployed s_k. OFF5 = 5P^2 keeps every EVM sub nonnegative. Together with credited pr-188 (Kronecker fp5Mul, variant 4k), every code change of the note's 4n variant is now proved word-equal to the deployed kernel.",
+  "novelty": "The credited note whir-kronecker-fp5-gas-hotspot measured its largest saving, 4n (Kronecker fp5Mul + Kronecker foldButterfly + alpha pre-packing), at -23.15% compute gas on MCA-128, but listed no Lean equivalence proof. Credited pr-188 (same author) proved only the fp5Mul part (4k) and listed the foldButterfly and alpha pre-packing as not covered. This record closes that gap: the butterfly's packed s lanes, the five per-lane t computations, the t012/t34 packing, the five pre-packed alpha words and the Kronecker reduction are all shown to return the deployed fold-step word. Open PR #78 proves lower bounds for a revised fp5Mul schedule; credited pr-131 (foldbutterfly-lazy-reduction-audit) audits a different (lazy-reduction) butterfly change; open PR #203 covers fp5Add/fp5Sub. None proves this kernel. No dependencies.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/notes/whir-kronecker-fp5-gas-hotspot.md",
+      "relationship": "Credited note (PR #21, @gqzy1) that introduced the 4n Kronecker foldButterfly and alpha pre-packing transcribed and verified here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Deployed alpha unpacking (L517-521) and foldButterfly (L346-381) transcribed as baseBf; the theorem proves the Kronecker kernel returns the same word."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/188",
+      "relationship": "Credited pr-188 (same author): the 4k Kronecker fp5Mul returns the deployed fp5Mul word. It listed foldButterfly and alpha pre-packing as not covered; this record covers them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7",
+      "relationship": "Credited pr-7 (same author): the deployed fp5Mul limb formulas are multiplication in KoalaBear5. The deployed butterfly reuses those limb formulas with b = t."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/131",
+      "relationship": "Credited foldbutterfly-lazy-reduction-audit: a different butterfly optimization (lazy reduction), not the Kronecker kernel."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/78",
+      "relationship": "Open PR proving 5-MUL and 6-slice lower bounds for a revised packed fp5Mul schedule; complementary, not a proof of this kernel."
+    }
+  ],
+  "research_direction": "Wave 3 Grand Challenge II, W3-B: verified KoalaBear^5 arithmetic for gas reductions in the EIP-8288 + leanPCS EVM verifier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/notes/whir-kronecker-fp5-gas-hotspot.md",
+        "title": "KoalaBear^5 Arithmetic Gas Hotspot and 5-MUL 64-Bit Kronecker Reduction in LeanPcs8288Verifier",
+        "authors": [
+          "gqzy1"
+        ],
+        "relationship": "kronBf is the note's 4n foldButterfly and alpha pre-packing Yul (strings kb and an in its reproduction script), transcribed operation for operation.",
+        "priority_evidence": "Credited research note merged to the research branch from PR #21."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier foldButterfly and alpha unpacking",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "baseBf is the deployed Yul, transcribed operation for operation.",
+        "priority_evidence": "Baseline on the track's main branch (hardened in f93c0e0)."
+      }
+    ],
+    "discovery_basis": "Follow-up to credited pr-188, whose limitations listed the Kronecker foldButterfly and alpha pre-packing as unproved. Checked the research branch (pr-7, pr-131, pr-188) and open PRs (#78, #203) for this theorem; none covers it. Transcribed both kernels, proved word equality in Lean, and measured the rendered statement locally (about 23.6 KB, under the 32,768-byte limit)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/koalabear5-kronecker-butterfly.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/koalabear5-kronecker-butterfly.json --lean, or the hosted preflight on the PR. Locally, prepend the bundle's imports to the source and compile with Lean 4.36.0 and Mathlib fc4f59e5 (about 15 s, peak about 3 GB). #print axioms KronBf.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x403703e4Bd2116e9E4261989d3F56A678D94C299",
+    "contributions": "Submitted by GitHub @n4vibgen. Prepared with an AI coding agent (Grok Bot). The agent transcribed both Yul kernels, derived the lane and no-wrap bounds, wrote and locally compiled the Lean proof, and measured the statement size. The Kronecker schedule and alpha pre-packing are @gqzy1's (PR #21). The deployed kernel and its constants are the baseline contributors'."
+  },
+  "limitations": "Inputs are restricted to canonical packed words (alpha, u and v with five lanes < P); yInv is arbitrary. EVM opcodes are modeled as Nat functions with exact mod-2^256 semantics. The 0x900..0x980 memory handoff is modeled by passing alpha straight from the per-round store to the butterfly, which is what both contracts do inside the round loop. This is not a refinement against EthLib.Execution.Evm bytecode, and solc compilation is not verified. Field semantics are not restated; they come from composing with credited pr-7. No gas claim: the gas figures are the credited note's measurements."
+}
