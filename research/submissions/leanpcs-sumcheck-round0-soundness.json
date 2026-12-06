@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "LeanPcs8288Verifier sum-check, repaired round-0 order: a table with wrong public values passes for at most 37 q^18 of q^19 challenges; gPub drawn too early",
+  "claim": "The positive counterpart of pr-122, for the sum-check layer of the leanPCS-8288 WHIR verifier in the model of the credited pr-118 (WhirSumcheck.accept: the 18 round tests 2*c0 + c1 + c2 == claim and the final test claim == cFinal * wTotal). pr-122 showed that with the contract's order (gamma0 squeezed before yOod0 is absorbed) one forged answer makes any table pass. The selected theorem RoundZeroSound.leanpcs_sumcheck_round0_sound proves what holds once the answer is fixed first. Everything is relative to a coefficient table f whose later answers (hY) and final coefficients the transcript carries; in the contract that link is the job of the Merkle openings and the proximity test, which are not modelled. (1) Round-by-round soundness, any field: for arbitrary round messages c, public values y0, y1, first answer a and challenges, if the starting claim y0 + g*y1 + gamma0*a differs from the true weighted sum f 0 + g*f 1 + gamma0*f(z) and the transcript is accepted, then some round i < 18 is bad: the message c i passes a different round test than the honest message hC i of f, and both give the same next claim at the challenge al i. So al i is a root of a nonzero polynomial of degree at most 2. (2) The count, a finite field with q elements: assume f 0 + g*f 1 differs from y0 + g*y1; the first answer a is fixed before gamma0 = x; the round messages c x v may depend on x and on the vector v of the 18 round challenges in any way, except that message i does not depend on challenge i. Then at most 37 * q^18 of the q^19 pairs (x, v) are accepted: one value of gamma0 can repair the starting claim, and each of the 18 rounds contributes at most a 2/q fraction. For KoalaBear^5 (q about 2^155) this is a fraction 37/q, about 2^-149.8 (the arithmetic 37/q is not part of the Lean statement). The later batching challenges and the points are fixed parameters, so the bound holds for each of their values. (3) The verifier sees the public values only through y0 + g*y1: for every table with f 0 + g*f 1 = y0 + g*y1 the honest run is accepted with public values y0, y1, and f 0 = y0 + g, f 1 = y1 - 1 is such a table for every g. Source fact for (3), read from LeanPcs8288Verifier.sol at main f1196683: gPub is squeezed (L636-L638) from a state that holds only the domain tag, profileId, depsHash and claimCount (L629-L635), before root0 is read and absorbed (L641-L647). A prover therefore knows gPub before it commits, and the two boundary conditions f(0) = yPub0, f(e0) = yPub1 collapse to one linear condition. This has no practical effect beyond pr-43 while the table is free, and none found under a pinned root; it is recorded because it decides the right hypothesis of (2). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No record, note or PR on the track proves soundness of the verifier's sum-check tests. Checked on 2026-12-06 by listing every PR title of the four pnp tracks and searching the research branch (notes, submissions, artifacts) for sum-check soundness terms: the only records on the sum-check layer are the contributor's pr-118 (completeness) and pr-122 (the forged answer). pr-122's clause 4 is the one-line fact that a fixed answer leaves at most one consistent gamma0, and its limitations say it 'is not a soundness proof of the repaired verifier' and 'says nothing about ... the sum-check'. This record supplies that part: the round-by-round argument for the contract's exact tests (18 rounds, batches added at rounds 0, 4, 8, weights re-randomized twice) and a count over all 19 challenges with an adaptive prover. pr-56 (open) counts fold-challenge tuples for a nonzero discrepancy of a 16-coefficient fold and explicitly does not claim multi-round composition or Fiat-Shamir binding; it does not treat the sum-check tests. pr-37 and pr-16 take the per-round field error terms from the published WHIR analysis as numbers and bound their union; they do not derive the sum-check term for this verifier. pr-14 proves algebraic soundness of foldCoset4, a different step. The early squeeze of gPub was mentioned as an unformalized remark in pr-122's limitations; here it is stated with line numbers and with clause 3 as its formal content, and its (weak) consequence is assessed. Round-by-round soundness of sum-check is textbook mathematics (Lund-Fortnow-Karloff-Nisan; Schwartz-Zippel); what is new is the checked statement for this pinned verifier's tests, its link to the round-0 order, and the explicit count.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The contract read: public values L620-L627, transcript init and gPub L629-L638, root0 L641-L647, round 0 L649-L668, round test L685-L686. Track baseline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/122",
+      "relationship": "Credited (same contributor, 480 points): the forged answer under the contract's order. This record is the positive counterpart; not a dependency (its clause 4 is re-proved in six lines)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/118",
+      "relationship": "Credited (same contributor), dependency: the model of the checks and the completeness theorem, applied in clauses 1, 2 and 3."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/56",
+      "relationship": "Open: W3B.WhirFoldSoundness, a count over fold challenges for the fold-proximity step. Different step; no sum-check, no composition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/37",
+      "relationship": "Merged: union bound over the published WHIR error terms with grinding; uses the field terms as inputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/16",
+      "relationship": "Merged note: Johnson-128 and MCA-128 baselines against proven proximity bounds; Fiat-Shamir not analysed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/43",
+      "relationship": "Merged note: every depsHash is accepted when the prover chooses the table. Clause 3 adds nothing exploitable beyond it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/40",
+      "relationship": "Merged: exact distribution of sampleFp5. The count here is over uniform field elements; the sampler's bias is not included."
+    }
+  ],
+  "research_direction": "W3B.WhirFoldSoundness / W3B.FiatShamirGrinding: soundness of the sum-check tests of LeanPcs8288Verifier after the round-0 order repair",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The contract whose tests are modelled and whose transcript order is cited; code remains the track's.",
+        "priority_evidence": "On main at f1196683 before this submission; the cited lines were re-read on 2026-12-06."
+      },
+      {
+        "reference": "https://doi.org/10.1145/146585.146605",
+        "title": "Algebraic methods for interactive proof systems",
+        "authors": [
+          "C. Lund",
+          "L. Fortnow",
+          "H. Karloff",
+          "N. Nisan"
+        ],
+        "relationship": "The sum-check protocol and its round-by-round soundness argument, which clause 1 follows.",
+        "priority_evidence": "Published in the Journal of the ACM 39(4), 1992, pages 859-868."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: LeanPcs8288Verifier.sol L596-L700 at main f1196683 again, the records of pr-118 and pr-122, the body of pr-56, every PR title of the four pnp tracks, and a search of the research branch for sum-check terms. The statement, the counting argument and the proofs are this record's; the verifier model, the honest prover (hY, hC) and the completeness theorem are pr-118's."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-sumcheck-round0-soundness.json",
+    "reproduce": "pnp check research/submissions/leanpcs-sumcheck-round0-soundness.json, then the hosted pnp preflight PR_NUMBER --wait for RoundZeroSound.leanpcs_sumcheck_round0_sound (one credited dependency, pr-118; a few seconds of Lean). Axioms: propext, Classical.choice, Quot.sound. The source fact of clause 3 is checked by reading the cited lines of the pinned contract."
+  },
+  "dependencies": [
+    {
+      "id": "pr-118-031062fd3c97-6d6d1190e80d",
+      "use": "Imports the verifier model (accept, pre, nxt, bat, iter, ip, wt, wAt) and the honest prover (hY, hC), and applies the selected theorem leanpcs_sumcheck_complete three times: as the reference transcript in the round-by-round argument (clause 1 and, per challenge vector, clause 2) and as the accepted run in clause 3.",
+      "importance": "Soundness is proved by comparing an accepted transcript with the honest transcript of f round by round; that the honest transcript passes every test is exactly this theorem."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Designed the statement, wrote the round-by-round and counting proofs, re-read the contract lines for the gPub order. An AI agent session (Claude) performed the reading, the survey and the Lean development under the contributor's direction."
+  },
+  "limitations": "This is not a soundness proof of the verifier. It covers the sum-check tests only, relative to a table f: the later answers are assumed to be f's (hY) and the final coefficients to be f's fold. In the contract those links are the Merkle openings (pr-113), foldCoset4 (pr-14), the proximity test and the round-2 final-polynomial check; none is modelled, and the out-of-domain answers of rounds 1 and 2 are prover messages that the real argument handles by list decoding, not by assumption. The theorem is about the repaired order; the contract at main f1196683 still squeezes gamma0 first (pr-122), so clause 2 does not apply to it as deployed in the baseline. The transcript orders are facts about the Solidity source, established by reading the cited lines, not derived in Lean; in Lean the order appears only as which quantities may depend on which. The count is over uniform, independent field elements: the Keccak transcript is not modelled (no random-oracle or QROM statement, no grinding), and sampleFp5 is not exactly uniform (pr-39, pr-40). The later batching challenges and the points are fixed parameters, which is sound for independent draws but is not a model of their derivation by hashing. The hypothesis that message i does not depend on challenge i is weaker than the protocol's (it may depend on later challenges), so the bound is not tight; 37 is 1 + 2*18 by a union bound. Clause 3 shows a table with f 0 != y0 is accepted only when it lies on the line f 0 + g*f 1 = y0 + g*y1; no exploit follows from it that pr-43 did not already give, and none was found under a pinned root (the pinned table would have to meet one Fp5 equation in a hash of depsHash). The model is pr-118's hand transcription (128-bit profiles, mu0 = 18, finalVars = 6); the toy profile is not covered. The field is abstract; that the packed KoalaBear^5 arithmetic is a field is pr-2 and pr-7, not linked. Nothing was executed against the bytecode."
+}
