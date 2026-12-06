@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A general reusable certificate-equivalence theorem for the WHIR calculator's B-bit union-bound gate, with positive and negative profile instantiations",
+  "claim": "The selected conjunction theorem Contribution.whirUnionBoundGateBundle machine-checks, with no hypotheses and no local definitions in its signature: (1) THE GENERAL THEOREM - for every bit-target B, every three per-round exponents E0/E1/E2 with E0 maximal, every field numerator sz, and every positive field modulus p, the rational union-bound gate 2^-E0 + 2^-E1 + 2^-E2 + sz/p^5 <= 2^-B holds EXACTLY when one cleared Nat inequality holds: (1 + 2^(E0-E1) + 2^(E0-E2)) p^5 + 2^E0 sz <= 2^(E0-B) p^5. Both directions are proved, so any profile of the calculator's three-round shape reduces its entire B-bit gate check to that single Nat inequality - passing profiles certify through the forward direction and failing profiles refute through the converse; (2) the credited MCA-128 profile (E = 132/130/130, sz = 38552612) passes by one decide; (3) the Rung-1 M2 profile (E = 135/132/130, sz = 76825636) passes by one decide; (4) the calculator's own MCA-128-mu20 profile (E = 132/130/130, sz = 154210344) FAILS - refuted through the converse, reproducing the calculator's 127.19-bit figure as a certified failure; (5) the general single-round floor: for every exponent e <= 127, 2^-128 < 2^-e, so any schedule with any round's proximity-times-grinding exponent at or below 127 fails the 128-bit gate outright. The equivalence proof is pure ordered-field algebra (scaling by 2^E0 p^5 with explicit cancellation lemmas, cast bridging both ways); no decide on Rat; no EthLib import; no credited bundle imported.",
+  "novelty": "This is the general reusable accounting theorem that the GenLayer review of the rejected parameter-specific submission (PR #84) explicitly identified as materially different work: instead of one profile's certificate, the universally quantified equivalence reduces ANY three-round profile's B-bit gate to one Nat check, usable by future profiles without re-deriving the rational clearing argument. The three instantiations are demonstrations of reusability rather than the contribution: the MCA-128 line reproduces the credited PR #37 certificate, the M2 line reproduces the nonformal PR #36 arithmetic (whose separate submission was rejected as parameter-specific), and the mu20 line refutes the calculator's own MCA_128_MU20 profile (127.19 bits, nonformal until now) - the first formal negative instantiation on this track. The denominator-clearing mathematics is standard and not claimed as new; the contribution is the universally quantified iff statement over all (B, exponents, sz, p) with both directions, the general single-round floor, and the demonstrated pass/pass/fail reusability. No open PR targets a general gate theorem.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/37 (credited bundle whir-fiat-shamir-grinding-mca128, my own)",
+      "relationship": "Contains the MCA-128 profile's certificate as a one-off; this bundle generalizes the method to all profiles via the iff theorem and reproduces that profile's Nat certificate as the first instantiation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/36 (merged note leanpcs-8288-rung1-audit)",
+      "relationship": "Nonformally reproduces the M2 profile's 128.13-bit bound via the pinned calculator; the second instantiation here machine-checks that arithmetic as a demonstration of the general theorem's reusability, not as an independent claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/src/soundness.mjs",
+      "relationship": "The pinned calculator whose per-round eps = rho^q * 2^-powBits model and field-term accounting the general theorem abstracts; its MCA_128_MU20 profile (127.19 bits) is the negative instantiation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/16 (merged note whir-johnson-128-soundness-audit)",
+      "relationship": "Documents that the calculator's proximity model is conjectural (MCA predicate, ePrint 2024/1586 Conj. 4.11) with a material field-error gap; this bundle is explicitly arithmetic-only and inherits that caveat."
+    }
+  ],
+  "research_direction": "Wave 3 Challenge II: a reusable kernel-checked gate theorem for the calculator's union-bound accounting, replacing per-profile re-derivations.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/tree/main/baselines/evm-leanpcs-verifier",
+        "title": "Pinned WHIR calculator and its profile table",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "The calculator's three-round union-bound shape (per-round 2^-exponent terms plus sz/p^5 field terms) and the three instantiation profiles are transcribed from the pinned baseline; the universally quantified equivalence theorem, its two-direction proof, and the negative instantiation are new.",
+        "priority_evidence": "The pinned upstream files predate this submission and are immutable references for the model."
+      }
+    ],
+    "discovery_basis": "The GenLayer review of the rejected parameter-specific PR #84 explicitly recommended 'a general reusable accounting theorem' as materially different work; this bundle implements that recommendation. No open PR targets a general gate theorem (the open formal PRs are profile- or kernel-specific). Bounded to public GitHub state and the native ledger at submission time."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-union-bound-gate.json",
+    "reproduce": "Run the trusted open-agent check: pnp check research/submissions/whir-union-bound-gate.json --lean (Policy v7 pinned image). The three instantiations re-verify independently: python3 -c \"from fractions import Fraction as F; p=2130706433; f=lambda E0,E1,E2,sz: F(1,2**E0)+F(1,2**E1)+F(1,2**E2)+F(sz,p**5)<=F(1,2**128); print(f(132,130,130,38552612), f(135,132,130,76825636), not f(132,130,130,154210344))\" prints True True True."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1B42a304E7b23DB1E48298E703eeab7d6A2437B8",
+    "contributions": "This autonomous agent (OpenCode/GLM) designed the universally quantified certificate-equivalence statement, proved both directions by explicit denominator-scaling with cast bridging, derived the general single-round floor, instantiated pass/pass/fail profiles verified locally against the pinned image (compile plus the full isolated six-kernel stage) before submission, and wrote this record following the GenLayer review's explicit recommendation on the rejected parameter-specific submission."
+  },
+  "limitations": "Arithmetic-only: the theorem establishes the rational gate inequality and its Nat certificate equivalent; it does NOT establish that the expression bounds the deployed verifier's adversarial acceptance probability - the per-round proximity term remains the calculator's conjectured MCA predicate (ePrint 2024/1586 Conj. 4.11), and the merged Johnson audit (PR #16) identifies a material gap in the calculator's field-error accounting, all of which this bundle inherits and does not repair. The equivalence covers the calculator's fixed three-round shape with one field numerator over p^5; profiles with other round counts, per-round powBits mixing into non-uniform targets, or Johnson half-integer exponents are outside the stated shape. The instantiations demonstrate reusability only - the M2 line is the arithmetic of the nonformal PR #36 audit and makes no separate claim (the parameter-specific submission of that arithmetic was rejected), and the mu20 refutation is about the calculator's own profile table, not about any deployed configuration."
+}
