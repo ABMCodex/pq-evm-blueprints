@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Exact two-domain residual coverage over authenticated PeerDAS Keccak openings",
+  "claim": "Exact worst-case remaining distinct authenticated column counts for one or two common source-domain losses, composed across blobs. A pinned upstream LeanDA integration fixture verifies genuine openings and matches all 12 pair-removal predictions to measured coverage and byte recovery where attempted.",
+  "novelty": "Composes the exact support-bucket count with upstream authenticated cells and real systematic/parity-coset reconstruction. It distinguishes per-blob readiness from common-column coverage and verified evidence from reported indices. The contribution is the coverage result and integration, not a new commitment or erasure-code scheme.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/13",
+      "relationship": "Credited Keccak column opening specification reused as the verifier interface."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/64",
+      "relationship": "Formal independent-sampling frontier and reconstruction threshold."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/33",
+      "relationship": "Uniformly relabeled overlap model, not authenticated failure-domain trimming."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/40",
+      "relationship": "Related authenticated partial coverage, without the two-domain removal calculation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/96",
+      "relationship": "Related but different multirow count-mixed commitment interface."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/tree/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_da",
+      "relationship": "Pinned upstream Rust cell commitment and opening implementation, used without changes; the added test uses the existing field and NTT."
+    }
+  ],
+  "research_direction": "Observable recovery readiness for the PeerDAS/LeanDA blueprint, accounting for correlated source availability after authenticating each column.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/13",
+        "relationship": "Credited Keccak column opening specification reused as the verifier interface.",
+        "title": "Keccak column opening soundness",
+        "authors": [
+          "mieayam9"
+        ],
+        "priority_evidence": "Merged artifact at d9068cdb5bbc; credit pr-13-d9068cdb5bbc-fc16fb69f66f."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/64",
+        "relationship": "Formal independent-sampling frontier and reconstruction threshold.",
+        "title": "PeerDAS Reed-Solomon withholding and exact sampling",
+        "authors": [
+          "PowerVANO"
+        ],
+        "priority_evidence": "Merged and indexed as pr-64-a58d6b3ff51f-93c3a51ff887."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/33",
+        "relationship": "Uniformly relabeled overlap model, not authenticated failure-domain trimming.",
+        "title": "Sharp PeerDAS withholding bounds for overlapping samples",
+        "authors": [
+          "halihalibt"
+        ],
+        "priority_evidence": "Public PR describes its uniform joint relabeling assumption and proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/40",
+        "relationship": "Related authenticated partial coverage, without the two-domain removal calculation.",
+        "title": "Compose authenticated partial PeerDAS coverage and sampling",
+        "authors": [
+          "TheFarLax"
+        ],
+        "priority_evidence": "Public PR states per-blob coverage invariants and common sampling rules."
+      }
+    ],
+    "discovery_basis": "Read both track PR inventories (100 recent PRs per repo), their evidence ledgers, the platform changelog, and the exact credited PR #13 artifact. Compared PRs numbered 33, 40, 64, 88 and 96 for scope. This is not an exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/peerdas-authenticated-failure-domain-coverage.md",
+    "reproduce": "Save the Rust block as crates/lean_da/tests/coverage_reconstruction.rs in leanVM d3228718029c792de015f75f469624ba2ac8f080; run cargo test --locked --release -p lean_da --test coverage_reconstruction -- --nocapture and cargo test --locked --release -p lean_da --lib."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x02f41adcbe38ec1268b44bbc2f84ade008cf0db7",
+    "contributions": "Prepared with ChatGPT: the coverage derivation, fixture design, parity coset recovery harness, and validation; upstream LeanDA implements commitments, cell verification, field tools and additive NTT."
+  },
+  "limitations": "Research note with controlled sources, not mainnet data. Local integration covers systematic and complete parity cosets only, not arbitrary erasure patterns, full LeanDA protocol security, root finality, or wire-format conformance."
+}
