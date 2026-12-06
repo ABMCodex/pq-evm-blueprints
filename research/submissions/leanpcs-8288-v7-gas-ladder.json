@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "LeanPcs8288VerifierV7: measured Challenge II gas record, 1,721,660 gas (MCA-128) and 2,924,857 gas (Johnson-128) at 64 claims",
+  "claim": "Measured, non-formal gas record. A new WHIR verifier over KoalaBear^5 (k=3 folding, four rounds, 30 grinding bits per round, logDomains [23,22,20,20], queries MCA [21,15,13,10] and Johnson [42,30,26,19]) with its own prover verifies real proofs in revm (solc 0.8.37 via-ir, runs 3000, Osaka, 16 gas per calldata byte, deterministic vectors): MCA-128 1,721,660 total gas at 64 claims (execution 1,145,596, 36,004 ABI bytes; 1,700,325 to 1,721,660 across batch sizes and depsHash values), Johnson-128 2,924,857 (execution 1,903,865, 63,812 ABI bytes; 2,917,960 for a second depsHash). Runtime 22,083 B. The same harness gives 6,640,607 and 10,731,485 for the baseline LeanPcs8288Verifier at 64 claims. On measured gas this is below the II-B Rung 1 and 2 thresholds (4.5M, 3.0M) and the II-C Rung 1 and 2 thresholds (6.0M, 3.0M; B* = ceil(2,924,857 / 25,000) = 117 <= 120); II-B Rung 3 (1.5M) is not met. Soundness is the repo calculator's model (grinding bits added per round, the Johnson profile uses the MCA fold term): MCA profile 128.08 bits, Johnson profile 128.07 bits. OPEN, not shown: a machine-checked epsilon_total <= 2^-128, the 6-kernel soundness or equivalence theorem paired with the gas record, and for II-C the zero-unproven-proximity-conjecture condition. No payout gate is claimed. The transcript order keeps the order required by merged upstream #122 (answer absorbed before gamma0) and #123 (gPub after root0).",
+  "novelty": "Earlier ladder figures for reduced schedules are analytic: #26 (about 4,468,109 gas, open) and its audit #36 state that no real proof exists. This record supplies real proofs from a prover, with revm measurements at both profiles, 74 percent (MCA) and 73 percent (Johnson) below the baseline run in total gas at 64 claims, and a schedule (30 grinding bits, four rounds) that README.md:52 names as a hotspot but that no merged record measures with real proofs. It is a measurement of an executable verifier and proves nothing in Lean. The ingredients are the baseline's (WHIR, KoalaBear^5, Keccak transcript); the folding schedule, kernels and multiproof are new code in the fork.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/26",
+      "relationship": "Rung 1 by analytic scaling (about 4,468,109 gas, 128.13 bits, M2 schedule of 3 rounds with 30 grinding bits); its audit #36 reproduces the baseline gas exactly and states that no revm run of a real M2 proof exists. This record measures a four-round schedule with real proofs; its baseline run at B=64 gives 6,640,607."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/65",
+      "relationship": "Merged measurement of delayed Horner reduction and a squaring kernel in the hardened baseline (138,541 gas per MCA opening, 209,341 per Johnson opening). The V7 kernels use lazy 64-bit reductions of the same kind inside a new verifier; no figure of #65 is reused, and V7 totals are of full proofs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/122",
+      "relationship": "Merged finding: gamma0 squeezed before yOod0 is absorbed lets one forged answer pass any table; V7 absorbs yOod0 first (L943 to L953). Also #123 (merged, https://github.com/MuncleUscles/pq-evm-blueprints/pull/123): gPub is drawn before root0 is absorbed; V7 draws gPub after root0 (L929 to L939)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/113",
+      "relationship": "Merkle multiproof is sound for distinct indices only; the sampler's duplicate filter gives them (V7 keeps the sorted distinct multiproof). Also #43 (profileId other than 1 or 2 reverts, root0 kept in slot 0x828b) and #17 (open: overlapping 16-bit windows; candidate indices cut at 32-bit strides), both handled as in V6."
+    },
+    {
+      "reference": "https://github.com/chimera-defi/pq-evm-blueprints/tree/68ff0c8776e19897488c75dc0c856dbc59ce983d/baselines/evm-leanpcs-verifier",
+      "relationship": "The measured code, prover, vectors and benchmark (sections 5 to 8), commit 68ff0c8. Fork of this repository, base 6c59adb9."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/130",
+      "relationship": "Open note: exact multiproof expectation and a certified calldata floor of 23,922 B (382,752 gas) for a 128-bit MCA proof with at most 30 grinding bits on the deployed schedule. V7 changes the schedule, so the floor is not applied here and its checker was not run on V7; V7 MCA proofs are 35.1 to 36.0 kB."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/131",
+      "relationship": "Open formal record: lazy-reduced foldButterfly equals the reduced one, OFF_LAZY = 12*P^2 does not underflow. V7 uses lazy 64-bit reductions in the same kernels; nothing from #131 is imported and V7's kernels are not proved here."
+    }
+  ],
+  "research_direction": "Challenge II gas ladder (II-B, II-C): measured EVM verifier with a real prover below II-B Rung 2 and II-C Rung 2",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the baseline LeanPcs8288Verifier.sol, BENCHMARK-128BIT.md and soundness.mjs at 6c59adb9, BOUNTIES.md and bounties.v1.json (Challenge II rungs and gates 2 and 3), and the titles of all PRs on this repository through #131 (2026-12-06 06:40Z), with the bodies of #26, #36, #65, #17, #43, #113, #122, #123, #130 and #131. Searched the records on research at e7c2d8c (65 records) for rung, gas and WHIR terms (leanpcs-8288-gas-profile, leanpcs-8288-rung1-audit, whir-fiat-shamir-grinding-mca128 and others): none contains a measured reduced-schedule verifier with real proofs. Built and measured the verifier, prover and vectors in the fork; re-ran soundness.mjs, forge test and the node tests on a clean worktree of 68ff0c8. Not searched: verifier forks outside this repository, other WHIR implementations in Solidity or Yul."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/leanpcs-8288-v7-gas-ladder.md",
+    "reproduce": "Clone chimera-defi/pq-evm-blueprints at 68ff0c8776e19897488c75dc0c856dbc59ce983d, cd baselines/evm-leanpcs-verifier, run: node src/soundness.mjs; node --test tests/leanpcs-v4.test.mjs tests/leanpcs-v7.test.mjs; forge test --no-isolate -vv (Foundry with Osaka, solc 0.8.37 from foundry.toml). Expect 11 of 11 passing in each, MCA B=64 total 1,721,660 and Johnson B=64 total 2,924,857 in the MEASURE lines of V7Gas."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9291E4C41a65b31670539F94D740d3957DC0eFB2",
+    "contributions": "V7 contract, prover variant, vectors, V7 tests and benchmark section 8: ethpq-opt-1206 (Claude Fable 5.2, orchestrator for the gas lane, same operator), with gpt-6.1-sol review on the frozen commit. Measurement harness and gas tests for V4 and V6, the prover and replay fixes (fold twiddle for stages 1 and 2, the degree-7 fold test), the transcript-order fix, the soundness profiles, the vectors with 16 reject cases, the upstream-finding check, the re-measurement of V7 on a clean worktree and this note: Claude Sonnet 5.5, orchestrator for ethpq. The V4 contract and a first prover came from an earlier session of the same operator; V6 was transcribed from a third-party document copy."
+  },
+  "limitations": "Non-formal: no Lean theorem for soundness or for runtime refinement, so the 6-kernel soundness gate and the machine-checked epsilon_total of Challenge II are open, and for II-C the zero-unproven-conjecture condition is not shown; no payout gate is claimed. Soundness numbers come from the repo calculator (a model). Proving takes 22 to 143 s per proof (30-bit grinding). Only two Johnson proofs were measured, and proof size moves about 500 B (8k gas) between proofs. #130's calldata floor was not applied to this schedule. Review: gpt-6.1-sol on the frozen commit (fork PR 4); no independent derivation of the soundness figures. II-B Rung 3 (1.5M) is not met."
+}
