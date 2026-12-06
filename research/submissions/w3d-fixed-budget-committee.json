@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Correct the completed-committee bias of bounded W3-D weighted sortition",
+  "claim": "Finite per-draw retry budgets multiply each ideal ordered committee mass by the product of stage success probabilities evaluated at the remaining stake on that path. This can bias the law conditional on completion. Thinning each valid proposal with the ratio of minimum to actual remaining stake restores the exact committee law. The resulting completion probability is optimal among output-only keep/discard corrections of the original capped proposal process, because decreasing stake order minimizes every remaining-stake prefix simultaneously.",
+  "novelty": "Extends fixed-eligibility retry analysis to a committee with changing eligibility. Gives an explicit three-validator bias example, an online repair, and a matching global optimality bound for postfilters.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/74",
+      "relationship": "Defines and proves the baseline accepted-draw law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/101",
+      "relationship": "Proves retry guarantees with fixed eligibility for one draw."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/100",
+      "relationship": "Bounds committee capture for the ideal selective draws."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/97",
+      "relationship": "Studies count-conditioned capture under ideal draw probabilities."
+    }
+  ],
+  "research_direction": "Preserve committee capture guarantees when a rollup caps the number of proposals per weighted sortition stage.",
+  "provenance": {
+    "mode": "extension",
+    "discovery_basis": "Compared the blueprint and PRs 74, 97, 100 and 101. No global priority claim.",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/101",
+        "title": "Finite retry bounds for W3-D weighted sortition",
+        "authors": [
+          "PR #101 contributors"
+        ],
+        "relationship": "The fixed-set transition calculation is the starting point for the pathwise result.",
+        "priority_evidence": "Public merged PR. Its stated scope is one selection with fixed eligibility."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/w3d-fixed-budget-committee.md",
+    "reproduce": "Run the embedded Python 3 snippet for an exhaustive small-state check of the path masses, optimal completion, and repaired law."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xDb7D208F5Dac454A019A26356755E6F434f4a938",
+    "contributions": "Codex derived the pathwise identity, optimal correction and witness, and implemented the rational cross-check on behalf of the contributor."
+  },
+  "limitations": "Source-level probability argument and exact-rational test, no Lean kernel claim. Assumes independent exact uniform draws and fixed positive integer stakes and budgets. Additional uniform draws are outside the raw proposal budget; no EVM gas, VRF or end-to-end soundness claim is made."
+}
