@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Certify the direct external-opcode and local-storage footprint of the 4,814-byte LeanSphincsWallet",
+  "claim": "On every one of the 3,400 instruction boundaries computed by pinned EthLib for the exact published runtime, none of BALANCE, EXTCODESIZE, EXTCODECOPY, EXTCODEHASH, BLOCKHASH, CREATE, CALL, CALLCODE, DELEGATECALL, CREATE2, STATICCALL or SELFDESTRUCT occurs. The checked local-storage footprint consists of SLOAD at 328, 432, 518, 596, 700, 786; SSTORE at 264, 267, 443, 711; TLOAD at 3892; and TSTORE at 66. The proof includes a reusable equivalence between a streaming decoder and EthLib.opcodePositionsFrom for arbitrary byte arrays, initial PCs and fuel.",
+  "novelty": "The result supplies a checked instruction inventory for the W3A.FocilStorageIsolation workstream directly from the published runtime bytes and actual pinned EthLib opcode-boundary semantics. The 1,414 bytes of PUSH data contain values that look like two CALLs, a DELEGATECALL and 178 SELFDESTRUCTs in a raw search. The generic streaming equivalence makes the full finite computation feasible under independent kernel checking.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/baselines/evm-leansphincs-wallet/artifacts/leansphincs-wallet.evm-artifact.v1.json",
+      "relationship": "Source of the exact 4,814 runtime bytes recorded as seven little-endian blocks. Includes all PUSH payloads."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Execution/Evm/Machine/JumpDest.lean",
+      "relationship": "Defines opcodePositionsFrom, opcodePositions and nextOpcode. The theorem directly imports this module and uses its actual opcode positions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/baselines/evm-leansphincs-wallet/lean/WalletSpec.lean#L243",
+      "relationship": "Defines the trace isolation predicate that motivates proving the absence of direct call instructions and inventorying local storage opcodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/8",
+      "relationship": "Uses EthLib to prove a wallet scratchpad Keccak refinement. This certificate concerns the whole runtime instruction inventory."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/45",
+      "relationship": "Explains inclusion-list and prefix-state assumptions. The present work establishes a local bytecode footprint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/50",
+      "relationship": "Previously reproduced the 4,814-byte runtime length and costed mode-1 wire and verification work. The distinct new result is the checked instruction-boundary footprint."
+    }
+  ],
+  "research_direction": "W3A.FocilStorageIsolation and IV-A wallet bytecode refinement: constrain direct external-access and local storage opcodes.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/baselines/evm-leansphincs-wallet/artifacts/leansphincs-wallet.evm-artifact.v1.json",
+        "relationship": "Source of the exact 4,814 runtime bytes recorded as seven little-endian blocks. Includes all PUSH payloads.",
+        "title": "LeanSphincsWallet runtime artifact",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "priority_evidence": "The pinned upstream binary predates the proof."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Execution/Evm/Machine/JumpDest.lean",
+        "relationship": "Defines opcodePositionsFrom, opcodePositions and nextOpcode. The theorem directly imports this module and uses its actual opcode positions.",
+        "title": "EthLib EVM opcode-boundary scanner",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "priority_evidence": "Immutable Policy v7 library pin used by the wallet workstream."
+      }
+    ],
+    "discovery_basis": "Read the wallet isolation specification, recovered the full published runtime, compared a byte-level inventory with instruction-aware decoding, and proved that a streaming decoder matches the actual EthLib scanner. Encoded the runtime bytes in compact little-endian integers and separately checked byte-for-byte identity."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3a-wallet-opcode-footprint.json",
+    "reproduce": "Run pnp check research/submissions/w3a-wallet-opcode-footprint.json --lean. Extract the seven octets length/value literals from the bundle, expand each using little-endian unsigned encoding at the designated length, and compare against runtimeHex. Runtime SHA-256 da3142614f5fc6cf5a07fb06916690f1d1202dc50652651ad88612f3f11caaaf."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x170BC6FcBA548785a9b022Cb42f11e18743FAbD6",
+    "contributions": "Codex constructed the streaming scanner proof, encoded the exact runtime, derived the checked footprint and independently compared the bytes and opcode positions. The pinned EthLib scanner and published wallet artifact are upstream inputs."
+  },
+  "limitations": "The theorem concerns direct named opcode bytes at EthLib instruction boundaries. Full frame isolation requires reachability and dispatch invariants, the provenance of stack-derived storage keys, and a model of frame context and intervening transaction effects. Contextual inputs including calldata and CHAINID remain relevant. Inclusion-list eligibility and end-to-end wallet authorization are separate proof obligations."
+}
