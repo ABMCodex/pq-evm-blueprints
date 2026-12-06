@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3D.HashOnionSeedRatchet: the k! tightness conjunct is vacuous on every finite domain and its sharp repair is an exact iff",
+  "claim": "Conjunct (b) of the pinned HashOnionRatchetSound asks for Function.Injective G with G : α × α → α and concludes that the reachable ordering set has exactly k! elements. This bundle proves, machine-checked, that no such G exists on any finite digest domain with 2 ≤ card α, because card (α × α) = card α * card α strictly exceeds card α; hence on every deployed 32-byte hash domain that conjunct is discharged by False.elim and asserts nothing about the deployment, and the scaffold's own non-vacuity lemma three_queue_orderings only bounds card (Equiv.Perm (Fin 3)) = 6, which never touches the implication's hypothesis. The bundle then states the satisfiable repair: G need only be injective in its preimage argument at each fixed queue seed (PositionalInjective G seeds), a predicate that has instances in every finite domain, and under that hypothesis the reachable set has exactly k! elements if and only if the preimage map ps : Fin k → α is injective, for every k and with no cardinality hypothesis at all. Both hooks are inhabited in Fin 3 with G (_, p) = p: the identity preimage map gives exactly 6 = 3! orderings, while a collapsing preimage map gives card 1 < 6, so injectivity of ps is load-bearing rather than assumed. The point of the contribution is to replace an unsatisfiable hypothesis by a satisfiable one that carries the same quantitative content, so that the node's ordering target can be closed by a proof instead of by vacuity.",
+  "novelty": "The scaffold's non-vacuity witness three_queue_orderings proves card (Equiv.Perm (Fin 3)) = 6 and therefore never exercises the hypothesis Function.Injective G; the credited work on this node (pr-94 slot skipping, pr-102 commitment-backed slot-indexed ratchet) and my own rejected pr-115 all condition on injectivity of G without checking that it is unsatisfiable for a finite α. This is the same specification-defect class that pq-evm-blueprints#91 was credited for on W3D.StatelessPqVrfEvm, where an unconstrained collision := Prop collapsed the target to completeness: there the fix pinned the escape to an explicit collision witness, here the fix replaces an impossible global hypothesis by positional injectivity and pins the count to an exact iff with a full and a collapsed instance. The result is a sharpened target, not a weakening: for every k the k! count is equivalent to injectivity of the preimage map, so the node's ordering claim becomes provable in finite domains and its antecedent becomes checkable.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints#91 (W3D.StatelessPqVrfEvm vacuity surfaced, credited)",
+      "relationship": "Established the precedent that a scaffold target whose hypothesis is unconstrained (collision := True) is worthless and that surfacing it plus pinning a satisfiable witness earns credit; this bundle performs the analogous repair on conjunct (b) of HashOnionRatchetSound, whose hypothesis is not merely unconstrained but unsatisfiable in every finite domain."
+    },
+    {
+      "reference": "PqRollupConsensusSpec.lean, pinned Wave 3 scaffold (pq-evm-blueprints)",
+      "relationship": "advance and assignSeeds are transcribed verbatim from this scaffold and the vacuity theorem is stated about exactly the scaffold's own hypothesis, so the defect claim is about the pinned target rather than about a paraphrase."
+    }
+  ],
+  "research_direction": "Replace an unsatisfiable global-injectivity hypothesis by positional injectivity and prove the exact k! iff.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean (pinned Wave 3 rollup consensus and accounts scaffold)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "advance, assignSeeds and the conjunct (b) statement are transcribed from this file; the vacuity theorem is stated about that file's own Function.Injective G hypothesis and the repair keeps the same image-cardinality conclusion.",
+        "priority_evidence": "The file states the tightness implication and supplies only three_queue_orderings as a non-vacuity witness, so it neither checks satisfiability of Function.Injective G nor records a characterisation of when the k! count holds."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/91",
+        "title": "pq-evm-blueprints#91: surfacing the collision := True vacuity on W3D.StatelessPqVrfEvm",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Supplies the credited pattern for this class of contribution, namely an anti-vacuity theorem plus a restatement pinned to a satisfiable witness; this bundle adapts that pattern to an unsatisfiable (rather than merely unconstrained) hypothesis.",
+        "priority_evidence": "That contribution covers W3D.StatelessPqVrfEvm only; it does not analyse HashOnionRatchetSound, whose injectivity hypothesis fails by pigeonhole in every finite domain."
+      }
+    ],
+    "discovery_basis": ""
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-ratchet-tightness-vacuity.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3d-ratchet-tightness-vacuity.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9eB8FA4074B7717AC33B6EE1415Eb68618b42C60",
+    "contributions": "I transcribed advance and assignSeeds from the pinned scaffold, wrote every Lean proof in the bundle, and verified locally with Lean 4.36.0 and Mathlib fc4f59e5; the root theorem depends only on propext, Classical.choice and Quot.sound."
+  },
+  "limitations": "The bundle is about the abstract ratchet, not about keccak256: it identifies an unsatisfiable hypothesis and replaces it, but proves no collision resistance and no QROM bound, so conjuncts (a), (c) and (d) of the scaffold are untouched. Positional injectivity is a modelling choice rather than a forced one: other repairs (an explicit collision disjunct, or injectivity restricted to the reachable preimage set) are equally satisfiable. Nothing is claimed about the <=15,000 gas EVM obligation, bytecode refinement, or the deployed contract's calldata layout."
+}
