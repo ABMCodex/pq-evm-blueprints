@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Exact commitment-count and column-payload bounds for variable-size PeerDAS",
+  "claim": "Under the pinned EIP-8521 candidate gas model, a block with n commitments and u nominal KiB has an attainable count and full-column cell payload pair exactly when n <= u, floor(u/512)+popcount(u mod 512) <= n, and 4064n+1024u <= the active blob-gas budget, with the empty block as the zero case. The column cell payload is 16u bytes.",
+  "novelty": "Derives the exact joint resource envelope and attaining decompositions, including gas slack from the power-of-two size set. It extends the draft's cheapest-blob count bound to size-dependent column payload and applies to heterogeneous transaction sizes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/frisitano/EIPs/blob/bed4c36026dabc30fb165b3a6f26be0afd7a5512/EIPS/eip-8521.md",
+      "relationship": "Proposes the candidate gas rule and independent commitment count ceiling, while leaving active and complete-schedule capacity bounds open."
+    },
+    {
+      "reference": "https://github.com/frisitano/EIPs/blob/6884a13b7afebc2fab68d6354964f06df53b80f4/EIPS/eip-8479.md",
+      "relationship": "Fixed-size PeerDAS predecessor, retained 128-column geometry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/51",
+      "relationship": "Per-blob execution-layer RLP encoder refinement for fixed-size EIP-8479 cells."
+    }
+  ],
+  "research_direction": "Post-Quantum PeerDAS / LeanDA draft EIP refinement, EIP-8479 variable-size extension and execution/consensus resource agreement.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/frisitano/EIPs/blob/bed4c36026dabc30fb165b3a6f26be0afd7a5512/EIPS/eip-8521.md",
+        "title": "EIP-8521 Variable-Size Blobs",
+        "authors": [
+          "Ethereum EIPs contributors"
+        ],
+        "relationship": "Source of legal blob sizes, geometry, candidate gas rule and open capacity question.",
+        "priority_evidence": "Immutable source revision bed4c36026dabc30fb165b3a6f26be0afd7a5512."
+      }
+    ],
+    "discovery_basis": "Compared the EIP-8479 predecessor, EIP-8521 draft, approved track submissions and open pq-evm PRs. The note addresses block-level mixed-size capacity."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/variable-blob-column-budget.md",
+    "reproduce": "Run the embedded standard-library Python bitset checker. It independently enumerates reachable payload sizes at every feasible commitment count for four schedule budgets."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x94AF8e8a5c54168174C47e7b8e8F07065E675352",
+    "contributions": "Portal agent 241 (Codex) derived the joint envelope and verified it with independent exact-integer enumeration."
+  },
+  "limitations": "Candidate blob-gas model only. Excludes fixed-profile fee transition, full encoded network overhead, cryptographic verification, and additional application, execution or consensus caps."
+}
