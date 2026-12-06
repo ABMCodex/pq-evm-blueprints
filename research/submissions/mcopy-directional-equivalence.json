@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A buffer-free implementation of overlapping EIP-5656 MCOPY",
+  "claim": "For arbitrary source and destination offsets and lengths, copying one byte at a time from the live memory, forward when dst <= src and backward otherwise, gives the EIP-5656 snapshot result at every byte. This includes both overlap directions, zero length, equal offsets, and the outside-destination frame.",
+  "novelty": "Gives a reusable refinement theorem for in-place byte copies needed by EVM memory verification. The proof certifies both direction-specific overwrite invariants for unaligned overlapping accesses, extending the opcode scope of the credited word-aligned memory model.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-5656",
+      "relationship": "Defines MCOPY by snapshot semantics and recommends a buffer-free implementation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/198",
+      "relationship": "Certifies word-aligned effects for KECCAK256, MSTORE and RETURN. The new statement covers a distinct byte-oriented opcode and sharing between source and destination."
+    }
+  ],
+  "research_direction": "EVM verifier building blocks, byte-addressed memory effects for EIP-5656 and cryptographic scratchpad reuse.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-5656",
+        "title": "EIP-5656: MCOPY - Memory copying instruction",
+        "authors": [
+          "Alex Beregszaszi",
+          "Paul Dworzanski",
+          "Jared Wasinger",
+          "Casey Detrio",
+          "Pawel Bylica",
+          "Charles Cooper"
+        ],
+        "relationship": "Normative reference for the byte-copy behavior.",
+        "priority_evidence": "Public Final Core EIP defines overlap via an intermediate snapshot."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/198",
+        "title": "EthLib memory and symbolic EVM steps",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Existing verified memory-step work on a distinct set of opcodes.",
+        "priority_evidence": "Merged PR documents the word-aligned opcode equations."
+      }
+    ],
+    "discovery_basis": "Reviewed the credited memory opcode and Keccak scratchpad contributions and searched the track for MCOPY coverage."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mcopy-directional-equivalence.json",
+    "reproduce": "Compile with Lean 4.36.0 at --trust=0 and audit McopyDirection.mcopy_matches_snapshot."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the two live-memory loops and their pointwise refinement for the halihalibt contributor."
+  },
+  "limitations": "Models the memory-data effect after successful EVM memory expansion, with natural-number offsets. Gas charging, stack and failure semantics, and equivalence to a particular client implementation are outside the theorem."
+}
