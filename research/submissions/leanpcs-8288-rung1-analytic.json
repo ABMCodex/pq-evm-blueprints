@@ -1,0 +1,78 @@
+{
+  "attribution": {
+    "contributions": "Work in this contribution: building the reproducible forge/revm harness on the pinned baseline (bytecode-identity check, vector verification, two independent measurement methods agreeing to ~29 gas); the gas-meter instrumentation inside the verifier and the per-component profile for both 128-bit profiles; reproducing the baseline (MCA-128 6,634,135 total / B* 266 / 128.22 bits); implementing and measuring end-to-end hotspot (3) Montgomery batch inversion + nibble-reversal LUT (-272,275 gas MCA) and hotspot (4) inlined foldButterfly (-107,270 gas MCA); the analytic M2 profile model (exact squeezed indices, exact multiproof sibling simulation, Monte-Carlo index sets) with soundness re-runs in the pinned soundness.mjs model; the V5 memory-resident evalPowKernelBase and its end-to-end Johnson measurement (-773,518 gas, proof still verifies); the hotspot (1) invalidity check on the real MCA proof; the exhaustive WHIR prover search (in-repo and upstream) establishing no prover exists for this transcript; and the written note. The optimized contract is published on branch rung1-opt of https://github.com/kturoh/pq-evm-blueprints (two commits, one file changed). Analysis and verification by the author; drafting was AI-assisted, and every claim and number was independently checked by re-running the harness. No formal Lean proof is included; the note is explicitly analytic where a prover would be required.",
+    "wallet": "0xf871FaDCD7C30024C79FF283d7C51c63adc6cb01"
+  },
+  "claim": "Structural reduction of baselines/evm-leanpcs-verifier LeanPcs8288Verifier.sol at protocol commit 20d4440 to the Challenge II Rung 1 budget, analytically: (1) The revm frame reproduces the published baseline: MCA-128 B=256 exec 5,779,031 + calldata 53,444 B x 16 = 855,104 -> total 6,634,135 (documented 6,644,467, -0.16%), B* 266, 128.22 bits MCA (pinned soundness.mjs, exact match); Johnson-128 exec 9,351,295, total 10,746,047. (2) Hotspot (3) Montgomery batch inversion + nibble-reversal LUT (one fpInvP per round instead of per query) measured end-to-end, proofs still verifying: MCA exec 5,779,199 -> 5,506,924 (-272,275, -4.7%). (3) Hotspot (4) foldButterfly inlined into foldCoset4 with lazy reduction measured end-to-end: MCA exec 5,506,924 -> 5,399,654 (-107,270, -1.9%); Johnson exec after (3)+(4) is 8,721,270. (4) Hotspot (2) M2 profile — powBits 30, queries (25,21,17), domains (22,19,16), per pr-15 exact minima — soundness 128.13 bits MCA (128.07 Johnson at g30) in the pinned model: analytic exec ~4,127,264, calldata 43,236 B -> 691,776, total ~4,819,040, B* 193. (5) V5 memory-resident evalPowKernelBase (same formulas and reductions, Fp5 limbs in fixed memory slots) measured end-to-end on Johnson: exec 8,721,270 -> 7,947,752 (-773,518), proof still verifies; applied to M2: exec ~3,776,333, total ~4,468,109, B* 179 — Rung 1 (<= 4,500,000 / B* <= 180 / >= 128.0 bits) met analytically, margin ~31,900 gas. (6) Hotspot (1) is invalid for this witness: all 576 round-0 leaf Fp5 values have nonzero limbs 1-4, so 320 B -> 64 B cosets do not apply. The M2 total is ANALYTIC, not a revm run against a real M2 proof: no WHIR prover exists for this verifier's bespoke transcript, and the note states this explicitly with the model validation (multiproof model < 0.25% on measured rounds; 736 siblings -> 53,298 proof bytes exact; Johnson delta cross-check 773,619 predicted vs 773,518 measured, 0.013%).",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/notes/leanpcs-8288-rung1-analytic.md",
+    "kind": "research-note",
+    "reproduce": "Check out branch rung1-opt on https://github.com/kturoh/pq-evm-blueprints (optimized LeanPcs8288Verifier.sol, two commits, one file changed) and run the note section-1 forge/revm reproduction against the published B=256 vectors (Foundry 1.10.1, solc 0.8.37, via-ir, runs 3000, Osaka): expect MCA exec 5,779,031 and Johnson 9,351,295 on the baseline, and Johnson 7,947,752 on the optimized contract. Run python3 -I check.py from section 7 of the note (stdlib only); it asserts every arithmetic step in the claim and prints PASS."
+  },
+  "kind": "research-note",
+  "limitations": "Non-formal. The Rung 1 total (~4,468,109 gas, B* 179) is analytic: no revm run of a real M2 proof exists and none can exist until a WHIR prover is built for this verifier's bespoke transcript (custom Keccak transcript, custom PoW, 20-byte Fp5 limbs, custom multiproof layout). Soundness (128.13 bits MCA) is a calculator-model value (pr-16: model-conditional), not a proven bound. No formal Lean soundness proof for the optimized verifier is included (pr-14's nodes are the base; foldButterfly is now inlined and the kernel is now V5 memory-resident, so the proof target changed). The ~31,900 gas margin is ~2x the ~+/-15k analytic uncertainty (mainly the squeezeIndices delta estimate and Monte-Carlo sibling counts). Only B=256 vectors were profiled in full. The optimized contract is a branch artifact, not a replacement verifier.",
+  "novelty": "No credited record (pr-2, pr-4, pr-7, pr-14, pr-15, pr-16, pr-20, pr-23) or open PR claims a Rung 1 total for this verifier. PR #19/pr-20 publishes an in-context gas profile and concludes Rung 1 is unreachable by micro-optimization; this note is the structural lever it points to — the first combination of batch inversion, butterfly inlining, a reduced-query profile, and a memory-resident kernel that crosses the rung analytically. New here: the first measured end-to-end gas deltas for hotspot (3) batch inversion (-272,275 MCA) and hotspot (4) inlining (-107,270 MCA) on this verifier; the first memory-resident evalPowKernelBase with a measured end-to-end Johnson delta (-773,518, proof still verifies); the analytic M2 model with exact squeezed indices, exact multiproof sibling simulation (736 siblings -> 53,298 B exact), and a multiproof gas model validated to < 0.25%; the demonstration that the standalone fp5Mul 408-gas micro number is a Yul-optimizer mirage (honest cost ~1,385-1,400/call); the hotspot (1) invalidity proof on the real MCA proof (all 576 round-0 leaves genuinely Fp5-valued); and the exhaustive finding that no WHIR prover exists for this transcript, which is why the Rung 1 figure is analytic rather than a revm run. Distinguished from PR #24 (batch inversion as a formal claim, not a gas measurement), PR #21 (fp5Mul/Kronecker fold arithmetic, a different lever), and PR #17 (query sampler and byte model, which this note uses and cites).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/20d4440eff75def39d638b2137382fc80233df3e/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The measured and optimized contract (843 lines). All gas figures in this note are measured on this exact source at protocol commit 20d4440; the optimized version is on branch rung1-opt of https://github.com/kturoh/pq-evm-blueprints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/20d4440eff75def39d638b2137382fc80233df3e/baselines/evm-leanpcs-verifier/artifacts/leanpcs-8288-128bit.evm-artifact.v1.json",
+      "relationship": "The published baselines this note checks against (MCA-128 6,644,467 total / 5,789,363 exec / 855,104 calldata, B*=266; Johnson-128 10,759,524 total / 9,364,772 exec, B*=431) and the vectors used (mca128/johnson128, B=256)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/20d4440eff75def39d638b2137382fc80233df3e/baselines/evm-leanpcs-verifier/BENCHMARK-128BIT.md",
+      "relationship": "The gas ladder (Rung 1 <=4,500,000 -> Rung 2 <=3,000,000 -> Rung 3 <=1,500,000 -> Rung 4 <1,000,000) and the baseline tables this note's Rung-1 arithmetic is based on."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/15",
+      "relationship": "Exact query-budget frontiers inside the calculator's model (pr-15, credited): MCA 85->79 queries from grinding 22->30; Johnson at domains (22,19,16), grinding 22 needs 135 queries. The M2 profile (25,21,17) at g30 is built on these minima."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/16",
+      "relationship": "WHIR Johnson-128 proven-bound audit (pr-16, credited): the soundness model is conditional; the 128.13-bit figure in this note is a calculator-model value, not a proven bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/14",
+      "relationship": "fpInvP/foldButterfly/foldCoset4 soundness nodes (pr-14, credited): the proof base a future formal claim for the optimized verifier would build on; the proof target changed (foldButterfly inlined, V5 kernel)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/19",
+      "relationship": "Gas profile note (pr-20, credited): in-context hotspots and the tested micro-optimization floor (-45,333 gas MCA fpInvP unroll); concludes Rung 1 unreachable by micro-optimization. This note is the structural path it points to."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/17",
+      "relationship": "Query sampler, 80-query memory cap and byte model (open PR): M2's 25/21/17 queries per round are under the cap; its byte model 2546+320Q+32S reproduces this note's baseline 736 siblings -> 53,298 B exactly."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Read the pq-evm README gas ladder and its five documented hotspots, the LeanPCS-8288 baseline (BENCHMARK-128BIT.md, LeanPcs8288Verifier.sol, vectors.json) and the credited records pr-14, pr-15, pr-16, pr-20 via pnp list, plus all open PRs vs research (#6, #8, #11, #13, #17, #18, #21, #24) for overlap — no prior Rung 1 claim exists in any of them. Built a Foundry/revm harness, profiled the verifier, implemented and measured hotspots (3), (4) and the V5 kernel end-to-end, modelled the M2 profile analytically with exact indices and multiproof simulation, and searched exhaustively (in-repo and upstream whir, p3_whir, leanVM) for a prover before concluding the Rung 1 figure must be reported as analytic.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles"
+        ],
+        "priority_evidence": "Protocol commit 20d4440, baselines/evm-leanpcs-verifier.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/20d4440eff75def39d638b2137382fc80233df3e/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "relationship": "The measured and optimized contract; hotspots (3), (4) and the V5 kernel are modifications of its fpInvP, foldCoset4/foldButterfly and evalPowKernelBase functions, and the M2 profile changes its query/PoW/domain tables.",
+        "title": "LeanPcs8288Verifier.sol (baseline)"
+      },
+      {
+        "authors": [
+          "Foundry contributors"
+        ],
+        "priority_evidence": "Foundry 1.10.1 release.",
+        "reference": "https://getfoundry.sh/",
+        "relationship": "The measurement toolchain (revm execution, solc 0.8.37, via-ir, optimizer-runs 3000, EVM Osaka).",
+        "title": "Foundry (forge/cast) 1.10.1"
+      }
+    ]
+  },
+  "research_direction": "Challenge II gas ladder: structural reduction of the LeanPCS-8288 verifier to the Rung 1 budget",
+  "schema_version": 3,
+  "title": "LeanPCS-8288 Rung 1, reached analytically: structural gas reduction to ~4,468,109 gas (B* 179) at 128.13 bits"
+}
