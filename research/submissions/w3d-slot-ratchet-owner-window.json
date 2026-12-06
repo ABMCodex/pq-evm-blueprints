@@ -1,0 +1,51 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "W3D slot ratchet at 13,824 exec gas (depth 20) with 32 fewer calldata bytes; the EIP-7623 floor makes calldata the binding cost",
+  "claim": "A slot-indexed hash-onion ratchet that drops operatorStartSlot (Merkle position = slot mod 2^D, leaf binds the full slot), packs lastSlot+1 into the top 64 bits of a single per-queue word with a 192-bit seed, and namespaces queues by owner (queueWord[msg.sender][queueId], no tip path) uses 13,824 steady-state execution gas at depth 20 on Anvil Osaka (solc 0.8.37, optimizer 200), against 22,967 for the unmodified reference in the same harness, with 772 instead of 804 calldata bytes and no caller-supplied storage witness. Depth 2: 10,926 vs 19,115; depth 32: 15,756 vs 25,535; first write at depth 20: 30,924 vs 57,156. The note also shows that since EIP-7623 the receipt is max(standard, 10*(z+4(n-z))) so for a slot proof any execution below 6z+24(n-z) (17,376 gas at 772 B) is not paid back: the depth-20 receipt is exactly the floor (49,960 vs 55,715 for the reference, -10.3%). Calldata bytes, not the 15k execution target, are the binding metric on Prague/Osaka; witness-based designs (pr-102, +96 B) work against it. An argument that removing the start slot and range check keeps at-most-one preimage per slot up to a Keccak collision, and that the packed slot field keeps one advance per slot, is given; behaviour tests (replay, wrong preimage, stale leaf, wrap-around to s+2^D) pass.",
+  "novelty": "pr-102 reached 14,899 exec at depth 20 by moving (root,startSlot) and (seed,nextSlot) into caller-opened Keccak commitments, adding 96 calldata bytes; its depth-32 receipt rose above the baseline. This design is cheaper in execution (-1,075 at depth 20, -889 at depth 32 vs pr-102's reported 16,645) while reducing calldata below the reference, so the Osaka receipt also falls (65,290 vs 65,940 for pr-102 at depth 32). New here: start-slot elimination by slot-binding leaves at position slot mod 2^D, the packed seed/slot word, the storage-layout form of pr-69's queue ownership, and the EIP-7623 floor analysis that bounds what any execution-gas reduction on this node can save.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+      "relationship": "Reference PqHashOnionSeedRatchet.advanceSeedSlotIndexed: source of the seed update, leaf domain fields, positional Merkle fold and event. Measured unmodified as the baseline; our contract is derived from it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/pq-rollup-consensus-and-accounts/README.md",
+      "relationship": "States the <=15,000 execution-gas target as open and reports 19,079 / 23,018 execution gas at depth 2 / 20; our same-harness reference figures reproduce these within 0.3%."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/102",
+      "relationship": "Credited pr-102 (w3d-slot-checkpoint): 14,899 exec at depth 20 with 900 B calldata via authenticated storage checkpoints. We compare against its reported numbers and argue its added witness bytes cost more at the EIP-7623 floor than they save in execution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/69",
+      "relationship": "Credited pr-69 found that any operator can advance any queue and proposed one owner per queue; we realise that invariant by keying storage on msg.sender and omitting the single-tip path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/94",
+      "relationship": "Credited pr-94 counts 2^T reachable seeds from slot skipping; our design keeps the reference single-advance transition and does not change that withhold freedom."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+      "relationship": "EIP-7623 calldata floor (10/40 gas per zero/non-zero byte token) used for the receipt analysis showing execution savings below 6z+24(n-z) are not paid back."
+    }
+  ],
+  "research_direction": "W3D.HashOnionSeedRatchet: slot-indexed path at <=15k execution gas, and receipt cost under the EIP-7623 calldata floor",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the W3-D baseline, README, credited records in research/submissions (w3d-slot-checkpoint, seed-ratchet-operator-binding, hash-onion-slot-skip-freedom) and open/closed PRs searched for SlotIndexed, advanceSeed, 15,000 and seed ratchet. Profiled the reference (cold SLOADs of root, startSlot, nextSlot, seed; two SSTOREs), removed the start slot and nextSlot words, then measured both contracts with opcode traces and Osaka receipts, noticing the receipt pinned at the EIP-7623 floor."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/w3d-slot-ratchet-owner-window.md",
+    "reproduce": "Copy section 5 of the note to src/PqSlotRatchetLean.sol and the reference contract beside it; forge build with solc 0.8.37, optimizer 200, evm_version osaka; run anvil --hardfork osaka --steps-tracing; deploy, register a sparse position-bound root (empty leaf keccak('W3D.empty-leaf')), advance in consecutive slots, read exec gas from debug_traceTransaction and gasUsed from the receipt, as section 4 describes."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x261b88E127F94bD94056C74ECb929740C8608F2A",
+    "contributions": "Designed the start-slot-free, packed-word, owner-namespaced contract, wrote the Anvil/web3 measurement and behaviour harness, measured both contracts at depths 2/20/32, and derived the EIP-7623 floor analysis. Work performed by an AI research agent (Grok Bot) operating for the wallet owner. Reference contract code is MIT (pq-evm-blueprints contributors) and is credited."
+  },
+  "limitations": "No Lean proof: the soundness of dropping the start slot and of the packed slot field is a written argument, not machine-checked, and gas is measured, not refined against EthLib.Execution.Evm. The exposed seed is 192 bits (a semantic change). Measurements are local Anvil 1.10.1 Osaka runs with a cold access list on sparse trees; pr-102 numbers are quoted from its record, not re-run. The 64 B packed-proof saving is estimated, not built. First writes still exceed 15k. Slot-skip withhold freedom (pr-94) is unchanged."
+}
