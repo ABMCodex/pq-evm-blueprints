@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Exact PeerDAS withholding probabilities from EthLib custody search gaps",
+  "claim": "For fixed starts on one iid label stream and a common distinct-group target, the joint miss probability factors into a single hypergeometric term and one stopped-prefix survival factor per adjacent start gap. A finite-fuel coupling certifies sharp minimum spacing of 8, 16 and 29 ID increments for the 16x8, 8x16 and 4x32 sampler populations at 128 groups, 63 available columns and 256 steps, for both failure-on-exhaustion and conditioning on completion.",
+  "novelty": "The independent count and exchangeable union formula leave the law induced by shared incrementing hash inputs unspecified. A backwards stopping argument removes that unknown distribution, including arbitrarily overlapping random scan lengths. An absorbing count recurrence, finite-ring correction and matching threshold counterexamples yield a spacing certificate directly from IDs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Consensus/DataAvailability/Custody.lean",
+      "relationship": "Defines the incrementing ID search, group reduction, wrap and fuel behavior modeled here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/29",
+      "relationship": "Supplies independent sampling probabilities and the fixed withholding model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/33",
+      "relationship": "Gives the abstract random union-size identity. The gap law directly evaluates the joint event for the EthLib search without a union-size distribution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/64",
+      "relationship": "Supplies the 63-column availability ceiling and the independent sampler populations compared in the table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/110",
+      "relationship": "Studies realized column sets under domain loss. This analysis concerns the sampling process before those sets are observed."
+    }
+  ],
+  "research_direction": "PeerDAS sampling soundness under overlapping EthLib custody searches",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Consensus/DataAvailability/Custody.lean",
+        "title": "EthLib custody search",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Defines the incrementing ID search, group reduction, wrap and fuel behavior modeled here.",
+        "priority_evidence": "Pinned EthLib revision 212d502f and the adjacent Sampling.lean file."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/29",
+        "title": "Exact withholding frontier",
+        "authors": [
+          "0xDimzy"
+        ],
+        "relationship": "Supplies independent sampling probabilities and the fixed withholding model.",
+        "priority_evidence": "Merged prior research note in the research branch."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/33",
+        "title": "Sharp PeerDAS withholding bounds for coordinated and overlapping samples",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Gives the abstract random union-size identity. The gap law directly evaluates the joint event for the EthLib search without a union-size distribution.",
+        "priority_evidence": "Merged prior research note peerdas-overlap-minimax."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/64",
+        "title": "DAS.ReedSolomonSamplingSound",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Supplies the 63-column availability ceiling and the independent sampler populations compared in the table.",
+        "priority_evidence": "Merged formal result peerdas-sampling-sound."
+      }
+    ],
+    "discovery_basis": "Reviewed the four track briefs, open pull requests, the blueprint research branch and related closed submissions, including the independent and overlapping sampling results. Read the pinned EthLib custody and sampling definitions. This is an application-specific extension. Broader priority in probability theory is unassessed."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/peerdas-id-gap-product.md",
+    "reproduce": "Run the embedded Python block with Python 3.12 or later and assertions enabled. It enumerates 110 small configurations under infinite and finite sampling, then checks all pinned threshold inequalities in exact arithmetic."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfc01f43e29a881c04e89c6b2f2275fc5f45e0a02",
+    "contributions": "OpenAI Codex developed the stopped-prefix argument, finite-fuel bounds and spacing calculation, wrote the note and tested its Python checker. Earlier results and the source algorithm are credited above."
+  },
+  "limitations": "Written proof with executable checks under fixed withholding, a common sample size and an ideal uniform hash stream independent of the starting IDs. The finite ring needs a cut outside every bounded scan. No Lean verification, deployment measurement, adaptive withholding guarantee or claim of practical adjacent-ID selection."
+}
