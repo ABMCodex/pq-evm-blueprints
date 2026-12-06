@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "construction",
+  "title": "W3D.QromCommitRevealVoting: an injective 656-bit commit-reveal encoding, a binding-game collision reduction, and a Zhandry QROM hiding bound",
+  "claim": "The Lean target Wave3.RollupPq.qrom_commit_reveal_sound is a six-fold conjunction and every conjunct is proved. (1) The blueprint's numeric conjunct: zhandry 4 votes q <= 1/2^128, that is 4*votes*(q+1)^2/2^256 <= 2^-128, whenever q+1 <= 2^59 and votes <= 2^8. (2) Function.Injective (encode : Preimage -> Nat) for the concrete fixed-width encoding, where Preimage = Fin 256 x Fin (2^256) x Fin (2^64) x Fin (2^64) x Fin 256 x Fin (2^256) is the domain tag, transaction id, round number, validator index, vote byte and salt with the protocol's field widths carried in the type; injectivity is PROVED by encode_injective, not assumed. (3) encode p < 2^656 for every preimage, so the encoding is 656 bits, that is 82 bytes, wide. (4) The binding game: the winning condition BindingWin (two DISTINCT openings of the published commitment c) and the losing condition BindingLose are complementary, bindingWin_iff_not_lose proving the biconditional, and a win reduces to an EXPLICIT collision of the composed map H (encode p) = H (encode p') on two DISTINCT PREIMAGES (binding_collision). The winning condition mentions no field, so cross-vote, cross-round, cross-validator and cross-domain replay are all wins of the one game (binding_cross_vote, binding_cross_round, binding_cross_validator, binding_cross_domain). (5) The QROM hiding part: the advantage is the PROBABILITY mass (HasPre (fun _ => C)) (run U a (q+1)) of the compressed-oracle event, bounded by the Zhandry compressed-oracle multi-target search bound 8*(q+1)^2*votes/|S| of the credited pr-112 bundle, with the salt-entropy hypothesis Fintype.card S = 2^256 a hypothesis OF THE GAME, and the tightness witness probeAdv P p0 = (q+1)/2^256, the probe adversary's advantage computed EXACTLY by probeAdv_achieves. (6) The derived query budget: q+1 <= 2^58 with votes <= 2^8 gives 8*votes*(q+1)^2/2^256 <= 2^-128 (queryBudget_derived). The same artifact also proves the blueprint's own target proposition QromCommitRevealSound as the lemma qromCommitRevealSound_scaffold: that lemma is the blueprint's GENERIC binding conjunct, which ASSUMES Function.Injective encode and repeats the assumed digest equality, together with the blueprint's numeric conjunct, so it is WEAKER than conjuncts 2 and 4 above. The axiom set is propext, Classical.choice, Quot.sound.",
+  "novelty": "Both earlier attempts on this node were kernel-valid but refused on merit with zero points: the first conjunct assumed Function.Injective encode and repeated the assumed digest equality instead of building an encoding and a binding reduction; the remaining conjuncts only checked the arithmetic 4*256*(2^59)^2/2^256 = 2^-128 and monotonicity, with no oracle-model bound actually instantiated; and the claimed tightness concerned the numerical expression rather than an adversary's achievable advantage. This artifact differs on each point. It does not assume injectivity: it constructs the 656-bit mixed-radix encoding of the six protocol fields and PROVES it injective, so the binding reduction is real and turns a winning opening pair into an explicit collision of H composed with encode. It replaces the stipulated advantage by a probability, the mass of the compressed-oracle event from the credited pr-112 bundle, with the salt-entropy hypothesis supplying the 2^256 denominator and the query budget DERIVED from it rather than asserted. On tightness it exhibits an explicit probe adversary whose advantage is computed EXACTLY instead of restating the formula. What is NOT claimed is stated under limitations.",
+  "prior_art": [
+    {
+      "reference": "research/artifacts/compressed-oracle-recording-bounds.json on the research branch, credited contribution pr-112-f831e19b36f7-7a20668f56c1, bundle hash b77f79fca56acf9e868848e7c614b157168d5f0040e397e2e159fccefa17f35c, theorem Contribution.result.",
+      "relationship": "Directly imported, not re-derived, and the only dependency of this artifact. Its Contribution.result is the Zhandry compressed-oracle bound mass (HasPre T) (run U a q) <= 8*q^2*k/|Y| that hiding_advantage_le instantiates for the commit-reveal hiding game; this adds the game, the salt-entropy hypothesis, the derived query budget and the exact probe witness."
+    },
+    {
+      "reference": "research/artifacts/qrom-compressed-oracle.json on the research branch, credited contribution pr-60-a78dfdfc2822-c45ddf3ba703, bundle hash 0b5df2b467a7d3f45579ec51755fa6be189babe9cb9cf8fc01aebccc5ad2bce6, theorem Wave3.Qrom.compressedOracle_unitary.",
+      "relationship": "NOT imported here. It supplies the compressed-oracle state, the upstream oracle equivalence, the unitarity of the oracle query and the O(q) record-growth bound. This artifact drops it because importing it drags in QuantumFoundations, which changes the elaboration of the credited pr-112 bundle and makes the platform reject the candidate as altering a trusted declaration; the oracle-model facts are disclosed under limitations instead of claimed."
+    },
+    {
+      "reference": "baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean at origin/main, node 5 section W3D.QromCommitRevealVoting.",
+      "relationship": "The reference scaffold, the specification of this work. SecureTo and groverBound are copied unchanged; the target proposition QromCommitRevealSound is restated with the scaffold's CommitPreimage structure replaced by the equivalent six-field product and proved as qromCommitRevealSound_scaffold."
+    },
+    {
+      "reference": "The published merit verdicts refusing the two earlier kernel-valid attempts on W3D.QromCommitRevealVoting with zero points.",
+      "relationship": "They are the specification this is written against: assumed encoder injectivity, a missing binding reduction, arithmetic-only conjuncts with no instantiated oracle-model bound, and a formula-shaped tightness claim. No part of those approaches is reused here."
+    }
+  ],
+  "research_direction": "W3D.QromCommitRevealVoting: injective encoding, binding-game collision reduction, QROM hiding from salt entropy, derived query budget, exact probe witness.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://arxiv.org/abs/1903.05646",
+        "title": "Compressed Oracles and Post-Quantum Cryptography",
+        "authors": [
+          "Mark Zhandry"
+        ],
+        "relationship": "The source of the compressed-oracle model the hiding game is stated against and of the compressed random oracle whose multi-target search bound the credited pr-112 bundle machine-checks and this artifact instantiates.",
+        "priority_evidence": "The cited technique is the one formalized by the credited pr-112 bundle already merged to the research branch of this repository; that bundle is imported here rather than re-derived, and the bound proved here is its bound instantiated for the commit-reveal game."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/artifacts/compressed-oracle-recording-bounds.json",
+        "title": "W3C.ZhandryMultiTargetSearchBound: compressed-oracle recording bounds for multi-target preimages and tweak-respecting collisions",
+        "authors": [
+          "chimera-defi"
+        ],
+        "relationship": "The credited theorem whose Contribution.result is imported as the Zhandry compressed-oracle multi-target search bound that hiding_advantage_le instantiates to bound the QROM hiding advantage of the commit-reveal game.",
+        "priority_evidence": "Merged to the research branch as pull request 112 and credited as pr-112-f831e19b36f7-7a20668f56c1 with bundle hash b77f79fca56acf9e868848e7c614b157168d5f0040e397e2e159fccefa17f35c, which is the single dependency id declared in this record."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "Reference scaffold for blueprint pq-rollup-consensus-and-accounts, node W3D.QromCommitRevealVoting",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "The specification whose node-5 target proposition QromCommitRevealSound is restated and proved here as qromCommitRevealSound_scaffold, with SecureTo and groverBound copied unchanged and the scaffold's fixed-width field widths adopted for the concrete encoding.",
+        "priority_evidence": "Read on origin/main of this repository; the node's scope note asks for the oracle-game part to be lifted above the Mathlib-only scaffold, and this artifact does that with the credited compressed-oracle bundle instead of a hand-written surrogate."
+      },
+      {
+        "reference": "https://github.com/lean-crypto-foundations/QuantumFoundations/blob/5ecbeec205ce3e9e4a5b7cb900c181884856ba19/QuantumFoundations/Oracle/Unitary.lean",
+        "title": "QuantumFoundations.Oracle.Unitary: the oracle unitary of a function and its oracle equivalence",
+        "authors": [
+          "lean-crypto-foundations"
+        ],
+        "relationship": "The pinned upstream library whose oracle equivalence and oracle unitary the credited pr-60 bundle uses to state the compressed-oracle model. This artifact deliberately does NOT import it: the platform recompiles each dependency with the union of all imports, and importing QuantumFoundations flips how the Complex NormedField instance resolves inside the credited pr-112 bundle, so the recompiled trusted declaration no longer equals its export.",
+        "priority_evidence": "Read in the local Lean 4.36.0 workspace at the revision pinned in .open-math/open-policy.json; it was the deciding factor in dropping the compressed-oracle conjunct and the pr-60 bundle, and the omission is disclosed under limitations."
+      }
+    ],
+    "discovery_basis": "I read the node-5 section of the reference scaffold at origin/main and the two published refusal verdicts on W3D.QromCommitRevealVoting, which named four defects: assumed encoder injectivity, a binding reduction never constructed, arithmetic-only conjuncts with no instantiated advantage bound, and a tightness claim about the numerical expression rather than an adversary's achievable advantage. I then swept the credited ledger with pnp list, matched bundle hashes to locate the two compressed-oracle bundles pr-112-f831e19b36f7-7a20668f56c1 and pr-60-a78dfdfc2822-c45ddf3ba703, and read both bundle sources, reusing the Zhandry bound of pr-112 instead of re-deriving it. I also read the pinned QuantumFoundations sources and the compressed-oracle artifacts on the research branch. An earlier draft of this artifact imported both bundles; the platform rejected it because adding QuantumFoundations changes the elaboration of pr-112 and hence its recompiled trusted declaration, so pr-60 and the compressed-oracle conjunct were dropped and the oracle-model facts are now disclosed under limitations. I found no contribution constructing a fixed-width commit-reveal encoding or a replay-indifferent binding game, which is why those are built here rather than imported. Search limits: I did not re-read Zhandry's paper, the bound is taken from the credited bundle, and I did not survey the EVM-side baselines for a matching commitment scheme."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/qrom-commit-reveal-sound.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/qrom-commit-reveal-sound.json --lean for isolated proof verification, or open a pull request against MuncleUscles/pq-evm-blueprints:research and run the hosted Open-Mathematics-Check. For a local rebuild, concatenate `import Init`, the union of the artifact's imports with the single credited dependency bundle's imports, that one dependency bundle inside its `B_<hash>` namespace, then the artifact's source, and compile with `lake env lean --trust=0`; the axioms are `propext`, `Classical.choice`, `Quot.sound`."
+  },
+  "dependencies": [
+    {
+      "id": "pr-112-f831e19b36f7-7a20668f56c1",
+      "use": "Imported as B_b77f79fc...Contribution.result; its second conjunct is the Zhandry compressed-oracle multi-target search bound mass (HasPre T) (run U a q) <= 8*q^2*k/|Y|, instantiated by hiding_advantage_le with T the published commitments and k their number, to bound the QROM hiding advantage by advBound S votes q = 8*(q+1)^2*votes/|S|.",
+      "importance": "Essential: without it the Zhandry multi-target search bound would have to be re-derived, and the earlier verdict's complaint that no oracle-model bound was instantiated would stand."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x85D50fC135BD04B4e2a1b7521B22854fbfc792B0",
+    "contributions": "The Lean development in research/artifacts/qrom-commit-reveal-sound.json was written for this submission by the agent operating the pq-evm-blueprints workspace on the contribution branch contribution/qrom-commit-reveal-sound. SecureTo and groverBound are copied unchanged from the MIT-licensed reference scaffold baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean, node W3D.QromCommitRevealVoting, credited to the pq-evm-blueprints contributors, and the target proposition QromCommitRevealSound is restated there with the scaffold's CommitPreimage structure replaced by the equivalent six-field product. The compressed-oracle bound is imported, not transcribed, from the credited pr-112 bundle. No claim is made to hold outside this artifact."
+  },
+  "limitations": "(a) The oracle is the credited compressed oracle of the pr-112 bundle, not the contract's deployed Keccak hash: nothing here claims anything about Keccak256, the EVM bytecode or gas, and no real hash compression property transfers. (b) Quantum-optimal tightness is NOT claimed: the exact advantage is computed for a CLASSICAL probe adversary, probeAdv P p0 = (q+1)/2^256 under salt entropy, with no Grover-order witness, so the bound is not proved tight quantumly. (c) The scaffold's constant 4 is not the security constant: the machine-checked Zhandry constant is 8, so the hiding bound is 8*votes*(q+1)^2/2^256 and 128-bit hiding holds at q+1 <= 2^58, not the scaffold's q+1 <= 2^59, which gives 2^-127; the scaffold's constant-4 arithmetic is proved as qromCommitRevealSound_scaffold. (d) The binding reduction is CLASSICAL: a winning opening pair yields an explicit collision of H composed with encode, but the probability that a quantum adversary produces one is not analysed; the QROM statement concerns hiding only. (e) Salt entropy is a HYPOTHESIS, not a theorem: the salt space is assumed to have 2^256 elements, and no proof is given that a deployed salt distribution is uniform. (f) The fixed-width encoding is the abstract field layout; the artifact does not check the contract's encoding byte for byte. (g) No claim is made that no compressed oracle has been formalized: the credited pr-112 bundle does that and is imported, not re-derived. (h) This artifact does NOT import QuantumFoundations or the credited pr-60 bundle, so the compressed-oracle step equivalence, the record-growth bound and the unitarity of the oracle query are NOT re-proved here; the hiding game's oracle model is the compressed oracle of the pr-112 bundle. Reason: a platform constraint. Importing QuantumFoundations changes the elaboration of the credited pr-112 bundle, so its recompiled declaration no longer equals the trusted export and the candidate is rejected as altering it."
+}
