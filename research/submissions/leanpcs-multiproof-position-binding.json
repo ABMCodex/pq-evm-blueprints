@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "LeanPcs8288Verifier.verifyMultiproof is a sound and complete batched Merkle opening for distinct indices, and opens the wrong leaf for a repeated index",
+  "claim": "A kernel-checked analysis of the batched Merkle opening that the leanPCS-8288 WHIR verifier runs once per folding round, a component of the open node W3B.VerifierBytecodeRefinement ('Merkle query openings'). The model is a hand transcription of LeanPcs8288Verifier.sol at main f1196683: verifyMultiproof (L434-L504) as list functions over an arbitrary two-to-one hash H, and the duplicate filter of squeezeIndices (L418-L429). verify sorts the (index, hash) queries by index with a stable insertion sort (L436-L449), folds depth levels (level: an active entry whose successor has the same parent shr(1, idx) is hashed with it in list order and reads no sibling, L466-L477; otherwise one sibling is read, placed by and(idx, 1), and the run fails if none is left, L478-L495), and accepts iff every sibling was read and the one remaining entry is (0, root) (L500-L501). node H leaf d 0 is the root of the depth-d tree over leaf. The selected theorem MP8288.verifyMultiproof_binds_iff_distinct proves, for every H and leaf: (1) Soundness. If the query indices are pairwise distinct and verify accepts against node H leaf d 0, then every query (i, h) has i < 2^d and h = leaf i, or there are two different pairs with the same hash (an explicit collision of H). No assumption on the number or values of siblings; out-of-range indices are rejected by the final index test. (2) Completeness. For every nonempty list of distinct indices below 2^d, in any order, some sibling list makes verify accept the honest leaves. (3) Distinctness is necessary. For every depth d + 1 and every m < 2^d, some sibling list makes verify accept the query list [(2m, leaf 2m), (2m, leaf (2m + 1))]: the repeated index shares its own parent, so the two hashes are combined as a left and right child and no sibling is read. The second query is then accepted for index 2m while carrying the leaf of index 2m + 1, so the opening is not position binding whenever the two leaves differ. (4) The filter of squeezeIndices returns pairwise distinct indices from any candidate stream and any count. The corollary MP8288.deployed_binding combines (1) and (4): with the indices the filter returns and any leaf hashes, acceptance opens every sampled index to its own leaf, or exhibits a collision. So the duplicate filter is what makes the deployed call sound: it is not a gas optimisation that a sampler change may drop. Supporting lemmas: level_origin, level_mem, level_strict, level_complete, run_sound, run_complete, sorted_strict, pick_nodup. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No record or PR on the track treats verifyMultiproof. The credited pr-14 verifies fpInvP, the constants, foldButterfly and foldCoset4 of the same contract and lists 'Keccak Merkle multiproofs' as out of scope; the merged gas notes (pr-20, pr-36, pr-32) only measure the multiproof's gas and sibling counts. The open note PR 17 audits the same sampler for a different defect (16-bit windows over 17 and 18 bit trees make indices share hash bits) and proposes a new window layout; it does not model the Merkle check or the role of the duplicate filter, and clause (3) is the reason any such sampler change must keep the filter. Single-path results exist: credited pr-13 (PeerDAS column opening, one path, collision reduction) and the closed PR 59 (position-bound single-path repair). Batched Merkle results elsewhere are counting or honest-reconstruction statements: credited pr-105 (minimum siblings for a contiguous slice), verified-ethereum pr-39 (multiproof sizes), and on post-quantum-signatures the open PR 78 (batch reconstruction returns the true root for honest data, arbitrary query sets with duplicates, a different algorithm on marked nodes) and open PR 175 (the Gravity-SPHINCS Octopus fold reconstructs the dense root). None proves binding, that is, extraction of a collision from an accepted wrong opening, and none concerns this contract's adjacent-pair merge, which is where the repeated-index failure comes from. Checked on 2026-12-06 by listing every PR title on pq-evm-blueprints, verified-ethereum, post-quantum-signatures and keccak-proving, and by searching the research branch for multiproof and verifyMultiproof. Merkle position binding from collision resistance is textbook; what is new on the track is the checked statement for this verifier's algorithm, the completeness half, and the necessity of distinct indices.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The contract transcribed: verifyMultiproof L434-L504, squeezeIndices L408-L432, call sites L775 and L800. Track baseline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+      "relationship": "Blueprint scaffold of W3B.VerifierBytecodeRefinement, whose summary names 'Merkle query openings'; this record is a component for it, not a proof of the node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/14",
+      "relationship": "Credited: fpInvP, constants, foldButterfly, foldCoset4 of the same contract; states that Keccak Merkle multiproofs are out of scope. Complementary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/17",
+      "relationship": "Open research note on squeezeIndices (overlapping 16-bit windows, 80-query cap). Different defect of the same sampler; does not model the Merkle check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/13",
+      "relationship": "Credited: single-path PeerDAS column opening reduced to a Keccak collision. One path, a different verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/105",
+      "relationship": "Credited: exact sibling minimum for contiguous LeanDA slices. A counting result on multiproof size, not binding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/78",
+      "relationship": "Open, other track: batch Merkle reconstruction returns the true digests for honest data. Correctness of a different algorithm; no binding statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/175",
+      "relationship": "Open, other track: the Gravity-SPHINCS Octopus fold reconstructs the dense Merkle root. Honest reconstruction for another verifier."
+    }
+  ],
+  "research_direction": "Node W3B.VerifierBytecodeRefinement: position binding and completeness of the Merkle multiproof of LeanPcs8288Verifier",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The routines transcribed and analysed; code remains the track's.",
+        "priority_evidence": "On main at f119668374212f8d956129e9148fc190a769e507 before this submission; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: the track README and AGENTS.md, the five blueprints, WhirVerifierSpec.lean, LeanPcs8288Verifier.sol in full, the credited records pr-13, pr-14 and pr-105, the open PRs 17 and 80, post-quantum-signatures PRs 78 and 175, verified-ethereum PR 39, and every PR title of the four pnp tracks. The repeated-index acceptance was found by reading the pair-merge branch (L466-L477), which compares parents and never tests that the two indices differ. The model, the statement and the proofs are this record's."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-multiproof-position-binding.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/leanpcs-multiproof-position-binding.json, then the hosted pnp preflight PR_NUMBER --wait for the six-checker run of MP8288.verifyMultiproof_binds_iff_distinct (a few seconds of Lean). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Chose the target after surveying the blueprints and the four tracks' PRs; read the contract, transcribed the routine, designed the statement and wrote the Lean. An AI agent session (Claude) performed the survey, the transcription and the Lean development under the contributor's direction."
+  },
+  "limitations": "Partial progress on W3B.VerifierBytecodeRefinement: one routine, at the level of a list model, not EVM bytecode under EthLib.Execution.Evm. The model is a hand transcription with line citations; its fidelity is by inspection. Not modelled: memory layout and the 80-slot arrays, the 16-bit sibling count and calldata bounds (L451-L455), gas, and 256-bit words (indices are natural numbers; deployed indices are below 2^18). The sort is Mathlib's List.insertionSort by index; that it equals the Yul loop is argued (both are the stable sort; for distinct indices the sorted list is unique), not proved from bytecode. H is an arbitrary function of two digests: the result is a reduction to an explicit collision, not a probability bound, and it does not use that leaves are Keccak hashes of 320 bytes while nodes hash 64 bytes. Clause (3) is not an attack on the deployed contract: clause (4) shows the deployed sampler never produces a repeated index, and verifyMultiproof is internal. It shows that distinctness cannot be dropped, and it exhibits one family of wrong openings (a repeated even index 2m); the odd case and repeated indices at higher levels, which cannot arise from distinct leaves, are not characterised. The title's 'for distinct indices' is exactly clauses (1) and (2); no converse beyond clause (3) is claimed. The filter model takes the candidate stream as a list and does not model how candidates are cut from Keccak output (the subject of PR 17), termination when count exceeds the number of indices, or that the stream is long enough to reach count. Completeness is existential: the sibling list is constructed in the proof but its length is not computed. Nothing is claimed about WHIR soundness, the fold checks that consume the opened leaves, the transcript, or the binding of depsHash (pr-43)."
+}
