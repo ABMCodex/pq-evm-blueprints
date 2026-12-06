@@ -1,0 +1,41 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A symbolic executor for EVM bytecode proved sound for EthLib: decided path segments compose into EthLib runFrame results",
+  "claim": "Selected theorem Spx.leadFrame. For a program P (EthLib NatCode), calldata d, gas budget G and evaluated states t, t' (pc, stack and memory as word lists, used gas, output), Lead P d G t t' says: every EthLib frame related to t by RW reaches, in some number of EthLib steps (runE), a frame related to t'. If t' has halted with output word o, then for every frame e related to t with e.gas <= B and every message runner, EthLib.Execution.Evm.runFrame (step .fusaka) returns ok ef with ef.output = mb [o] and t'.gas + ef.gas = G.\n\nThe bundle's main content, used by the next two bundles, is the symbolic executor and its soundness: sstep, a step over closed word expressions for 21 opcode kinds that records each JUMPI condition it cannot decide; srun, k such steps within a gas cap; srun_sound, every srun result is simulated by EthLib under every valuation that satisfies the recorded conditions; and Lead.seg, a decided srun segment gives a Lead between evaluated states, with Lead.trans and LeadP.iter to compose segments and loops. A refinement of a call-free runtime then reduces to decide +kernel checks of path segments plus word-level loop invariants, closed by leadFrame. Lean 4.36.0, EthLib 212d502f, axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "First soundness theorem in this track for symbolic execution of bytecode against EthLib.Execution.Evm (credited records run concrete inputs only, e.g. PR 120's four rejecting inputs). The next bundles cover every path of a SPHINCS- verifier runtime with it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+      "relationship": "Interpreter and its runFrame lemmas (runFrame_of_step_eq_next, runFrame_of_running_eq_false) used to reach runFrame; EthLib's Hoare-style rules (Logic/Rules) are not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/120",
+      "relationship": "Concrete kernel runs of a runtime on four rejecting inputs; this bundle covers all inputs symbolically."
+    }
+  ],
+  "research_direction": "EthLib bytecode refinement: sound symbolic execution and segment composition to runFrame",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Continuation of the step-semantics bundle, written for the W3D.SphincsMinus3204YulVerifier refinement after reading EthLib Proofs/Evm/Interpreter, Logic/Triple and Reach (2026-12-06). All definitions and proofs here are original."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/evm-symbolic-run-soundness.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/evm-symbolic-run-soundness.json --lean (Policy v7). Locally: submissions/pq-evm-blueprints/sphincs3204/hosted_check.py runs pnp.fun verify_full_lean.py at 20d4440 on the chain (build_bundles.py writes the bundles; gas_repro.py reproduces the gas figures with no installs)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-198-5c038792450e-5d826af51e0a",
+      "use": "sstep_sound proves each symbolic step from the step-semantics bundle's opcode equations and word-list memory (memEffects's conjuncts among them); leadFrame is stated as (And.intro memEffects leadFrame0).2, so memEffects occurs in its proof term.",
+      "importance": "Without exact EthLib effects on explicit frames there is no simulation of EthLib steps."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "contributions": "acastellana, with Claude Opus 5.5. Credits: chimera-defi (pq-evm-blueprints PR 120: the byte layout of the 3,204-byte signature and its verify, which spx restates); MuncleUscles (post-quantum-signatures PR 132: the parameter set; the pq-evm-blueprints baseline PqRollupConsensusSpec.lean: the target predicate); the EthLib contributors (ethereum/EthLib: the interpreter, NatCode and the runFrame lemmas these proofs use)."
+  },
+  "limitations": "srun_sound is not the selected theorem: its statement brings the executor and the expression datatype into the rendered statement (368 KB by the hosted measure, limit 32,768), so the bundle selects leadFrame, which mentions only Lead, RW, St and runE. Steps are EthLib steps at fusaka with no message calls; jump targets and memory offsets must fold to constants; Nat meter."
+}
