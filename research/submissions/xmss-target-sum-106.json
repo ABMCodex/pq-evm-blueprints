@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "leanXMSS TARGET_SUM = 106 is the largest sum meeting the 2^32-trial exp(-4000) grinding envelope, with an exact codeword count and 68 chain steps",
+  "claim": "Selected theorem `Wave3.Xmss.target_sum_106_exact_optimum` pins the leanXMSS target sum: the exact number of codewords with first-58-digit sum 106 is 323504418562481994618807509487594; the 2^32-trial grinding budget `4000 * 2^128 < ways 106 * 2^32` is met; every target sum above 106 fails the cleared envelope `ways t * 2^160 + 2^33 * ways t^2 <= 4000 * 2^256`; and a codeword of sum 106 walks exactly `3*58 - 106 = 68` verification chain steps per layer. The bundle also proves the literal failure bound at 106 (`grinding_failure_lt_exp`: the probability that none of the 2^32 randomizer trials is a codeword is below `exp (-4000)`) and its failure at the adjacent sum 107 (`grinding_failure_ge_exp_107`: that probability is at least `exp (-4000)`), under the standard log bounds `log (1-p) <= -p` and `log (1-p) >= -p - 2 p^2` for `p <= 1/2`. Since a larger target sum lowers chain work by exactly one hash per unit but lowers the codeword density by a factor between 1.31 and 1.33 near 106, 106 is the largest sum whose `exp (-4000)` envelope holds and therefore the envelope-feasible sum with the least verification work. The codeword model is transcribed from the pinned encoder `codeword?`: the last six of sixty-four two-bit digits must vanish, and the first 58 digits sum to the target.",
+  "novelty": "No merged artifact on either research track counts leanXMSS codewords or proves its grinding budget. The pinned EthLib file states `all 2^32 trials fail with probability below exp(-4000)` in a comment only; this bundle proves that sentence and sharpens it at the adjacent sum. The nearest artifacts are different objects: the WHIR PoW grinding union bound (leanpcs-8288 / W3B.FiatShamirGrinding) is about Keccak proof-of-work bits, not leanXMSS randomizer trials; the W3A WOTS+C loop artifacts (PR #129) prove wallet.yul chain arithmetic for the 64-digit wallet profile and never count codewords; the AMF/SPHINCS- byte frontiers count signatures, not codewords. The companion conditional lemma `failure_ge_exp_of_budget` turns the cleared integer envelope into the `exp (-4000)` conclusion for every sum above 106, so the sharpness at 107 and the exhaustion above 106 compose into one statement about the pinned parameter.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Xmss/Constants.lean",
+      "relationship": "Pinned source of `V = 58`, `TARGET_SUM = 106`, `MAX_RANDOMIZER_TRIALS = 2^32` and of the unproved comment `all 2^32 trials fail with probability below exp(-4000)`. The bundle machine-checks that comment and its sharpness. Constants transcribed; nothing else copied."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Xmss/Encoding.lean",
+      "relationship": "Pinned `codeword?`: the last `64-58` digits must be zero and the first 58 digits must sum to `TARGET_SUM`. The counting model is a transcription of that predicate; the file imports nothing from EthLib."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/blueprints/qrom-hash-signatures.blueprint.json",
+      "relationship": "Target node `W3C.LeanXmss458106QromEufCma` (leanXMSS (4, 58, 106) stateful QROM EUF-CMA). Its parameter triple is exactly the one pinned here; this bundle settles the grinding sub-step of that node."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/BOUNTIES.md",
+      "relationship": "Challenge III-A asks for explicit concrete security at leanXMSS (4, 58, 106). The exact codeword density is the grinding factor in that accounting."
+    },
+    {
+      "reference": "research/submissions/w3b-fiat-shamir-grinding-mca128.json",
+      "relationship": "Merged artifact proving a six-kernel PoW grinding union bound for the WHIR verifier. Same proof shape (union bound over trials), different object (Keccak PoW bits, not leanXMSS codewords)."
+    },
+    {
+      "reference": "research/submissions/w3a-wots-loop-profile.json",
+      "relationship": "Merged artifact proving wallet.yul WOTS+C loop arithmetic (64 two-bit digits, 1,024-byte cursor, 64 TH1 calls). Different profile and no codeword count or grinding budget."
+    }
+  ],
+  "research_direction": "W3-C node W3C.LeanXmss458106QromEufCma: pin the grinding sub-step of the leanXMSS (4, 58, 106) QROM security accounting.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Xmss/Constants.lean",
+        "title": "EthLib leanXMSS constants",
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "relationship": "Parameter values and the grinding comment; transcribed, not imported.",
+        "priority_evidence": "Present at the pinned commit 212d502f before this contribution."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Xmss/Encoding.lean",
+        "title": "EthLib leanXMSS codeword encoder",
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "relationship": "`codeword?` predicate; transcribed, not imported.",
+        "priority_evidence": "Present at the pinned commit before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-06 the agent read the Policy v7 brief, AGENTS.md, all five blueprint files, the research branch (all 76 submissions, their artifacts and notes) and the full PR list on MuncleUscles/pq-evm-blueprints with `gh pr list --state all`, including the open W3-C PRs 147, 156, 157 and 160. A keyword scan of every submission and note for codeword, grinding, TARGET_SUM, leanXMSS and Xmss found no codeword count or grinding-budget proof: the W3A/W3B/W3D artifacts concern the wallet WOTS+C loop, WHIR proof-of-work and rollup sortition, not the leanXMSS randomizer search. Outside the track, the search covered the pinned EthLib constants and encoder at 212d502f and the Challenge III-A wording in BOUNTIES.md; it did not cover the wider cryptographic literature, and the counting argument is elementary."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-target-sum-106.json",
+    "reproduce": "Run `pnp check research/submissions/xmss-target-sum-106.json --lean` with the Policy v7 image, or the hosted preflight on the PR. The bundle compiles outside Docker against Mathlib fc4f59e5 (Lean 4.36.0) with the four listed imports; the selected theorem uses only `propext`, and the two real-analysis theorems use `propext`, `Classical.choice`, `Quot.sound`. Counts are kernel-reduced by `decide` (no `native_decide`, no `bv_decide`, no `sorry`)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent read the pinned constants and encoder, designed the digit-sum convolution and the two-sided exponential bound, wrote and compiled the Lean proof, and drafted this record."
+  },
+  "limitations": "The count is the model of `codeword?` over 58 free two-bit digits; the six tail digits are charged through the 2^128 denominator (4^64 digests), matching the pinned tail-zero test. The failure probability is the independent-uniform-trial (random-oracle) model for the randomizer search, not a full QROM SUF-CMA theorem: this pins the grinding sub-step that feeds the node's concrete-security accounting, leaving the multi-key/hypertree reduction open. The exponential bounds use `log (1-p) <= -p` at 106 and `log (1-p) >= -p - 2 p^2` for `p <= 1/2` at 107; both are proved, not assumed. The exhaustion above 106 is the cleared integer form of the same bound, which is the hypothesis of the bundle's conditional lemma `failure_ge_exp_of_budget`."
+}
