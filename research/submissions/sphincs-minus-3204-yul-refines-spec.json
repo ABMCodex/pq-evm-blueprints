@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "construction",
+  "title": "W3D.SphincsMinus3204YulVerifier: a 1,227-byte EVM runtime refines spx (the byte-level verification of PR 120's layout) in EthLib; 70,063 gas accepting",
+  "claim": "Proves the target predicate of W3D.SphincsMinus3204YulVerifier (Wave3.RollupPq.sphincsMinus3204_yul_refines_spec). Selected theorem Spx.result: SphincsMinusRefines sphincsMinus3204 (fun x : Call => x.1.code = pg.c ∧ x.1.data.size = 3300) implB (fun x => spx x.1.data) gasB 150000, with SphincsMinusParams, sphincsMinus3204 and SphincsMinusRefines transcribed from the baseline. Call is any EthLib message at fusaka with any state and substate; implB runs EthLib runFrame (step .fusaka) from startFrame with 150,000 gas and accepts iff the output is the word 1; gasB is the gas used; pg.c is the runtime. The runtime refines spx (the byte-level verification of PR 120's layout), stated in this chain (not imported, not proved equal to PR 120's Lean verify): calldata = pkSeed | pkRoot | message | signature (3,204 B: R, 9 FORS trees, tenth secret, 32 WOTS+C values, counter, 13 Merkle nodes); spx accepts iff md_9 = 0, the 32 digits sum to 335 and the recomputed root equals pkRoot (parameters of post-quantum-signatures PR 132).\n\nInside the proof, result_frame: for every G >= 70,063 runFrame returns ok with output (if spx d then 1 else 0) and uses exactly 317 gas if md_9 != 0, 39,637 if the digit sum != 335, else 70,063, so every accepted signature costs exactly 70,063 execution gas. Lean 4.36.0, EthLib 212d502f, axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "First proof of SphincsMinusRefines for this node. PR 120 (credited, partial) gives a 1,678-byte Yul runtime measured at 54,685 execution gas, with kernel runs of four rejecting inputs; PR 109 models 97,486. This runtime refines spx (the byte-level verification of PR 120's layout) and costs 70,063, 28 % more than PR 120's and 28 % below the model: the contribution is the closed refinement with exact gas on every 3,300-byte input, not a cheaper verifier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4522ad3fcd25ca2c09b322eaace9889d5dce4fff/blueprints/pq-rollup-consensus-and-accounts.blueprint.json",
+      "relationship": "Node W3D.SphincsMinus3204YulVerifier: bytecode for the PR 132 set with EthLib refinement and gas within 150k. This record proves its target predicate."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4522ad3fcd25ca2c09b322eaace9889d5dce4fff/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Defines SphincsMinusParams, sphincsMinus3204 and SphincsMinusRefines; transcribed (the module is not importable by the checker)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/120",
+      "relationship": "Credited partial record for this node: its byte layout and verify are what spx restates; its Yul runtime (54,685 gas) and Lean are not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/109",
+      "relationship": "Open prose gas model for this node (97,486 execution gas)."
+    }
+  ],
+  "research_direction": "W3D.SphincsMinus3204YulVerifier: SphincsMinusRefines for EthLib execution of the verifier runtime",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4522ad3fcd25ca2c09b322eaace9889d5dce4fff/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean (main@4522ad3)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The target predicate and parameter record that the selected theorem proves.",
+        "priority_evidence": "Read at main@4522ad3 on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/120",
+        "title": "pq-evm-blueprints PR 120 (byte layout and verify)",
+        "authors": [
+          "chimera-defi"
+        ],
+        "relationship": "The signature layout and verification that spx states in EVM-word form.",
+        "priority_evidence": "Merged 2026-12-06T06:55:24Z (GitHub API, read 2026-12-06)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+        "title": "post-quantum-signatures PR 132",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The parameter tuple (n,h,d,k,a,z,w,l,T) = (16,13,1,10,16,16,16,32,335) that spx and the runtime implement.",
+        "priority_evidence": "Merged 2026-12-05 (GitHub API, read 2026-12-06)."
+      }
+    ],
+    "discovery_basis": "Read the W3-D blueprint and baseline, the pq-evm-blueprints PR list through #189 (15:00 UTC) and the bodies of PRs 109, 117 and 120 on 2026-12-06; the node was ready with no claim, PR 120 stated it was not closed, and no other PR targets it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-minus-3204-yul-refines-spec.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/sphincs-minus-3204-yul-refines-spec.json --lean (Policy v7). Locally: submissions/pq-evm-blueprints/sphincs3204/hosted_check.py runs pnp.fun verify_full_lean.py at 20d4440 on the chain (build_bundles.py writes the bundles; gas_repro.py reproduces the gas figures with no installs)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-219-3cd8803aac89-563452623788",
+      "use": "result_frame composes the segment facts, entry, forsStep, chainW and climbFull of the runtime bundle; result is stated as (And.intro climbFull result0).2, so climbFull occurs in its proof term.",
+      "importance": "They are the refinement of each path of the runtime; result only assembles them."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "contributions": "acastellana, with Claude Opus 5.5. Credits: chimera-defi (pq-evm-blueprints PR 120: the byte layout of the 3,204-byte signature and its verify, which spx restates); MuncleUscles (post-quantum-signatures PR 132: the parameter set; the pq-evm-blueprints baseline PqRollupConsensusSpec.lean: the target predicate); the EthLib contributors (ethereum/EthLib: the interpreter, NatCode and the runFrame lemmas these proofs use)."
+  },
+  "limitations": "spx is stated in this chain; it is not proved equal to PR 120's credited verify or to EthLib's leanSPHINCS. It agrees with PR 120's verify by reading and, in an independent review, on 53 inputs (PR 120's 19 vectors, 14 own, 20 adversarial). The theorem covers 3,300-byte calldata and messages whose code is the runtime. It is a functional refinement, not a security proof. Gas is EthLib execution gas; revm (Foundry, revm_measure.sh) and an install-free simulator (gas_repro.py) give the same three values, but the proof is the evidence. A standalone Osaka transaction costs 150,810 to 151,350 gas on the 31 inputs (150,840 to 151,350 on the 10 valid ones), the EIP-7623 floor. No Arbitrum run. The three earlier bundles of the chain are credited (PRs 198, 214 and 219); this one cites PR 219."
+}
