@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "counterexample",
+  "title": "W3D.HashOnionSeedRatchet: with no slot check, n links reach exactly sum_{j<=n} k^j seed vectors on k queues, not k!; one reveal per slot to all queues leaves 2",
+  "claim": "Lean 4.36 + Mathlib theorem TipGrinding.result is about advanceSeed, the single-tip path of PqHashOnionSeedRatchet (pq-evm-blueprints main, PqSeedRatchetAndHybridAccount.sol). It checks only tip != 0 and keccak256(preimage) == tip, then sets the tip and one queue seed; it has no slot or rate check. The model keeps both checks and both writes, for one operator and k queues, with the tip hash H, the seed update G and the zero word arbitrary. The operator's onion is c: c 0 is its current tip, H(c(i+1)) = c i for i < n, the links c 0..c n are pairwise distinct and c 0..c(n-1) nonzero. (A1) The seed vector of every assignment of its next j <= n reveals to queues is reachable by a trace. (A2) Every trace of its calls ends at the seed vector of one of these assignments, unless one call reveals an H-preimage of c n or a second H-preimage of a link c(i+1), i < n. (A3) The assignments give exactly sum_{j=0..n} k^j seed vectors ((k^(n+1)-1)/(k-1) for k >= 2, n+1 for one queue), unless G collides on two (seed, link) pairs that the honest runs evaluate or maps one of them to a start seed. advanceSeed reads no clock, so nothing in the contract stops these reveals from landing between two reads of the seeds. (B) Repair: at most one accepted reveal per operator per slot (a per-operator next-slot word, as queueNextSlot does for queues), fed to every queue. From a state where the operator has not revealed in slot now, the seed vectors reachable in that slot are the old seeds and the seeds advanced by the next link p, unless a call reveals some p' ≠ p with H(p') = H(p) (a second H-preimage of the next link p); for k >= 1 these are 2 vectors unless G(s q, p) = s q for every queue q. (C) Arithmetic for k = n = 5: by (A3), 1+5+25+125+625+3,125 = 3,906 seed vectors; the 5^5 = 3,125 term is the assignments that use all five reveals, against the README's k! bound, 5! = 120. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The W3-D README says that on the single-tip path one queue leaves the operator only publish or withhold, 0 bits of grinding, and that k queues give up to k! seed vectors. Credited pr-69 refuted the k! bound with one k = 2 instance (4 vectors, by decide) and repaired the slot-indexed path by queue ownership, keeping the single-tip path off owned queues. Credited pr-94 counted the slot-indexed path (2^T over T slots) and repaired it. Credited pr-119 showed the target's global injectivity of G is unsatisfiable on finite domains. #115 (rejected) counted the abstract assignSeeds image; its review noted that it had no execution-trace theorem and no collision alternative. New here: the exact reachable set of the contract's single-tip path for every k and n as an execution-trace theorem, with every alternative pinned to values the trace or the honest runs use, so none holds automatically on 32-byte words; the one-queue figure n+1 per read (still publish-or-withhold link by link, but with no limit on how many links land before a read); and a repair of the single-tip path itself, proved to leave 2 within one slot.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/69",
+      "relationship": "pr-69 (credited): k = 2 instance of 4 > 2! seed vectors and a queue-ownership repair of the slot-indexed path; this result gives the general exact count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/94",
+      "relationship": "pr-94 (credited): exact 2^T count and a repair for the slot-indexed path; this result is about the single-tip path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/119",
+      "relationship": "pr-119 (credited): global injectivity of G is unsatisfiable on finite domains; this result therefore uses alternatives on named values instead."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/115",
+      "relationship": "#115 (rejected): k! count of the abstract assignSeeds image; its review noted that no execution-trace theorem was given."
+    }
+  ],
+  "research_direction": "Measure what the single-tip advanceSeed path of W3D.HashOnionSeedRatchet lets one operator choose, and repair it",
+  "provenance": {
+    "discovery_basis": "Read advanceSeed in the reference contract and the README's single-tip claims, and the credited W3-D records. advanceSeed has no slot check, so the n links an operator has not revealed can all be spent between two reads of the seeds; counting the reachable seed vectors gives the result.",
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4522ad3fcd25ca2c09b322eaace9889d5dce4fff/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+        "title": "PqSeedRatchetAndHybridAccount.sol (pq-evm-blueprints main)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the modelled call: the two checks and two writes of advanceSeed.",
+        "priority_evidence": "Added to main in commit 80798fa (PR #67); read at main 4522ad3."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4522ad3fcd25ca2c09b322eaace9889d5dce4fff/baselines/pq-rollup-consensus-and-accounts/README.md",
+        "title": "README.md of the W3-D baseline (pq-evm-blueprints main)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the two claims tested: publish-or-withhold for one queue, up to k! for k.",
+        "priority_evidence": "On main since PR #67; read at main 4522ad3."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-single-tip-grinding.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/w3d-single-tip-grinding.json, then the hosted preflight for the six-kernel check of TipGrinding.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "contributions": "acastellana, with Claude Opus 5.5. Builds on pr-69 (PR #69, JspIIV), pr-94 (PR #94, chimera-defi) and pr-119 (PR #119, rizqhika29); the contract and README are the pq-evm-blueprints W3-D baseline (PR #67)."
+  },
+  "limitations": "A state-machine model of advanceSeed for one operator, not EthLib.Execution.Evm execution of the bytecode, and no gas figure. Hashes are abstract functions; the alternatives are reductions to a collision or preimage on named values, not probability bounds, and there is no QROM statement. Other operators' calls (pr-69) and the slot-indexed path (pr-94) are not modelled; they only enlarge what a coalition of operators can reach. How many reveals fit between two reads depends on gas and on when consumers read, which is not modelled. The repair is one design, shown for the reachable set within one slot only: across slots, skipping a slot is still a choice (as pr-94 shows for the slot path). It is not implemented or measured in Solidity. Distinct links are a hypothesis about the operator's own onion."
+}
