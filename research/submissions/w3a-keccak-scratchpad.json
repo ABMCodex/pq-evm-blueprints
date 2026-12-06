@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3A.KeccakScratchpad: big-endian MSTORE byte layout of the 84-byte H_msg and 160-byte FORS preimages",
+  "claim": "Lean 4.36.0 + Mathlib fc4f59e5 theorem Wave3.Wallet.KeccakScratchpad.keccak_scratchpad_layout, six clauses over big-endian EVM MSTORE scratchpad writes. Memory is Mem = Nat -> Nat; writeWord m a v writes byte (v / 256 ^ (a + 31 - i)) % 256 at address i when a <= i < a+32 and leaves every other byte alone, so the most significant byte of v lands at a (v = 1 writes 1 at a+31, as MSTORE does). (1) H_msg: after mstore(0, v0), mstore(0x20, v1), mstore(0x34, v2), every byte i < 84 is byte 31-i of v0 for i < 32, byte 63-i of v1 for 32 <= i < 52, and byte 83-i of v2 for 52 <= i < 84. The third store overwrites the low 12 bytes of the second, so the second word contributes its high 20 bytes; the 84-byte keccak input is the full first word, the high 20 bytes of the second, and the full third word. (2) FORS header: bytes [0xe0,0x100) are byte 0xff-i of the header word. (3) FORS cells: after the eight stores at 0x100 + 16t, every byte in [0x100+16t, 0x100+16t+16) is byte 0x100+16t+31-i of node t, i.e. the high 16 bytes of the stored word; each store's low 16 bytes are overwritten by the next store at the cell boundary. (4) The three H_msg stores leave every byte at or above 0xe0 unchanged. (5) The header and cell stores leave every byte below 0xe0 unchanged. (6) With at most eight cells they leave every byte at or above 0x190 unchanged: the last store's 16-byte overhang past the 160-byte hashed window is the only scratch written beyond it. Axioms: propext, Classical.choice, Quot.sound; no sorry.",
+  "novelty": "This is a corrected big-endian formalisation: an earlier draft of this record modelled MSTORE as little-endian and GenLayer Studio validators rejected it on exactly that point (report pr-163), so the byte extraction and every byte formula here are flipped to the real EVM order and the model is checked against v = 1. No merged record on research@01bb52b5 proves the byte-level scratchpad composition of the C13 verifier. The merged wallet-preimage-injective record works one level up on field tuples and does not model store windows, the 12-byte overlap, or the 16-byte cells. The merged w3a-fors-c13-loop record proves the FORS+C counter, not its input layout. The research brief lists W3A.KeccakScratchpad as an open node. This record supplies the layout layer: exact 84-byte H_msg bytes, exact 160-byte FORS window (32-byte header plus eight 16-byte cells from 32-byte stores), the two isolation directions, and the 16-byte overhang of the last store.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/01bb52b5ffb9/README.md",
+      "relationship": "Research brief, Grand Challenge 3 item 1, lists W3A.KeccakScratchpad among the LeanSphincsWallet refinement nodes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul",
+      "relationship": "verifySphincsC13 fixes the stores formalised here: mstore(0x00), mstore(0x20), mstore(0x34), keccak(0x00,84); mstore(0xe0), cells at 0x100+16t, the tree-7 store at 0x100+112 and keccak(0xe0,160)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/evidence/reports/pr-163-bf4020737a53-5ad9a7884f3b.json",
+      "relationship": "Validator report on the rejected little-endian draft of this record; its diagnostic is what the corrected byte extraction here follows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/01bb52b5ffb9/research/submissions/wallet-preimage-injective.json",
+      "relationship": "Merged field-level injectivity record; this record is the byte-level store layout underneath it, with no injectivity claim."
+    }
+  ],
+  "research_direction": "Wave 3 W3-A W3A.KeccakScratchpad: big-endian MSTORE byte layout of H_msg and FORS preimages.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul",
+        "title": "LeanSphincsWallet Yul verifier, verifySphincsC13 (main@f1196683)",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Supplies every offset and store width used in the six clauses.",
+        "priority_evidence": "Read at main@f1196683 on 2026-12-06; no scratchpad layout record exists on research@01bb52b5."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/evidence/reports/pr-163-bf4020737a53-5ad9a7884f3b.json",
+        "title": "Studio validator diagnostic for the earlier little-endian draft",
+        "authors": [
+          "GenLayer Studio validators"
+        ],
+        "relationship": "Identifies the endianness error corrected here.",
+        "priority_evidence": "Published 2026-12-06 on PR #163."
+      }
+    ],
+    "discovery_basis": "Read verifySphincsC13 in the wallet baseline and listed the merged wallet submission titles. The merged records cover the FORS counter, preimage injectivity and opcode footprint, not the scratchpad bytes. The first draft of this artifact used a little-endian store and was rejected on that ground; the artifact here uses the big-endian MSTORE rule and was recompiled with Lean 4.36.0 and Mathlib fc4f59e5; EthLib was not imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3a-keccak-scratchpad.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3a-keccak-scratchpad.json --lean. Locally: prepend imports Mathlib.Data.List.Basic and Mathlib.Tactic to the artifact source and compile with Lean 4.36.0 and Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842; #print axioms Wave3.Wallet.KeccakScratchpad.keccak_scratchpad_layout gives propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9eB8FA4074B7717AC33B6EE1415Eb68618b42C60",
+    "contributions": "Definitions, statements and proofs by a DeepSeek-V4.1-Flash coding agent working for the wallet owner in one session on Lean 4.36.0 with Mathlib fc4f59e5. No upstream proof was ported."
+  },
+  "limitations": "(1) This is the memory layout, not keccak itself: no permutation, no preimage resistance and no gas are modelled. (2) Byte extraction is division and modulo by 256; word values are arbitrary Nats, so no 256-bit range hypothesis is needed and none is claimed. (3) Only the H_msg window and the 160-byte FORS window are covered; the WOTS digest window and the mode-3 batch window are not modelled. (4) Cells are assumed written in the deployed ascending order and the list length is assumed at most eight; a different write order is not covered. (5) The 16-byte overhang past 0x180 is described only up to 0x190; no claim is made about aliasing beyond it. (6) EthLib and the Yul execution semantics were not imported, so this is a byte-level specification of the stores, not an EthLib refinement."
+}
