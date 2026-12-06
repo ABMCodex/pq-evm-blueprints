@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact finite-randomness limits for stake-weighted rollup committees",
+  "claim": "Consider the W3-D sampler with capped integer stakes, positive eligible stakes, enough eligible validators for all seats, and fixed retry budgets. A deterministic filter reads the full proposal tape and can keep the ordered committee produced or discard it. Its positive retention counts giving the exact stake-weighted law are precisely the multiples of the recursive denominator D up to the tape-capacity bound U. The maximum is D·⌊U/D⌋. A count of zero discards every tape. Separately, for stakes 1 through 32, the unordered three-seat probabilities have no common denominator at most 2^256. Thus no deterministic sampler using a single uniform 256-bit seed can give that exact law with positive acceptance.",
+  "novelty": "The earlier correction in PR 126 assumes an extra independent random draw at each stage. On finite tapes, integer multiplicities constrain each completed committee as well as the total. The proof calculates the common denominator recursively from remaining stakes, accounts for the raw proposals that can produce each path, and realizes the retained quotas on those tapes. Six explicit unordered committees suffice for the 256-bit impossibility proof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/74",
+      "relationship": "Provides the accepted-pair specification, its cardinality and the one-seat conditional stake law. These are imported by the tape-count argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/101",
+      "relationship": "Gives exact counts for one capped draw with a fixed eligibility set. The current result concerns an ordered committee with changing eligibility and reuse of the entire finite tape."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/126",
+      "relationship": "Establishes the path-dependent completion probability and the optimal correction with extra independent randomness. The finite source considered here can make a positive exact correction impossible."
+    },
+    {
+      "reference": "https://www.cs.cmu.edu/~fsaad/assets/papers/2026-DraperEtAl-TIT.pdf",
+      "relationship": "Draper and Saad, Efficient Rejection Sampling in the Entropy-Optimal Range, equations (12) and (13), give the primitive-weight and largest-multiple rule for unrestricted fixed-depth proposals. Our cap depends on the original successful sortition tapes and their ordered outcomes."
+    }
+  ],
+  "research_direction": "Challenge IV-E, W3D.WeightedRejectionSortition. Determine which exact committee distributions can be retained from finite proposal tapes.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/74",
+        "title": "W3D weighted rejection sortition",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Provides the accepted-pair specification, its cardinality and the one-seat conditional stake law. These are imported by the tape-count argument.",
+        "priority_evidence": "Credited record pr-74-b4bd43a1ad0c-4d65da106fa0; evidence hash b31899463ea5f161f080010c75c51b6ad643890bb2287018c9dca4829f763de1."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/101",
+        "title": "Exact selection and timeout for one capped weighted draw",
+        "authors": [
+          "Hex-Capital"
+        ],
+        "relationship": "Gives exact counts for one capped draw with a fixed eligibility set. The current result concerns an ordered committee with changing eligibility and reuse of the entire finite tape.",
+        "priority_evidence": "Credited record pr-101-4033500b3068-d1125dc33d2b; evidence hash 2bde9f090ac433835b72efab745c83fbef8f5bde03a6a415a17c7f46e44f05ee."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/126",
+        "title": "Correct the completed-committee bias of bounded W3-D weighted sortition",
+        "authors": [
+          "TheFarLax"
+        ],
+        "relationship": "Establishes the path-dependent completion probability and the optimal correction with extra independent randomness. The finite source considered here can make a positive exact correction impossible.",
+        "priority_evidence": "Credited record pr-126-7c3bdc47e77e-070f8cd16e0d; evidence hash 60c9ef171b0b75f1541114f77c4997610b78c3f54749c823280f87d87e1a0f52."
+      }
+    ],
+    "discovery_basis": "Compared the W3-D specification and credited results with open and closed entries across the four research tracks and the exact discrete-sampling literature. Independently enumerated small raw tapes, computed ordered and unordered committee masses for the seed example, and checked six denominator witnesses directly in Lean."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/finite-tape-committee-sortition.json",
+    "reproduce": "Run pnp check research/submissions/finite-tape-committee-sortition.json --lean with the pinned verifier. The artifact declares the exact credited dependency for the one-seat source law."
+  },
+  "dependencies": [
+    {
+      "id": "pr-74-b4bd43a1ad0c-4d65da106fa0",
+      "use": "Uses acceptedPairs, remainingStake, total_card and weighted_rejection_sortition_exact.1 from the credited bundle to establish raw ticket multiplicities.",
+      "importance": "Ties the first-hit tape fibers to the W3-D accepted index/coin pairs."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "contributions": "playfaculty with AI assistance derived and formalized the finite-tape retention characterization, the ranking construction and the seed-size certificate. The W3-D one-seat theorem and earlier bounded-retry correction are credited above."
+  },
+  "limitations": "The tape bound applies to deterministic filters that preserve a successful output of the fixed W3-D sampler. They may inspect all independent uniform tickets, including unused suffixes. The proof constructs a rank filter and the selected statement asserts its existence. With zero retained tapes there is no conditional distribution. The seed-size proof checks an explicit unordered probability formula for stakes 1 through 32. The algorithmic corollary uses the fact that each outcome has probability count/m on m equally likely accepted seeds. Approximation error, runtime, gas, and liveness are outside the model."
+}
