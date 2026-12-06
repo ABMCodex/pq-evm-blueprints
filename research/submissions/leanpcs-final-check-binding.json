@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "LeanPcs8288Verifier round 2: the final-polynomial check binds the committed table (multiproof binding composed with the test); pass rate under 2^-110, 2^-222",
+  "claim": "Front: machine-checked soundness of leanPCS/WHIR; this is the query phase of the last folding round of LeanPcs8288Verifier, which no record models. Source, read from LeanPcs8288Verifier.sol at main f1196683, round r = 2: for each sampled coset index the verifier reads 320 bytes of leaf data and hashes them (L781-L785), folds them with foldCoset4 (L793), checks all leaf hashes against the round root with verifyMultiproof (L800), and requires foldedVal == evalFinalPolyBase(finalCoeffs, 64, nextPt) (L829-L833, fail code 0x8288000f). evalFinalPolyBase (L571-L579) is the Horner evaluation of the 64 final coefficients at nextPt = xBase^16 (L507-L512). The indices are distinct (squeezeIndices, L419-L429). The selected theorem FinalCheck.final_check_binds_committed_table proves four clauses. (1) Binding, for arbitrary node hash H, leaf hash hl, fold fd and final evaluation ev: let the round root be the root of the depth-d tree over the hashes of committed leaf data tab. For distinct indices and ANY leaf data supplied in calldata, if the multiproof accepts and every folded value passes the test, then every queried index i is in range and fd i (tab i) = ev i, that is, the fold of the COMMITTED data agrees with the final polynomial at i; or H has a collision; or hl has a collision. So the test is a test of the committed table, not of the calldata. This applies the credited pr-113 (the multiproof opens each distinct index to its own leaf). (2) The count: of the C(N,Q) sets of Q distinct indices among N, those inside an agreement set of size a number C(a,Q), and C(a,Q) * N^Q <= a^Q * C(N,Q): a fraction at most (a/N)^Q. (3) If the folded committed table is itself a polynomial with 64 coefficients different from the final coefficients, the two agree at no more than 63 points. (4) The 128-bit profiles: MCA-128 has 2^11 indices and 22 queries in round 2, Johnson-128 has 2^12 and 37 (L599-L614, L763-L771); with a <= 63, C(a,22) * 2^110 <= C(2^11,22) and C(a,37) * 2^222 <= C(2^12,37). Reading: a prover whose round-2 table folds to a low-degree polynomial other than the final one passes the round-2 test for a fraction below 2^-110 (MCA-128) or 2^-222 (Johnson-128) of the index sets, short of a hash collision. For a table that is not low-degree, clauses 1 and 2 give (a/N)^Q with a the size of its agreement set; bounding a is the proximity analysis, not done here. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No record, note or PR on the track treats the soundness of the final-polynomial check. Checked on 2026-12-06: every PR title of the track, and a search of the research branch for evalFinalPolyBase, final polynomial and the fail code 0x8288000f, which finds only gas measurements (pr-20, pr-36, the Horner notes) and a remark in the V7 gas ladder. The contributor's pr-113 proved that verifyMultiproof binds positions for distinct indices and stopped at the Merkle layer; its statement does not mention leaf data, folds or the test. pr-118, pr-122 and pr-123 concern the sum-check tests and list the round-2 evalFinalPolyBase check as not modelled; nothing from them is used here. pr-14 (merged) proves the algebra of foldCoset4 and the order of the roots of unity; it does not connect the fold to the commitment or count queries. pr-56 (open) counts fold-challenge tuples and proves Reed-Solomon unique decoding distance in general, and disclaims the query side. pr-15, pr-16 and pr-37 use the query term (1 - delta)^Q of the published WHIR analysis as a number; pr-17 (open) studies the bias of squeezeIndices for the 17- and 18-bit round-0 trees. This record supplies the step those numbers presuppose for round 2: that an accepted query is a query to the committed table, with the exact count for distinct indices (the contract samples without replacement, so the term is C(a,Q)/C(N,Q), not (a/N)^Q). The mathematics is elementary (Merkle binding, a hypergeometric count, the root bound); what is new is the composed, checked statement for this verifier's round-2 test and its two profile instances.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The contract read: round-2 queries L778-L801, the test L819-L834, evalFinalPolyBase L571-L579, foldCoset4 L506-L533, squeezeIndices L408-L432, profiles L596-L614 and L755-L773. Track baseline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/113",
+      "relationship": "Credited (same contributor), dependency: verifyMultiproof opens each distinct index to its own leaf or exhibits a collision. Applied in clause 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/14",
+      "relationship": "Merged: algebra of foldCoset4 and OMEGA_k^(2^(k-1)) = -1. Supports, outside this record's Lean, that the fold is a polynomial evaluation and that the points of distinct indices are distinct."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/56",
+      "relationship": "Open: fold proximity and Reed-Solomon unique decoding; query side explicitly not claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/17",
+      "relationship": "Open note: squeezeIndices shares hash bits between neighbouring indices when the tree is 17 or 18 bits deep (round 0). Round 2 has 11 or 12 bits, inside one 16-bit window."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/37",
+      "relationship": "Merged: union bound over the published WHIR error terms with grinding; takes the query term as input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/123",
+      "relationship": "Credited (same contributor): sum-check tests relative to a table; lists the round-2 final-polynomial check as not modelled. Not a dependency."
+    }
+  ],
+  "research_direction": "W3B.WhirFoldSoundness / W3B.VerifierBytecodeRefinement: soundness of the round-2 query phase of LeanPcs8288Verifier (front 1, leanPCS/WHIR soundness)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The contract whose round-2 query phase is modelled; code remains the track's.",
+        "priority_evidence": "On main at f1196683 before this submission; the cited lines were read on 2026-12-06."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/1586",
+        "title": "WHIR: Reed-Solomon Proximity Testing with Super-Fast Verification",
+        "authors": [
+          "G. Arnon",
+          "A. Chiesa",
+          "G. Fenzi",
+          "E. Yogev"
+        ],
+        "relationship": "The protocol whose last-round query test this is; the record proves the elementary part of its query soundness for the pinned verifier.",
+        "priority_evidence": "IACR ePrint 2024/1586, public before this submission."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: LeanPcs8288Verifier.sol L381-L614 and L700-L918 at main f1196683, the artifact of pr-113, the claim of pr-14, the body of pr-17, every PR title of the track, and the searches listed under novelty. The composition, the count, the statement and the proofs are this record's; the multiproof model and its binding theorem are pr-113's."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-final-check-binding.json",
+    "reproduce": "pnp check research/submissions/leanpcs-final-check-binding.json, then the hosted pnp preflight PR_NUMBER --wait for FinalCheck.final_check_binds_committed_table (one credited dependency, pr-113; a few seconds of Lean). Axioms: propext, Classical.choice, Quot.sound. The source facts are checked by reading the cited lines of the pinned contract."
+  },
+  "dependencies": [
+    {
+      "id": "pr-113-b0f416b3e522-4ca167d6ca75",
+      "use": "Imports the multiproof model (node, verify, Collision) and applies clause 1 of its selected theorem verifyMultiproof_binds_iff_distinct in the proof of clause 1 here: acceptance for distinct indices gives, for every query, that the supplied leaf hash is the hash of the committed leaf of that index.",
+      "importance": "It is the whole Merkle part of the argument. Without it the test would only be known to hold for calldata chosen by the prover."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Read the round-2 code, designed the composed statement and the count, wrote the Lean. An AI agent session (Claude) performed the reading, the survey and the Lean development under the contributor's direction."
+  },
+  "limitations": "This is one component, not soundness of the verifier. Clause 1 is abstract in the fold fd and the evaluation ev: that fd is foldCoset4 and ev is evalFinalPolyBase at the index's point is by reading the cited lines; neither function is transcribed, and nothing is proved about the bytecode. The hashes are arbitrary functions and the conclusion is 'or a collision'; no bound on finding Keccak collisions, classical or quantum, is given. Clause 3 is about points of the field, clauses 2 and 4 about indices: that distinct indices below 2^depth give distinct points xBase^16 follows from the order of the roots of unity (pr-14, clause 2) and the bit reversal, and is not linked in Lean. The hypothesis a <= 63 of clause 4 covers a committed table whose fold is a polynomial with 64 coefficients. For other tables the agreement set can be larger and bounding it is the proximity analysis of WHIR (list decoding, pr-56 open); a prover is not restricted to low-degree tables, so the 2^-110 and 2^-222 figures are not the soundness of the round. The count is over uniformly random sets of distinct indices; the Keccak derivation of the indices and the 22-bit grinding are not modelled (grinding multiplies the prover's number of tries). In round 2 the trees are 11 or 12 bits deep, so the window overlap of pr-17 does not arise, but this is by reading and not proved. Rounds 0 and 1, where the folded values enter the claim instead of being tested, are not covered; nor are the toy profile and the case finalVars = 0 (L822-L827). Whether the final coefficients are the right ones is the sum-check layer (pr-123), not linked here. The contract's round-0 transcript order (pr-122) is unaffected by this record."
+}
