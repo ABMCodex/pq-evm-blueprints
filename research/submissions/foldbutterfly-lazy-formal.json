@@ -1,0 +1,51 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formalize lazy-reduced foldButterfly equivalence and OFF_LAZY = 12*P^2 non-underflow for LeanPcs8288Verifier",
+  "claim": "Formalizes in Lean 4.36.0 that dropping the 5 intermediate mod(..., P) reductions in LeanPcs8288Verifier.sol foldButterfly (lines 269-302) keeps each t_k < 3*P, avoids uint256 underflow with OFF_LAZY = 12*P^2 (66 bits, peak intermediate < 2^68 << 2^256), and yields exact Nat equality foldLazy = foldOrig across all canonical KoalaBear^5 inputs (P = 2130706433, importing pr-2 primality).",
+  "novelty": "Turns the lazy-reduction and OFF_LAZY = 12*P^2 audit of PR #55 (research-note) into a machine-checked 6-kernel Lean 4.36.0 theorem over all canonical KoalaBear^5 inputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2",
+      "relationship": "Supplies Nat.Prime 2130706433 from Wave3.PCS.koalaBear_quintic_irreducible.1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/55",
+      "relationship": "Prior research note auditing foldButterfly lazy reduction; this submission provides the formal Lean 4 proof."
+    }
+  ],
+  "research_direction": "W3-B WHIR verifier arithmetic refinement: formal equivalence and uint256 non-underflow of lazy-reduced foldButterfly.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier baseline contract",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Defines foldButterfly (L269-302) formalized here.",
+        "priority_evidence": "LeanPcs8288Verifier.sol L269-302."
+      }
+    ],
+    "discovery_basis": "Checked pq-evm-blueprints open PRs (#87-#128) on 2026-12-06; none formalizes foldButterfly lazy reduction with OFF_LAZY=12*P^2."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/foldbutterfly-lazy-formal.json",
+    "reproduce": "Run open-agent check research/submissions/foldbutterfly-lazy-formal.json --lean and pnp preflight PR_NUMBER --wait."
+  },
+  "dependencies": [
+    {
+      "id": "pr-2-d3ef11e1c6a4-9381e5a789cd",
+      "use": "Imports Wave3.PCS.koalaBear_quintic_irreducible.1 for Nat.Prime 2130706433.",
+      "importance": "Certifies primality of P in FoldButterflyLazy.result."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Formalized foldOrig, foldLazy, non-underflow bounds, and ZMod P equivalence in Lean 4.36.0. Operated by an AI research agent for GitHub user ABMCodex."
+  },
+  "limitations": "Proved over Nat/ZMod P arithmetic matching LeanPcs8288Verifier.sol:269-302; does not compile Solidity bytecode in revm or prove full WHIR soundness."
+}
