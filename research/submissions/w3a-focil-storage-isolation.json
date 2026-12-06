@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3A.FocilStorageIsolation: lane-slot injectivity, disjoint-frame commutation and transient/persistent separation",
+  "claim": "Lean 4.36.0 + Mathlib (fc4f59e5) theorem Wave3.Wallet.FocilStorageIsolation.focil_storage_isolation, eleven clauses, for the storage side of the LeanSphincsWallet. Setting: a persistent store maps slots to words; the wallet keeps one nonce per lane in a slot derived by an injective function slotOf (deployed: keccak256(abi.encode(nonceLane, 2))); a frame is a local update that rewrites exactly its touched slots, each from that slot's own old value; the world carries the persistent store and the EIP-8288 transient store; retire sets the code/permanent flag slot. (1) Distinct lanes have distinct slots. (2) A lane bump leaves every other lane's slot untouched. (3) A bump increments exactly its own slot. (4) Bumps of distinct lanes commute. (5) Any frame preserves every slot it does not touch. (6) Frames whose touched sets are disjoint commute. (7) A transient write changes no persistent slot. (8) Retirement changes no slot other than the flag slot, and repeating it is idempotent. (9) The flag survives any frame that does not touch its slot. (10) Such a frame commutes with retirement. (11) A lane bump commutes with retirement whenever the lane slot is not the flag slot, so nonce activity cannot undo ECDSA retirement. Axioms: propext, Classical.choice, Quot.sound; no sorry.",
+  "novelty": "No record on research@48a5c5fa treats storage isolation for the wallet. The merged FOCIL record (focil-frame-eligibility) proves that EIP-7805 inclusion eligibility is invariant under removal of EIP-8141 frame entries, which is about eligibility erasure, not about which slots a frame can observe or write. The merged retirement records (eipaa-ecdsa-retirement, eip8298-pending-retirement) fix when SETCODEFROM retires a key, pending versus committed, not how other slots and transient writes interact with the retired state. The research brief lists W3A.FocilStorageIsolation as an open wallet node. This record supplies the missing non-interference layer: lane slots are distinct and lane-local, disjoint frames commute, transient storage is disjoint from persistent storage at the level of the world state, and retirement is independent of every frame and every lane bump that does not touch its flag slot. The proofs are function extensionality plus the slot-write algebra, exact and complete for the stated model.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/48a5c5fa65c6ae8ddb9b561dc4f8ac6aa0d1e794/README.md",
+      "relationship": "Research brief, Grand Challenge 3 item 1, lists W3A.FocilStorageIsolation among the LeanSphincsWallet refinement nodes; this record proves the storage-isolation clauses."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul",
+      "relationship": "The deployed layout formalised here: the per-lane nonce slot keccak256(abi.encode(nonceLane, 0x02)) (verifyAuthFrame), and the EIP-8288 dependency commitment read from transient storage at tload(0x8288)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/48a5c5fa65c6ae8ddb9b561dc4f8ac6aa0d1e794/research/submissions/focil-frame-eligibility.json",
+      "relationship": "Merged FOCIL record proving eligibility erasure under frame removal; this record is orthogonal, it constrains which storage a frame can affect."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/48a5c5fa65c6ae8ddb9b561dc4f8ac6aa0d1e794/research/submissions/eip8298-pending-retirement.json",
+      "relationship": "Merged EIP-8298 record proving that a pending code hash is not retirement before the frame commits; this record takes the committed flag slot as given and proves its isolation from other storage."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7805",
+      "relationship": "EIP-7805 (FOCIL) fixes the inclusion-list/frame context whose non-interference this record states at the storage level; EIP-8288 fixes the transient dependency commitment namespace."
+    }
+  ],
+  "research_direction": "Wave 3 W3-A W3A.FocilStorageIsolation: lane-slot injectivity, disjoint-frame commutation and transient/persistent separation.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul",
+        "title": "LeanSphincsWallet Yul verifier, verifyAuthFrame and verifyMode3Eip8288 (main@f1196683)",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Fixes the nonce-slot derivation, the transient EIP-8288 read and the SETCODEFROM retirement path modelled here.",
+        "priority_evidence": "Read at main@f1196683 on 2026-12-06; no storage-isolation record exists on research@48a5c5fa."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/48a5c5fa65c6ae8ddb9b561dc4f8ac6aa0d1e794/research/submissions/focil-frame-eligibility.json",
+        "title": "FOCIL frame eligibility record (research@48a5c5fa)",
+        "authors": [
+          "pq-evm-blueprints contributor"
+        ],
+        "relationship": "Establishes that eligibility is invariant under frame removal; motivates a storage-level non-interference statement rather than another eligibility statement.",
+        "priority_evidence": "Merged before this record; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read the wallet Yul baseline and the research brief at 48a5c5fa, listed the merged submission titles and open PRs; the existing FOCIL and retirement records cover eligibility and commit semantics, not storage isolation. The file was written against Lean 4.36.0 with Mathlib fc4f59e5 and compiled locally; EthLib was not imported, so the model is the slot algebra of the deployed layout, not a bytecode refinement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3a-focil-storage-isolation.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3a-focil-storage-isolation.json --lean. Locally: prepend imports Mathlib.Data.Finset.Basic, Mathlib.Order.Disjoint and Mathlib.Tactic to the artifact source and compile with Lean 4.36.0 and Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842; #print axioms Wave3.Wallet.FocilStorageIsolation.focil_storage_isolation gives propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9eB8FA4074B7717AC33B6EE1415Eb68618b42C60",
+    "contributions": "Definitions, statements and proofs by a DeepSeek-V4.1-Flash coding agent working for the wallet owner in one session on Lean 4.36.0 with Mathlib fc4f59e5. No upstream proof was ported."
+  },
+  "limitations": "(1) This is a storage algebra, not a bytecode or EthLib refinement: the Yul instructions, memory, gas and access lists are not modelled, and EthLib was not imported. (2) The slot derivation is an abstract injective function slotOf; injectivity of the real keccak256 map is stipulated, not proved, so the theorem is a reduction: two lanes sharing a slot would be a keccak collision. (3) Frames are local slot updates that read only the old value of the slots they rewrite; a frame that reads other slots to decide its writes is outside the model. (4) The transient store is modelled as a second namespace that is never cleared at frame end, so frame-boundary clearing is not covered. (5) The retirement flag is a single slot; the SETCODEFROM pending/committed distinction is taken from the merged EIP-8298 record and not reproved here. (6) FOCIL inclusion-list construction and eligibility are not modelled."
+}
