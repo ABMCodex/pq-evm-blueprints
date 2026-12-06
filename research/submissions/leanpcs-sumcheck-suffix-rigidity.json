@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "LeanPcs8288Verifier from round 4j on: an accepted transcript is the honest one of the round-j table, with nothing assumed about earlier rounds",
+  "claim": "Front: machine-checked soundness of leanPCS/WHIR. The credited pr-143 is relative to a table f fixed before all challenges whose 12-fold is exactly the final coefficient vector; a cheating prover need not have such a table. This record removes that hypothesis for the rounds before a commitment. Source, read from LeanPcs8288Verifier.sol at main f1196683 (the file is unchanged at main 4522ad3f): the root of the table of round r+1 is absorbed (L705-L712) after the four alphas of round r (L688-L696) and before its queries, before gammaNext (L804-L809) and before the alphas of round r+1; the folded values of the cosets opened in round r enter the claim with gammaNext (L810-L816); they are not compared with the next table directly. Model: accept of pr-118, events bad, bev, inc of pr-143. The selected theorem Suffix.sumcheck_suffix_rigid proves four clauses. (1) Let j <= 2, t any table (the coefficient table committed for round j), and let the final coefficients be the (12 - 4j)-fold of t with the challenges al(4j), ..., al 11. Let lift t be the table that ignores its 4j low index bits; its 4j-fold is t for every challenge. For ARBITRARY public values, batched values and messages, an accepted transcript has a bad round i >= 4j relative to lift t, or a bad batch j' >= j, or every batched list yv j' with j' >= j and every message of a round i >= 4j is the honest one of lift t. Rounds before 4j, and the batches before j, are unconstrained and need not be honest for any table. For j = 0 this is clause 1 of pr-143, which is applied; for j = 1, 2 it is proved here by walking the claim difference back from the final test to round 4j. (2) The honest batched values of lift t in round j' >= j are the evaluations of the (4j' - 4j)-fold of t itself at the points pts j'. In particular for j' = j: the folded values of the cosets opened in round j - 1 must equal the evaluations of t at their shift points, and the out-of-domain answer must be t's. (3) Two coefficient tables that differ below 2^n have equal evaluations at fewer than 2^n points. (4) Over a finite field a bad round needs its alpha among at most 2 values, a bad batch its gamma among at most as many as the list is long (pr-143's source lemmas, restated). Reading, not in Lean: if the table of round j - 1 is a Reed-Solomon codeword of a polynomial s, its opened cosets fold to evaluations of the 4-fold of s (pr-14), so by (1)-(3) either the 4-fold of s is t or all opened shift points lie in a set of fewer than 2^(18-4j) points. With the hypergeometric count of pr-140 (clause 2) that is at most (2^-3)^36 and (2^-4)^27 for MCA-128, (2^-4)^56 and (2^-5)^45 for Johnson-128 (depths 17, 14 and 18, 15; L755-L773), all below 2^-108. Together with pr-140 for round 2 this gives the exact-fold hypothesis of pr-143 for provers that commit codewords. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Checked on 2026-12-06: all PR titles of the track (up to 156) and the bodies of the closest ones. pr-143 (same contributor) is the j = 0 case and states its exact-fold hypothesis as its main limitation; pr-123 and pr-118 are earlier steps of the same model. None of them says anything when the table is committed after some challenges, which is the situation of the round-1 and round-2 tables. pr-140 binds the round-2 final test to the committed table; it does not treat rounds 0 and 1, whose folded values are batched into the claim instead of being tested. pr-56 (open) is fold proximity and unique decoding distance with composition disclaimed; pr-14 (merged) is the algebra of foldCoset4; pr-37 (merged) sums published error terms. No record states what the verifier's checks enforce on the folded values of rounds 0 and 1. New here: the reference table lift t, which turns a mid-protocol commitment into an instance of the exact-fold setting; the suffix form of rigidity (events only from round 4j on, incoming claim arbitrary); and the resulting statement that queried folds of one committed table must agree with the next. The proof technique for j >= 1 is that of pr-143 with a lower bound on the round; the mathematics is elementary. It is a step towards composition, not a proximity result.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The contract read: order of absorption L688-L696, L705-L724, L804-L809; batching L810-L816; round parameters L755-L773. Track baseline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/143",
+      "relationship": "Credited (same contributor), dependency: events bad, bev, inc; clause 1 is applied for j = 0; lemmas roots2 and batroots of its source give clause 4."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/118",
+      "relationship": "Credited (same contributor), dependency: the model of the tests and the theorem that the honest transcript of a table is accepted, applied to the lifted table."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/140",
+      "relationship": "Credited (same contributor): Merkle binding composed with the round-2 test, and the count of index sets inside an agreement set. Used in the reading, not in Lean."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/14",
+      "relationship": "Merged: foldCoset4 of a coset of a codeword is the evaluation of the folded polynomial. Used in the reading, not in Lean."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/56",
+      "relationship": "Open: fold proximity and Reed-Solomon unique decoding; composition not claimed. Not used."
+    }
+  ],
+  "research_direction": "W3B.WhirFoldSoundness: what the sum-check and batching tests enforce on tables committed mid-protocol (front 1, machine-checked leanPCS/WHIR soundness)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The contract whose tests are modelled (through pr-118); code remains the track's.",
+        "priority_evidence": "On main at f1196683 before this submission; the cited lines were read on 2026-12-06."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/1586",
+        "title": "WHIR: Reed-Solomon Proximity Testing with Super-Fast Verification",
+        "authors": [
+          "G. Arnon",
+          "A. Chiesa",
+          "G. Fenzi",
+          "E. Yogev"
+        ],
+        "relationship": "The protocol; shift queries entering the next sum-check claim are its design. The record proves what they enforce for the pinned verifier, without proximity.",
+        "priority_evidence": "IACR ePrint 2024/1586, public before this submission."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: LeanPcs8288Verifier.sol L672-L834 at main f1196683, the artifacts of pr-118 and pr-143, every PR title. The lifted table, the suffix statement and the proofs are this record's; the model, the events and the j = 0 case are the dependencies'."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-sumcheck-suffix-rigidity.json",
+    "reproduce": "pnp check research/submissions/leanpcs-sumcheck-suffix-rigidity.json, then the hosted pnp preflight PR_NUMBER --wait for Suffix.sumcheck_suffix_rigid (two credited dependencies, pr-118 and pr-143; a few seconds of Lean). Axioms: propext, Classical.choice, Quot.sound. Source facts: read the cited lines."
+  },
+  "dependencies": [
+    {
+      "id": "pr-118-031062fd3c97-6d6d1190e80d",
+      "use": "Imports the model (accept, iter, fold, hY, hC, ip, pw) and applies leanpcs_sumcheck_complete to the lifted table: its honest transcript is accepted, which is the reference run of clause 1.",
+      "importance": "Supplies the object of the statement and the reference run."
+    },
+    {
+      "id": "pr-143-ad8f4ffd2b07-022d7f950a39",
+      "use": "Imports the events bad, bev, inc. Clause 1 of its selected theorem sumcheck_transcript_rigid is applied in the case j = 0 of clause 1 here; its lemmas pre_diff, roots2 and batroots are used for j >= 1 and for clause 4.",
+      "importance": "The case j = 0 is exactly its statement; the events keep the two records comparable."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Designed the lifted reference table and the suffix statement; wrote the Lean. An AI agent session (Claude) did the reading, the survey and the Lean under the contributor's direction."
+  },
+  "limitations": "One component, not soundness of the verifier, and not a proximity result. Clause 1 still has a hypothesis that no verifier check enforces by itself: the final coefficients are exactly the fold of t. For j = 2 that is what the round-2 test checks at the queried points (pr-140) and it follows only for a table that folds to a polynomial with 64 coefficients; for j = 1 it needs the j = 2 conclusion first. The chain therefore closes only for provers whose committed tables are codewords, a restricted class: a real prover may commit tables far from every codeword, and then there is no t, which is the proximity analysis (pr-56, open) and is not attempted. The codeword reading is not in Lean: that opened cosets of a codeword fold to evaluations (pr-14), that the supplied leaves are the committed ones (pr-113, pr-140), that distinct indices give distinct shift points, and the composition of the three steps with pr-140 and pr-143 are by reading; the figures below 2^-108 are arithmetic. Clause 1 is deterministic: no count over challenges is proved here. Clause 4 bounds single events for fixed data; that the data of an event are fixed before its challenge (t committed before al(4j) and gamma_j, by the absorption order) is by reading, and for j = 0 fails for the contract as written because gamma0 is squeezed before yOod0 (pr-122). Events are relative to the lift of t and to one fixed t; no list-size factor. Challenges uniform and independent: the Keccak derivation is not modelled and the deployed sampler is slightly non-uniform (pr-39, pr-40). The tests are the pr-118 transcription by reading; nothing is proved about bytecode. Grinding, index sampling (pr-17) and the toy profile are not covered."
+}
