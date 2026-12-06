@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "No injective encoding from five 64-bit fields plus an 8-bit tag into the 32-byte EthLib ADRS type",
+  "claim": "The artifact proves Contribution.no_injective_addr5_to_adrs: there is no injective function from (Fin (2^64))^5 x Fin (2^8) into the pinned EthLib.Cryptography.Sphincs.Adrs type. The proof is cardinality-based and kernel-checked: the record domain has 2^328 values (card_addr5), a 32-byte string has 2^256 values (card_bytes32, using EthLib.Cryptography.Sphincs.ADRS_LEN = 32), and reading the bytes of an Adrs is injective (adrsToBytes_injective). Composing an alleged injection with that byte read would give an injection from 2^328 values into 2^256 values, which Fintype.card_le_of_injective and Nat.pow_lt_pow_right rule out. This is the exact obstruction behind the rejected PR #128, whose five 64-bit fields already occupy 320 bits before the 8-bit tag: no packing formula over that record can be a lossless refinement of the cited 32-byte ADRS layout, independently of whether the formula is injective on its own larger domain.",
+  "novelty": "The credited ledger contains no cardinality impossibility for the 5x64-bit-plus-tag record against the actual EthLib Adrs type. PR #128 proved arithmetic injectivity of a contributor-defined packing but, as its published verdict states, did not import EthLib or connect to the real ADRS serialization. This artifact supplies the missing negative result: it imports EthLib.Cryptography.Sphincs.Types, proves that byte-reading Adrs is injective, and derives the impossibility for the real type rather than for an abstract look-alike. It is a kernel-checked obstruction, not a research note about prior PRs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/128",
+      "relationship": "Rejected formal submission for W3C.TweakableHashDomainSep. Its record uses five 64-bit fields plus a tag; its published verdict states that this occupies 320 bits before the tag and does not implement the 32-byte ADRS layout. This artifact proves that mismatch as a cardinality theorem."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/61",
+      "relationship": "Uncredited formal submission for the same node, with a constructive EthLib-level theorem over Address.encode and thInput prefixes. Cited as the positive repair path; this artifact does not reuse or claim its proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+      "relationship": "Pinned library defining Adrs as Vector UInt8 ADRS_LEN with ADRS_LEN = 32, and the byte layout used in the codomain of this theorem."
+    }
+  ],
+  "research_direction": "Prove the cardinality obstruction that rules out five 64-bit fields plus a tag as a 32-byte ADRS encoding",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the W3C.TweakableHashDomainSep node, the live native ledger via pnp list, the public verdicts of PRs #61 and #128, and the pinned EthLib Sphincs Types definition of Adrs and ADRS_LEN. The Lean source was written for this submission; no prior proof term was copied."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/adrs-cardinality.json",
+    "reproduce": "Run pnp check research/submissions/adrs-cardinality.json --lean with OPEN_MATH_PROBLEM_DIR pinned to protocol commit 20d4440; the artifact imports EthLib.Cryptography.Sphincs.Types and Mathlib only."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xDC66E46c68fa005D6fa1d75637453dBedF048471",
+    "contributions": "Wrote the Lean source, the cardinality proof, the Adrs byte-read injection, and the composition theorem in this artifact. PR #128 and PR #61 are cited prior art; their proof terms are not copied."
+  },
+  "limitations": "This is a negative result about the record shape used by PR #128; it does not prove the constructive node theorem Wave3.Qrom.tweakEncoding_injective and does not establish that any particular alternative encoding is correct. It assumes the five fields are intended as full 64-bit values and the tag as a full byte; a restricted-range encoding would need a separate cardinality argument for its effective domain. The result is kernel-checked but is a cardinality obstruction, not a cryptographic security theorem."
+}

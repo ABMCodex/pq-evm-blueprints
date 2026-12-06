@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Cryptography.Sphincs.Constants",
+    "EthLib.Cryptography.Sphincs.Types",
+    "Mathlib.Data.Fintype.Card",
+    "Mathlib.Data.Fintype.Prod",
+    "Mathlib.Data.Fintype.Pi",
+    "Mathlib.Data.Fintype.BigOperators",
+    "Mathlib.Tactic.NormNum"
+  ],
+  "source": "set_option exponentiation.threshold 400\n\nnamespace Contribution\n\n/-- A 64-bit address field. -/\nabbrev Field64 := Fin (2 ^ 64)\n\n/-- An 8-bit kind tag. -/\nabbrev Tag8 := Fin (2 ^ 8)\n\n/-- Five 64-bit address fields plus an 8-bit tag, the record shape used by PR #128. -/\nabbrev Addr5 := Field64 × Field64 × Field64 × Field64 × Field64 × Tag8\n\n/-- The pinned SPHINCS+ address type: 32 bytes. -/\nabbrev Adrs := EthLib.Cryptography.Sphincs.Adrs\n\n/-- A 32-byte string, modelled as a function from byte positions to byte values. -/\nabbrev Bytes32 := Fin 32 → Fin 256\n\n/-- The pinned `ADRS_LEN` is definitionally 32. -/\ntheorem adrs_len : EthLib.Cryptography.Sphincs.Constants.ADRS_LEN = 32 := rfl\n\n/-- The record domain has exactly 2^328 values. -/\ntheorem card_addr5 : Fintype.card Addr5 = 2 ^ 328 := by\n  simp [Addr5, Field64, Tag8, Fintype.card_prod, Fintype.card_fin]\n\n/-- A 32-byte string has exactly 2^256 values. -/\ntheorem card_bytes32 : Fintype.card Bytes32 = 2 ^ 256 := by\n  rw [Fintype.card_fun]\n  norm_num\n\n/-- No injective encoding exists from five 64-bit fields plus an 8-bit tag into 32 bytes.\nThe record has 2^328 values, the ADRS-shaped codomain has 2^256, so no packing formula\ncan be a lossless refinement of the 32-byte layout. -/\ntheorem no_injective_addr5_to_bytes32 :\n    ¬ ∃ f : Addr5 → Bytes32, Function.Injective f := by\n  rintro ⟨f, hf⟩\n  have h := Fintype.card_le_of_injective f hf\n  rw [card_addr5, card_bytes32] at h\n  have hlt : (2 : Nat) ^ 256 < 2 ^ 328 := by\n    exact Nat.pow_lt_pow_right (by norm_num) (by norm_num)\n  exact (Nat.not_le_of_lt hlt) h\n\n/-- Reading the bytes of an EthLib `Adrs` is injective. -/\ntheorem adrsToBytes_injective :\n    Function.Injective (fun v : Adrs => (fun i : Fin 32 =>\n      (v.get (Fin.cast adrs_len.symm i)).toFin)) := by\n  intro v w h\n  apply Vector.ext\n  intro j hj\n  have h' : (v.get ⟨j, hj⟩).toFin = (w.get ⟨j, hj⟩).toFin := by\n    have := congrFun h (Fin.cast adrs_len ⟨j, hj⟩)\n    simpa using this\n  exact UInt8.toFin_inj.mp h'\n\n/-- The same impossibility for the actual pinned EthLib `Adrs` type, not just its\ncardinality model: no injection from five 64-bit fields plus an 8-bit tag into `Adrs`. -/\ntheorem no_injective_addr5_to_adrs :\n    ¬ ∃ f : Addr5 → Adrs, Function.Injective f := by\n  rintro ⟨f, hf⟩\n  exact no_injective_addr5_to_bytes32\n    ⟨fun x => (fun i => ((f x).get (Fin.cast adrs_len.symm i)).toFin),\n      adrsToBytes_injective.comp hf⟩\n\nend Contribution\n",
+  "theorem": "Contribution.no_injective_addr5_to_adrs",
+  "dependencies": []
+}
