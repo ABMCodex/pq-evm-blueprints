@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "W3-D weighted sortition: certified two-sided committee capture bounds by stake rounding",
+  "claim": "For the W3-D ideal accepted-draw model, floor adversarial and ceil honest stakes for a lower capture bound, and reverse the directions for the upper bound. Common exponential clocks prove the ordering. A grouped exact recurrence evaluates the rounded rosters. Dyadic refinement gives nested enclosures and becomes exact at step one. Two rosters with the same adversarial total, honest total and maximum honest stake can have different capture probabilities.",
+  "novelty": "Apply directional rounding and a coupling proof to create refinable, two-sided bounds for a specified W3-D roster. Unlike PR #97 and PR #100, this uses the individual roster and reports a lower bound. The grouping recurrence and biased urn model are established ideas. The note supplies an exact executable comparison with both published upper bounds.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/74",
+      "relationship": "Defines the exact W3-D accepted draw law used as the model here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/97",
+      "relationship": "Derives the count-conditioned upper envelope and checks it on small exact instances."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/100",
+      "relationship": "Shows binomial domination for the ideal weighted committee tail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/107",
+      "relationship": "Analyzes equal-weight committees through their hypergeometric tail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/126",
+      "relationship": "Studies finite retry bias and correction, outside the ideal-model comparison here."
+    }
+  ],
+  "research_direction": "W3-D weighted rejection sortition committee-tail evaluation",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://doi.org/10.1080/03610910701790269",
+        "title": "Calculation Methods for Wallenius’ Noncentral Hypergeometric Distribution",
+        "authors": [
+          "Agner Fog"
+        ],
+        "relationship": "The weighted sequential urn and grouping are standard background for the exact recurrence. The note extends their application to the W3-D roster with directional rounding certificates.",
+        "priority_evidence": "Published in Communications in Statistics – Simulation and Computation, 2008, volume 37."
+      }
+    ],
+    "discovery_basis": "Checked the canonical research tree and public open and historical PR search for W3-D committee capture, weighted sortition, stake classes, stake rounding, Wallenius and exponential races. This does not establish global priority."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/w3d-certified-capture-rounding.md",
+    "reproduce": "Extract the sole Python block from the note and run it with Python 3.9+ with assertions enabled. It uses only the standard library."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "contributions": "Prepared with OpenAI Codex assistance for the mathematical argument, local reference implementation, comparisons and documentation. The owner reviews this contribution before any claim."
+  },
+  "limitations": "Written proof with exact regression checks, not Lean verification. The ideal model assumes correct weighted sampling with positive integer stakes and a fixed roster. It does not analyze seed bias, timeouts, realized roster distributions, QROM security, EVM refinements or gas. Cache growth limits committee sizes and rounding resolution."
+}
