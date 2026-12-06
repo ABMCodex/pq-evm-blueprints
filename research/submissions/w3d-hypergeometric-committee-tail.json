@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3-D equal-weight committees: hyperTail N a k t <= binomTail k t beta for beta >= a/(N-k+1), its one-seat recursion, and why beta = a/N fails",
+  "claim": "A kernel-checked link between two W3-D blueprint nodes. Node W3D.L1PrevrandaoRollupBias measures committee capture by the scaffold's hypergeometric tail hyperTail N a k t (a uniformly random k-subset of N validators, a of them adversarial, has at least t adversarial members); node W3D.WeightedRejectionSortition states its figures with the binomial tail binomTail k t beta. hyperTail, selectiveCapture and binomTail are copied verbatim from PqRollupConsensusSpec.lean. The selected theorem Wave3.RollupPq.hyperTail_committee_bound proves six clauses. (1) One-seat recursion: for k <= N and a <= N+1, hyperTail (N+1) a (k+1) t = a/(N+1) * hyperTail N (a-1) k (t-1) + (N+1-a)/(N+1) * hyperTail N a k t, an identity in Q valid also at t = 0 and a = 0 (truncated subtraction). It is proved from an identity on the integer numerators, (m+1) * hnum N a (m+1) t = a * hnum (N-1) (a-1) m (t-1) + (N-a) * hnum (N-1) a m t, by the absorption rule (i+1) C(a,i+1) = a C(a-1,i) on both binomial factors. (2) Committee tail: for k <= N, a <= N and every beta in [0,1] with a <= beta * (N - k + 1), hyperTail N a k t <= binomTail k t beta. The proof is an induction on k through (1): both branches keep the invariant, the one-seat probability a/N is at most beta, and Pascal's rule and monotonicity of binomTail in t close the step. beta = min(1, a/(N-k+1)) is always admissible. (3) Selective submission: under the hypotheses of (2), selectiveCapture (hyperTail N a k t) m <= m * binomTail k t beta for every window m, so the node-1 capture over a PREVRANDAO window has a bound free of binomial coefficients in N. (4) The node-3 figure for equal-weight committees: if 5 <= N and 4 + 3a <= N then hyperTail N a 5 3 <= 17/81. (5) The with-replacement rate a/N is not an admissible beta: hyperTail 2 1 2 1 = 1 while binomTail 2 1 (1/2) = 3/4. Here k <= N, a <= N and beta in [0,1] hold and only a <= beta * (N - k + 1) fails, so that hypothesis of (2) cannot be weakened to a <= beta * N for all t; the usual statement that a hypergeometric count is more concentrated than a binomial one does not give a tail bound at every threshold. (6) One seat: for 1 <= N and a <= N, hyperTail N a 1 1 = a/N = binomTail 1 1 (a/N), so (2) is an equality at k = 1 with the least admissible beta. Supporting lemmas, all checked: hnum_step, hyperTail_step, hyperTail_nonneg, binomTail_le_one, and the binomTail lemmas (Pascal's rule, monotonicity, nonnegativity) taken from the contributor's credited pr-100. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The credited records on hyperTail are pr-73, which proves the node's two inequalities about selectiveCapture for an abstract p = hyperTail and evaluates two instances, and pr-82, which identifies hyperTail with the bad-seed fraction of a balanced sampler in a counting random-oracle model. Neither bounds hyperTail itself or relates it to binomTail; pr-82's limitations say its clause (6) 'does not show which committee sizes reach' a given tail. The contributor's credited pr-100 proves capture <= binomTail k t beta for a recursively defined capture of sequential stake-weighted draws; with unit stakes its constant is the same a/(N-k+1), but it says nothing about the scaffold's hyperTail, because no record proves that sequential equal-stake draws have the k-subset law. This record proves the bound for hyperTail directly, from a recursion on the scaffold's own formula, and adds the counterexample to beta = a/N. Checked on 2026-12-05 by listing every PR title on pq-evm-blueprints, verified-ethereum, post-quantum-signatures and keccak-proving and searching the research branches for hyperTail, hypergeometric, binomTail, without replacement and committee: the matches are pr-73, pr-82, pr-74, pr-100, the open notes PR 97 (a count-conditioned envelope for weighted draws) and PR 101 (retry budgets), and DAS sampling records that use a different quantity. The mathematics is classical: the recursion is conditioning on one seat, and the comparison is in the spirit of Hoeffding (1963), whose convex-order theorem does not itself give clause (2) or contradict clause (5). What is new on the track is the checked statement for the scaffold's definitions, the explicit admissible beta, and the transfer of the 17/81 figure. The binomTail lemmas are reused from pr-100 and are not new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Track baseline: hyperTail, selectiveCapture and binomTail copied verbatim; node 1 uses hyperTail, node 3 uses binomTail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/100",
+      "relationship": "The contributor's credited record: capture <= binomTail for sequential stake-weighted draws. Its binomTail lemmas are reused here; its bound is about a different quantity (capture), not hyperTail."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/82",
+      "relationship": "Credited: hyperTail is the bad-seed fraction of a balanced sampler (counting ROM). Identifies the quantity; does not bound it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/73",
+      "relationship": "Credited: p < selectiveCapture p m <= m p for p = hyperTail, and two exact instances. Clause (3) here composes its union-bound shape (reproved by Bernoulli's inequality) with clause (2)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/74",
+      "relationship": "Credited: WeightedRejectionSortitionExact, including binomTail 5 3 (1/3) = 17/81, the figure clause (4) transfers to equal-weight committees."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/97",
+      "relationship": "Open research note: count-conditioned envelope for weighted sequential draws. Different process and bound; not used."
+    }
+  ],
+  "research_direction": "Nodes W3D.L1PrevrandaoRollupBias and W3D.WeightedRejectionSortition: binomial bound for the equal-weight (hypergeometric) committee tail",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean (pq-evm-blueprints baseline)",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Source of hyperTail, selectiveCapture and binomTail.",
+        "priority_evidence": "On main at 620c1f6 before this submission; read on 2026-12-05."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/100",
+        "title": "W3D.WeightedRejectionSortition: the committee tail left open by pr-74",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Source of the reused binomTail lemmas (binomTail_eq, binomTail_zero_right, binomTail_zero_left, binomTail_nonneg, binomTail_anti, binomTail_succ).",
+        "priority_evidence": "Merged on 2026-12-05 before this submission."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-05: the track README and AGENTS.md, the five blueprints, PqRollupConsensusSpec.lean, the credited records pr-73, pr-74, pr-82 and pr-100, the open PRs 97 and 101, and every PR title of the four pnp tracks. The claim was first checked by exact rational enumeration for all N <= 14 (no violation of clause (2); 2,674 parameter tuples where beta = a/N fails). The numerator recursion, the induction and the statement are this record's; the binomTail lemmas are reused from pr-100."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-hypergeometric-committee-tail.json",
+    "reproduce": "Use the track-pinned tools: pnp check research/submissions/w3d-hypergeometric-committee-tail.json, then the hosted pnp preflight PR_NUMBER --wait for the six-checker run of Wave3.RollupPq.hyperTail_committee_bound (a few seconds of Lean). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Chose the gap after surveying the blueprints and the four tracks' PRs; designed the statement and wrote the Lean. An AI agent session (Claude) performed the survey, the numerical pre-check and the Lean development under the contributor's direction."
+  },
+  "limitations": "Partial progress: a bound on the scaffold's formula, not a closure of either node. hyperTail is taken as the scaffold defines it; that a deployed sampler realises the uniform k-subset law is pr-82's balanced-sampler hypothesis and is not reproved. The bound is not tight for k >= 2: the admissible rate a/(N-k+1) is the worst conditional seat probability, larger than a/N. For example hyperTail 100 20 5 3 is about 0.0532 and the bound with beta = 20/96 is about 0.0645. Clause (5) shows that beta = a/N fails at one threshold below the mean; it does not decide for which thresholds a/N is valid. Exact enumeration for N <= 14 found no failure of beta = a/N when t >= k a / N + 1, which is consistent with classical comparisons of the two distributions, but that sharper statement is not proved here. Clause (2) needs beta <= 1 and k <= N; for a > N - k + 1 only beta = 1 is admissible and the bound is then trivial. Clause (3) is the union bound over a window and inherits the modelling step that the m draws are independent and uniform, which is pr-82's subject; it is weak when m * binomTail exceeds 1. Clause (4) uses the sufficient condition 4 + 3a <= N, that is beta = 1/3; other committee sizes and thresholds need their own evaluation of binomTail. Equal weights only: stake-weighted committees are pr-100's subject. Probabilities are rational numbers computed by finite sums; no measure-theoretic object is constructed. No lower bound on hyperTail is proved beyond clause (6). Nothing is claimed about seed derivation, contract bytecode, EVM refinement or gas. The binomTail lemmas duplicate those of pr-100, restated because bundles do not import each other here."
+}
