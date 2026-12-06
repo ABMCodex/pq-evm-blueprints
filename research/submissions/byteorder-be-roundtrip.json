@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Big-endian words: the EthLib writer is inverted by the reader modulo 256^n, at every width",
+  "claim": "Selected theorem `Wave3.BeRoundtrip.be_word_codec` proves the invertibility that the pinned `EthLib.Base.ByteOrder` API leaves open. For every width `n` and value `x`: reading the `n`-byte big-endian encoding returns `ofBE (toBE n x).toList = x % 256 ^ n` (so `x` itself whenever it fits in `n` bytes), the encoding has exactly `n` bytes, and the writer is injective modulo `256 ^ n`: two values with the same encoding agree on the value they represent. The proof carries the modular identity `256 * (x / 256 % 256 ^ n) + x % 256 = x % 256 ^ (n + 1)` through the writer's byte-at-a-time loop (`ofBE_toBE_go`), on top of the pinned Horner lemmas (`ofBE_eq_foldl`, `ofBE.horner_append`) rather than by evaluating a fixed instance. Instantiated at the EVM word width it gives `ofBE (toBE 32 x).toList = x % 2 ^ 256`, a concrete two-byte witness shows the codec is not vacuous, and the theorem is a building block for bytecode-refinement proofs that decode calldata and storage words: a fixed-width word decoder needs exactly this inverse to justify reading a value back.",
+  "novelty": "The search log: the track's merged submissions and the open PR list were read on 2026-12-07. Titles touching byte order or word decoding are eip8479-blobcells-rlp-refinement (RLP byte accounting for blob cells), w3a-wallet-opcode-footprint and w3a-wots-loop-profile (wallet opcode and loop gas), mcopy-directional-equivalence (an MCOPY memory-overlap equivalence), and the W3A/W3B wallet and verifier refinement PRs. None states a property of `EthLib.Base.ByteOrder`: the RLP PR reasons about byte counts, the wallet PRs about gas and opcodes, and the memory PR about overlapping regions. The pinned module itself proves only that reading is bounded (`ofBE_lt`) and that the seven-byte loop agrees with Horner's rule (`ofBE.go_eq_horner`, `ofBE.split_eq`); it has no theorem that reading inverts writing, and the two most recent serialization-interface submissions (PR 200, the leanXMSS wire format) were rejected on merit precisely for stopping at length checks instead of proving invertibility. This bundle proves the inverse and the injectivity, not a restatement of pinned constants, and it is not a parameter sweep: the statement holds at every width and its proof needs the modular arithmetic, not `decide`.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Base/ByteOrder.lean",
+      "relationship": "The pinned `toBE`, `toBE.go`, `ofBE` and Horner lemmas this bundle imports and states theorems about; no definition is copied."
+    },
+    {
+      "reference": "https://github.com/ethereum/yellowpaper/blob/efc5f9a1f356cba376c978eedb63cb0363c2aa85/Paper.tex",
+      "relationship": "Appendix H big-endian word reading, the specification of `ofBE`; the theorem connects it to the pinned writer."
+    },
+    {
+      "reference": "research/submissions/eip8479-blobcells-rlp-refinement.json",
+      "relationship": "Merged RLP byte-count refinement. Different object (length accounting, not numeric round trip); imported neither."
+    }
+  ],
+  "research_direction": "W3B.VerifierBytecodeRefinement: the fixed-width big-endian word codec that calldata and storage decoding rely on.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Base/ByteOrder.lean",
+        "title": "EthLib base byte order",
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "relationship": "The pinned writer and reader, imported directly; the theorem is about their definitions.",
+        "priority_evidence": "Present at the pinned commit 212d502f before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-07 the agent read the Policy v7 brief, AGENTS.md, the five blueprint files, the merged submissions and the open PR list of MuncleUscles/pq-evm-blueprints, and the pinned EthLib `Base/ByteOrder.lean` at 212d502f together with its XMSS serialization consumers. A keyword scan for byte order, big-endian, word decoding, `ofBE` and `toBE` found no submission or PR proving a round trip: the track's byte-level work is RLP length accounting, wallet gas and opcode profiles, and memory-overlap equivalence. The rejected serialization-interface submission (PR 200) covered only decoder length checks. The search did not cover the wider literature; the facts are structural properties of the pinned functions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/byteorder-be-roundtrip.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/byteorder-be-roundtrip.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent read the pinned byte-order source, chose the round-trip and injectivity properties, wrote the Lean proof, and drafted this record."
+  },
+  "limitations": "This proves the codec, not the surrounding semantics: it does not prove that the EVM stack word decoder uses `ofBE` on the exact calldata slice of a frame, nor any gas or bytecode equivalence. The value is reduced modulo `256 ^ n`, so bytes beyond the width are dropped by design; the theorem states that rather than an unconditional inverse. The two-byte witness is the only concrete instance; the general statement is proved, not decided."
+}
