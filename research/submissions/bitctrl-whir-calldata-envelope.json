@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove the exact worst-case WHIR proof payload at four query schedules",
+  "claim": "The Lean theorem bounds the full WHIR proof payload for arbitrary distinct query sets in the stated wire model and constructs query trees attaining the bound. The exact maxima are 55,794 bytes for production MCA-128 and 90,002 for production Johnson-128. The published longer-domain candidate shapes (18,15,12) with queries (27,22,19) or (25,21,17) have exact caps 47,730 and 44,690 bytes, respectively, in the same wire model. Against MCA-128 those caps shrink by 8,064 and 11,104 bytes. The proof counts Merkle siblings as occupied nodes minus twice the number of opened leaves plus one. A balanced recursive split realizes all prefix occupancy bounds simultaneously. The envelope counts every field the documented packed verifier format consumes, with 2,546 fixed bytes, 320 per query and 32 per external sibling.",
+  "novelty": "The credited calldata analysis derives expectations, checks eleven published vectors, and computes best-case lower bounds. This result proves the complementary sharp worst-case budget, independently of the query distribution, rather than assuming a favorable shape. It proves a reusable simultaneous-attainment theorem for all nonempty distinct query sets and instantiates it for both live profiles and the two published alternate wire-size candidates.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/c0c0a5f29f3e3e430be4074913044fc27ba8c73f/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Pinned parser and proof-array geometry. Provides query counts, depths, per-coset bytes and exact proof exhaustion."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/47f09122e8d781d3bb43bcedb7b3565e021587c2/research/notes/whir-multiproof-calldata-floor.md",
+      "relationship": "Credited query-shape, expected-size and minimum-size analysis. This work proves hard maximum sizes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/b0f416b3e52259797474dee7854d8872a5be0c79/research/artifacts/leanpcs-multiproof-position-binding.json",
+      "relationship": "Prior formal treatment of the sorted Merkle verifier and distinct-index semantics. This is cited for context. The new exact-cap proof has no import dependency."
+    }
+  ],
+  "research_direction": "Machine-check hard calldata sizing bounds for the pinned WHIR verifier and compare the payload caps of candidate schedules.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/47f09122e8d781d3bb43bcedb7b3565e021587c2/research/notes/whir-multiproof-calldata-floor.md",
+        "title": "The calldata side of the EIP-8288 WHIR ladder",
+        "authors": [
+          "zroaqaq"
+        ],
+        "relationship": "Credited predecessor measures the wire ledger and proves expectation and minimum bounds. This proof instead formalizes the sharp maximum.",
+        "priority_evidence": "Pinned public repository commit 47f09122e8d781d3bb43bcedb7b3565e021587c2, dated December 6, 2026."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/b0f416b3e52259797474dee7854d8872a5be0c79/research/artifacts/leanpcs-multiproof-position-binding.json",
+        "title": "verifyMultiproof binds positions for distinct indices",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Earlier credited sorted proof-verifier model; the new result focuses on the number of bytes accepted under the modeled wire geometry.",
+        "priority_evidence": "Pinned public repository commit b0f416b3e52259797474dee7854d8872a5be0c79, dated December 6, 2026."
+      }
+    ],
+    "discovery_basis": "Cross-checked the deployed Solidity source, the eleven published fixtures, and current public blueprint submissions and open PR titles for WHIR multiproof and payload limits. No global priority claim is made for the elementary prefix-tree combinatorics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/bitctrl-whir-calldata-envelope.json",
+    "reproduce": "Run pnp check research/submissions/bitctrl-whir-calldata-envelope.json --lean or exact-head hosted preflight under the pinned Policy v7 verifier. The compact public theorem is WhirCalldataEnvelope.exact_envelope. It states the same occupancy maximum and four wire caps. The source also contains exact_production_caps over full recursive query trees and the tree_profile and tree_profile_siblings bridges. Cross-check the fixed-byte ledger against the pinned Solidity parser."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe764a3aaf18fc6fe4179e8230c5f2ff8dab53210",
+    "contributions": "BitCtrl used Codex to derive and formalize the cardinality argument, cross-check the public proof vectors, and validate the proof using the official Lean 4.36.0 native kernel at trust level zero. The wire ledger and alternative schedules are explicitly attributed to prior work."
+  },
+  "limitations": "The theorem is about the modeled whirProof payload and distinct query positions. Attaining trees exist for arbitrary position sets; a valid transcript need not reach any particular tree. The alternative schedules are comparison points, not deployed verifier changes or machine-checked soundness improvements. The result excludes outer ABI padding, EIP-7623 token pricing, execution gas and bytecode refinement."
+}
