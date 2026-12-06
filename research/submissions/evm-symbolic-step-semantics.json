@@ -1,0 +1,35 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib memory as lists of 32-byte words: exact KECCAK256, MSTORE and RETURN effects and gas, with a symbolic EVM step for 21 opcode kinds",
+  "claim": "Selected theorem Spx.memEffects, about EthLib.Execution.Evm at fusaka (Osaka) with EthLib's Nat gas meter. Let mb ws be the EthLib memory (a ByteArray) holding the 32-byte words ws in order. Then (1) mb ws has size 32 * |ws|; (2) memoryReadBytes (mb ws) (32a) (32n) = mb (take n (drop a ws)) for 0 < n, a + n <= |ws|; (3) memoryWrite (mb ws) (32a) (wordBytes v) = mb (ws.set a v) for a < |ws|; (4) memoryExtend (mb ws) (32k) = mb (ws ++ k zero words); (5) keccak256Step on a frame with memory mb ws and stack 32a :: 32n :: r, inside ws, returns the next frame with keccak (mb (take n (drop a ws))) pushed, memory unchanged and 30 + 6n gas less; (6) mstoreStep at 32a returns mb (ws.set a v) for 3 gas inside memory, and the memory grown by zero words with the word stored, for 3 plus EthLib's memoryGasCost difference, when it grows; (7) returnStep of the word at 32a halts with output mb [ws[a]]. Each is an equation between EthLib's own instruction result and an explicit frame, under the stated stack and gas hypotheses.\n\nWho reuses it: any EthLib refinement of call-free bytecode that hashes word-aligned memory (Keccak-based signature, Merkle or commitment verifiers). The bundle also gives equations of the same kind for PUSH1-32, DUP, SWAP, ADD, MUL, SUB, EQ, AND, OR, SHL, SHR, ISZERO, POP, JUMPDEST, CALLDATASIZE, CALLDATALOAD, JUMP and JUMPI; a closed expression language E for EVM words with its evaluation ev into EthLib's word functions; the evaluated state St; and the simulation relation RW between an EthLib frame and an St. The next bundle builds a symbolic executor on them. Lean 4.36.0, EthLib 212d502f, axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "No credited record in this track states EthLib memory as a word list or gives exact EthLib effects of KECCAK256, MSTORE and RETURN on symbolic frames. Credited pr-104 certifies static opcode positions of another contract; PR 120 runs four concrete inputs of its runtime in the kernel (one Keccak call there costs about 3.6 s), with no lemma about memory or Keccak over symbolic data.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+      "relationship": "The interpreter (step, the instructions, memoryReadBytes, memoryWrite, memoryExtend, memoryGasCost, keccak256Cost) whose effects are stated here. Imported, not transcribed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/120",
+      "relationship": "Merged partial record for W3D.SphincsMinus3204YulVerifier: concrete kernel runs of its own runtime on four rejecting inputs; no memory model."
+    }
+  ],
+  "research_direction": "EthLib bytecode refinement: word-list memory model and opcode effects on explicit frames",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Written for the W3D.SphincsMinus3204YulVerifier refinement after reading EthLib 212d502f Execution/Evm (Interpreter, Step, Instructions, Machine/Memory, Gas) and Proofs/Evm/Logic (NatCode, Rules) and the track's credited records (read 2026-12-06). All definitions and proofs here are original."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/evm-symbolic-step-semantics.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/evm-symbolic-step-semantics.json --lean (Policy v7). Locally: submissions/pq-evm-blueprints/sphincs3204/hosted_check.py runs pnp.fun verify_full_lean.py at 20d4440 on the chain (build_bundles.py writes the bundles; gas_repro.py reproduces the gas figures with no installs)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "contributions": "acastellana, with Claude Opus 5.5. Credits: chimera-defi (pq-evm-blueprints PR 120: the byte layout of the 3,204-byte signature and its verify, which spx restates); MuncleUscles (post-quantum-signatures PR 132: the parameter set; the pq-evm-blueprints baseline PqRollupConsensusSpec.lean: the target predicate); the EthLib contributors (ethereum/EthLib: the interpreter, NatCode and the runFrame lemmas these proofs use)."
+  },
+  "limitations": "memEffects covers word-aligned accesses only (offsets and sizes multiples of 32); KECCAK256 and RETURN must stay inside memory, MSTORE may grow it. The meter is EthLib's Nat meter at fusaka. The selected theorem is a conjunction of eight equations; the other opcode equations are proved here but are not part of it (all 21 do not fit the 32,768-byte statement limit: one renders to about 7 KB). The symbolic executor and its soundness are the next bundle's."
+}
