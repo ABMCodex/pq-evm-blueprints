@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Under an out-of-gas law, W3B.VerifierBytecodeRefinement's 300,000-gas floor caps every accepting run, so it fails for verify8288Batch (5,781,837 gas)",
+  "claim": "Lean 4.36 core-only theorem GasFloor.result (axioms propext, Quot.sound) is about the ready node W3B.VerifierBytecodeRefinement behind Whir8288.verify8288Batch_refines_spec (WhirVerifierSpec.lean L165-179, main@4522ad3f). The node asks that for every Glamsterdam state carrying the call and every gasBudget >= 300000, success equal specVerify, and that on success three transient slots hold d, w[0:32] and a profile >= 1. The file does not elaborate against pinned EthLib, so the EVM is abstract, as in pr-58; the floor F is a parameter. Out-of-gas law (a hypothesis): if a run succeeds using u gas, the same run with any budget below u fails. (1) Under the law, the node with floor F implies that every accepting run on the call uses at most F gas, for every specVerify and call encoding. (2) Hence, under the law, at F = 300000 the node is false at any call that has an accepting run using more than 300,000 gas. (3) A metered verifier (accepts iff specVerify accepts the decoded call and its cost fits the budget; writes d, w[0:32] and profile 1) obeys the law, and (4) for every encoding with a left-inverse decoder it meets the full node at every call iff every accepted call costs at most F. Measured, not kernel-checked: verify8288Batch's accepting run uses 5,781,837 execution gas (B = 1, MCA-128, track benchmark). So, if the deployed runtime obeys the law, the node as written fails for it, and a restatement can hold only with a floor at least the worst-case accepting gas (5,790,467, the largest MCA-128 execution gas the benchmark lists for verify8288Batch).",
+  "novelty": "pr-58 refuted the earlier node and gave a calldata-bound repair with the floor as a parameter and the gas clauses dropped; #63 adopted it with the floor 300000. No credited record or PR examines that floor (searched titles and bodies for VerifierBytecodeRefinement, refines_spec, 300000, gasBudget, out-of-gas). New here: under the out-of-gas law the floor is an upper bound on accepting gas, so with 300000 no verifier costing more can meet the node, including any between 300,000 and the 1,500,000 target of W3B.GasRecord_Sub20kAmortized; and the exact condition under which a metered verifier meets it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4522ad3f/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+      "relationship": "Defines W3B_VerifierBytecodeRefinement (L165-179) and verify8288Batch_refines_spec, whose hypothesis hRef is this node; transcribed here with an abstract EVM."
+    },
+    {
+      "reference": "pr-58 (credited): W3B.VerifierBytecodeRefinement is unsatisfiable for every runtime; calldata-bound repair",
+      "relationship": "Same node, earlier statement. Its repair keeps the floor a parameter and drops gas; this result shows what the floor #63 chose rules out."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/63",
+      "relationship": "Maintainer change that restated the node with calldata binding, slots 0x828b/0x828a and the 300000 floor analysed here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4522ad3f/baselines/evm-leanpcs-verifier/BENCHMARK-128BIT.md",
+      "relationship": "Source of the 5,781,837 execution-gas figure (B = 1, MCA-128) and the 5,790,467 maximum (B = 256); used only in the text, not in the theorem."
+    },
+    {
+      "reference": "pr-125 (credited): LeanPcs8288VerifierV7 measured gas, 1,721,660 (MCA-128) at 64 claims",
+      "relationship": "Its V7 verifier's measured execution gas, 1,138,597 to 1,145,596 (MCA-128), is also above 300,000, so the node would fail for it too under the law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/159",
+      "relationship": "Open note: re-measures verify8288Batch at 5,767,424 execution gas on anvil; either figure exceeds 300,000 about 19-fold."
+    },
+    {
+      "reference": "pr-113 (credited): verifyMultiproof is a sound batched Merkle opening",
+      "relationship": "A component of the verifier at Solidity level; does not touch the bytecode node or its gas clause."
+    }
+  ],
+  "research_direction": "Blueprint node W3B.VerifierBytecodeRefinement: its 300,000-gas floor versus the verifier's accepting gas, and the restatement that can hold",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4522ad3f/baselines/evm-leanpcs-verifier/lean/WhirVerifierSpec.lean",
+        "title": "WhirVerifierSpec.lean (pq-evm-blueprints main@4522ad3f)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Source of the node transcribed in GasFloor.Node (L165-179).",
+        "priority_evidence": "File at main@4522ad3f, as changed by #63 (merged 2026-12-05)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/4522ad3f/baselines/evm-leanpcs-verifier/BENCHMARK-128BIT.md",
+        "title": "BENCHMARK-128BIT.md (pq-evm-blueprints main@4522ad3f)",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "Measured execution gas of verify8288Batch cited in the claim; not part of the theorem.",
+        "priority_evidence": "File at main@4522ad3f predates this submission."
+      }
+    ],
+    "discovery_basis": "Read the leanpcs-8288-privacy blueprint, WhirVerifierSpec.lean, pinned EthLib's runFrame, the titles of all PRs on the track and the bodies of those touching this node. Asked what the clause 'every gasBudget >= 300000' implies for a run that needs more gas: at budget 300000 it must fail, yet the node fixes one answer for every budget. An opcode-parsed scan of the 10,081 code bytes of the 128-bit runtime finds no GAS, CALL-family, CREATE or SSTORE opcode, which is why the out-of-gas law is plausible for it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/verifier-refinement-gas-floor.json",
+    "reproduce": "pnp check research/submissions/verifier-refinement-gas-floor.json --lean (six-kernel check). Locally: lean on the bundle source with Lean 4.36.0 (611c117), no imports; #print axioms GasFloor.result gives propext, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "contributions": "acastellana, with Claude Opus 5.5. Builds on pr-58 (JspIIV: abstract-EVM transcription and calldata-bound repair) and #63 (MuncleUscles: the restated node and its 300,000 floor); gas figures from the track's BENCHMARK-128BIT.md."
+  },
+  "limitations": "The EVM is abstract; nothing is instantiated to EthLib's runFrame. The out-of-gas law is a hypothesis, not proved for the deployed runtime; the opcode scan supporting it is not machine-checked. The 5,781,837 figure is a benchmark measurement, not kernel-checked, and enters only the text. The result proves no refinement and says nothing about whether specVerify is the right reference relation (pr-58 part 2). It does not show that the restated node holds for the deployed verifier; (4) only shows it is satisfiable by a metered model."
+}
