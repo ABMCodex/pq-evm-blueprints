@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "W3D.HashOnionSeedRatchet & credited slot ratchets: zero-preimage write-once erasure, single-queue multi-step grinding, and cross-queue seed collapse",
+  "claim": "Auditing the pinned W3-D baseline PqHashOnionSeedRatchet (baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol, main@f119668) alongside credited slot-ratchet successors PR #69, PR #94, PR #102 (SlotCheckpointRatchet.sol), and PR #127 (PqSlotRatchetLean) establishes three unaddressed defects that survive permissioned staking and PR #69's queue-owner binding. (1) Zero-preimage write-once erasure and adaptive re-registration (registerOperator L96-105 + advanceSeed L110-117): registerOperator checks operatorTip[msg.sender] != bytes32(0) || operatorSlotRoot[msg.sender] != bytes32(0), while advanceSeed writes operatorTip[msg.sender] = preimage without rejecting bytes32(0). A single staked operator registering tip = keccak256(bytes32(0)) = 0x290decd9548b62a8d60345a988386fc84ba6bc95484008f6362f93160ef3e563 with slotRoot = 0 can call advanceSeed(q_dummy, bytes32(0)) without touching q_target, clearing its write-once lock, and atomically re-register an adaptively ground tip or slotRoot after observing queueSeed[q_target] (concrete Python Keccak-256 witness provided; fixed at ~6 gas by rejecting preimage == bytes32(0)). (2) Single-queue multi-step grinding in advanceSeed (L110-117): contra L32-34 and README L13 claiming <= 1 bit / 0 bits of grinding on a single queue, advanceSeed enforces no per-slot or per-block cadence guard. A single whitelisted operator with chain depth L evaluates all L+1 prefix-stepped seeds off-chain for 0 gas and executes only the smallest winning prefix r* in one tx (~12.8k exec gas for step 1 plus ~2.9k-3.2k warm/dirty storage gas per extra step). Under PR #82's ROM step, capture jumps to 1 - (1-p)^(L+1): at p = 1/20, L = 47 yields 91.47% (matching a 48-slot L1 PREVRANDAO window); at p = 17/81 (W3D.WeightedRejectionSortition), L = 10 yields 92.51% with expected on-chain cost E[r*] = 3.72 steps (~21k exec gas). (3) Cross-queue seed collapse across baseline L114/L140, credited PR #102 L228, and credited PR #127 L155-156: all three initialize every queue seed to 0 and hash keccak256(SEED_DOMAIN || prevSeed || preimage) without queueId. Because slot-indexed queues share one preimage per slot, distinct queues advanced on the same slots collapse by induction to identical seeds forever (concrete Keccak-256 witnesses given for all three contracts), collapsing k-committee simultaneous capture from p^k to p (8,000x at p = 1/20, k = 4; 108.2x at p = 17/81, k = 4). Hashing queueId adds ~12 exec gas (0 calldata, 0 storage, keeping PR #102 and PR #127 under 15k exec gas and PR #127's Osaka receipt unchanged at 49,960 gas).",
+  "novelty": "Prior credited W3-D ratchet results cover multi-operator queue hijacking and tip/slot interference (PR #69), 2^T slot-skipping withhold bias (PR #94), finite-domain vacuity of the k! tightness conjunct (PR #119), and <= 15k depth-20 slot-ratchet constructions (PR #102 at 14,899 exec gas; PR #127 at 13,824 exec gas); open PR #167 formally counts sum_{j<=n} k^j reachable vectors on unthrottled k-queue advanceSeed. None of the 77 records on research@91970f6 or open PRs through #167 identifies (1) the bytes32(0) preimage write-once erasure bug (PR #69 explicitly froze registrations), (2) the ROM capture boost 1 - (1-p)^(L+1), expected winning-prefix depth E[r*], and warm-storage atomic cost for single-queue advanceSeed grinding, or (3) the cross-queue seed collapse from omitting queueId that persists across the baseline, PR #102, and PR #127.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+      "relationship": "Pinned W3-D reference contract audited: registerOperator (L96-105), advanceSeed (L110-117), advanceSeedSlotIndexed (L123-143), and bias claims (L31-45)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/69",
+      "relationship": "Credited seed-ratchet-operator-binding: exposed cross-operator queue hijacking and tip/slot path interference, but modeled registration as fixed commitments and did not audit single-queue multi-step grinding or missing queueId."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/94",
+      "relationship": "Credited hash-onion-slot-skip-freedom: quantified 2^T slot-skipping withhold freedom on advanceSeedSlotIndexed and gave a chained catch-up repair; orthogonal to the three defects audited here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/102",
+      "relationship": "Credited w3d-slot-checkpoint (SlotCheckpointRatchet.sol, 14,899 exec gas at depth 20): audited at L34, L197, L228 and shown to inherit Defect 3 (cross-queue seed collapse from omitted queueId); repair keeps exec gas under 15k."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/127",
+      "relationship": "Credited w3d-slot-ratchet-owner-window (PqSlotRatchetLean, 13,824 exec gas and 49,960 Osaka floor receipt at depth 20): audited at L119, L138, L155-156 and shown to inherit Defect 3; repair adds ~12 exec gas with 0 receipt change."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/82",
+      "relationship": "Credited w3d-prevrandao-rom-step: supplies the ROM independence step 1 - (1-p)^m used in Defect 2 to equate L=47 single-queue advanceSeed grinding with a 48-slot L1 PREVRANDAO window."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/167",
+      "relationship": "Open formal PR counting sum_{j<=n} k^j reachable seed vectors on unthrottled k-queue advanceSeed; cited as concurrent work on vector counting, whereas this note adds ROM capture/E[r*]/warm-gas economics plus Defects 1 and 3."
+    }
+  ],
+  "research_direction": "Audit W3D.HashOnionSeedRatchet and credited PR #102/#127 slot ratchets: registration erasure, single-queue grinding, and queueId separation.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+        "title": "PqSeedRatchetAndHybridAccount.sol (main@f119668)",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Primary pinned Solidity baseline audited for Defects 1, 2, and 3.",
+        "priority_evidence": "Pinned main commit f119668374212f8d956129e9148fc190a769e507 read on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/e7c2d8caa1266e4ab29c997c9a3f4f720d50afca/research/artifacts/w3d-slot-checkpoint.json",
+        "title": "SlotCheckpointRatchet.sol in credited PR #102 (research@e7c2d8c)",
+        "authors": [
+          "Hex-Capital"
+        ],
+        "relationship": "Credited slot-indexed construction audited at L34, L197, L228 for Defect 3 (omitted queueId).",
+        "priority_evidence": "Merged on research branch commit e7c2d8caa1266e4ab29c997c9a3f4f720d50afca read on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/e7c2d8caa1266e4ab29c997c9a3f4f720d50afca/research/notes/w3d-slot-ratchet-owner-window.md",
+        "title": "PqSlotRatchetLean in credited PR #127 (research@e7c2d8c)",
+        "authors": [
+          "cozicoo"
+        ],
+        "relationship": "Credited slot-indexed construction audited at L119, L138, L155-156 for Defect 3 (omitted queueId) and EIP-7623 floor invariance.",
+        "priority_evidence": "Merged on research branch commit e7c2d8caa1266e4ab29c997c9a3f4f720d50afca read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Surveyed all 77 submissions on research@91970f6 and open PRs through #167; audited PqSeedRatchetAndHybridAccount.sol (main@f119668) line by line alongside credited PR #69, PR #94, PR #102, and PR #127; verified all Keccak-256 preimages, adaptive grinding witnesses, seed-collapse digests, and exact rational capture/expectation tables in Python with eth_hash."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/w3d-ratchet-erasure-grinding-collapse.md",
+    "reproduce": "Inspect PqSeedRatchetAndHybridAccount.sol (main@f119668) L96-117 & L140, w3d-slot-checkpoint.json L197/L228, and w3d-slot-ratchet-owner-window.md L138/L155-156. In Python 3 with eth_hash.auto.keccak and fractions.Fraction, recompute keccak256(bytes32(0)), adaptive p* = 0x0c56, the exact capture and E[r*] table for p = 1/20 and p = 17/81, and identical seeds across q1 != q2 for all three contracts. Validate with pnp check research/submissions/w3d-ratchet-erasure-grinding-collapse.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2EaAc1D3964501b69e348F0B37A08dF19f0Fd7bC",
+    "contributions": "Source-code and consequence audit of PqHashOnionSeedRatchet (main@f119668), PR #102, and PR #127; construction of the atomic bytes32(0) erasure exploit, single-queue multi-step grinding capture/expectation formulas and EIP-2929 gas analysis, cross-queue seed-collapse proof and +12 gas repair, and Python Keccak-256 verification, produced with AI research assistance. Prior credited results (PR #69, PR #82, PR #94, PR #102, PR #119, PR #127) are cited and not claimed."
+  },
+  "limitations": "Non-formal research note based on source-code inspection at main@f119668 and research@e7c2d8c plus Python Keccak-256 and exact rational arithmetic; no Foundry/Anvil execution or Lean 4.36 proof was run in this environment, so the ~2.9k-3.2k warm-step and +12 gas repair figures are analytical EVM gas-schedule calculations (EIP-2929, EIP-2200, EIP-3529, EIP-7623). Defect 1 yields one unbounded adaptive swap per registered operator address (not repeatable on the same address unless p* lies on a known chain to 0) and does not affect slot-only contracts PR #102 and PR #127. Defect 3 can be mitigated downstream if every consumer hashes queueId with the returned seed, though none of the audited contracts or docs specifies that requirement."
+}
