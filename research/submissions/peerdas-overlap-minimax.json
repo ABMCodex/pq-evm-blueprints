@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Sharp PeerDAS withholding bounds for coordinated and overlapping samples",
+  "claim": "For uniform joint relabeling of a sampler template, the exact all-miss probability is E[C(a,D)/C(N,D)], with a fixed available set of size a and union size D. Under a hard cap b on distinct queries, the minimax all-miss value is C(a,b)/C(N,b) whenever union size b is feasible. For N=128 and a=63, the 128-bit target requires a hard budget of at least 64 distinct columns.",
+  "novelty": "Extends the published independent-sampler frontier to arbitrary overlap under common relabeling, proves the sharp hard-budget minimax bound for schedules with no knowledge of the hidden set, and computes exact overlap tradeoffs for a shared core with disjoint private blocks.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/pull/12604",
+      "relationship": "Supplies the pinned 128-column, rate-1/2 snapshot used in the worked example."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/29",
+      "relationship": "Establishes the single and independent-sampler frontier extended here to joint schedules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/40",
+      "relationship": "Related receiver and cross-blob model; this note treats overlap across samplers for one fixed hidden set."
+    }
+  ],
+  "research_direction": "PeerDAS fixed-withholding detection with correlated sampler schedules and explicit distinct-column guarantees",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/pull/12604",
+        "title": "EIP-8479 draft",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Supplies the pinned 128-column, rate-1/2 snapshot used in the worked example.",
+        "priority_evidence": "Draft head 6884a13b7afebc2fab68d6354964f06df53b80f4 is cited in the note."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/29",
+        "title": "Exact withholding frontier",
+        "authors": [
+          "0xDimzy"
+        ],
+        "relationship": "Establishes the single and independent-sampler frontier extended here to joint schedules.",
+        "priority_evidence": "Merged and listed in the PNP native ledger as pr-29-60cfaf95d40d-f233979e1b37."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/40",
+        "title": "Compose authenticated partial PeerDAS coverage and sampling",
+        "authors": [
+          "TheFarLax"
+        ],
+        "relationship": "Related receiver and cross-blob model; this note treats overlap across samplers for one fixed hidden set.",
+        "priority_evidence": "The public pull request was checked during the related-work survey."
+      }
+    ],
+    "discovery_basis": "Reviewed four track guides, open and merged pull requests, and the blueprint native-credit ledger. The claim is an extension of the application-specific frontier, without a claim of global novelty for the hypergeometric identity or minimax technique."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/peerdas-overlap-minimax.md",
+    "reproduce": "Save the Python block in the note and run it with Python 3.12. It independently enumerates relabelings and available sets, checks overlap examples, and evaluates threshold comparisons with exact fractions."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "ChatGPT developed the mathematical argument, implemented the checker, and drafted the research note. The prior sampling frontier and related work are credited in the sources."
+  },
+  "limitations": "A written argument with executable checks. Withholding is fixed before queries, and all scheduled samplers contribute to the observed union. No claim of verified cryptographic authentication, Reed–Solomon correctness, custody scheduling, adaptive network soundness, or Lean formal verification."
+}
