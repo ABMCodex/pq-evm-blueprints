@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "LeanPcs8288Verifier squeezes gamma0 before absorbing yOod0: one forged out-of-domain answer makes any table pass for every depsHash, also with root0 pinned",
+  "claim": "A kernel-checked finding about the Fiat-Shamir order of the leanPCS-8288 WHIR verifier. Source fact, read from LeanPcs8288Verifier.sol at main f1196683 (_verifyWhirCalldata, round 0): after absorbing root0 the verifier squeezes the out-of-domain point zOod0 (L649-L651) and the batching challenge gamma0 (L653-L655), and only then reads the prover's answer yOod0 (L657) and absorbs it (L660-L662). The starting claim is yPub0 + gPub*yPub1 + gamma0*yOod0 (L665-L668); yOod0 enters no other check. Rounds 1 and 2 use the other order: yOodNext is absorbed (L718-L724) before gammaNext is squeezed (L805-L808). So in round 0 the prover knows gamma0 when it chooses yOod0. Formal content, in the verifier model of the credited pr-118 (WhirSumcheck.accept: the 18 round tests and the final test claim == cFinal * wTotal), over any field. The selected theorem OodOrder.ood_answer_absorbs_public_values proves four clauses. (1) Forgery: for every coefficient table f, every public values y0, y1 (no relation to f assumed), every gPub, every point z and every nonzero gamma0, the single answer forge = f(z) + gamma0^-1 * ((f 0 + g*f 1) - (y0 + g*y1)), followed by the honest round messages, later answers and final coefficients of f, is accepted for all values of the 18 round challenges, the later batching challenges and the later points. The forged answer depends only on values fixed before it is sent; the messages and final coefficients are those of pr-118's honest prover for f and do not mention y0, y1. (2) The reason, for arbitrary prover messages: acceptance depends on y0, y1 and the first answer only through the starting claim; two inputs with equal starting claims are accepted or rejected together. (3) With y0 = f 0 and y1 = f 1 the forged answer is the honest one. (4) The order matters: if the answer is fixed first and f 0 + g*f 1 differs from y0 + g*y1, the starting claim equals the table's weighted sum for at most one gamma0. Consequence, argued from the source and not machine-checked: depsHash meets the committed table only through yPub0 and yPub1 (L620-L627), so a prover able to run the honest prover for a table can make every state-writing entrypoint accept that table's root0 for every depsHash and claimCount. Pinning root0 (verify8288BatchCommitted, L187-L196; the expectedCommitmentRoot check of PqPrivacyPool8288, L196-L197) therefore does not bind depsHash to the pinned table: whoever can prove one batch under the pinned root can prove every batch under it. Suggested repair: squeeze gamma0 after absorbing yOod0, as rounds 1 and 2 do. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The merged note pr-43 showed that the verifier accepts every depsHash because the prover may commit to a table built from yPub0, yPub1. It states that 'No step uses a WHIR soundness error, grinding, or Fiat-Shamir weakness', and the maintainers' fix (PR 63) pins root0 so that the table can no longer be chosen. This record finds a different defect, which survives that fix: an ordering error in round 0, by which the public values do not constrain even a fixed, pinned table. Under pr-43's reading the accepted relation is 'some table with f(0) = yPub0 and f(e0) = yPub1'; the relation enforced puts no condition on f(0), f(e0). No record, note or PR on the track mentions the order of gamma0 and yOod0. Checked on 2026-12-06 by listing every PR title of the four pnp tracks, searching the research branch (notes and submissions) for gamma0, yOod and ordering terms, and searching the bodies and comments of PRs 15, 16, 17, 26, 36, 37, 43, 56, 62, 63, 80, 88, 103 and 106. pr-37 and pr-16 bound grinding and query errors on the premise that the transcript binds each prover message before the challenge that uses it; pr-16's limits say 'Fiat-Shamir is not analysed'. The contributor's pr-118 proved completeness of the same checks and said it adds no finding about the contract; this record uses that theorem as a lemma (the forged transcript is accepted because the honest one is) and adds the finding. That a batching challenge must be drawn after the value it batches is standard (weak Fiat-Shamir); what is new is its occurrence in this pinned contract, the explicit forged answer, the consequence for the root0 pin, and the checked statement for the verifier's exact tests.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The contract read: transcript order L634-L669, later rounds L702-L725 and L804-L817, entrypoints L161-L196. Track baseline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/PqPrivacyPool8288.sol",
+      "relationship": "Consumer that relies on the root0 pin (L196-L197) and on depsHash approval (L199-L213)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/43",
+      "relationship": "Merged research note: every depsHash is accepted when the prover chooses the table; says no Fiat-Shamir weakness is used. Different defect; its fix does not remove this one."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/63",
+      "relationship": "Merged maintainer fix for pr-43: verify8288BatchCommitted and the pool's expectedCommitmentRoot. The hardening this record shows to be insufficient for binding depsHash."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/118",
+      "relationship": "Credited (same contributor), dependency: the model of the checks and the completeness theorem applied in clause 1."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/47",
+      "relationship": "Merged: W3B.MaliciousBuilder8288Sound is false for the blueprint's hash-level statement. Different object (the Lean specification, not the verifier's transcript)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/37",
+      "relationship": "Merged: Fiat-Shamir grinding union bound for the same schedules; does not examine the order of absorbs and squeezes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/56",
+      "relationship": "Open: W3B.WhirFoldSoundness via fold proximity and Reed-Solomon decoding; no transcript-order analysis."
+    }
+  ],
+  "research_direction": "W3B.MaliciousBuilder8288Sound / W3B.FiatShamirGrinding: transcript order of LeanPcs8288Verifier and the binding of depsHash to the committed table",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The contract whose transcript order is reported; code remains the track's.",
+        "priority_evidence": "On main at f1196683 (file last changed at f93c0e0e, 2026-12-05) before this submission; read on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/43",
+        "title": "Research note: LeanPcs8288Verifier accepts honest proofs for every depsHash",
+        "authors": [
+          "DikaCream"
+        ],
+        "relationship": "The earlier statement-binding finding and the origin of the root0 pin examined here.",
+        "priority_evidence": "Merged on the research branch before this submission."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: the track README and AGENTS.md, LeanPcs8288Verifier.sol and PqPrivacyPool8288.sol in full at main f1196683, the note of pr-43, the records of pr-37 and pr-16, every PR title of the four pnp tracks, and the bodies and comments of the PRs listed under novelty. The observation, the forged answer, the statement and the proofs are this record's; the verifier model and the completeness theorem are pr-118's."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-ood-answer-order.json",
+    "reproduce": "pnp check research/submissions/leanpcs-ood-answer-order.json, then the hosted pnp preflight PR_NUMBER --wait for OodOrder.ood_answer_absorbs_public_values (one credited dependency, pr-118; a few seconds of Lean). Axioms: propext, Classical.choice, Quot.sound. The source fact is checked by reading the cited lines of the pinned contract."
+  },
+  "dependencies": [
+    {
+      "id": "pr-118-031062fd3c97-6d6d1190e80d",
+      "use": "Imports the verifier model (accept, bat, nxt, iter, ip, msg, wAt) and applies its selected theorem leanpcs_sumcheck_complete in the proof of clause 1: the forged transcript has the same starting claim as the honest transcript of the table, which that theorem shows accepted.",
+      "importance": "Clause 1 is this completeness theorem transported along clause 2; without it the forgery would need the whole honest-prover argument again."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Read the contract, found the order of the gamma0 squeeze and the yOod0 absorb, designed the statement and wrote the Lean. An AI agent session (Claude) performed the reading, the survey and the Lean development under the contributor's direction."
+  },
+  "limitations": "The transcript order is a fact about the Solidity source, established by reading the cited lines; it is not derived in Lean. The statement expresses it only through the quantifier order: the forged answer is a function of f, y0, y1, gPub, zOod0 and gamma0, and acceptance holds for all later challenges. No forged proof was generated and nothing was executed against the bytecode; the consequence for verify8288BatchCommitted and PqPrivacyPool8288 is an argument from the source. The model is pr-118's hand transcription of the algebraic checks (128-bit profiles, mu0 = 18, finalVars = 6) and inherits its limits: the Keccak transcript, proof of work, calldata parsing, Merkle openings (pr-113), foldCoset4 (pr-14) and the round-2 evalFinalPolyBase check are not modelled; that the honest prover for f passes them is assumed, not proved here. The forger must be able to run the honest prover for the table, that is, know its 2^18 coefficients; nothing is shown for an outsider facing a pinned root whose table is secret. Clause 1 needs gamma0 nonzero (zero has probability about 2^-155). The field is abstract; that the packed KoalaBear^5 arithmetic is a field is pr-2 and pr-7, not linked. Clause 4 is not a soundness proof of the repaired verifier: it bounds only the event that the starting claim is consistent and says nothing about proximity, the sum-check or other transcript steps. A second ordering issue is visible in the source and is not formalized: gPub is squeezed before root0 is absorbed (L636-L647), so with an unpinned root the table may depend on gPub. The toy profile is not covered. The contracts are the track's reference baseline, not a production deployment; this is defensive research on that baseline."
+}
