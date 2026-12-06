@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "EIP-8288 batching certifies log2 B fewer QROM bits: the credited 3,204-byte SPHINCS- set admits one signer",
+  "claim": "The EIP-8288 multi-signer batch composition loses log2 B QROM bits (multi-key hybrid, with the generic Grover multi-target sharpness). Instantiating the pinned ConditionalSec128 accounting at q_s = 2^16, the credited 3,204-byte SPHINCS- set (16,13,1,10,16,16,16,32,335, post-quantum-signatures#132) certifies 128.692 compressed / 124.799 plain bits, so the largest integer batch retaining 128 bits is B = 1; B = 2 certifies 127.692. At q_s = 2^20 the same set collapses to 96.623 compressed bits. A zero-byte repair exists: z = 20 at the same 3,204 bytes and 316 verifier hashes certifies 132.692 bits (B <= 16) for 8,136,437 studySigning hashes. Exact batch-safe byte frontiers (minimum sigBytes certifying 128 + log2 B bits) are given for B up to 2^20 under the compressed predicate and under both predicates.",
+  "novelty": "Composes the multi-key batch certificate with the track's per-key ConditionalSec128 accounting, computes the batch capacity B_max of a credited parameter set, and derives exact batch-safe signature-byte frontiers at q_s = 2^16 and 2^20, including a zero-byte grinding repair of the credited point. The per-key predicate and the parameter point are cited prior art; no predicate is re-proved and no new parameter record is claimed. The composition step is what the unclaimed W3C.Eip8288BatchQromComposition node requires once its three per-key dependencies land.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+      "relationship": "Credits the 3,204-byte single-tree point and proves its height-13 plain-FORS failure; both recomputed here as the instantiation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/109",
+      "relationship": "Defines the ConditionalSec128 compressed/plain predicates whose exact evaluation drives every number."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/112",
+      "relationship": "Compressed-oracle multi-target recording bounds that supply the generic sharpness of the log2 B loss."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8288.md",
+      "relationship": "Defines the 96-byte DepClaim frame, deduplicate-and-sort table and depsHash batch commitment the composition applies to."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/133",
+      "relationship": "Our own credited single-tree note. Disclosed as related work on the same layer with a different constraint (per-key signing envelope, not multi-key batch composition); the B = 1 frontiers coincide only by construction."
+    }
+  ],
+  "research_direction": "Batch capacity and batch-safe signature-byte floors for EIP-8288 multi-signer aggregation under the compressed and plain FORS+C predicates.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8288.md",
+        "relationship": "The batch object: 96-byte DepClaim entries, deduplicate-and-sort, and the depsHash commitment verified by one Fiat-Shamir transcript.",
+        "title": "EIP-8288: In-mempool signature and STARK aggregation",
+        "authors": [
+          "ethereum/EIPs"
+        ],
+        "priority_evidence": "Draft EIP text at the EIPs master branch; the 96-byte frame and batch commitment are quoted in note section 1."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/109",
+        "relationship": "Per-key ConditionalSec128 predicate, recomputed exactly and checked against its credited checkpoints.",
+        "title": "ConditionalSec128 accounting for the single-tree SPHINCS- layer",
+        "authors": [
+          "MuncleUscles post-quantum-signatures contributors"
+        ],
+        "priority_evidence": "Credited artifact pr-109; the three checkpoints reproduced in note section 3 are taken from it."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+        "relationship": "Credited 3,204-byte parameter point and the plain13fails fact used as the instantiation.",
+        "title": "Single-tree verification boundary",
+        "authors": [
+          "MuncleUscles post-quantum-signatures contributors"
+        ],
+        "priority_evidence": "Credited record pr-132 with the 128.692/124.799 evaluations reproduced here to 0.01 bit."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/112",
+        "relationship": "Compressed-oracle multi-target recording bounds cited for the sharpness of the batch loss.",
+        "title": "W3C.ZhandryMultiTargetSearchBound: compressed-oracle recording bounds",
+        "authors": [
+          "MuncleUscles pq-evm-blueprints contributors"
+        ],
+        "priority_evidence": "Merged blueprint node PR describing the multi-target recording bound."
+      }
+    ],
+    "discovery_basis": "Read the four ethpq track PR inventories (100 recent PRs per repository), the pq-evm-blueprints blueprint DAG files and bounty program, the platform changelog, and the credited artifacts of PRs 109, 112 and 132. This is not an exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/eip8288-batch-qrom-composition.md",
+    "reproduce": "Run the standard-library Python script in section 8 of the note; it reproduces every checkpoint. Enumerate h in 10..20, k in 6..18, a in 12..24, z in 0..30 with the section 3 sigBytes, verifierHashes and studySigning formulas, the nu(16,32,335) >= 2^112 floor, verifierHashes <= 450 and studySigning <= 10,000,000, and minimise sigBytes subject to lambda >= 128 + log2 B."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Prepared with Claude (Anthropic): the composition lemma and its sharpness framing, the exact ConditionalSec128 re-evaluation and checkpoints, the batch-capacity computation, and the frontier enumeration. The per-key predicate, the credited parameter point and the multi-target recording bounds are prior art by the cited authors."
+  },
+  "limitations": "Research note, not a compiled Lean proof. The composition lemma is elementary and the cryptographic content is entirely in the pinned per-key accounting, which is a model condition rather than a reduction. The per-key bounds are assumed to hold in the presence of the other keys' public data and signatures; a multi-user proof avoiding the log2 B loss is not claimed. The sharpness remark is the generic Grover statement, not a proof for the FORS+C event. The enumeration covers only d = 1, w = 16, T = 335, n = 16, q_s in {2^16, 2^20} and the stated grid; hypertrees, other radices, PORS+FP, leanXMSS and leanSPHINCS are outside it."
+}
