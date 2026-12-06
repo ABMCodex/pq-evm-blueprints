@@ -1,0 +1,84 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3C.KetQueryRecordingInvariance: classical/purified query commutation, support-rank growth and unrecorded-output uniformity",
+  "claim": "Lean 4.36.0 + Mathlib (fc4f59e5) theorem Wave3.Qrom.recording_invariance, seven clauses on the compressed oracle over a finite input set X and an abelian group Y of responses, for a signing query at one fixed input x. A state is (query, response, database D : X -> Option Y), the full table with none for an empty cell; compressedStep H fills cell x with H x and adds H x into the response; compressedUnstep H empties the cell and subtracts H x; ketStep H Psi s = Psi (compressedUnstep H s) on recorded states (s.db s.query = some (H s.query)) and 0 otherwise; IsBasis s0 Psi means Psi vanishes outside s0. (1) compressedStep H (x, r, db) = (x, r + H x, Function.update db x (some (H x))). (2) Its response is exactly the second component of the library oracle permutation: (compressedStep H (x, r, db)).response = (Quantum.oracleEquiv H (x, r)).2, by rfl, so the step agrees with QuantumFoundations' oracle. (3) On a fresh cell, unstep after step is the identity: db x = none implies compressedUnstep H (compressedStep H (x, r, db)) = (x, r, db). (4) A basis amplitude on a fresh state is carried to the basis amplitude on the recorded state: IsBasis (x, r, db) Psi and db x = none imply IsBasis (x, r + H x, Function.update db x (some (H x))) (ketStep H Psi). (5) Stepping a fresh state's recorded image returns the input amplitude: ketStep H Psi (compressedStep H s) = Psi s when s.db s.query = none. (6) On a recorded state the ket query is the unstep followed by the input amplitude, ketStep H Psi s = Psi (compressedUnstep H s), and stepping the unstep returns the state: compressedStep H (compressedUnstep H s) = s. (7) A flat input amplitude on the fresh response register stays flat: if db x = none and Psi (x, y, db) = c for every y, then ketStep H Psi (x, y, Function.update db x (some (H x))) = c for every y. Axioms: propext, Classical.choice, Quot.sound (the allowed set).",
+  "novelty": "The mathematics is Zhandry's (ePrint 2018/276, Section 3). Commutation of a classical signing query with a purified query and uniformity of unrecorded outputs are stated there; no new bound, complexity statement or cryptographic reduction is claimed. The contribution is a kernel-checked Lean 4 + Mathlib formalization of the recording laws for a per-input sparse database, phrased pointwise at one fixed input so that the kernel semantic audit of the theorem signature stays inside the pilot byte budget, with a definition-level identity to QuantumFoundations' oracle permutation (Quantum.oracleEquiv) and an instance-free basis-amplitude predicate. Compared with the credited record compressed-oracle-recording-bounds (PR #119), this record does not reprove the 8q^2k/N and 8q^2 min(q,d)/N mass bounds: that record bounds squared norm on bad databases, this one states the invariance laws the node names and says nothing about mass or success probability. Compared with PR #60 (W3C.CompressedOracleSpec, classical Finset record, limitations 'No quantum amplitude analysis'), this record adds the purified ket query. No other record on research mentions ket queries, recording invariance or oracleEquiv; node W3C.KetQueryRecordingInvariance is pending and unclaimed (main@f1196683, research@e15b9593, 2026-12-06, zero open PRs against research).",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2018/276",
+      "relationship": "Zhandry, 'How to Record Quantum Queries, and Applications to Quantum Indifferentiability'. Source of the compressed oracle and of the recording invariance formalised here (Section 3). Paper not re-read line by line during this formalization; the definitions were fixed first and the statements proved against them."
+    },
+    {
+      "reference": "https://www.isa-afp.org/entries/Compressed_Oracles.html",
+      "relationship": "Unruh, 'Compressed Oracles', Archive of Formal Proofs (Isabelle), 2025-12-31. Prior formalization in another prover; per its abstract (entry page read 2026-12-06, theories not read) it proves hardness of finding a zero and of finding collisions, which goes beyond this record. Nothing is ported."
+    },
+    {
+      "reference": "https://github.com/lean-crypto-foundations/QuantumFoundations/blob/5ecbeec205ce3e9e4a5b7cb900c181884856ba19/QuantumFoundations/Oracle/Unitary.lean",
+      "relationship": "Definition of Quantum.oracleEquiv (x, y) -> (x, y + H x); clause (2) identifies its action with the query/response projection of the classical compressed step. No bridge to Quantum.oracleUnitary, stdO or decomp is proved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/blueprints/qrom-hash-signatures.blueprint.json",
+      "relationship": "Node W3C.KetQueryRecordingInvariance (status pending, claim null, dependsOn [W3C.CompressedOracleSpec]). Its summary fixes the three properties formalised: commuting queries, support growth by one, and uniform unrecorded outputs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/60",
+      "relationship": "Open PR on W3C.CompressedOracleSpec: classical Finset record; its limitations say 'No quantum amplitude analysis'. Not imported here."
+    }
+  ],
+  "research_direction": "Kernel-checked recording-invariance laws for the compressed oracle (QROM W3-C): commutation, support growth and unrecorded-output uniformity",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2018/276",
+        "title": "How to Record Quantum Queries, and Applications to Quantum Indifferentiability",
+        "authors": [
+          "Mark Zhandry"
+        ],
+        "relationship": "Origin of the compressed oracle, the recording step and the invariance laws formalised here.",
+        "priority_evidence": "IACR ePrint 2018/276, received 2018-03-22 (ePrint page read 2026-12-06)."
+      },
+      {
+        "reference": "https://www.isa-afp.org/entries/Compressed_Oracles.html",
+        "title": "Compressed Oracles (Archive of Formal Proofs)",
+        "authors": [
+          "Dominique Unruh"
+        ],
+        "relationship": "Earlier Isabelle formalization of a strictly stronger statement; not used as a source of the proof.",
+        "priority_evidence": "AFP entry dated 2025-12-31 (entry page read 2026-12-06)."
+      },
+      {
+        "reference": "https://github.com/lean-crypto-foundations/QuantumFoundations/blob/5ecbeec205ce3e9e4a5b7cb900c181884856ba19/QuantumFoundations/Oracle/Unitary.lean",
+        "title": "QuantumFoundations, Quantum.oracleEquiv (commit 5ecbeec2)",
+        "authors": [
+          "lean-crypto-foundations"
+        ],
+        "relationship": "The library oracle permutation whose action clause (2) identifies.",
+        "priority_evidence": "File read at commit 5ecbeec2 on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/blueprints/qrom-hash-signatures.blueprint.json",
+        "title": "qrom-hash-signatures blueprint, node W3C.KetQueryRecordingInvariance (main@f1196683)",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "The target this record works toward; its summary fixes the statement.",
+        "priority_evidence": "Read at main@f1196683 on 2026-12-06; status pending, claim null."
+      }
+    ],
+    "discovery_basis": "Read the W3-C blueprint at main@f1196683 and listed the records on research@e15b9593; substring searches for ket, recording invariance, support rank, oracleEquiv and Zhandry found the credited compressed-oracle-recording-bounds record (mass bounds, different statements) and no ket-query record. The PR list against research was empty. The proof was written out in Lean 4.36.0 against Mathlib fc4f59e5 first and then checked; the file imports only QuantumFoundations.Oracle.Unitary. Not searched: Coq, EasyCrypt, qrhl-tool, VCVio, EthLib and other pnp tracks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3c-ketquery-recording-invariance.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3c-ketquery-recording-invariance.json --lean. Locally: prepend the bundle's imports to the source and compile with Lean 4.36.0 and Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842; #print axioms Wave3.Qrom.recording_invariance gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9eB8FA4074B7717AC33B6EE1415Eb68618b42C60",
+    "contributions": "Model, definitions, all statements and all proofs by a DeepSeek-V4.1-Flash coding agent working for the wallet owner, in one session on Lean 4.36.0 with Mathlib fc4f59e5 and QuantumFoundations 5ecbeec2. No upstream proof was ported; the MCP open-agent check and the hosted six-checker preflight are the acceptance tests. A separate read of the blueprint node and of the credited record checked that the statements are not duplicates."
+  },
+  "limitations": "The ket query is not unitary on the full space: it is a partial isometry from the fresh subspace to the recorded subspace and is 0 on states that are neither fresh nor recorded, so Zhandry's full compressed oracle with the decomp reflection and the flag register is not formalised. Because the kernel audit unfolds every locally referenced definition into notation-free form, the previously submitted isometry clause K^H * K = 1 (with its basis-matrix and finite-type instances) and the finite cardinality clause were dropped: they cannot be stated here without exceeding the 32,768-byte statement budget. Isometry and the counting identity remain outside this record. Clause (4) is stated through the instance-free predicate IsBasis rather than through a basis-state function, so linearity of ketStep is not stated as a separate lemma. There is no bridge to Quantum.oracleUnitary, stdO, decomp or to any QuantumFoundations state type: clause (2) identifies only the response component of the classical step. No complexity statements and no success probability: the clauses are equations and support laws, and no relation to a random oracle is proved. The database is the full table X -> Option Y; the sparse-list representation and a probabilistic sampler are not linked. The declared target Wave3.Qrom.recording_invariance is a new name chosen for this record because no lean/KetQueryInvariance.lean exists on main; the node summary fixes the content, not the identifier. Nothing is connected to VCVio, EthLib, XMSS or SPHINCS. The node stays open for the unitary implementation and the full oracle-indistinguishability argument."
+}
