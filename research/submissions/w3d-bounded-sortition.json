@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact finite retry budgets for W3-D stake-weighted validator selection",
+  "claim": "For independent uniform (eligible validator, coin) proposals, let M be the uniform coin cap, D the number of raw proposals, and F the sum of the per-validator shortfalls max(M − stake, 0). Among all length-k tapes, exactly F^k of D^k time out. For an eligible validator with one registry entry, exactly min(stake, M) × G(k) tapes select it, where G(0)=0 and G(k+1)=D^k+F×G(k). Thus a bounded retry loop preserves relative stake weights among successful outcomes whenever M covers all stakes. With weights 1, 2, 3 and cap 4, 128 trials attain timeout probability 2^-128 and 127 miss it.",
+  "novelty": "Derives capped-retry availability and successful-output multiplicities from the executable validator/coin comparison and a first-accept enumeration that accounts for unused suffixes. PR #74 establishes a conditional distribution for a single accepted proposal and leaves attempt bounds open. Its conditional law alone does not distinguish sampling eligible validators directly from sampling the full registry and rejecting selected validators. The underlying geometric waiting-time law is classical.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean#L160-L194",
+      "relationship": "Defines the validator and coin proposal domain, strict comparison to stake and removal of ineligible validators."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/b4bd43a1ad0c2cbf03f0bec9da4798eef19cc858/research/submissions/w3d-weighted-sortition.json",
+      "relationship": "Credited PR #74 proves the one-trial conditional law and identifies attempt bounds as outside its result. Its one-trial counts inform this formalization."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/97",
+      "relationship": "Studies capture tails across successive completed committee selections. This proof keeps the eligible set fixed during the retries for one selection."
+    }
+  ],
+  "research_direction": "W3D.WeightedRejectionSortition: finite retry availability for one validator selection under a stake cap.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean#L160-L194",
+        "relationship": "Defines the validator and coin proposal domain, strict comparison to stake and removal of ineligible validators.",
+        "title": "Rollup consensus Lean baseline",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "priority_evidence": "Pinned main branch source for the W3-D sampler."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/b4bd43a1ad0c2cbf03f0bec9da4798eef19cc858/research/submissions/w3d-weighted-sortition.json",
+        "relationship": "Credited PR #74 proves the one-trial conditional law and identifies attempt bounds as outside its result. Its one-trial counts inform this formalization.",
+        "title": "PR #74 one-trial weighted sortition",
+        "authors": [
+          "JspIIV"
+        ],
+        "priority_evidence": "Credited PR #74 predates this proof and describes its scope explicitly."
+      }
+    ],
+    "discovery_basis": "Read the blueprint and PR #74, searched the repository and current claims for retry-limit analysis, then enumerated fixed-length tapes of uniform proposals. The independent counting proof covers both accepted outcomes and timeout."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-bounded-sortition.json",
+    "reproduce": "Run pnp check research/submissions/w3d-bounded-sortition.json --lean. The selected theorem BoundedSortition.result includes the general finite-tape counts and the threshold witness."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x170BC6FcBA548785a9b022Cb42f11e18743FAbD6",
+    "contributions": "Codex formalized and checked the finite-tape model and the retry-cap witness. PR #74 is prior work. The proof uses Mathlib and Lean list-counting lemmas directly."
+  },
+  "limitations": "Assumes independent uniform raw proposals and fixed weights and eligibility during the retries for a single draw. Sampling the full registry is modeled by including selected validators with zero weight; sampling only eligible validators uses a different raw denominator. The 128-bit figure concerns timeout probability for one explicit weight configuration. Blockchain seed generation, committee-capture probability, and EVM gas remain outside the theorem."
+}
