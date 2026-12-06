@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3C.ForsPlusCMultiTargetBound: FORS+C forced-zero last-tree and m-tree multi-target QROM bound",
+  "claim": "Closes Wave 3 Blueprint node W3C.ForsPlusCMultiTargetBound (blueprints/qrom-hash-signatures.blueprint.json) in Lean 4.36.0 + Mathlib (fc4f59e5) by proving theorem Wave3.Qrom.forsPlusC_multiTarget_bound on top of credited dependency pr-112-f831e19b36f7-7a20668f56c1 (W3C.ZhandryMultiTargetSearchBound). Setting: finite input space X, finite abelian group Y, finite workspace W, compressed-oracle state run U a0 q for any norm-non-increasing quantum adversary U (Adv U), FORS+C digest decoder decode : Y -> (Fin m -> Fin (2^a)) x Fin (2^z) where k = m + 1 trees omit the last tree via z forced-zero grinding bits, per-tree exposed leaf sets exposed : Fin m -> Finset (Fin (2^a)), and balanced fiber bound BalancedFiber decode F (at most F preimages per decoded tuple). ForsForgeEvent decode exposed D holds when some compressed-oracle cell x holds y with all m coordinates inside exposed and zero z-bit suffix. The theorem proves: (1) Universal FORS+C bounds (clauses 1a-1c): if each (exposed j).card <= r, then Nat.card {y // ForsHit decode exposed y} <= F * r^m; applying pr-112 Contribution.result (.2.1) yields mass (ForsForgeEvent decode exposed) (run U a0 q) <= 8 * q^2 * (F * r^m) / |Y|; and when |Y| = F * (2^a)^m * 2^z with 1 <= F, this simplifies to 8 * q^2 * r^m / 2^(m * a + z). (2) Concrete FORS+C (k=24, a=10, z=10, m=23) 2^-128 QROM threshold at r=1 (q <= 2^54) and r=4 (q <= 2^31). (3) Concrete SPHINCS- C13 (k=8, a=16, z=16, m=7) bound 8 * q^2 / 2^128 and exact 2^16 forced-zero grinding identity. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No open or merged PR on MuncleUscles/pq-evm-blueprints targets W3C.ForsPlusCMultiTargetBound. Checked on 2026-12-06 across all open and merged PRs on pq-evm-blueprints: pr-112 (credited, imported here) proves the generic compressed-oracle multi-target bound with abstract target Finsets T; pr-139 proves classical C13 FORS+C loop arithmetic and forced-zero checks in EthLib without quantum compressed-oracle bounds. This formalization proves the exact m-tree product cardinality bound under forced-zero last-tree omission and balanced fibers, lifts it through pr-112's Contribution.result to the 8 * q^2 * r^m / 2^(m*a + z) QROM bound, and verifies both blueprint parameterizations (k=24, a=10, z=10) and C13 (k=8, a=16, z=16).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/blueprints/qrom-hash-signatures.blueprint.json",
+      "relationship": "Defines Challenge III blueprint node W3C.ForsPlusCMultiTargetBound and profiles (k=24, a=10) and C13 (k=8, a=16, z=16)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/112",
+      "relationship": "Credited dependency (pr-112-f831e19b36f7-7a20668f56c1): provides DB, Reg, Adv, mass, run, HasPre, and theorem Contribution.result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/139",
+      "relationship": "Merged classical W3A.ForsPlusCLoop window arithmetic for C13; does not cover QROM compressed-oracle bounds."
+    },
+    {
+      "reference": "https://github.com/nconsigny/SPHINCs-/blob/213a5539ddffb3d1678d15ac9fed3e0299237931/docs/SECURITY-ANALYSIS.md",
+      "relationship": "Upstream SPHINCS- specification defining FORS+C compressed (k-1)-tree * 2^-z accounting and C13 (k=8, a=16, z=16)."
+    }
+  ],
+  "research_direction": "W3C.ForsPlusCMultiTargetBound: QROM FORS+C forced-zero last-tree multi-target bound (Challenge III-B)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/blueprints/qrom-hash-signatures.blueprint.json",
+        "title": "qrom-hash-signatures blueprint (W3C.ForsPlusCMultiTargetBound)",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Defines the blueprint node contract and parameter profiles.",
+        "priority_evidence": "Published in MuncleUscles/pq-evm-blueprints main before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/112",
+        "title": "W3C.ZhandryMultiTargetSearchBound (pr-112)",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Credited dependency providing compressed-oracle multi-target search bound.",
+        "priority_evidence": "Merged and credited on pq-evm-blueprints research branch prior to this submission."
+      }
+    ],
+    "discovery_basis": "Inspected blueprints/qrom-hash-signatures.blueprint.json, all open and merged PRs on MuncleUscles/pq-evm-blueprints, and the Lean artifact of credited pr-112-f831e19b36f7-7a20668f56c1."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3c-fors-plus-c-multi-target-bound.json",
+    "reproduce": "Run pnp check research/submissions/w3c-fors-plus-c-multi-target-bound.json and hosted pnp preflight PR_NUMBER --wait (Lean 4.36.0, Policy v7, 6 checkers, importing pr-112-f831e19b36f7-7a20668f56c1)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-112-f831e19b36f7-7a20668f56c1",
+      "use": "Imports DB, Reg, Adv, mass, run, HasPre, and applies clause 2 of Contribution.result with target set Finset.univ.filter (ForsHit decode exposed) of size <= F * r^m to bound mass (ForsForgeEvent decode exposed) (run U a0 q) <= 8 * q^2 * (F * r^m) / |Y|.",
+      "importance": "Supplies the quantum compressed-oracle recording bound that converts the combinatorial FORS+C target-set bound into the QROM security bound."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xf3C292732BDcb60C83aFf4624aF65d1e89C42696",
+    "contributions": "Designed the theorem statement, m-tree product cardinality proof, normalized fiber cancellation, parameter instantiations, and submission with AI coding agent assistance."
+  },
+  "limitations": "Models the compressed-oracle recording event ForsForgeEvent against a fixed exposed leaf set exposed : Fin m -> Finset (Fin (2^a)) and balanced digest decoder decode. Does not yet compose with classical q_S-signature random-subset leaf exposure distributions (binomial/hypergeometric union over r), compressed-to-standard oracle indistinguishability, or hypertree authentication (downstream node W3C.HypertreeQromHybridReduction)."
+}
