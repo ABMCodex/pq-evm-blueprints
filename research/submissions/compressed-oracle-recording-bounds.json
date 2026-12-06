@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3C.ZhandryMultiTargetSearchBound: compressed-oracle recording bounds 8q^2 k/N for per-input k-target sets and 8q^2 min(q,d)/N for tweak-respecting collisions",
+  "claim": "Lean 4.36 + Mathlib (fc4f59e5) theorem Contribution.result, three clauses, about Zhandry's compressed oracle. Setting: finite inputs X, a finite abelian group Y of N outputs (N = 2^n for n-bit hashes), any finite workspace W. A joint state is an amplitude function on the adversary registers (query x, response y, workspace w) and a database D : X -> Option Y, one cell per input, empty or holding a value. One query is compO = decomp . stdO . decomp. decomp is the reflection 1 - 2|v><v| on the queried cell with v = (|empty> - |+>)/sqrt 2: it swaps the empty cell with the uniform superposition and fixes everything orthogonal (Zhandry's StdDecomp). stdO adds the cell's value to the response register, as QuantumFoundations' Quantum.oracleEquiv does with H x, and by the usual convention nothing if the cell is empty. `run U a q` starts from basis state a with the empty database and alternates q queries with adversary maps U 0 .. U q, matrices on the adversary registers only; the one hypothesis on them (Adv) is that they never increase total squared norm, so contractions are allowed and unitary matrices are a special case (lemma adv_of_unitary). `mass B psi` is the squared norm of the part of psi whose database satisfies B. (1) General recording bound. Let (B, G, k) satisfy Rec: B survives filling an empty cell; the empty database is outside B; G 0 holds at the empty database and G i D gives G (i+1) of D with any one cell rewritten; and from a database in G i outside B, at most k i values written into any one cell land in B. Then sqrt(mass B (run U a q)) <= sum over i < q of sqrt(8 * k i / N). (2) Multi-target preimage: for target sets T x of at most k outputs each (T may depend on the input, hence on its tweak), the mass on databases in which some cell x holds a value in T x is at most 8 q^2 k / N after q queries (a constant T gives 8 q^2 |T| / N). (3) Tweak-respecting collisions: for a relation rho on inputs in which every x has at most d inputs x' with rho x x' or rho x' x (x itself counts when rho x x; the irreflexive part of rho has the same collisions and can be passed instead), the mass on databases with two distinct rho-related filled cells holding equal values is at most 8 q^2 min(q, d) / N. Corollary outside the Lean statement (d = |X|): 8 q^3 / N for every rho. Lemmas of the same file, kernel-checked with it but outside the statement of result: decomp_decomp (decomp is an involution), tot_compO (a query preserves total squared norm), decomp_bot (decomp sends a basis state whose queried cell is empty to amplitude 1/sqrt N on each value of that cell and 0 elsewhere). Proof: expand compO around the projector P on v; on good databases P moves at most k/(2N) of the squared norm into B (Cauchy-Schwarz on the cell), which gives sqrt(8k/N) per query by the triangle inequality. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The bounds are known mathematics and no new bound is claimed: Zhandry (ePrint 2018/276) introduced the technique and derived O(q^2/N) and O(q^3/N) database bounds for preimages and collisions, and Chung, Fehr, Huang and Liao (EUROCRYPT 2021, ePrint 2020/1305) gave a general framework for such transition bounds. A formalization in another prover exists: Unruh's 'Compressed Oracles' (Archive of Formal Proofs, Isabelle, 2025-12-31), whose abstract states hardness of finding x with H(x)=0 and of finding collisions against a random function, which is more than this record proves (see limitations). This record is a Lean 4 + Mathlib formalization for this blueprint. It adds a kernel-checked amplitude-level proof where the open work here stops short: the node's summary asks for 'compressed-oracle transition amplitude bounds O((q + 1)^2 * k / 2^n) for multi-target preimage extraction and O((q + 1)^3 / 2^n) for tweak-respecting collision detection', and clauses (2) and (3) give bounds of that shape with explicit constants on the mass of the compressed database (the recording step only), for per-input target sets, any tweak relation and any norm-non-increasing adversary. Clause (1) is the reusable part: a later node gets a recording bound for its own bad event (for example a WOTS+C chain or a FORS+C target set) by checking the five combinatorial conditions of Rec, with no amplitude reasoning. On research at 5b82b4d (46 records) no record of the W3-C blueprint is credited and none mentions a compressed oracle. Open PR 60 (W3C.CompressedOracleSpec) keeps a classical Finset record ('No quantum amplitude analysis'); PRs 61 and 25 prove encoding injectivity; PR 75 compares fixed oracle schedules without compressed databases. None bounds database mass.",
+  "prior_art": [
+    {
+      "reference": "https://eprint.iacr.org/2018/276",
+      "relationship": "Zhandry, 'How to Record Quantum Queries, and Applications to Quantum Indifferentiability'. Source of the compressed oracle, of the map formalised as `decomp`, and of the bounds whose shape clauses (2)-(3) reproduce. Bounds quoted from memory; ePrint page read 2026-12-06."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2020/1305",
+      "relationship": "Chung, Fehr, Huang, Liao (EUROCRYPT 2021). Framework reducing compressed-oracle bounds to classical reasoning about databases; clause (1) plays that role here. Their constants and definitions are not compared."
+    },
+    {
+      "reference": "https://www.isa-afp.org/entries/Compressed_Oracles.html",
+      "relationship": "Unruh, 'Compressed Oracles', Archive of Formal Proofs (Isabelle), 2025-12-31. Prior formalization in another prover; per its abstract (read 2026-12-06, theories not read) it proves hardness of finding x with H(x)=0 and of finding collisions against a random function, which includes the two steps left open here. Coverage of target sets or tweak relations not checked. Nothing ported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/blueprints/qrom-hash-signatures.blueprint.json",
+      "relationship": "Node W3C.ZhandryMultiTargetSearchBound (pending; depends on W3C.CompressedOracleSpec and W3C.TweakableHashDomainSep). Its summary is quoted in novelty."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/60",
+      "relationship": "Open PR on W3C.CompressedOracleSpec: a classical Finset record; its limitations say 'No quantum amplitude analysis'. Not imported here."
+    },
+    {
+      "reference": "https://github.com/lean-crypto-foundations/QuantumFoundations/tree/5ecbeec205ce3e9e4a5b7cb900c181884856ba19",
+      "relationship": "Quantum.oracleEquiv H maps (x, y) to (x, y + H x); stdO does the same with the database cell in place of H x. Nothing is imported and no bridge theorem is proved."
+    }
+  ],
+  "research_direction": "Kernel-checked compressed-oracle recording bounds for the QROM hash-signature blueprint (W3-C), reusable through one combinatorial interface",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2018/276",
+        "title": "How to Record Quantum Queries, and Applications to Quantum Indifferentiability",
+        "authors": [
+          "Mark Zhandry"
+        ],
+        "relationship": "Origin of the technique and of the two bounds formalised here.",
+        "priority_evidence": "IACR ePrint 2018/276, received 2018-03-22 (ePrint page read 2026-12-06)."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2020/1305",
+        "title": "On the Compressed-Oracle Technique, and Post-Quantum Security of Proofs of Sequential Work",
+        "authors": [
+          "Kai-Min Chung",
+          "Serge Fehr",
+          "Yu-Hsuan Huang",
+          "Tai-Ning Liao"
+        ],
+        "relationship": "Prior general framework for transition bounds; the Rec interface of clause (1) is in the same spirit.",
+        "priority_evidence": "IACR ePrint 2020/1305, received 2020-10-20; EUROCRYPT 2021 (ePrint page read 2026-12-06)."
+      },
+      {
+        "reference": "https://www.isa-afp.org/entries/Compressed_Oracles.html",
+        "title": "Compressed Oracles (Archive of Formal Proofs)",
+        "authors": [
+          "Dominique Unruh"
+        ],
+        "relationship": "Earlier formalization in Isabelle; goes further (hardness against a random function). Not used as a source of the proof.",
+        "priority_evidence": "AFP entry dated 2025-12-31 (entry page and abstract read 2026-12-06)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/620c1f6557e8950ef871354e6c59c4f37c110f4f/blueprints/qrom-hash-signatures.blueprint.json",
+        "title": "qrom-hash-signatures blueprint, node W3C.ZhandryMultiTargetSearchBound (main@620c1f6)",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "The target this record works toward; its summary fixes the two bounds asked for.",
+        "priority_evidence": "Read at main@620c1f6 on 2026-12-05."
+      }
+    ],
+    "discovery_basis": "Read the W3-C blueprint entry at main@620c1f6, the 46 records on research at 5b82b4d (substring search for compressed, Zhandry, oracle, qrom: no record of this blueprint), and the titles and bodies of every PR through #110 (2026-12-06 00:28Z); read the records and limitations of PRs 60 and 75 and the verdict on pr-85. The node was chosen because the open W3-C work stops before amplitudes. The argument was written out by hand first from knowledge of the two cited papers (not re-read line by line); then the definitions and all statements were fixed and the lemmas proved against them. The independent reviewer's web search found Unruh's Isabelle formalization. A GitHub code search of QuantumFoundations for Zhandry and 'compressed oracle' returned nothing. Not searched: Coq, EasyCrypt, qrhl-tool, VCVio, EthLib and other pnp tracks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/compressed-oracle-recording-bounds.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/compressed-oracle-recording-bounds.json --lean. Locally: prepend the bundle's imports to the source and compile with Lean 4.36.0 and Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842; #print axioms Contribution.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9291E4C41a65b31670539F94D740d3957DC0eFB2",
+    "contributions": "Model, definitions, all statements and the proof plan by Claude Fable 5.2, an AI agent working for chimera-defi, which also proved the induction over queries and the final theorem, merged the parts and re-checked the whole file. The supporting lemmas were proved against the frozen statements by gpt-6.1-sol (projector bound, reflection and norm lemmas, the two Rec instances, the empty-cell lemma, proof shortening) and gpt-6.1-terra (algebra, support lemmas, the one-query step). A separate Claude Fable 5.2 reviewer checked the definitions against Zhandry's construction as recalled (paper not re-read), found the Isabelle formalization cited here and reviewed the wording; the per-input target sets of clause (2) follow its suggestion, and it checked the changed statement in a second read. gemini-4-neon gave an advisory read of the statements."
+  },
+  "limitations": "Upper bounds only: there is no matching lower bound, so the 'tight' of the node's summary is not established; the constant 8 is not optimised and the bounds say nothing unless the right-hand side is below 1 (8 q^2 k < N in clause (2), 8 q^2 min(q, d) < N in clause (3)). The clauses bound the squared norm of the joint state on bad databases. Two steps of Zhandry's method are NOT proved: (a) that compO is indistinguishable from a uniformly random function for the adversary, and (b) the passage from database content to the adversary's output (an adversary that outputs a preimage or a collision has it recorded, up to a small additive term). Without (a) and (b), clauses (2)-(3) are not yet bounds on a success probability against a random oracle; Unruh's Isabelle development states such results and nothing is ported from it. The database is the full table X -> Option Y, not Zhandry's sparse list. States are plain amplitude functions with squared norm as a finite sum, not QuantumFoundations Hilbert-space types; no bridge theorem to Quantum.oracleUnitary is proved, and nothing is connected to VCVio or to EthLib's XMSS and SPHINCS tweakable hashes: T, rho and d are abstract, and that an ADRS encoding gives a small d is not shown. The adversary is a fixed sequence of matrices on the query, response and workspace registers starting from a basis state and the empty database (any pure start state of those registers is reachable through U 0); mixed start states, adaptively chosen measurements and classical signing queries are not modelled. Clause (3) is loose by one query: clause (1) with the collision instance gives sum over i < q of sqrt(8 min(i, d) / N). The declared target Wave3.Qrom.multiTarget_preimage_bound and its file do not exist on main, so the node's statement is taken from its one-line summary; q counts oracle queries where the summary writes q + 1. The node stays open for (a), (b) and tightness."
+}
