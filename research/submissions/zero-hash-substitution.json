@@ -1,0 +1,92 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIPAA.ZeroHashSubstitution: exact byte effect of the EIP-8504 bytes(32) substitution on the 96-byte dependency triple, and the cross-frame replay hazard",
+  "claim": "Selected theorem `EipAccountSpecs.zeroHash_substitution_sound` is the headline for blueprint node `EIPAA.ZeroHashSubstitution`: the exact account of what the EIP-8504 / EIP-8288 `bytes(32)` substitution does to a 96-byte dependency triple, and the consequences that follow. `RawDependencyTriple`, `zeroHash32`, `LEANSPHINCS_SCHEME`, `LEANSTARK_SCHEME` and `resolveDependency` are transcribed verbatim from the track baseline `baselines/eip-account-and-peerdas-specs/lean/PqAccountEipsSpec.lean`; everything else is original. The statement is one conjunction of six parts over the binders `(sigHash sigHash' : Vector UInt8 32)` and `(t : RawDependencyTriple)`, with the substituted data word `d` and the committed word `cw` bound by `let`. (1) Exactness: the substitution fires exactly on the all-zero raw `data_hash`: `resolveDependency sigHash t = (t.scheme, d, t.verificationKeyHash)`, the committed word equals the signature hash exactly on that branch, and differs from the raw `data_hash` exactly when the raw hash is all-zero and the signature hash is not. (2) Byte-exact effect: both serialisations are exactly 96 bytes; the 31-byte zero pad, the scheme byte and the 32-byte verification-key window are byte-identical in the raw and the resolved serialisation; the 32-byte data window of the resolved serialisation is `compute_sig_hash(tx)` exactly when the raw `data_hash` is `bytes(32)`, and the raw `data_hash` otherwise; the number of differing bytes is exactly the number of nonzero bytes of the signature hash, hence at most 32, and 32 exactly when no byte of the signature hash is zero. (3) Exactly once: the substitution is idempotent on the data word, leaves the committed word unchanged, and once it has fired the data word is no longer all-zero, so it can never fire twice. (4) Injectivity in the transaction: for a raw triple with `data_hash = bytes(32)`, the committed dependency triples of two transactions are equal if and only if their `compute_sig_hash(tx)` values are equal, so the committed word pins the transaction signature hash exactly. (5) Cross-frame replay: the raw frame content a verifier reads is a function of the declared triples alone, so it is identical for two transactions with different signature hashes, while the committed dependency words of the same frame differ; the explicit witness pair of concrete distinct signature hashes (all-0x01 and all-0x02) exhibits this. (6) Non-vacuity: a concrete triple with the leanSPHINCS scheme byte 0x10, canonical zero padding, an all-zero `data_hash` and a concrete key hash, with its concrete resolved serialisation, is proved by evaluation on concrete bytes; the witness differs in exactly 32 bytes and the two concrete signature hashes commit different words. The bundle compiles under `lean --trust=0` with the two listed Mathlib imports; the axiom printout lists only `propext`, `Classical.choice` and `Quot.sound`.",
+  "novelty": "Relative to the credited results already on `research`: the mode separation and the forward-compatibility note (`forward-compat-8504-8288`) treat the 96-byte triple as an opaque record and say which frame guards an account must check; `FrameObservation.frameDataObservations` bounds how many bytes a verifier can read adaptively; the FOCIL note discusses frame eligibility. None of them states what the substitution does to the 96 bytes, how many bytes change, that the substitution is idempotent, that the committed word is injective in `compute_sig_hash(tx)`, or that the raw frame bytes are transaction-independent while the committed word is not. This bundle contributes the exact wire-level account: a 96-byte serialisation with four identified windows, byte-level equality of the pad, scheme and verification-key windows, the exact differing-byte count together with the sharp characterisation of when it is 32, idempotence, injectivity in the signature hash, and the cross-frame replay consequence with an explicit witness pair. The mathematics is elementary; the contribution is the machine-checked formulation and the exact byte-difference characterisation.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/fd67b43c0653775e07041514edaeb8f772788605/baselines/eip-account-and-peerdas-specs/lean/PqAccountEipsSpec.lean",
+      "relationship": "Source of the transcribed definitions `RawDependencyTriple`, `zeroHash32`, `LEANSPHINCS_SCHEME`, `LEANSTARK_SCHEME` and `resolveDependency`, and of the `bytes(32)` substitution this bundle analyses. Copied under its MIT licence; everything else in the bundle is original."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/fd67b43c0653775e07041514edaeb8f772788605/research/submissions/forward-compat-8504-8288.json",
+      "relationship": "Credited result on the sibling node `EIPAA.ForwardCompat8504To8288`: it characterises which frame, scheme and `bytes(32)` guards an unmodified account must check. It treats the triple as an opaque record and never computes the byte-level effect of the substitution, which is what this bundle contributes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/fd67b43c0653775e07041514edaeb8f772788605/research/submissions/frame-data-observation.json",
+      "relationship": "Credited result `FrameObservation.frameDataObservations`: the adaptive word-read bound for frame data. It bounds how much of a frame a verifier can read, not what the committed dependency word is; the two results are complementary and neither re-derives the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/fd67b43c0653775e07041514edaeb8f772788605/research/submissions/focil-frame-eligibility.json",
+      "relationship": "Credited research note on FOCIL frame eligibility and inclusion-list erasure. It concerns which frames are eligible, not the byte-level effect of the `bytes(32)` substitution inside a frame, so it is cited and not re-derived."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/pull/12672",
+      "relationship": "EIP-8504 draft: mode-4 frames of 96-byte `(0^31, 0x10, data_hash, pk)` triples, the `bytes(32)` substitution of `compute_sig_hash(tx)`, and the raw-zero-bytes `FRAMEDATACOPY` reading this bundle analyses."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8288.md",
+      "relationship": "EIP-8288: the block-level aggregation track that reuses the same 96-byte dependency triples and the same `bytes(32)` placeholder, and the source of the `LEANSTARK_SCHEME` byte transcribed here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8141.md",
+      "relationship": "EIP-8141: the frame transaction with `FRAMEPARAM` and `FRAMEDATACOPY`, the mode-4 proof frame mode, and the account-side reading of raw frame bytes that the replay hazard concerns."
+    }
+  ],
+  "research_direction": "EIPAA.ZeroHashSubstitution: the exact byte-level effect of the EIP-8504 bytes(32) substitution, and the cross-frame replay hazard it creates.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/fd67b43c0653775e07041514edaeb8f772788605/baselines/eip-account-and-peerdas-specs/lean/PqAccountEipsSpec.lean",
+        "title": "PqAccountEipsSpec.lean, the EIP-AA scaffold of the pq-evm-blueprints track",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Holds the transcribed definitions `RawDependencyTriple`, `zeroHash32`, `LEANSPHINCS_SCHEME`, `LEANSTARK_SCHEME` and `resolveDependency`, and the node's framing of the `bytes(32)` substitution; the bundle adds the byte-level account of that substitution and its consequences.",
+        "priority_evidence": "Present on the research branch at fd67b43c before this contribution; it is the scaffold the blueprint's `leanTarget` names, so the substituted definitions are fixed before this work."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/pull/12672",
+        "title": "EIP-8504: proof frames for leanSPHINCS signatures",
+        "authors": [
+          "EIP-8504 authors"
+        ],
+        "relationship": "Normative source of the 96-byte dependency triple layout, of the `bytes(32)` placeholder for `compute_sig_hash(tx)`, and of the rule that `FRAMEDATACOPY` still reads raw zero bytes.",
+        "priority_evidence": "Opened as ethereum/EIPs#12672 before the policy-v7 blueprint existed; the draft text is the specification this bundle formalises."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8141.md",
+        "title": "EIP-8141: frame transaction",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Defines the frame modes, `FRAMEPARAM` and `FRAMEDATACOPY`, that the raw frame bytes of this bundle are read through, and the mode-4 proof frame that carries the dependency triples.",
+        "priority_evidence": "The draft predates the track and the policy; it fixes the frame-level reading that the replay statement depends on."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/master/EIPS/eip-8288.md",
+        "title": "EIP-8288: in-mempool signature and proof aggregation",
+        "authors": [
+          "EIP-8288 authors"
+        ],
+        "relationship": "Defines the block-level aggregation over the same dependency triples, including the `LEANSTARK_SCHEME` byte and the reuse of the `bytes(32)` placeholder.",
+        "priority_evidence": "The draft and its revisions predate this contribution, so the wire format analysed here is fixed upstream."
+      }
+    ],
+    "discovery_basis": "On 2026-12-06 the agent read the platform changelog, the Policy v7 brief and AGENTS.md, the track blueprint files, the baseline scaffold `baselines/eip-account-and-peerdas-specs/lean/PqAccountEipsSpec.lean`, and every submission and artifact on the `research` branch, including the credited forward-compatibility result, the frame-data-observation result and the FOCIL note. It also read the pinned EIP drafts (EIP-8141, EIP-8504 #12672, EIP-8288) and checked the open pull requests on the track for prior work on `EIPAA.ZeroHashSubstitution`; the only related formal work is the mode and guard characterisation of the sibling node. The search did not cover the wider formal-methods literature, and the underlying argument is elementary: it is a wire-format computation, not a new cryptographic result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/zero-hash-substitution.json",
+    "reproduce": "Run `pnp check research/submissions/zero-hash-substitution.json --lean` with the Policy v7 image, or the hosted preflight on the PR. The bundle also compiles outside Docker against Mathlib fc4f59e5 with `lean --trust=0` and the two listed imports; the axiom printout for the selected theorem lists only `propext`, `Classical.choice` and `Quot.sound`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x85D50fC135BD04B4e2a1b7521B22854fbfc792B0",
+    "contributions": "Produced by an AI coding agent (MiniMax-M3.1-Flash) run by the PR author, who is the contributor of record and credit recipient. The agent transcribed the baseline definitions, modelled the 96-byte wire layout and the byte-difference count, wrote and compiled the Lean proof under `lean --trust=0`, and drafted this record."
+  },
+  "limitations": "This is a specification-level wire-format and replay result about the EIP-8504 substitution, not an opcode, gas or execution refinement. No EVM execution is modelled: a frame is a list of decoded dependency triples, not bytecode, and `FRAMEDATACOPY` is not interpreted. The account logic is not modelled, and no account is assumed to approve anything or to be safe. `sigHash` is a parameter standing for `compute_sig_hash(tx)`: no keccak is evaluated, no hash is assumed collision free, and no collision-freedom is used or needed. The result concerns the committed dependency words only; it says nothing about the leanSPHINCS or leanSTARK verifier, about signature schemes, or about transaction-level authorisation. The count of differing bytes is the number of nonzero bytes of the signature hash: the blanket claim that the substitution always changes exactly 32 bytes is false in general, since a signature hash with zero bytes changes fewer, and it is not asserted here; 32 is the size of the substituted window and is attained exactly when no byte of the signature hash is zero, as in the concrete witness. The frame-level replay clause compares the committed dependency triples of the frame rather than a list of committed words; the scheme byte and the key hash are shared by both transactions, so the two clauses are equivalent."
+}
