@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIPAA.ForwardCompat8504To8288: the unguarded FRAMEDATACOPY account is spoofable, and mode plus bytes(32) are exactly the guards",
+  "claim": "Selected theorem `EipAccountSpecs.forward_compat_8504_8288_guarded` states the headline for blueprint node `EIPAA.ForwardCompat8504To8288`: the guarded account satisfies the frame-level forward-compatibility goal, the unguarded account does not, an explicit DEFAULT-frame spoof witnesses the failure, and no frame whose data is 96-byte triples has 7804 bytes. The same bundle proves the supporting lemmas. `RawDependencyTriple`, `zeroHash32`, `LEANSPHINCS_SCHEME` and `resolveDependency` are transcribed from `PqAccountEipsSpec.lean`; there are no project dependencies. The blueprint states its goal over dependency-triple lists already handed to the account, which hides the frame the triples are read from. I model a `Frame` as mode, optional target, execution limit and its decoded 96-byte triples, define `dependencies(tx)` as the resolved triples of mode-4 frames only, and model a FRAMEDATACOPY reader as a key-free per-frame approval predicate `p` plus the key match. Results. (1) At the blueprint's own abstraction the goal is provable for the reader that checks scheme `0x10`, `dataHash = bytes(32)` and the key (`transcribed_goal_sound`), so no mode check is visible there; the defect is exactly the lift from triples to frames. (2) At the frame level the goal holds for `ApprovesBy p` when `p` rejects every triple whose frame is not mode 4, whose scheme is not `0x10`, or whose `dataHash` is not `bytes(32)` (`sound_of_guards`, sufficiency for arbitrary `p`); on a frame carrying one triple each guard is also necessary (`readSound_iff`, with `goal_implies_readSound`). (3) Each omitted guard is refuted by an explicit frame: `unguarded_spoof` is a DEFAULT-mode frame carrying a canonical leanSPHINCS triple that the unguarded account approves while `dependencies(tx)` is empty; `datahash_spoof` is a mode-4 frame with `dataHash = replicate 32 2` that the mode-only account approves while the resolved dependency is `(0x10, otherHash, pk)`. (4) The 31-byte padding check is orthogonal: `padfree_forward_compatible` keeps the goal because `resolveDependency` never reads `zeroPad`, and `padding_guard_necessary_for_canonicality` shows the padding-free account accepts a frame the canonical predicate rejects. (5) EIP-8288 PR #12787 inline framing cannot be an EIP-8504 frame: `eip8504_12787_incompatible` (target None versus a verifier precompile), `96 * k ≠ 7804` (`7804 = 96 * 81 + 28`), and `13300 > 3000 * k` for `k ≤ 4`. `guarded_satisfiable` witnesses non-vacuity. The bundle compiles under `lean --trust=0` with Mathlib; the axiom printout lists only `propext` and `Quot.sound`.",
+  "novelty": "PR 35 (credited research note, ikwuoz, merged 2026-12-05) audits the EIP-8504 versus #12787 divergence with a Python checker and proposes a split formal interface. This bundle is machine-checked against the scaffold's actual `resolveDependency` and sharpens it four ways. (a) It isolates why the blueprint's abstract statement looks true: at that abstraction the goal is provable without a mode check, so the defect is exactly the lift to frames. (b) It replaces a list of gaps with a characterization: sufficiency for every approval predicate (`sound_of_guards`) and necessity on a single-triple read (`readSound_iff`), with explicit accounts showing that neither the mode nor the `bytes(32)` guard is removable. (c) It separates the zero-padding guard, which is irrelevant to the goal but needed for canonical-frame agreement, from the two soundness guards; the note treats the three uniformly. (d) It reduces the #12787 incompatibility to arithmetic with no frame satisfying both predicates, plus the 7804 and 3000*k obstructions. No credited result on this track proves `EIPAA.ForwardCompat8504To8288`. PR 93 (`EIPAA.FrameIntrospectionSpec`, WBMST, open) proves mode/scheme separation and the 96-byte layout but not the account-level compatibility goal, its failure without a mode guard, or the padding distinction. The mathematics is elementary; the contribution is the machine-checked formulation and the exact guard characterization.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/eip-account-and-peerdas-specs/lean/PqAccountEipsSpec.lean",
+      "relationship": "Source of the transcribed definitions `RawDependencyTriple`, `zeroHash32`, `LEANSPHINCS_SCHEME` and `resolveDependency`, and of the node's `ForwardCompatibilityGoal`. Copied under its MIT licence; everything else in the bundle is original."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/35",
+      "relationship": "Merged and credited research note (ikwuoz, 2026-12-05) that audits EIP-8504 #12672 against EIP-8288 #12787 with a Python witness and proposes a split formal interface. This bundle formalizes the compatible track, the DEFAULT-frame spoof and the #12787 incompatibility, and adds the necessity characterization and the padding distinction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/93",
+      "relationship": "Open PR (WBMST) on the sibling node `EIPAA.FrameIntrospectionSpec`: mode and scheme separation plus the 96-byte triple layout. Disjoint from the account-level compatibility goal proved here; cited because the mode tag it proves is the guard this bundle shows the account must actually check."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/blueprints/pq-account-eips.blueprint.json",
+      "relationship": "Blueprint node `EIPAA.ForwardCompat8504To8288` with its statement summary and `EipAccountSpecs.forward_compat_8504_8288` target; status `pending`, no PR on the node itself."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/pull/12672",
+      "relationship": "EIP-8504 draft: mode-4 `96*k`-byte `(0^31, 0x10, data_hash, pk)` triples, the `zeroPad = 0^31` rule, the `bytes(32)` substitution and the `3000*k` execution limit modelled in `Eip8504Frame`."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/pull/12787",
+      "relationship": "EIP-8288 revision that replaces the triple framing with a `64 + 7740 = 7804`-byte inline claim, `PROOFPARAM`, a verifier precompile target and a 13,300-gas call floor; compared in `Aggregatable12787Frame`."
+    }
+  ],
+  "research_direction": "W3-A node EIPAA.ForwardCompat8504To8288: which frame guards make an unmodified EIP-8141 account forward-compatible, and which are necessary.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/eip-account-and-peerdas-specs/lean/PqAccountEipsSpec.lean",
+        "title": "PqAccountEipsSpec.lean, the EIP-AA scaffold",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Transcribed definitions and the node's abstract `ForwardCompatibilityGoal`; the bundle adds the frame level it omits.",
+        "priority_evidence": "Present on main at f119668 before this contribution; the file is the scaffold the blueprint's `leanTarget` names."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/35",
+        "title": "Research note: EIP-8504 (#12672) to EIP-8288 (#12787) forward-compatibility divergence and ForwardCompatibilityGoal guards",
+        "authors": [
+          "ikwuoz"
+        ],
+        "relationship": "The only prior work on this node: a source audit with a Python witness. This bundle machine-checks the compatible track and the two soundness gaps, and proves the exact guard characterization.",
+        "priority_evidence": "Opened and merged 2026-12-05, before this contribution; the note itself states it is not a Lean 4 proof."
+      }
+    ],
+    "discovery_basis": "On 2026-12-06 the agent read the platform changelog, the Policy v7 brief, AGENTS.md, all five blueprint files, the research branch (submissions, artifacts, notes) and all 135 PRs on MuncleUscles/pq-evm-blueprints with `gh pr list --state all`, including the open PRs on the EIP-AA and W3-C nodes. The only existing work on this node is the merged research note PR 35 and the disjoint open PR 93. A keyword scan of PR titles and bodies for ForwardCompat, 8504, 12787, FRAMEDATACOPY and dependency triples found no other formal claim. Outside the track, the search covered the pinned EIP drafts (EIP-8141, EIP-8504 #12672, EIP-8288 #12787) and the baseline scaffold; it did not cover the wider formal-methods literature, and the underlying argument is elementary."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/forward-compat-8504-8288.json",
+    "reproduce": "Run `pnp check research/submissions/forward-compat-8504-8288.json --lean` with the Policy v7 image, or the hosted preflight on the PR. The bundle also compiles outside Docker against Mathlib fc4f59e5 with `lean --trust=0` and the three listed imports; the axiom printout for the selected theorem lists only `propext` and `Quot.sound`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent did the prior-art search, modelled the frames and the approval predicates, wrote and compiled the Lean proof, and drafted this record."
+  },
+  "limitations": "Frame-list abstraction, not EVM opcode semantics: `Frame.triples` is the decoded content of the data field, so the 96-byte alignment is proved as a length statement (`chunk_length`, `wire_length`) rather than by executing FRAMEDATACOPY, and the approval predicate `p` is stipulated, not extracted from bytecode. `dependencies` omits EIP-8504's deduplicate-and-sort because membership is unaffected; the claim is about authorization soundness, not ordering or gas. Necessity is stated for a single-triple read: with several triples in one frame a bad triple can be masked by a good triple resolving to the same tuple, so the characterization is not claimed necessary at the multi-triple level. The bundle does not contain the signature verifier: EIP-8504 direct leanSPHINCS verification and EIP-8288 recursive STARK satisfaction are equated by hypothesis, so the cryptographic relation is outside it. The #12787 comparison uses my reading of the pinned drafts (verifier target, 13,300 gas floor, 7804-byte inline claim) and would need updating if they change. No claim is made about EVM gas, revm measurements or deployed bytecode."
+}
