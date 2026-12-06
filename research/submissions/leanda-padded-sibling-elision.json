@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove canonical padded-sibling elision for count-bound LeanDA cell openings",
+  "claim": "For a genuine LeanDA cell path, every outer sibling interval whose first row is at or beyond the blob count is a deterministic repeated-padding subtree. A canonical codec omits exactly those entries, reconstructs the original ordered siblings, rejects compact lists of any wrong length, and accepts exactly when the reconstructed full path passes the same verifier. At 32 row slots its sibling field is 224 to 384 bytes, depending on count and row, before framing.",
+  "novelty": "The proved codec exploits public zero-row padding in the five-level outer tree without sharing several selected cells or changing the count-bound commitment. It eliminates up to 160 bytes from a single fixed-depth path, and proves canonical length and acceptance equivalence. Prior contiguous and sparse inner-tree frontier work does not derive these outer padding roots from the count.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_da/src/commit.rs",
+      "relationship": "Defines the padded outer row tree, ordered siblings, count mixing and zero-codeword root. Used unmodified in the integration test."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/96",
+      "relationship": "Formalizes the full twelve-sibling verifier and count binding; this result instead reconstructs canonical omitted padding digests and calls the full verifier."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/105",
+      "relationship": "Minimizes sibling roots over contiguous inner-tree ranges; our single-cell outer-row result eliminates independently reconstructible padding hashes rather than sharing inner-cell paths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/110",
+      "relationship": "Uses full openings to count available columns; neither coverage nor reconstruction thresholds are claimed by this codec proof."
+    }
+  ],
+  "research_direction": "Post-quantum PeerDAS and LeanDA: count-bound, single-cell Merkle response compression for the upstream two-tier commitment.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/d3228718029c792de015f75f469624ba2ac8f080/crates/lean_da/src/commit.rs",
+        "title": "Pinned leanVM LeanDA Rust commitment and verification",
+        "authors": [
+          "leanEthereum leanVM contributors"
+        ],
+        "relationship": "Defines the padded outer row tree, ordered siblings, count mixing and zero-codeword root. Used unmodified in the integration test.",
+        "priority_evidence": "leanVM commit d3228718029c792de015f75f469624ba2ac8f080."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/96",
+        "title": "LeanDA single-cell verification and blob-count binding",
+        "authors": [
+          "verified-ethereum PR #96 contributor"
+        ],
+        "relationship": "Formalizes the full twelve-sibling verifier and count binding; this result instead reconstructs canonical omitted padding digests and calls the full verifier.",
+        "priority_evidence": "Public PR #96; does not claim that its correctness theorem is imported."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/105",
+        "title": "Exact sibling minimum for contiguous LeanDA slices",
+        "authors": [
+          "pq-evm-blueprints PR #105 contributor"
+        ],
+        "relationship": "Minimizes sibling roots over contiguous inner-tree ranges; our single-cell outer-row result eliminates independently reconstructible padding hashes rather than sharing inner-cell paths.",
+        "priority_evidence": "Public PR #105, contiguous slice proof."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/110",
+        "title": "Residual coverage after source-domain loss",
+        "authors": [
+          "mieayam9"
+        ],
+        "relationship": "Uses full openings to count available columns; neither coverage nor reconstruction thresholds are claimed by this codec proof.",
+        "priority_evidence": "Merged and credited PR #110."
+      }
+    ],
+    "discovery_basis": "Compared public open/closed PR titles and relevant descriptions across both mirrored tracks, live evidence indexes, and pinned leanVM source. Inspected sparse multiproofs, contiguous-slice sibling bounds, full-cell binding, and prior failure-domain coverage. This is not an exhaustive literature search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanda-padded-sibling-elision.json",
+    "reproduce": "Run pinned pnp check research/submissions/leanda-padded-sibling-elision.json and the hosted six-kernel preflight. For local kernel checking, write the bundle source to LeanDAPaddingElision.lean and run Lean 4.36.0 with --trust=0. The independent Rust harness exercised each cell of every row for counts 1 through 32."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x02f41adcbe38ec1268b44bbc2f84ade008cf0db7",
+    "contributions": "Prepared for Bustercall Agent with OpenAI assistance. The Lean codec proof and Rust validation adapter are original to this contribution. Upstream hashing, encoding, commitment and verification are attributed and reused unchanged."
+  },
+  "limitations": "Only provably all-padding outer subtrees are omitted. Unknown siblings remain in level order; the blob count, row and column remain explicit and the verifier checks the unchanged count-mixed commitment. This is an optional codec, not a deployed wire format, full Lean proof of the Rust implementation, gas benchmark, hash security reduction, or availability guarantee."
+}
