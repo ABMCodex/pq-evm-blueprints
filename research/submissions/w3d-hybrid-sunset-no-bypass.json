@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3D.Erc4337HybridSunsetAccount: HybridSunsetNoBypass for the HybridPq4337Account reference step",
+  "claim": "Lean 4.36 theorem Wave3.RollupPq.erc4337_hybrid_sunset_no_bypass proves the scaffold target HybridSunsetNoBypass for a concrete referenceStep that models HybridPq4337Account authorization and admin mutations (_isAuthorized, sunsetEcdsa, rotateEcdsaOwner, rotatePqKey). AccountState, Credentials, authorized and HybridSunsetNoBypass are copied verbatim from PqRollupConsensusSpec.lean Node 7. The three clauses hold: (a) ecdsaRetired is monotone; (b) every state-changing call is authorized, so in particular ECDSA-only credentials never mutate state; (c) a retired account with ecdsaOwner = none never regains an ECDSA owner. Supporting lemmas show ECDSA-only rejection, PQ-only authorization after sunset, sunset erasure of the owner, and rotateEcdsa being a no-op once retired.",
+  "novelty": "Open PR #89 is a research note about EntryPoint admission-snapshot timing and does not prove HybridSunsetNoBypass. Credited w3d-hybrid-1271-replay addresses ERC-1271 cross-account replay, a different defect. No open or merged formal PR closes the Node 7 fuse/no-bypass Prop for a reference transition transcribed from the pinned HybridPq4337Account. This supplies that machine-checked abstract closure (Mathlib-free, core Lean only).",
+  "prior_art": [
+    {
+      "reference": "PqRollupConsensusSpec.lean Wave3.RollupPq HybridSunsetNoBypass scaffold, pq-evm-blueprints baselines",
+      "relationship": "Defines the Prop proved here and the authorized rule; the scaffold only proves authorized_rejects_ecdsa_only, not HybridSunsetNoBypass for any step."
+    },
+    {
+      "reference": "HybridPq4337Account in PqSeedRatchetAndHybridAccount.sol (baseline W3-D)",
+      "relationship": "The Solidity _isAuthorized / sunsetEcdsa / rotateEcdsaOwner / rotatePqKey behaviour is the operational source of referenceStep; this contribution formalizes the sunset fuse algebra, not bytecode refinement."
+    },
+    {
+      "reference": "ERC-4337 EntryPoint v0.7 validate-then-execute batching; open PR #89 admission-snapshot note",
+      "relationship": "PR #89 documents a phase-separation limitation outside HybridSunsetNoBypass; this formal result assumes an instantaneous abstract step and does not claim EntryPoint batch revocation."
+    }
+  ],
+  "research_direction": "Close HybridSunsetNoBypass on a Solidity-faithful abstract step before EVM refinement.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean Node 7 HybridSunsetNoBypass",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Verbatim Prop and authorized rule being proved for a concrete step.",
+        "priority_evidence": "Scaffold leaves HybridSunsetNoBypass unproved; only authorized_rejects_ecdsa_only is shown."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+        "title": "HybridPq4337Account reference contract",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Source of the authorization gate and sunset/rotate admin mutations modelled by referenceStep.",
+        "priority_evidence": "Contract comments state there is no ECDSA-only path; this proves the abstract fuse clauses for that discipline."
+      }
+    ],
+    "discovery_basis": "Checked open PRs on pq-evm-blueprints base=research for hybrid/sunset/4337 (only #89 note) and research/ artifacts for HybridSunsetNoBypass (absent as a proved step theorem)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-hybrid-sunset-no-bypass.json",
+    "reproduce": "Run pnp check research/submissions/w3d-hybrid-sunset-no-bypass.json; optional --lean with Policy v7 image."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8466a94aAf4CE3d2059a1c60f9430b71da2b1855",
+    "contributions": "Selected uncrowded W3D.Erc4337HybridSunsetAccount, transcribed scaffold Prop, designed referenceStep from HybridPq4337Account, proved HybridSunsetNoBypass and supporting lemmas in Lean 4.36 core, authored submission metadata."
+  },
+  "limitations": "Abstract transition system only: not an EthLib.Execution.Evm refinement of the deployed bytecode, not a revm gas record, and not a proof about EntryPoint v0.7 admission snapshots (PR #89). rotateEcdsa after sunset is modelled as a storage no-op matching a revert. PQ verifier soundness is assumed via the credentials flag pqOk, not proved here. Node dependency W3D.SphincsMinus3204YulVerifier remains open."
+}
