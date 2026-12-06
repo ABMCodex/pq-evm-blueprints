@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3A.MultisigAndRotation: Merkle signer binding, k-of-n distinct signers and epoch-monotone rotation",
+  "claim": "Lean 4.36.0 + Mathlib (fc4f59e5) theorem Wave3.Wallet.multisig_epoch_monotone, nine clauses, for the 3-mode EIP-8141 wallet of the leanSPHINCS mainnet-wallet track. Setting: signer keys are committed by a Merkle tree over natural-number keys with a tagged pair hash h (leaves hash as h 0 k, inner nodes as h 1 (h l r), so leaf and node shapes cannot collide even when h does). A wallet state carries the rotation epoch, the committed signer root and the retired signer set, a rotation is an existential that carries an admissible k-of-n signer list, and a transaction authorisation is accepted exactly at the epoch it was signed for. (1) Merkle binding: if h has no collisions at all, the root map is injective, so two trees with the same root have the same committed signer list; the commitment therefore binds the exact signer set. (2) Witness completeness: every committed signer has a sibling path, and folding that path reproduces the root, so the wallet can always produce a verifying membership witness. (3) Threshold: an admissible signer list is strictly increasing, hence duplicate free, so its length is the number of distinct committed signers; k ≤ length therefore certifies k distinct signers, and the signer set of the list is contained in the committed keys. (4) Every rotation carries such a list with k distinct authorised committed signers. (5) A rotation strictly increases the epoch; (6) along any reachable run the epoch is nondecreasing; (7) the retired set only grows, so a SETCODEFROM retirement of an EOA key is permanent; (8) any rotation rejects an authorisation that was accepted at the previous epoch, which is the replay step of the rotation protocol. Axioms: propext, Classical.choice and Quot.sound (the allowed set); no sorry.",
+  "novelty": "The wallet track fixes the rotation protocol and its epoch counter, and the merged preimage record (W3A.PreimageInjectivity) only proves that the 87-byte signing preimage is injective in its fields. This record supplies the missing state-machine half: the Merkle commitment binds the committed signer list under a stated collision-free hypothesis, membership witnesses are complete, the k-of-n rule counts distinct signers rather than list positions, and the rotation epoch is monotone with permanent retirement. Nothing on the research branch treats signer trees, thresholds or rotation epochs: searches for Merkle, threshold, epoch and rotation on research@0fe81fbd return only the preimage record and unrelated gas/spec records. The mathematics is elementary: tagged hashing gives shape separation, strict monotonicity gives the distinct-signer count, and the monotone lemmas are inductions on the reachability closure.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/blueprints/leansphincs-mainnet-wallet.blueprint.json",
+      "relationship": "Target node W3A.MultisigAndRotation; fixes leanTarget topTheorem Wave3.Wallet.multisig_epoch_monotone and the protocol description (sorted unique signer index enforcement, k-of-n Merkle membership, permanent SETCODEFROM retirement, monotone rotation epoch)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/0fe81fbd0ce82b9d06e00b7f78d65023793b9bab/research/artifacts/wallet-preimage-injective.json",
+      "relationship": "Merged sibling record proving injectivity of the 83/87-byte signing preimage and the 96-byte DepClaim96 encoding; this record takes the epoch field of that preimage as given and does not reprove the wire format."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 (SLH-DSA) fixes the epoch-free hypertree structure the wallet rotates over; the epoch counter and retirement rule are the wallet's own extension."
+    }
+  ],
+  "research_direction": "Wave 3 W3A.MultisigAndRotation: Merkle signer binding, distinct-signer k-of-n authorisation and epoch-monotone rotation for the 3-mode EIP-8141 wallet.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/blueprints/leansphincs-mainnet-wallet.blueprint.json",
+        "title": "leansphincs-mainnet-wallet blueprint, nodes W3A.Spec and W3A.MultisigAndRotation (main@f1196683)",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Fixes the protocol clauses formalised here: sorted unique signer indices, k-of-n Merkle membership, permanent SETCODEFROM retirement, strictly monotone rotation epoch.",
+        "priority_evidence": "Read at main@f1196683 on 2026-12-06; W3A.MultisigAndRotation status pending, claim null."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/0fe81fbd0ce82b9d06e00b7f78d65023793b9bab/research/submissions/wallet-preimage-injective.json",
+        "title": "Wallet preimage injectivity record (research@0fe81fbd)",
+        "authors": [
+          "pq-evm-blueprints contributor"
+        ],
+        "relationship": "Establishes the epoch field of the signing preimage; used as the motivation for the acceptance predicate here.",
+        "priority_evidence": "Merged before this record; read on 2026-12-06."
+      }
+    ],
+    "discovery_basis": "Read the wallet blueprint at main@f1196683 and the research branch at 0fe81fbd; searching the branch for Merkle, threshold, epoch and rotation found only the preimage record, so the multisig/rotation node was open. The file was written against Lean 4.36.0 and Mathlib fc4f59e5 and checked before submission; EthLib was not imported, so the state machine is a spec-level model rather than a refinement of EthLib bytecode."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3a-multisig-rotation.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/w3a-multisig-rotation.json --lean. Locally: prepend the bundle imports to the source and compile with Lean 4.36.0 and Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842; #print axioms Wave3.Wallet.multisig_epoch_monotone gives propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9eB8FA4074B7717AC33B6EE1415Eb68618b42C60",
+    "contributions": "Definitions, statements and proofs by a DeepSeek-V4.1-Flash coding agent working for the wallet owner in one session on Lean 4.36.0 with Mathlib fc4f59e5. No upstream proof was ported."
+  },
+  "limitations": "(1) The state machine and the signer tree are a specification, not a refinement of EthLib bytecode: the 83-byte preimage, the FOCIL storage layout and the SETCODEFROM opcode are not modelled here, and EthLib is not imported. (2) Merkle binding is conditional on the stipulated CollisionFree hypothesis; the wallet's real hash is not shown collision free (it cannot be), so the theorem is a reduction: breaking the commitment yields a collision of h. (3) Only safety is proved. Nothing is said about liveness, about who may propose a rotation, about the rotation policy beyond the k-of-n list, or about the multisig account contract that would enforce it. (4) The retired set is an abstract finite set; the theorem does not relate its elements to account addresses, code hashes or the SETCODEFROM mechanism at the byte level. (5) The parent blueprint node lists sorted-unique enforcement and k-of-n Merkle membership as one item; the sorted-unique part is captured by monotonicity of the list, not by a parser that rejects unsorted input."
+}
