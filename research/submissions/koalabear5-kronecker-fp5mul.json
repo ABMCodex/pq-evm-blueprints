@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove the 5-MUL Kronecker fp5Mul for LeanPcs8288Verifier returns exactly the deployed fp5Mul word on every canonical KoalaBear5 input",
+  "claim": "KronFp5.result models EVM words as natural numbers below 2^256, with add, sub, mul and shl reduced mod 2^256, shr as floor division, and and/or as bitwise operations. kronMul transcribes, operation for operation, the 64-bit-lane 5-MUL Kronecker fp5Mul (variant 4k) of the credited research note whir-kronecker-fp5-gas-hotspot. baseMul transcribes the deployed fp5Mul of baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol (L319-341, OFF5 = 5P^2). Take any canonical packed operands A = pack(a0..a4) and B = pack(b0..b4): five 32-bit lanes, each limb < P = 2^31-2^24+1. The theorem proves kronMul A B = baseMul A B, the full 256-bit output word, and that this word is pack(r0..r4) with every r_i < P. Credited pr-7 (koalabear5-fp5-compact) proves that the deployed limb formulas are multiplication in KoalaBear5 = F_P[X]/(X^5+X^2-1). Together, the Kronecker kernel is a verified drop-in replacement. The proof shows the five 256-bit products never wrap. Every base-2^64 digit of L, H and c4 is a coefficient sum below 2^64 (at most four products < P^2 each), so the shifts and masks extract the schoolbook coefficients c0..c8 exactly. The fifth coefficient needs five products, which is why the kernel assembles c4 separately. OFF5 keeps every EVM sub nonnegative.",
+  "novelty": "The credited note whir-kronecker-fp5-gas-hotspot measured a 13% (fp5Mul alone, 4k) to 23% (with butterfly, 4n) compute-gas cut from 5-MUL Kronecker packing. Its limitations say \"No Lean equivalence proof yet for Kronecker (pr-7/14 need updating)\"; its correctness evidence was 1,004 differential tests. This record supplies that equivalence proof at the 256-bit word level for all canonical inputs: no-wrap and lane-separation bounds, and equality with the deployed fp5Mul word. It updates pr-7 (same author), which covered only the deployed limb formulas. Open PR #78 (@hrishikeshio) proves lower bounds (5 MULs and 6 input slices are necessary) for a revised schedule; its refinement proof is linked from a fork, not submitted. This record verifies the credited note's 4k schedule against the deployed kernel. No dependencies.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/notes/whir-kronecker-fp5-gas-hotspot.md",
+      "relationship": "Credited note (PR #21, @gqzy1) that introduced the 5-MUL Kronecker fp5Mul (variant 4k) transcribed and verified here; it lists the missing Lean equivalence proof as a limitation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Deployed fp5Mul (L319-341, constants P and OFF5) transcribed as baseMul; the theorem proves the Kronecker kernel returns the same word."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/7",
+      "relationship": "Credited pr-7 (koalabear5-fp5-compact, same author): the deployed fp5Mul limb formulas are multiplication in KoalaBear5. Composed with this record's word equality, the Kronecker kernel inherits that field semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/78",
+      "relationship": "Open PR proving 5-MUL and 6-slice lower bounds for direct packed KoalaBear5 products with a revised schedule; complementary (optimality of the schedule shape), not a proof of the 4k kernel's equivalence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/2",
+      "relationship": "Credited irreducibility of X^5+X^2-1 over F_P, which makes the ring in clause (3) the field KoalaBear5; not needed for the ring-level statement."
+    }
+  ],
+  "research_direction": "Wave 3 Grand Challenge II, W3-B: verified KoalaBear^5 arithmetic for gas reductions in the EIP-8288 + leanPCS EVM verifier.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/notes/whir-kronecker-fp5-gas-hotspot.md",
+        "title": "KoalaBear^5 Arithmetic Gas Hotspot and 5-MUL 64-Bit Kronecker Reduction in LeanPcs8288Verifier",
+        "authors": [
+          "gqzy1"
+        ],
+        "relationship": "The verified kronMul is the note's 4k fp5Mul Yul, transcribed operation for operation.",
+        "priority_evidence": "Credited research note merged to the research branch from PR #21."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier fp5Mul",
+        "authors": [
+          "pq-evm-blueprints baseline contributors"
+        ],
+        "relationship": "The verified baseMul is the deployed fp5Mul Yul, transcribed operation for operation.",
+        "priority_evidence": "Baseline on the track's main branch (hardened in f93c0e0; fp5Mul identical to 62577ac used by the note)."
+      }
+    ],
+    "discovery_basis": "Started from the credited Kronecker note's limitation, which says no Lean equivalence proof exists. Checked the research branch (credited W3-B arithmetic records: pr-7 fp5 limb formulas, Horner, inversion, fold) and open PRs (#78 lower bounds). Transcribed both Yul kernels and wrote the digit-level no-wrap argument. Checked the rendered statement size locally with a meter calibrated on credited records (about 22.3 KB, under the 32,768-byte limit)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/koalabear5-kronecker-fp5mul.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/koalabear5-kronecker-fp5mul.json --lean, or the hosted preflight on the PR. Locally, prepend the bundle's imports to the source and compile with Lean 4.36.0 and Mathlib fc4f59e5 (about 12 s). #print axioms KronFp5.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x403703e4Bd2116e9E4261989d3F56A678D94C299",
+    "contributions": "Submitted by GitHub @n4vibgen. Prepared with an AI coding agent (Grok Bot). The agent transcribed both Yul kernels, derived the digit and no-wrap bounds, wrote and locally compiled the Lean proof, and measured the canonical statement size. The Kronecker schedule is @gqzy1's (PR #21). The deployed kernel and its constants are the baseline contributors'."
+  },
+  "limitations": "Inputs are restricted to canonical packed words (five lanes < P, the verifier's invariant); non-canonical words are not covered. EVM opcodes are modeled as Nat functions with exact mod-2^256 semantics. This is not a refinement against EthLib.Execution.Evm bytecode, and solc's compilation of the Yul is not verified. Field semantics come from composing with credited pr-7 rather than being restated here, to keep the statement small. Only fp5Mul (variant 4k) is covered. The Kronecker foldButterfly (4l) and alpha prepacking (4n) are not proved here, and neither is #78's revised schedule. No gas claim: the gas figures are the credited note's measurements."
+}
