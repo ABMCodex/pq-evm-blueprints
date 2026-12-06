@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "LeanPcs8288Verifier sum-check and batching: an accepted transcript is the honest one of the table, except for (36 + batched values) q^20 of q^21 challenges",
+  "claim": "Front: machine-checked soundness of leanPCS/WHIR. This is the sum-check and claim-batching layer of LeanPcs8288Verifier with every prover value adversarial. Source, read from LeanPcs8288Verifier.sol at main f1196683: the claim starts as yPub0 + gPub*yPub1 + gamma0*yOod0 (L665-L668); each of 18 rounds reads c0, c1, c2, tests 2*c0 + c1 + c2 == claim (L685-L686, L852-L853), absorbs them, squeezes alpha (L688-L696) and sets claim = c0 + alpha*(c1 + alpha*c2) (L699, L866); after folding rounds 0 and 1 the claim gains gammaNext*yOodNext + sum of gammaNext^(k+2) * fv_k over the folded values of the opened cosets (L804-L816); the final test is claim == cFinal * wTotal (L917). The model is the credited pr-118 (accept, with yv j the list of values batched before round 4j). The selected theorem Rigid.sumcheck_transcript_rigid proves two clauses. (1) Rigidity, over any field, for ARBITRARY public values y0, y1, batched values yv and messages c: if the final coefficients are the fold of a table f and the transcript is accepted, then (a) some round i < 18 is bad: the message differs from the honest message of f and both give the same next claim at al i; or (b) some batch j < 3 is bad: the claim entering it or the batched list differs from the honest one and the difference vanishes at ga j; or (c) the transcript is the honest transcript of f: y0 + g*y1 = f 0 + g*f 1, every batched value (each out-of-domain answer and each folded coset value) is the honest evaluation, and every round message is the honest one. The proof compares with the honest run, which is accepted by pr-118, and walks the claim difference back from the final test. (2) The count, over a finite field with q elements. The 21 challenges (18 alphas, 3 gammas) form a vector v; the prover's batched values and messages are arbitrary functions of v, restricted only by: the number of batched values is fixed; message i does not depend on alpha_i; the values batched with gamma_j and, for j = 1, 2, the message before them do not depend on gamma_j. Then at most (36 + n0 + n1 + n2) * q^20 of the q^21 vectors give an accepted transcript that is not the honest transcript of f, where nj values are batched before round 4j (a bad batch needs gamma to be a root of a nonzero polynomial of degree at most the list length; lemma batroots in the source). Profile figures, by reading L596-L614 and not in Lean: MCA-128 batches 1, 37 and 28 values, giving 102/q; Johnson-128 batches 1, 57 and 46, giving 140/q; q = 2130706433^5, so both are below 2^-147 for uniform challenges. This extends pr-123, which assumed all answers honest and bounded only wrong public values. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No record or PR on the track proves soundness of the sum-check tests against a prover who also chooses the out-of-domain answers, the folded values and the round messages, and none treats the gamma batching (L804-L816). Checked on 2026-12-06: all PR titles (up to 142) and the closest bodies. The contributor's pr-118 is completeness only. pr-123 is the nearest: round-by-round soundness for wrong public values, with every later answer assumed to be the honest one of the table and only the single-value gamma0 batch treated. pr-122 exhibits the forged yOod0 that the contract's order allows; hence the ordering hypothesis of clause 2 for j = 0. pr-37 (merged) adds the published WHIR error terms numerically; its Schwartz-Zippel numerator contains the constant 36 and list-size terms taken from the calculator, not derived from the verifier. pr-56 (open) counts fold-challenge tuples and disclaims composition. Here the 36 = 18 * 2 and the batching term n0 + n1 + n2 are derived from the transcribed tests, as a statement about whole transcripts with an adaptive prover. The mathematics is standard (round-by-round soundness, root counting, a union bound); new is the checked rigidity statement for this verifier's exact tests and the count with explicit dependence hypotheses.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The contract read: claim L665-L668, round test and update L685-L699 and L852-L866, absorption order L688-L696 and L718-L724, batching L804-L816, final test L917, profiles L596-L614. Track baseline."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/118",
+      "relationship": "Credited (same contributor), dependency: the model of the tests and the theorem that the honest transcript is accepted, used as the reference run in clauses 1 and 2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/123",
+      "relationship": "Credited (same contributor): the case of wrong public values with honest answers. This record removes the honesty assumption on answers and messages. Not a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/122",
+      "relationship": "Credited (same contributor): the contract squeezes gamma0 before absorbing yOod0, so the j = 0 ordering hypothesis of clause 2 fails for the contract as written."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/140",
+      "relationship": "Credited (same contributor): the folded values of opened cosets are those of the committed table or a hash collision exists. Supports, outside Lean, that folded values are fixed before gamma."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/37",
+      "relationship": "Merged: union bound over published WHIR error terms including a Schwartz-Zippel numerator with the constant 36; takes the terms as input."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/56",
+      "relationship": "Open: fold proximity and Reed-Solomon unique decoding; composition not claimed."
+    }
+  ],
+  "research_direction": "W3B.WhirFoldSoundness: sum-check and batching soundness of LeanPcs8288Verifier with adversarial answers (front 1, machine-checked leanPCS/WHIR soundness)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The contract whose sum-check and batching tests are modelled (through pr-118); code remains the track's.",
+        "priority_evidence": "On main at f1196683 before this submission; the cited lines were read on 2026-12-06."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/1586",
+        "title": "WHIR: Reed-Solomon Proximity Testing with Super-Fast Verification",
+        "authors": [
+          "G. Arnon",
+          "A. Chiesa",
+          "G. Fenzi",
+          "E. Yogev"
+        ],
+        "relationship": "The protocol; its round-by-round soundness analysis is the template. The record proves the sum-check and batching part for the pinned verifier relative to one table.",
+        "priority_evidence": "IACR ePrint 2024/1586, public before this submission."
+      }
+    ],
+    "discovery_basis": "Read on 2026-12-06: LeanPcs8288Verifier.sol L596-L918 at main f1196683, the artifacts of pr-118 and pr-123, the bodies of pr-37 and pr-56, every PR title. Statement, events, count and proofs are this record's; the model and the completeness theorem are pr-118's."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanpcs-sumcheck-transcript-rigidity.json",
+    "reproduce": "pnp check research/submissions/leanpcs-sumcheck-transcript-rigidity.json, then the hosted pnp preflight PR_NUMBER --wait for Rigid.sumcheck_transcript_rigid (one credited dependency, pr-118; a few seconds of Lean). Axioms: propext, Classical.choice, Quot.sound. Source facts: read the cited lines."
+  },
+  "dependencies": [
+    {
+      "id": "pr-118-031062fd3c97-6d6d1190e80d",
+      "use": "Imports the model of the tests (accept, nxt, bat, hY, hC, iter) and applies leanpcs_sumcheck_complete in the proof of clause 1: the honest transcript of f is accepted, so the two accepted runs are compared test by test. Clause 2 is derived from clause 1.",
+      "importance": "It supplies the object of the statement and the reference run."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x6785294BB5AFD6c0302272d6469365ccf8BB3563",
+    "contributions": "Designed the statement, the events and the count; wrote the Lean. An AI agent session (Claude) did the reading, the survey and the Lean under the contributor's direction."
+  },
+  "limitations": "One component, not soundness of the verifier. The main hypothesis is that the final coefficients are exactly the 12-fold of the table f (and in clause 2 that f is fixed before the challenges). Why a committed table should satisfy this is the proximity and fold-consistency analysis of WHIR; it is not proved here, and for a table far from every codeword there is no such f. pr-140 gives agreement at the queried points of round 2 only. The count is relative to one fixed table: in the list-decoding regime of the 128-bit profiles a union over candidate tables multiplies the bound by the list size, which is not done. The tests are those of the pr-118 model, a transcription by reading; nothing is proved about the bytecode. In that model the batched values of rounds 1 and 2 are compared with evaluations of the folded table at points pts; that the contract's folded coset values are such evaluations is pr-118's reading. Clause 2 assumes the repaired order for j = 0; the contract squeezes gamma0 before yOod0 is absorbed (pr-122), so for the contract as written the j = 0 hypothesis fails and the bound does not apply. The hypothesis that folded values do not depend on gamma_j rests on Merkle binding (pr-113, pr-140), up to hash collisions, and is not linked in Lean. Challenges are counted as uniform and independent field elements: the Keccak derivation is not modelled (no random oracle or QROM bound), and the deployed sampler is slightly non-uniform (pr-39, pr-40). The profile numbers 102/q and 140/q are arithmetic from the read query counts, not Lean statements. Grinding, the query phase, the index sampling (pr-17) and the toy profile are not covered."
+}
