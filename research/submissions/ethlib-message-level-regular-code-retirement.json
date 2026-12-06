@@ -1,0 +1,99 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Regular-code retirement is preserved by every successful EthLib processMessage and processCreateMessage, with nested calls, rollback and code deposit",
+  "claim": "Theorem EthLibRetirement.messageRetirement, over EthLib 212d502f's own interpreter. Fix a fork at or after Cancun (EthLib .dencun), any lawful gas meter and an address watched. Retired state watched means: the code that EthLib's getCode returns for watched's code hash exists, is nonempty and does not start with 0xEF, and watched is not in the transaction's createdAccounts. (1) For every message, transaction state, substate and meter, if EthLib's processMessage returns a frame .ok ended (normal end, revert or halt), watched is Retired in the starting state and watched is not in substate.accountsToDelete, then in the ended frame watched is still Retired, still not scheduled for deletion, EthLib's authorityAccepts returns .ok false for every EIP-7702 authorization for watched, and EthLib's checkSender never returns .ok () for watched as a signed sender (EIP-3607). (2) The same holds for processCreateMessage when the message's currentTarget is not watched; a companion theorem discharges this from EthLib's accountDeployable. The induction covers every interpreter step, including nested calls and creations with their own success or failure, SELFDESTRUCT, EthLib's rollback and depositCode. The proof uses EthLib's Run.processMessage_rel_byKind induction and StepRules.step_eq_child_deployable to show that a nested creation never targets watched. No coverage, step-preservation, code-store or hash-collision hypothesis is used: EthLib's EIP-3541 deposit check and setCode's empty-code rule exclude the only writes that could replace the stored code. Two lemmas in the same source show that the entry conditions matter: prepareCreation marks its target as created, and before Cancun SELFDESTRUCT schedules the running account for deletion. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The retirement property is not claimed as new. verified-ethereum PR #30, a credited note, argued it in prose with a finite model. pq-evm-blueprints PR #92, credited, proved ecdsa_retirement_irreversible over a one-account abstract EIP-8298 event model; it covers SETCODEFROM, the deferred commit and EIP-6780 deletion, which this artifact does not, and states that it is not EthLib execution. PR #23, credited, describes the pending/commit gap. verified-ethereum PR #31 and pq-evm-blueprints PR #34 were rejected; the PR #34 verdict asked for a connection to pinned execution semantics. What is new here is that connection for the code paths EthLib implements: the theorem is about EthLib's own processMessage and processCreateMessage, stepping through every opcode EthLib 212d502f implements within one message, not about a list of transitions chosen by the author. No assumption says which operations the interpreter performs. Nested creations are excluded from watched by an EthLib lemma, and no code-store or hash-collision hypothesis is needed: it follows from EthLib's EIP-3541 and setCode rules. A keyword search of open and closed pq-evm-blueprints PRs (through #132) and of the credited records in the evidence index found no earlier proof of retirement on an EthLib execution function. This supersedes an unsubmitted draft by the same author on settled EthLib states; that draft will not be submitted separately.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/30",
+      "relationship": "Credited research note that first argued permanence of regular-code retirement under EIP-8298 and EIP-7702, with a finite model. Source of the invariant; this artifact proves its preservation on EthLib message execution and does not claim the argument."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/92",
+      "relationship": "Credited formal result: retirement is irreversible in a one-account abstract EIP-8298 model, with the commit and EIP-6780 hypotheses shown necessary. It models SETCODEFROM and the deferred write; this artifact does not. This artifact covers EthLib's real interpreter, which #92 does not. Complementary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/23",
+      "relationship": "Credited note: a pending code hash is not retirement before frame commit. That phase does not exist in EthLib 212d502f and is not covered here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/34",
+      "relationship": "Rejected abstract EIP-8298 machine. Its verdict asked for transitions tied to pinned execution semantics; this artifact states the result on EthLib's interpreter itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/31",
+      "relationship": "Rejected formalization whose theorem assumed a clean run excluding events on the account. The theorem here quantifies over every message EthLib accepts, with no such premise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/22",
+      "relationship": "Submission on causal hash provenance for deferred SETCODEFROM writes in a parameterized model. Adjacent topic; no statement or proof is shared."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/2531ce094ea203db1999382143aa12b081b524e1/EIPS/eip-8298.md",
+      "relationship": "Pinned EIP-8298 text (byte-identical at 06f4e92, the pin used by PR #92). The pending hash, deferred write and SETCODEFROM itself are not in EthLib 212d502f and are not modelled."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+      "relationship": "Pinned library. All definitions and the induction come from it, notably Run.processMessage_rel_byKind and StepRules.step_eq_child_deployable; no EthLib code is copied."
+    }
+  ],
+  "research_direction": "EIP-7702 and EIP-3607 regular-code EOA retirement on EthLib opcode-level execution",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/30",
+        "title": "EIP-8298 retirement closure research note (verified-ethereum PR #30)",
+        "authors": [
+          "yoyoblair333-wq"
+        ],
+        "relationship": "Source of the retirement invariant (nonempty code not starting with 0xEF) and of the permanence argument that this artifact checks on EthLib execution.",
+        "priority_evidence": "Merged into the verified-ethereum research branch at head e6f6c92e39e5e3f3098bd38d5a38401abd494a48 and credited as a research note."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/92",
+        "title": "EIPAA.IrreversibleEcdsaRetirement (pq-evm-blueprints PR #92)",
+        "authors": [
+          "JspIIV"
+        ],
+        "relationship": "Earlier credited Lean proof of irreversible retirement over an abstract EIP-8298 model. This artifact proves a message-level preservation result on EthLib's interpreter, for the code paths EthLib 212d502f implements (it has no SETCODEFROM).",
+        "priority_evidence": "Head 2becc0fac12637fa0f2f9eb737379d91ee0747ef merged into research as 9cdc9a6e; credited in the pq-evm-blueprints evidence index at 3e05c9d1."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/2531ce094ea203db1999382143aa12b081b524e1/EIPS/eip-8298.md",
+        "title": "EIP-8298: SETCODEFROM Code Reuse Instruction",
+        "authors": [
+          "Liyi Guo",
+          "Ben Adams",
+          "Carlos Perez",
+          "Nicolas Consigny"
+        ],
+        "relationship": "Specification whose retirement goal motivates the invariant; its opcode is outside this EthLib pin, so the artifact states the part EthLib can check.",
+        "priority_evidence": "Draft EIP pinned at ethereum/EIPs commit 2531ce094ea203db1999382143aa12b081b524e1."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416",
+        "title": "ethereum/EthLib at 212d502f",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Upstream execution semantics and the message-level induction principle that the proof instantiates with the retirement relation.",
+        "priority_evidence": "Pinned by pq-evm-blueprints Policy v7 at commit 212d502f4cdecf59985e427a7c31e5a623be5416."
+      }
+    ],
+    "discovery_basis": "Started from the PR #34 verdict and from a local Phase 11A finding that StepRules.processMessage gives no step facts for creations. Read EthLib's Run, StepRules, Fresh and Unmarked proofs at 212d502f and used processMessage_rel_byKind with step_eq_child_deployable, as Unmarked.lean does. Reviewed pq-evm-blueprints PRs #23, #34 and #92 with the evidence index at 3e05c9d1, searched PR titles through #132, and reviewed verified-ethereum PRs #22, #30 and #31."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-message-level-regular-code-retirement.json",
+    "reproduce": "Run the Policy v7 preflight (pnp preflight PR_NUMBER --wait). Local: lean --trust=0, Lean 4.36.0, EthLib 212d502f; axioms propext, Classical.choice, Quot.sound; leanchecker, leanchecker-paranoid, lean4lean and nanoda accept the export and reject a tampered copy. Bundled con-leche and con-ron ran out of fuel in an EthLib Secp256k1 lemma; a processMessage = processMessage control was run on con-leche only, with the same error. History: the first hosted preflight failed on a missing EthLib proof module, fixed by pnp.fun issue #134 and PRs #136 and #137; on the new image the maintainer reported compile and export passing, then an out-of-namespace declaration; the proof tactics were changed (statements unchanged) and a local scan dropped such declarations from 12 to 0. This artifact has not yet passed the hosted preflight."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0Cb280B3cA679c6f1835CF3E2174b62E3F48b4F9",
+    "contributions": "The repository owner directed and reviewed the work. Claude, an AI assistant made by Anthropic, wrote the Lean source, the proofs, the local build sandbox and this record under the owner's direction. No third-party proof code was copied; EthLib 212d502f is used as a pinned library."
+  },
+  "limitations": "One message, not a transaction: processTransaction, the EIP-7702 authorization list, deleteAccounts at transaction end, withdrawals and system calls are outside processMessage and not covered. EthLib 212d502f has no EIP-8298 SETCODEFROM, so the pending code hash, its deferred commit at the end of the top-level frame, the revert window described in PR #23 and the EIP-6780 case of PR #92 are not modelled; nothing here is about that opcode. A top-level creation needs currentTarget different from watched as an entry condition. The result is preservation of retirement, not immutability: watched's balance, nonce and storage may change. Only forks from Cancun on. Runs that EthLib reports as an internal .error are not covered. The result is about EthLib's model, not client implementations, and makes no claim about application-level ECDSA use or quantum security. Two of the six platform checkers failed locally for reasons inside upstream EthLib; this artifact has not yet passed the hosted preflight."
+}
