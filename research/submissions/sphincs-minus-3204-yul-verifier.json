@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "construction",
+  "title": "W3D.SphincsMinus3204YulVerifier: 1,678-byte Yul verifier at 54,685 execution gas, byte-level specification, kernel-checked EthLib runs of the runtime",
+  "claim": "Construction, measurements and a Lean 4.36 + EthLib (212d502f) theorem; the node is not closed. Construction. (a) A byte-level specification of verification for sphincsMinus3204 (n=16 bytes, h=13, d=1, k=10, a=16, z=16, w=16, l=32, T=335), which the track fixes only through counting formulas. Signature, 3,204 B: R (16) | 9 x (FORS secret 16 + 16 authentication nodes of 16) | tenth FORS secret (16) | 32 WOTS chain values of 16 | counter (4) | 13 Merkle nodes of 16. Th(adrs, x) = top 16 bytes of keccak256(pkSeed || adrs || x) with adrs a 32-byte word (four big-endian 32-bit fields, then 16 zero bytes) and 16-byte values right-padded to 32 bytes. Checks: md_9 = 0 (FORS+C), WOTS+C digit sum = 335, recomputed root = pkRoot. (b) A Yul verifier of that specification: deployed runtime 1,678 bytes (solc 0.8.39, optimizer runs 1,000,000, osaka); calldata 3,300 B = pkSeed || pkRoot || m || sig; returns 1 or 0. (c) A reference signer (Node.js), 5 known-answer signatures, 14 rejected inputs. Measured (Foundry revm, osaka): the 5 valid signatures use 54,677 to 54,693 execution gas (case 0: 54,685). Rejected inputs use 38 (wrong length), 204 (md_9 not 0), 29,799 (digit sum) or the valid-path cost. With calldata (16 gas per byte) 107,477 to 107,493, with the 21,000 base 128,477 to 128,493; as a standalone Osaka transaction 150,840 to 151,350 (EIP-7623 floor). Lean. Contribution.result, the audited statement: EthLib's interpreter (EthLib.Execution.Evm, fusaka) on the exact 1,678-byte runtime returns zero for 38 gas on empty calldata and on 3,299 and 3,301 zero bytes, and returns zero for 204 gas on 3,300 zero bytes; the gas equals revm's. Contribution.spec is proved in the same bundle and used by the proof of result, outside the audited statement (its rendering exceeds 32,768 B). For an arbitrary hash H, with `run` the specification returning the verdict and the list of hash inputs: (1) the number of hash calls is 1, 157 or 316 according to the first failed check (md_9, digit sum, neither), and every accepted input makes sphincsMinus3204.verifierHashes = 316 calls; (2) on acceptance the 316 are 4 + ((k-1)(a+1)+1) + sum_j (15 - g_j) + h = 4 + 154 + 145 + 13, the chain steps sum to wotsVerifySteps = 145 and the field widths to sigBytes = 3,204; (3) two accepted signatures u, v for the same pkSeed, pkRoot and message with the same leaf and different WOTS digit vectors give either two distinct listed hash inputs that collide under the truncated hash, or a chain j where v's digit is smaller than u's and iterating the chain hash from v's value gives u's; (4) the hypotheses of (3) are satisfiable (toy hash, not Keccak). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No credited record and no open PR implements this node. On research at e90b4db (64 records) no record implements the 3,204-byte set. Open PR 109 is a prose gas audit of the target without an implementation; it models 97,486 execution gas, gives 169,750 as the transaction total and notes that 'the 316th' hash 'is unitemized in every source'. This record supplies a byte-level specification with all 316 hashes itemized (1 message digest, 153 FORS path, 1 tenth-secret, 1 FORS root, 1 WOTS digest, 145 chain steps, 1 WOTS public-key, 13 Merkle), an implementation measured at 54,685 execution gas (44 percent below the modelled 97,486), and the measurement that a standalone transaction is priced by the EIP-7623 floor (about 151k), not by execution. The only measured SPHINCS verifier documented in the track, the C13 LeanSphincsWallet (another parameter set), is recorded at 209,109 to 226,209 execution gas (threshold-wallet-gas-audit). The cryptography is not new (WOTS+C, FORS+C, truncated tweakable hashing; the parameters are upstream's). New for this track: complete EthLib interpreter runs of deployed bytecode with exact gas (merged PR 104 certifies static opcode positions of another contract), and a specification that returns its hash-query list with the 1 / 157 / 316 count and the target-sum lemma (3) with an in-kernel witness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/blueprints/pq-rollup-consensus-and-accounts.blueprint.json",
+      "relationship": "Node W3D.SphincsMinus3204YulVerifier (ready, evm-refinement): 'Implements executable Osaka/Arbitrum-compatible Yul/Solidity bytecode for post-quantum-signatures#132's 3,204 B / 316-hash SPHINCS- parameter set ... and proves EthLib.Execution.Evm refinement + revm gas within 150k gas'. This record delivers the bytecode, specification and measurements; kernel-checked execution covers four rejecting inputs only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+      "relationship": "Defines SphincsMinusParams, sphincsMinus3204, wotsVerifySteps and the target predicate SphincsMinusRefines ('gasCap = 150,000 for the rung'). The first three are transcribed in the artifact (the module is not importable by the checker); SphincsMinusRefines is not claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+      "relationship": "Merged: source of the tuple (n,h,d,k,a,z,w,l,T) = (16,13,1,10,16,16,16,32,335). It certifies counts (316 ledger hashes, 3,204 bytes; its parameter study counts 315 verifier hashes). No byte-level layout was found there (searched 2026-12-06), so the layout is this record's choice; no code is copied."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/109",
+      "relationship": "Open prose gas audit of this node, no implementation, no Lean. Its modelled figures are compared with the measurements here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/104",
+      "relationship": "Merged record w3a-wallet-opcode-footprint: static opcode-position certificate for the LeanSphincsWallet runtime in EthLib. Related method on other bytecode; not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/117",
+      "relationship": "Merged record eip8288-batch-qrom-composition: QROM accounting concluding that this set keeps 128 bits for one signer only. No implementation; this record does not depend on it and makes no security-level claim."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+      "relationship": "EIP-7623: a transaction pays the maximum of the standard charge and the calldata floor; for the measured 3,300-byte inputs the floor (about 151k) applies."
+    }
+  ],
+  "research_direction": "W3D.SphincsMinus3204YulVerifier: bytecode, byte-level specification and measured gas for the 3,204 B SPHINCS- set, with partial EthLib refinement",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "PqRollupConsensusSpec.lean, node 6 (main@f119668)",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Source of the parameter record, the counting formulas and the target predicate that this record extends to bytes and bytecode.",
+        "priority_evidence": "Read at main@f119668 on 2026-12-06."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+        "title": "Frontier 4: certify a 316-hash, 3,204-byte single-tree signature (post",
+        "authors": [
+          "post-quantum-signatures contributors"
+        ],
+        "relationship": "Origin of the parameter tuple and of its hash and byte counts.",
+        "priority_evidence": "Merged 2026-12-05T08:42:44Z (GitHub API, read 2026-12-06)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f",
+        "title": "EthLib (ethereum/EthLib@212d502f)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The EVM interpreter (step, runFrame, validJumpDestinations) on which result runs the runtime; imported, not transcribed.",
+        "priority_evidence": "Pinned by the checker image."
+      }
+    ],
+    "discovery_basis": "Read node 6 of the W3-D blueprint and PqRollupConsensusSpec.lean at main@f119668, the 64 records on research at e90b4db (substring search for SphincsMinus, sphincs, 3204, yul: one record, eip8288-batch-qrom-composition from PR 117, analyses the batching security of the 3,204-byte set; none implements a SPHINCS verifier), and the titles of every open PR through #131 (2026-12-06 06:33Z); read the bodies of PRs 109, 104 and 117. Searched post-quantum-signatures (PR 132 and the tree at ee127af) for a byte-level layout and found counting formulas only, so the layout was designed here from the WOTS+C and FORS+C constructions (SPHINCS+C, IACR ePrint 2022/778; not re-read line by line). The specification was frozen first; the Yul, signer and Lean statements were written against it; gas figures are measurements of the pinned harness. Not searched: SPHINCS+C implementations outside these two repositories, Arbitrum Stylus verifiers, other pnp tracks."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sphincs-minus-3204-yul-verifier.json",
+    "reproduce": "Lean: run the trusted open-agent check research/submissions/sphincs-minus-3204-yul-verifier.json --lean; locally, prepend the bundle's imports to the source and compile in EthLib@212d502f with Lean 4.36.0 (about 25 to 100 s, 5 GB). Gas: clone https://github.com/chimera-defi/pq-evm-blueprints/tree/86e651df98e953a770c0b468e6f1654a12f64ce3/sphincs-minus-3204-yul and run `forge test -vv` (Foundry, solc 0.8.39): it compiles yul/SpxVerifier.yul, checks the runtime against runtime.hex (the hexadecimal digits of Anchor.codeNat in the artifact), runs the 5 signatures and 14 rejected inputs, asserts the gas of the signatures, of wrong lengths (38) and of 3,300 zero bytes (204), and logs the gas of the other rejected inputs. `npm install && node spx.mjs 0` regenerates case 0 with the reference signer."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9291E4C41a65b31670539F94D740d3957DC0eFB2",
+    "contributions": "Byte-level specification, result shape, statements, the EthLib execution proof (interpreter run, fuel lemma, byte-literal macro), integration and re-verification of every number by Claude Fable 5.2, an AI agent working for chimera-defi. Yul verifier and its optimisation by gpt-6.1-terra and gpt-6.1-sol against the frozen specification. Lean specification theorems by gpt-6.1-sol against frozen statements (same-leaf hypothesis and witness added by Claude Fable 5.2). Harness by a Claude Sonnet 5.5 builder and gpt-6.1-terra. gemini-4-neon gave advisory reads. Independent review of the frozen record and artifact by gpt-6.1-sol (Codex): it recomputed the 5 acceptances and 14 rejections and required four wording corrections, all applied. After the hosted preflight rejected generated EthLib equation lemmas, gpt-6.1-sol replaced them with local rfl lemmas (statements unchanged), integrated by Claude Sonnet 5.5, which also stripped comments from the Lean source to fit the evidence size limit (no statement or proof line changed)."
+  },
+  "limitations": "The node is not closed. SphincsMinusRefines (bytecode equals specification on every well-sized input, with refined gas under the cap) is not proved. The audited statement is result only: kernel-checked execution of four zero-filled rejecting inputs. The accepting path (316 KECCAK256 calls) is measured in revm, not kernel-checked: one Keccak call costs about 3.6 s in the kernel, so a full run exceeds the 1,100 s budget. spec is checked as a dependency of the proof of result and is not part of the audited statement. That the bytecode implements `run` rests on reading the Yul against the specification and on tests: the 5 signatures, 14 rejected inputs and differential fuzzing against a second, unoptimised Yul implementation (4,000 runs, outside the pinned harness). The Lean model takes words as natural numbers and the hash as an arbitrary function; T16 models the truncation arithmetically, and the byte serialization lives in the Yul and the signer only. Clause (3) is a structural lemma about one WOTS+C key and one message, not an unforgeability proof; nothing is proved about FORS+C or the Merkle tree, and the security level of the parameter set (q_s = 2^16) is upstream's claim. The witness of (4) uses a toy hash. Gas: 54.7k meets the 150,000 execution-gas reading of the cap in the node's comment; with calldata (107.5k, an upper bound) and the transaction base (128.5k) it stays under, but a standalone Osaka transaction costs 150,840 to 151,350 (EIP-7623 floor), about 1k over under a transaction-total reading. Measured on revm through Foundry and anvil only, no Arbitrum run. The signer is a reference (not constant time; it grinds R and the counter). The specification, Yul and signer were written by AI agents and have had no external audit."
+}
