@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "At least 30% of V7 Johnson seeds exceed 60,000 raw proof bytes under a shared containment budget",
+  "claim": "Consider the published V7 Johnson profile at depths (20,19,17,17), with (42,30,26,19) distinct coset queries. A single seed is uniform on any nonempty finite population. For each round r and each fixed agreement set A of size (185363,46340,8192,2896)[r], assume at most C_r seeds have all round-r queries in A. Require sum(C_r)/(number of seeds × 2^30) + 117740068/2130706433^5 ≤ 2^-128. Then the V7 raw wire body averages at least 62,063.840 bytes and at least 30% of seeds exceed 60,000 bytes. With the raw proof supplied in top-level transaction calldata, the Prague transaction gas floor above the 21,000 base gas averages at least 620,638.4 gas, and exceeds 600,000 gas for at least 30%. The selected Lean theorem proves the byte and seed-count inequalities. The gas comparison uses EIP-7623.",
+  "novelty": "Test a query set against a uniform union of prefix buckets, thinned to the exact agreement size. Double counting bounds the mean containment probability of each depth-specific test by the round cap divided by the population size. Sixty-nine affine inequalities convert those bounds into lower bounds on occupied prefixes at a common price per unit of the shared budget. Summing them bounds the mean sibling count even when rounds are correlated. The maximum from PR 226 then converts the mean into a tail guarantee. A separate source lemma constructs the Cartesian product of uniform distinct-subset samplers and verifies its exact containment counts fit the budget.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/226",
+      "relationship": "Supplies the sharp upper bound for an arbitrary binary multiproof occupancy profile. The proof applies it to actual prefix sets at the four V7 depths and derives the 30% tail from the mean."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/130",
+      "relationship": "Derives the expected Merkle sibling count for uniformly random query subsets. A lower bound for all samplers satisfying the containment budget permits different marginals and arbitrary cross-round dependence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/152",
+      "relationship": "Applies the uniform-query expectation to the V7 MCA schedule and compares it with a clustered best case. The present Johnson-profile bound covers alternate samplers that preserve the specified fixed-set guarantee."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/206",
+      "relationship": "Computes attainable minimum sibling counts for individual query sets. The present lower bound applies to a population subject to a probabilistic containment constraint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/209",
+      "relationship": "Counts supersets of a fixed union and derives a worst-case miss lower bound for one hard distinct-column cap. Here a two-stage random test accounts for the number of occupied prefixes at each tree depth and charges those constraints to the joint error budget."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/125",
+      "relationship": "Reports measured V7 verifier costs, publishes the four-round Johnson schedule and fixtures, and identifies its calculator-based soundness assumptions. Supplies the concrete architecture."
+    },
+    {
+      "reference": "https://github.com/chimera-defi/pq-evm-blueprints/tree/68ff0c8776e19897488c75dc0c856dbc59ce983d/baselines/evm-leanpcs-verifier",
+      "relationship": "The pinned Solidity parser and prover specify the raw binary Merkle path body. The JavaScript parameter calculator supplies the 30-bit grinding factor and field terms."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+      "relationship": "A calldata byte contributes at least one token at the ten-gas floor rate. This gives a gas corollary that uses only the raw proof payload."
+    }
+  ],
+  "research_direction": "Challenge II-D, GoalW41_PostBn254PrivacyPool. Bound the V7 Johnson calldata cost of encouraging shared Merkle paths at the 600,000-gas single-withdrawal target.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/226",
+        "title": "Prove the exact worst-case WHIR proof payload at four query schedules",
+        "authors": [
+          "infobitctrl"
+        ],
+        "relationship": "Supplies the sharp upper bound for an arbitrary binary multiproof occupancy profile. The proof applies it to actual prefix sets at the four V7 depths and derives the 30% tail from the mean.",
+        "priority_evidence": "Credited contribution pr-226-9c28f0d60853-2656d9c27d37."
+      },
+      {
+        "reference": "https://github.com/chimera-defi/pq-evm-blueprints/tree/68ff0c8776e19897488c75dc0c856dbc59ce983d/baselines/evm-leanpcs-verifier",
+        "title": "LeanPcs8288VerifierV7, its prover, fixtures and soundness calculator",
+        "authors": [
+          "chimera-defi"
+        ],
+        "relationship": "The pinned Solidity parser and prover specify the raw binary Merkle path body. The JavaScript parameter calculator supplies the 30-bit grinding factor and field terms.",
+        "priority_evidence": "PR 125 pins commit 68ff0c8776e19897488c75dc0c856dbc59ce983d."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2024/1586",
+        "title": "WHIR: Reed–Solomon Proximity Testing with Super-Fast Verification",
+        "authors": [
+          "Gal Arnon",
+          "Alessandro Chiesa",
+          "Giacomo Fenzi",
+          "Eylon Yogev"
+        ],
+        "relationship": "Introduces WHIR and its proximity-testing framework. The parameter-specific finite sampler bound here concerns the V7 binary multiproof.",
+        "priority_evidence": "IACR Cryptology ePrint Archive, report 2024/1586."
+      }
+    ],
+    "discovery_basis": "Compared the V7 source and parameter calculator with the published proof-size expectation, exact minimum and maximum, V7 rung analysis, and a single-level correlated-sampler minimax result. Hypergeometric counting and linear bounds are classical. This contribution combines two-stage containment tests and shared error accounting at the actual V7 wire sizes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/v7-johnson-sampler-locality.json",
+    "reproduce": "Run pnp check research/submissions/v7-johnson-sampler-locality.json --lean. The selected theorem is MerkleLocality.result. At the pinned fork, contracts/LeanPcs8288VerifierV7.sol and src/whir-v4.mjs specify 15,952 fixed-and-leaf bytes plus 32 bytes per external sibling. The two artifacts/vectors-v7.json Johnson fixtures at 64 claims contain 1,490 and 1,481 siblings and measure 63,632 and 63,344 proof bytes."
+  },
+  "dependencies": [
+    {
+      "id": "pr-226-9c28f0d60853-2656d9c27d37",
+      "use": "Applies WhirCalldataEnvelope.exact_envelope to the occupied prefix profile of each actual query set.",
+      "importance": "Its certified maxima imply the 66,864-byte support bound needed to turn our mean lower bound into the 30% tail. Bundle hash 8eef5cb4e5dcfccb20e1149e6ecafbd0f4f1e76b115b75005cd3bc956761dbed."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "contributions": "playfaculty with AI assistance developed the two-stage counting bound, generated the occupancy certificates, proved the finite-population wire estimates in Lean and checked the pinned V7 profile. PR 226 contributes the upper-envelope theorem."
+  },
+  "limitations": "Each agreement-set cap is a hypothesis on the sampler. Actual Fiat–Shamir transcripts, correspondence to codeword agreement, the grinding discount, the field model and end-to-end cryptographic soundness require separate justification. The pinned zero-slack calculator assigns 91.23% of the target error to field terms. Changing the field, Johnson slack, grinding or target security calls for recalculating the numerical bound. The Cartesian witness is an abstract finite population. The wire analysis assumes the fixed four-round V7 format with fresh raw digests, and its shape is independent of positive claim count. The published Johnson fixtures have 64 claims. Applying the payload bound to B=1 assumes a single withdrawal uses that format. It permits cheaper individual seeds, deliberate selection under a different distribution, compressed or cached digests, alternative data transport and other schemes. The 600,000-gas deployment goal remains open."
+}
