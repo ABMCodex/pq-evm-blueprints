@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Verify packed SWAR refinement of evalPowKernelBase against evalPowKernel in LeanPcs8288Verifier",
+  "claim": "For every count, every sequence of canonical five-limb KoalaBear^5 challenges, and every base-field evaluation point z, the packed 256-bit Yul loop evalPowKernelBase (LeanPcs8288Verifier.sol L550-569 at main ac780403) agrees bit-for-bit with both evalPowKernel (L535-548) evaluated on the embedded base element pack (embed z) and the canonical repeated-squaring product over z^(2^i) mod p, and preserves output canonicality (< p in all five limbs). The artifact proves: (1) canonical five-limb SWAR pack/unpack round-trip; (2) exact limb-level specialization of the quintic fp5Mul (L319-341, OFF5 = 5*p^2 mod X^5+X^2-1) on embedded base scalars, left-identity of packed 1, and base-field squaring invariance; (3) bit-for-bit equivalence of the fused 5-mul baseFactor (L555-561) with fp5Add(1, fp5Mul(a, fp5Sub(embed(z), 1))) (L540) and loop equivalence across the switch-i-case-0 and conditional-squaring control flow; (4) universal boundary identities at z = 1 (output = 1) and z = 0 (output = 1 - a mod p); and (5) a concrete non-canonical lane-0 overflow counterexample (a 0 = 2^32) yielding packed output 4294967297 versus canonical 33554431.",
+  "novelty": "Closes the explicit arithmetic refinement gap left open by the merged CommRing completeness proof (leanpcs-sumcheck-weight-completeness), which abstracted evalPowKernel and evalPowKernelBase to an arbitrary commutative ring and noted that evalPowKernelBase's packed five-limb form and canonical encodings were not modeled. Also complements the merged Horner formalization (whir-seven-step-horner, PR #79) and fp5Mul limb proof (PR #7) by proving end-to-end packed bit-level equivalence between the fused 5-mul Yul specialization evalPowKernelBase (L550-569) and the full extension-field evalPowKernel (L535-548), including the exact OFF5 = 5*p^2 reduction on embedded base inputs, the Yul switch-i-case-0 / conditional-squaring loop guards, canonicality preservation, universal z = 0 and z = 1 boundaries, and a concrete non-canonical lane-overflow counterexample. Checked on 2026-12-07 across all credited records and open PRs on pq-evm-blueprints; no prior formal artifact covers evalPowKernelBase.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Pinned baseline contract defining fp5Mul (L319-342), evalPowKernel (L535-548), and evalPowKernelBase (L550-569) over packed 5x31-bit KoalaBear limbs with P = 2130706433 and OFF5 = 5*P^2."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/leanpcs-sumcheck-weight-completeness.json",
+      "relationship": "Credited formal sum-check completeness proof over an abstract CommRing R. Explicitly lists evalPowKernelBase's packed limb form and canonical encodings as unmodeled limitations; this submission supplies that packed SWAR refinement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/whir-seven-step-horner.json",
+      "relationship": "Credited formalization of the seven-step Horner specialization for evalFinalPolyBase using zero-import Lean 4 SWAR pack/unpack proofs. Covers a disjoint kernel (evalFinalPolyBase vs evalPowKernelBase)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/leanpcs-8288-rung1-analytic.json",
+      "relationship": "Merged gas analysis identifying evalPowKernelBase as a primary verifier gas hotspot (485k-773k gas delta in V5); provides no Lean proof of its arithmetic equivalence."
+    }
+  ],
+  "research_direction": "W3-B WHIR verifier arithmetic refinement: certify packed 256-bit SWAR equivalence between evalPowKernelBase and evalPowKernel.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier baseline contract",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Defines the exact Yul implementations of fp5Mul (L319-342), evalPowKernel (L535-548), and evalPowKernelBase (L550-569) formalized here.",
+        "priority_evidence": "Pinned on main at ac780403a2f0ab10934b9eeff24bc1e72cc19bda before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/leanpcs-sumcheck-weight-completeness.json",
+        "title": "LeanPcs8288Verifier sum-check layer completeness",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Abstract CommRing sum-check completeness record whose limitations section explicitly identifies evalPowKernelBase's packed limb representation as unverified.",
+        "priority_evidence": "Merged on research before this submission."
+      }
+    ],
+    "discovery_basis": "Inspected LeanPcs8288Verifier.sol at main ac780403 (L298-342, L535-569) and checked all existing formal artifacts and open PRs on MuncleUscles/pq-evm-blueprints on 2026-12-07. Transcribed the exact packed 5-limb SWAR operations and Yul loop structure into zero-import Lean 4.36 and proved universal bit-for-bit refinement, canonicality preservation, universal z = 0 and z = 1 boundaries, and a concrete non-canonical lane-overflow counterexample."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-evalpowkernelbase-refinement.json",
+    "reproduce": "Run pnp check research/submissions/whir-evalpowkernelbase-refinement.json and hosted pnp preflight PR_NUMBER --wait to verify EvalPowKernelRefinement.result across all six Lean 4.36 checkers with zero imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "Designed the formal refinement model from LeanPcs8288Verifier.sol (ac780403), wrote the zero-import Lean 4.36 definitions and proofs for packed SWAR factor/loop equivalence, boundaries, and counterexample, and verified the submission with AI assistance."
+  },
+  "limitations": "Models the arithmetic and loop control flow of evalPowKernel (L535-548), evalPowKernelBase (L550-569), and fp5Mul (L319-342) as hand-transcribed pure Lean 4.36 functions rather than EVM bytecode or Yul memory layout (mload/shl(5, i)). Abstracts fp5Add and fp5Sub to exact per-limb modular arithmetic on canonical limbs rather than bit-level BIAS5/SIGN5 borrow masks. Assumes canonical input challenge limbs (< p); the non-canonical counterexample illustrates why that precondition is necessary. Does not prove cryptographic WHIR soundness, transcript derivation, or gas cost."
+}
