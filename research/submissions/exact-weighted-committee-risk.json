@@ -1,0 +1,102 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact W3-D committee capture probabilities from integer coefficient tables",
+  "claim": "Take a roster of n validators with strictly positive integer stakes, any adverse subset, at most n seats k, and any threshold t. Each successive accepted draw selects a remaining validator with probability equal to its stake divided by the remaining stake. The executable exactRisk returns the exact rational probability of selecting at least t adverse validators. For every proposed honest stake cap and every rational risk budget, budgetOk returns true exactly when that probability is within budget. It first tries the certified binomial bound from PR 100 and falls back to exact coefficient arithmetic when that test fails.",
+  "novelty": "The underlying biased-sampling law is classical. We give the W3-D reference sampler an exact, kernel-checked computation for heterogeneous stakes without enumerating ordered committees or residual weight-class compositions. Two cutoff polynomials record adverse and honest counts. An integration-by-parts identity gives their pairing the same first-draw recurrence as the reference law. A bounded integer array computes each coefficient and a common denominator converts the pairing into one rational result. The exact decision remains available when the binomial bound is inconclusive.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/100",
+      "relationship": "Defines the accepted history recursion and proves a binomial upper bound. The budget decision calls that theorem in its sufficient branch and uses the exact array calculation otherwise."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/216",
+      "relationship": "Gives exact grouped evaluation at unit rounding. Its recurrence distinguishes remaining multiplicities in each weight class. The arrays here are indexed by a threshold and a total-stake exponent and require no state per remaining composition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/97",
+      "relationship": "Builds a backward envelope from a worst admissible transition at each count. The present recurrence uses all individual weights to determine the exact probability."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/74",
+      "relationship": "Derives the stake-proportional accepted-index law from index/coin pairs. Here the target is that accepted law as represented by the subsequent history recursion in PR 100."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/107",
+      "relationship": "Provides the equal-weight reference case. This result allows distinct unequal positive stakes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/213",
+      "relationship": "Characterizes completion and thinning on finite proposal tapes. The present calculation begins after conditioning each seat on its ideal accepted draw."
+    },
+    {
+      "reference": "https://doi.org/10.2307/3212535",
+      "relationship": "Gives the classical distribution of color counts under biased sampling without replacement. Taking one item per identity gives the underlying successive-sampling model."
+    },
+    {
+      "reference": "https://doi.org/10.1080/03610910701790269",
+      "relationship": "Develops computational methods for Wallenius probabilities. We use two integer coefficient tables to aggregate a threshold across identities and formally identify their result with the track’s accepted-draw semantics."
+    }
+  ],
+  "research_direction": "W3-D weighted validator sortition. Compute the exact adverse-count tail for heterogeneous stakes and decide rational risk budgets.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/100",
+        "title": "A binomial tail bound for W3-D stake-weighted draws",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Defines the accepted history recursion and proves a binomial upper bound. The budget decision calls that theorem in its sufficient branch and uses the exact array calculation otherwise.",
+        "priority_evidence": "Credited record pr-100-8983a2eb6ac3-e5f2c6a41bc4."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/216",
+        "title": "W3-D weighted sortition: certified two-sided committee capture bounds by stake rounding",
+        "authors": [
+          "alaminvyn"
+        ],
+        "relationship": "Gives exact grouped evaluation at unit rounding. Its recurrence distinguishes remaining multiplicities in each weight class. The arrays here are indexed by a threshold and a total-stake exponent and require no state per remaining composition.",
+        "priority_evidence": "Credited record pr-216-be3d31f3eaea-1ca67911534f."
+      },
+      {
+        "reference": "https://doi.org/10.2307/3212535",
+        "title": "A non-central multivariate hypergeometric distribution arising from biased sampling with application to selective predation",
+        "authors": [
+          "Jean Chesson"
+        ],
+        "relationship": "Gives the classical distribution of color counts under biased sampling without replacement. Taking one item per identity gives the underlying successive-sampling model.",
+        "priority_evidence": "Journal of Applied Probability 13 (1976), 795–797."
+      },
+      {
+        "reference": "https://doi.org/10.1080/03610910701790269",
+        "title": "Calculation Methods for Wallenius’ Noncentral Hypergeometric Distribution",
+        "authors": [
+          "Agner Fog"
+        ],
+        "relationship": "Develops computational methods for Wallenius probabilities. We use two integer coefficient tables to aggregate a threshold across identities and formally identify their result with the track’s accepted-draw semantics.",
+        "priority_evidence": "Communications in Statistics – Simulation and Computation 37 (2008), 258–273."
+      }
+    ],
+    "discovery_basis": "Compared the accepted-draw, retry, equal-stake, conditioned-bound and rounded-stake contributions with the five public track ledgers and pull requests. Examined public fork branches and the literature on biased urns. The contribution is a formal algorithm and equivalence to the existing W3-D semantics. No claim of priority for the underlying distribution or exponential-order representation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exact-weighted-committee-risk.json",
+    "reproduce": "Run pnp check research/submissions/exact-weighted-committee-risk.json --lean with the pinned verifier. The selected theorem is StakeRace.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-100-8983a2eb6ac3-e5f2c6a41bc4",
+      "use": "Uses capture and stakeDraw as the reference probability, binomTail in budgetOk, and the proved committee_capture_bound to certify its binomial branch.",
+      "importance": "Proves the quick decision branch valid for the same history law as the exact fallback. The dependency artifact has bundle hash 21794d3015fa0983d61230137333eca6a2ea02eb31a160b75e604feadd8f12a5."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "contributions": "playfaculty with AI assistance derived the polynomial pairing and coefficient recurrence, implemented the integer algorithm and budget test in Lean, and proved equality to the published W3-D capture recursion. PR 100 provides the bound used by the fast test."
+  },
+  "limitations": "The formal model covers one ideal committee sampled without replacement with strictly positive integer stakes. It assumes successive draws follow the reference conditional law. Finite proposal budgets, beacon randomness, conditioning on completion, repeated committees and an EVM implementation require separate arguments. Array size depends on the numeric stake totals in the units supplied and on the thresholds. An impossible threshold above the committee size and threshold zero return immediately in exactRisk. Runtime and storage are polynomial in the numeric stake totals, hence pseudopolynomial in their input bit length. The common denominator is the least common multiple of 1 through the total stake, so individual integers can be large. The Lean statement proves exactness; wall-clock performance and asymptotic operation counts are separate implementation properties."
+}
