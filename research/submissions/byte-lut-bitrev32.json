@@ -1,0 +1,51 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal lemma: O(1) 4-byte-LUT bitRev equivalence for 32-bit NTT and WHIR domains (k <= 32)",
+  "claim": "PROVED IN THIS SUBMISSION (ByteLutBitRev32.result): Imports credited PR #260 (ByteLutBitRev) and extends O(1) byte-LUT bit-reversal from k <= 16 to all 32-bit domains k <= 32 via bitRevLUT32, proving bitRevLUT32 x k = bitRevLoop x k for every k <= 32 and x < 2^k.",
+  "novelty": "Closes the k in [17, 32] domain gap left by ByteLutBitRev (k <= 16) by composing two 16-bit byte-LUT reversals into an O(1) 4-byte lookup for LeanPcs8288Verifier and large-domain NTT/WHIR queries.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/260",
+      "relationship": "Credited dependency (ByteLutBitRev.result) supplying rev8, bitRevLUT, and k <= 16 equivalence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/243",
+      "relationship": "Proved the deployed bitRev loop specification in LeanPcs8288Verifier."
+    }
+  ],
+  "research_direction": "Exact O(1) byte-LUT replacement for bitRev loops across full 32-bit EVM/NTT/WHIR domains.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "Formal lemma: O(1) byte-LUT bitRev equivalence for LeanPcs8288Verifier up to 16-bit domains (PR #260)",
+        "authors": [
+          "ABMCodex"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/260",
+        "relationship": "Credited dependency providing ByteLutBitRev.bitRevLUT and 16-bit equivalence.",
+        "priority_evidence": "Merged and credited on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Extended our credited PR #260 ByteLutBitRev limitation (k <= 16) to full 32-bit domains (k <= 32)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/byte-lut-bitrev32.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for ByteLutBitRev32.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-260-762af5935613-bdb2d299202d",
+      "use": "Supplies ByteLutBitRev.bitRevLoop, rev8, bitRevLUT, and ByteLutBitRev.result for 16-bit chunks.",
+      "importance": "Core 16-bit byte-LUT equivalence building block."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Covers domains up to 32 bits (k <= 32); does not benchmark EVM gas in revm."
+}
