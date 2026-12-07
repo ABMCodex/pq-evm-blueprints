@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "HybridPq4337Account: _decodeHybrid malleability, cross-phase PQ activation across sunsetEcdsa, and EIP-7623 gas envelope",
+  "claim": "For the pinned HybridPq4337Account baseline (MuncleUscles/pq-evm-blueprints main@ac780403a2f0ab10934b9eeff24bc1e72cc19bda, PqSeedRatchetAndHybridAccount.sol L220-384, node W3D.Erc4337HybridSunsetAccount): (1) Despite EIP-2 low-s enforcement (L372), _decodeHybrid (L344-360) checks only length bounds and accepts five distinct non-canonical families for any valid (ecdsaSig[65 B], pqSig[3,204 B]) pair (canonical 3,456 B): arbitrary trailing bytes, 2^472 - 1 equal-length dirty-padding variants, swapped tail order (offA=0xd00, offB=0x40), unaligned compact packing (offB=0xa1, 3,397 B, 59 B shorter), and header-aliased overlapping pointers (offB=0x00 reading lenB=offA=64 in 161 B), breaking keccak256(signature) uniqueness. (2) Because _isAuthorized (L334-341) verifies raw hash in both phases without binding ecdsaRetired or a key epoch and EntryPoint v0.7 uses 2D nonces (key, seq) with userOpHash independent of ecdsaRetired, a pre-sunset PQ signature rejected pre-sunset on an unused nonce key k!=0 silently activates in any later block after sunsetEcdsa() (and single-call execute at L289 prevents atomic rotatePqKey+sunsetEcdsa); likewise, published pre-sunset hybrid ERC-1271 signatures strip publicly to valid post-sunset PQ signatures on the same account and chain even after pr-86's (chainid, address(this)) repair. (3) Uncaught pqVerifier.verify reverts (L377-383) break ERC-4337's non-reverting SIG_VALIDATION_FAILED (1) rule (L274) when a strict-length PQ verifier rejects a post-sunset 3,456 B hybrid envelope, while _decodeHybrid copies both signatures before checking ecdsaSig.length==65 and rotatePqKey (L318-322) permits non-empty wrong-length bricking. (4) For a minimal single-op handleOps call with worst-case nonzero signature bytes, credited 3,204 B SPHINCS- yields EIP-7623 floor 163,800 gas (crossover E_crit=85,680) vs 349,760 gas (E_crit=197,256) for 7,856 B SLH-DSA-128s (-185,960 gas, -53.2%), showing why 7,856 B saturates the EIP-7623 floor around a 150k-gas verifier while 3,204 B restores ~111.6k execution headroom; raw ecdsaSig||pqSig framing saves 160 B in handleOps (-700 Prague std / -1,750 floor / -2,560 Glamsterdam gas) and closes (1); packing ecdsaOwner+ecdsaRetired+pqEpoch into slot 0 with bytes32 pqPubKey in slot 1 saves 4,200 pre-sunset and 2,100 post-sunset cold SLOAD gas while adding the epoch counter fixing (2). Appendix A recomputes and asserts every witness and gas figure.",
+  "novelty": "Among 175 ledger records (36 credited research notes) and 73 open PRs on pq-evm-blueprints as of 2026-12-07, only two submissions target HybridPq4337Account: credited pr-86 (formal: ERC-1271 replay across different accounts/chains) and open PR #89 (note: EntryPoint v0.7 same-bundle admission-snapshot execution). Neither covers _decodeHybrid non-canonical malleability, cross-transaction phase activation via 2D nonces or post-pr-86 same-account ERC-1271 stripping, uncaught pqVerifier.verify reverts breaking ERC-4337 validation, rotatePqKey bricking, or the exact ERC-4337 EIP-7623 floor crossover and storage-slot packing envelope coupling W3D.Erc4337HybridSunsetAccount to W3D.SphincsMinus3204YulVerifier.",
+  "prior_art": [
+    {
+      "reference": "pr-86 (credited formal, this track): HybridPq4337Account ERC-1271 signatures replay across accounts, before and after the sunset",
+      "relationship": "Proves cross-account/cross-chain ERC-1271 replay because address(this) and chainid are omitted from the signed hash. Our Result 2 is orthogonal: same-account, same-chain, cross-phase PQ activation across sunsetEcdsa() (including ERC-4337 validateUserOp via 2D nonces) persists even after pr-86's (chainid, address(this)) binding is applied."
+    },
+    {
+      "reference": "Open PR #89 in MuncleUscles/pq-evm-blueprints: Hybrid sunset authorization uses admission snapshots across EntryPoint batches",
+      "relationship": "Demonstrates same-bundle EntryPoint v0.7 admission snapshots where all ops validate before any executes. Our Result 2 concerns cross-transaction, future-block activation of previously rejected PQ-only UserOps after sunsetEcdsa(); Results 1, 3, and 4 audit _decodeHybrid malleability, revert propagation, and EIP-7623/storage gas."
+    },
+    {
+      "reference": "pr-248 (credited research-note, this track): Exact all-in gas envelope for PqPrivacyPool8288",
+      "relationship": "Genre precedent for exact quantitative auditing of a pinned Wave 3 contract on this track; covers PqPrivacyPool8288 rather than HybridPq4337Account."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#132 (credited): 3,204 B / 316-hash SPHINCS- parameter set",
+      "relationship": "Supplies the 3,204 B SPHINCS- signature size pinned in W3D.SphincsMinus3204YulVerifier (PqRollupConsensusSpec.lean L327-337) and used in our Result 4 EIP-7623 crossover comparison against 7,856 B SLH-DSA-128s."
+    }
+  ],
+  "research_direction": "W3D.Erc4337HybridSunsetAccount security, canonical decoding, cross-phase domain separation, and EIP-7623 gas envelope",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/pq-rollup-consensus-and-accounts/contracts/PqSeedRatchetAndHybridAccount.sol",
+        "title": "W3-D reference contracts: PqHashOnionSeedRatchet and HybridPq4337Account",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "The pinned Solidity baseline (L220-384) audited line by line for Results 1-4.",
+        "priority_evidence": "Pinned main commit ac780403a2f0ab10934b9eeff24bc1e72cc19bda predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/pq-rollup-consensus-and-accounts/README.md",
+        "title": "W3-D Rollup Consensus Seed Ratchets & ERC-4337 Hybrid Accounts README",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Supplies the baseline runtime byte length (4,203 B), mock-verifier Foundry measurements (46,043 / 35,929 gas), and specification claims (L21-80) audited here.",
+        "priority_evidence": "Same pinned main commit ac780403a2f0ab10934b9eeff24bc1e72cc19bda."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean",
+        "title": "Wave3.RollupPq Lean 4.36 target specifications",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Defines sphincsMinus3204 (3,204 B vs 7,856 B at L327-337) and HybridSunsetNoBypass (L375-379), showing why the abstract predicate passes despite Result 2's cross-phase PQ activation.",
+        "priority_evidence": "Same pinned main commit ac780403a2f0ab10934b9eeff24bc1e72cc19bda."
+      }
+    ],
+    "discovery_basis": "Inspected all 175 entries in pq-evm-blueprints evidence/index.json (36 credited research notes) and all 73 open PRs against research on 2026-12-07. Confirmed only credited pr-86 and open PR #89 touch HybridPq4337Account, and neither addresses _decodeHybrid malleability, cross-transaction 2D-nonce phase activation, uncaught verifier reverts, or the ERC-4337 EIP-7623 floor and storage-layout envelope. Scope is limited to this track's ledger and open PRs as of 2026-12-07."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/w3d-hybrid-account-malleability-gas.md",
+    "reproduce": "Run pnp check research/submissions/w3d-hybrid-account-malleability-gas.json. To reproduce all witnesses and gas figures, extract the Python 3 stdlib script in Appendix A of research/notes/w3d-hybrid-account-malleability-gas.md and run it with python3; it verifies all five _decodeHybrid non-canonical families, all handleOps byte/token/EIP-7623/Glamsterdam figures, the 185,960-gas floor reduction, and the EIP-2929 SLOAD deltas, printing 'all HybridPq4337Account audit assertions verified'."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "All audit analysis, malleability witnesses, cross-phase activation analysis, EIP-7623/Glamsterdam/SLOAD envelope calculations, minimal contract repairs, Appendix A Python checker, and note text were authored and independently verified by the contributor against the pinned main@ac780403 baseline with AI-assisted drafting and verification."
+  },
+  "limitations": "Non-formal research note; no Lean 4 six-checker formalization or new revm/anvil execution trace is claimed. Result 1 models _decodeHybrid L344-360 byte-for-byte in Python rather than EVM bytecode refinement; Result 4 uses worst-case all-nonzero cryptographic signature bytes (random bytes average 1/256 zeros, reducing EIP-7623 tokens by ~0.29%) and minimal single-op handleOps calldata without initCode or paymasterAndData. Cold SLOAD deltas use EIP-2929 (2,100 gas) and omit secondary Solidity memory-copy savings. Novelty and credit remain subject to independent GenLayer merit review."
+}
