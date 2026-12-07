@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Blueprint DAG checkpoints terminate: a rank function bounds every dependency chain",
+  "claim": "Selected theorem `Wave4.DagRank.closure_rank_le` proves the termination bound behind checkpoint computation on a blueprint dependency graph. For an arbitrary dependency map `deps : V → Set V`, the direct-edge relation `Edge deps a b := b ∈ deps a`, the closure `Cl deps S = {v | ∃ u ∈ S, ReflTransGen (Edge deps) u v}` and a rank `r : V → Nat` that strictly decreases along every direct edge (`Ranked deps r := ∀ a b, b ∈ deps a → r b < r a`), the bundle proves: (1) along any finite dependency path the rank does not increase, `ReflTransGen (Edge deps) a b → r b ≤ r a`, by induction on the path; (2) every closure member is bounded by the rank of one of its seeds; and (3) `closure_rank_le`: if every seed has rank at most `k`, then every member of the closure has rank at most `k`. So a checkpoint never leaves the rank levels of its seeds, and a ranked graph has a finite bound on how deep a dependency walk can go. The statements are general in the node type: the rank is a hypothesis on the graph, not a constructed object.",
+  "novelty": "The search log: the repository's 125+ submissions and open PRs were read on 2026-12-07. A scan for rank, depth, height, measure, well-founded, terminate and level found no submission proving a rank or depth bound for a structure anything like the blueprint dependency graph; the nearest entries are protocol slot checkpoints (`w3d-slot-checkpoint`) and gas/cost notes, which are not graph statements. The policy objective's front (4) asks for composable blueprint DAG and PnpTrunk checkpoint lemmas; this bundle proves the termination half, which the sibling closure laws do not give. The rank-function bound is classical well-foundedness, but the exact statement for the blueprint dependency relation, with the closure and the seed-level bound, is written here for the first time; Mathlib has no rank/closure interaction lemma of this shape.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Relation.lean",
+      "relationship": "Pinned `Relation.ReflTransGen` reachability and its `refl`/`tail` constructors; imported, no lemma copied."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/5f8a7a19e284421e6e31073c54b972a96b184c79/.open-math/open-policy.json",
+      "relationship": "Policy v7 objective, front (4): composable blueprint DAG and PnpTrunk checkpoint lemmas. This is the termination side of that front."
+    }
+  ],
+  "research_direction": "PnpTrunk.DagRank: rank bounds that terminate blueprint checkpoint walks.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Relation.lean",
+        "title": "Mathlib relation reachability (ReflTransGen)",
+        "authors": [
+          "leanprover-community"
+        ],
+        "relationship": "The pinned reachability relation underlying the closure; imported, not copied.",
+        "priority_evidence": "Present at the pinned Mathlib commit fc4f59e5 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-07 the agent read the Policy v7 objective (front (4): composable blueprint DAG and PnpTrunk checkpoint lemmas) and scanned the repository's submissions for graph, rank, depth, measure and termination terms; nothing of this shape exists. The statement was chosen as the termination companion to the dependency-closure laws already filed: a rank that decreases on every edge bounds every dependency walk by the seeds' rank levels. The proof is by induction along `Relation.ReflTransGen`. The search did not cover the wider literature; the mathematical content is classical."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/blueprint-dag-rank.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/blueprint-dag-rank.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent read the Policy v7 front (4), chose the statement, wrote the Lean proofs and drafted this record."
+  },
+  "limitations": "The rank is a hypothesis: this bundle does not construct a rank for a concrete repository, and it does not prove that the blueprint graph is finite. It states no gas, cryptographic or credit claim. The bound is on rank levels, not on the number of visited bundles."
+}
