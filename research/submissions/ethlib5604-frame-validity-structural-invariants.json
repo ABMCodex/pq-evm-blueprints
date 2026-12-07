@@ -1,0 +1,57 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EthLib#5604): EIP-8141/7906/8250 ASSERT suffix, expiry-verifier, batch isolation, and nonce-key invariants over EthLib",
+  "research_direction": "Upstream EthLib@pq (#5604 IV-H): prove trailing ASSERT suffix, expiry-verifier, atomic-batch, and canonical nonce-key invariants over EthLib.",
+  "claim": "Proves `validateFrameTransaction_structural_invariants` directly over imported `EthLib.Execution.Transactions.FrameValidity` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper structs (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. For every fork `fork`, frame transaction `tx`, and validation witness `v` with `validateFrameTransaction fork tx = .ok v`, establishes four structural invariants complementing `validateFrameTransaction_ok` and `EL-A3` (`PROOF`-frame prefix): (1) **EIP-7906 trailing `ASSERT` suffix**: for all `i < j < tx.frames.length`, if `tx.frames[i].mode = .assert` then `tx.frames[j].mode = .assert`; (2) **EIP-8141 expiry-verifier uniqueness and static layout**: at most one frame in `tx.frames` satisfies `mode = .verify ∧ target = some EXPIRY_VERIFIER`, and that frame satisfies `flags = .none`, `value = 0`, `limits.state = 0`, and `data.size = EXPIRY_DATA_LENGTH`; (3) **EIP-8141 atomic-batch and execution-approval isolation**: every frame with `flags.atomicBatch = true` is non-last (`i + 1 < tx.frames.length`), neither `.verify` nor `.assert`, and not followed by `.verify` or `.assert`; every frame with `inAtomicBatch tx.frames i = true` has `flags.hasApprovalScope = false`; and every frame with `flags.approveExecution = true` has `target = none ∨ target = some tx.sender`; (4) **EIP-8250 nonce-key canonicality**: `¬(tx.nonceKeys = [] ∧ tx.nonceSeq.toNat = MAX_NONCE_SEQ)` and for all `i < j < tx.nonceKeys.length`, `tx.nonceKeys[i].toNat < tx.nonceKeys[j].toNat` (strictly increasing, hence duplicate-free).",
+  "novelty": "First complete, upstream-ready machine-checked proof of the trailing `ASSERT` suffix, expiry-verifier uniqueness/layout, atomic-batch/approval-scope isolation, and strictly increasing nonce-key canonicality invariants directly against `ethereum/EthLib@7e6e4b91` (`EthLib.Execution.Transactions.FrameValidity`) with zero custom wrapper types and full `ethlibLint` compliance. Directly complements `validateFrameTransaction_ok` (numeric/gas bounds) and PR #327 `EL-A3` (`.proof` leading-prefix invariants). Checked against all open and merged PRs on 2026-12-08: zero overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameValidity.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `validateFrameTransaction`, `validateFrames`, `validateFrame`, `inAtomicBatch`, and `validateNonceKeys`, directly imported here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameValidity.lean",
+      "relationship": "Pinned upstream `EthLib@pq` proof module establishing numeric and gas bounds (`validateFrameTransaction_ok`), complemented here with the remaining structural invariants."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#constraints",
+      "relationship": "Normative EIP-8141 specification of frame transaction constraints, atomic batching, and expiry verifier rules."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-7906.md#the-assert-frame-mode",
+      "relationship": "Normative EIP-7906 specification of the trailing `ASSERT` frame suffix invariant."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8250.md#transaction-payload",
+      "relationship": "Normative EIP-8250 specification of strictly increasing canonical nonce keys and the empty-key single-use sequence guard."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameValidity.lean",
+        "title": "EthLib Execution Transactions: FrameValidity",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream EIP-8141/7906/8250 static validity module proved here.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited `EthLib/Execution/Transactions/FrameValidity.lean` and `EthLib/Execution/Proofs/Transactions/FrameValidity.lean` at pinned commit `7e6e4b91`, verified zero open/merged PR overlap on 2026-12-08 (PR #327 covers only `.proof` prefix invariants and PR #332 covers `EL-A4` `defaultVerifyCode`), and proved the four remaining structural invariants directly over imported `EthLib.Execution.Transactions.FrameValidity`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5604-frame-validity-structural-invariants.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5604-frame-validity-structural-invariants.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5604_FrameValidityStructuralInvariants.validateFrameTransaction_structural_invariants`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "contributions": "Proved `validateFrameTransaction_structural_invariants` (EIP-7906 trailing `ASSERT` suffix, EIP-8141 expiry-verifier uniqueness/layout, atomic-batch and execution-approval isolation, and EIP-8250 strictly increasing canonical nonce keys) directly over imported `EthLib@7e6e4b91` (`EthLib.Execution.Transactions.FrameValidity`) with zero custom wrapper types and full `ethlibLint` compliance."
+  },
+  "limitations": "Proves the static structural invariants of `validateFrameTransaction fork tx = .ok v` for trailing `ASSERT` frames, expiry-verifier uniqueness and layout, atomic-batch and execution-approval isolation, and strictly increasing nonce keys. Does not cover dynamic EVM frame execution, cryptographic verification of proof payloads, or `.proof` leading-prefix invariants already proved in `EL-A3` (PR #327)."
+}
