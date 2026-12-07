@@ -1,0 +1,31 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Sparse-reset duplicate detection for the EVM WHIR query sampler",
+  "claim": "A zero-initialized 256-word scratch bitmap with sparse reset exactly replaces duplicate scans in the 16-bit WHIR sampler, preserves ordered outputs and stopping state, and executes one membership load per examined candidate.",
+  "novelty": "Uses the accepted-index array as the reset list, so the implementation does not need an additional touched-word list or a full bitmap clear for each phase.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol#L408-L432",
+      "relationship": "Pins the deployed sampler whose linear duplicate scans are replaced by direct bitmap membership while retaining candidate and output order."
+    }
+  ],
+  "research_direction": "Lower EVM WHIR sampler duplicate-detection work",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared checked-out research notes and open PR titles against the pinned source and included the closest prior result."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/whir-sampler-sparse-reset-bitmap.md",
+    "reproduce": "Extract the Python block in the note to replay.py and run python replay.py using the standard library."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409ceed2bc0c6f3873d925cb417f620277e052a",
+    "contributions": "Codex developed the analysis and reproducible Python check for GitHub contributor chongqianli7."
+  },
+  "limitations": "Operation accounting and a finite replay, without measured gas, bytecode verification, or a change to the WHIR soundness argument."
+}
