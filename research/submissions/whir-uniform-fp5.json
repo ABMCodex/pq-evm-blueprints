@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "construction",
+  "title": "An optimal one-word exact-uniform sampler for WHIR over KoalaBear^5",
+  "claim": "Replace the five 50-bit modulo reductions of LeanPcs8288Verifier.sampleFp5 with a threshold test on the full 256-bit word x and a base-p decode of x mod p^5, p = 2130706433. For N = 2^256, M = p^5, Q = floor(N/M) and R = N mod M, Lean constructs a bijection from Fin Q onto the successful preimages of every coefficient tuple, and from Fin R onto the rejected words. It checks the literal 256-bit cutoff Q*M and proves Q > 0 and R/N < 2^-101 by integer comparison. Every deterministic one-word sampler with equal successful fibers has at most Q preimages per tuple; this sampler attains Q and minimizes rejection in that class. For a fresh uniform word, conditional on success, a set of s field outputs therefore has probability exactly s/M, the uniform-field term used in the WHIR calculator. This is a new sampler for randomized challenges, not a reinterpretation or conformance proof of the deployed sampler.",
+  "novelty": "PR #39 measures the deployed five-slice bias and PR #40 verifies its bound. This result instead gives a concrete full-word replacement, proves exact fibers and the literal rejection gate, and proves an optimality bound against every deterministic one-word exact-uniform sampler. It neither re-certifies the old fibers nor repeats the existing profile arithmetic. The rejection-sampling technique and quotient-remainder argument are standard, not claimed as discoveries.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/39",
+      "relationship": "Nonformal audit of the existing five-slice sampler. The new construction is an alternative, not a bound on that sampler."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/40",
+      "relationship": "Formal bound for the sampler currently in the Solidity baseline. This bundle proves different fibers for a different algorithm."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/37",
+      "relationship": "Formal calculator certificate under a uniform-field assumption. This bundle addresses one primitive that would supply uniform field outputs under the fresh-word assumption."
+    }
+  ],
+  "research_direction": "Wave 3 Challenge II, W3-B: exact field-challenge sampling behind the WHIR verifier's field root-count terms.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/9173e35719f9fcb4000eafa6448d3c36f0d6bf19/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol#L304-L329",
+        "title": "LeanPcs8288Verifier field-challenge sampler and squeeze",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Supplies the 256-bit source word, KoalaBear modulus, five coefficients, and the existing field-challenge sampling context. The full-word threshold and proof concern a proposed replacement, not the pinned code.",
+        "priority_evidence": "The immutable baseline commit and PRs #39 and #40 predate this proof of a replacement sampler."
+      }
+    ],
+    "discovery_basis": "Compared the Wave 3 feeds, live research-branch PRs, merged submission records, and the code and proof scope of PRs #37, #39 and #40. Those results use the calculator's uniform terms or account for the original sampler; they do not prove this full-word replacement and optimal rejection rate. This was a bounded track prior-art check, not a claim of algorithmic priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-uniform-fp5.json",
+    "reproduce": "Run pnp check research/submissions/whir-uniform-fp5.json --lean using the pinned Policy v7 image. Without Docker, use pnp preflight PR_NUMBER --wait against the exact research PR head."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe4f50527a7B3CD3e0049be1AFCd2A1182917Ad05",
+    "contributions": "Prepared by an AI coding agent on behalf of Kim Persson. The agent compared prior work, wrote the Lean construction and optimality proof, and checked the cutoff and finite examples."
+  },
+  "limitations": "The probability interpretation assumes a fresh uniform 256-bit word. No claim is made about deterministic public-input hashes, adaptive grinding, retry domain separation, query-index dependence, full WHIR soundness, QROM, bytecode equivalence or gas. Replacing the sampler requires corresponding prover and verifier transcript changes and a defined rejection policy. Existing proofs use the old transcript and are not claimed compatible. No gas ladder rung is claimed."
+}
