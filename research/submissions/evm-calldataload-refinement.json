@@ -1,0 +1,51 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EVM opcode refinement: CALLDATALOAD + SHR(256 - 8*w) equals big-endian byte slicing for w <= 32",
+  "claim": "PROVED IN THIS SUBMISSION (EvmCalldataLoadRefinement.result): Proves exact EVM opcode refinement that CALLDATALOAD(off) >>> (256 - 8*w) computes the exact big-endian w-byte integer slice beSlice bs off w for all byte lists and 0 <= w <= 32, and connects 2-byte query extraction directly to credited PR #260 (ByteLutBitRev.bitRevLUT).",
+  "novelty": "Formalizes EVM CALLDATALOAD + SHR(256 - 8*w) word-to-slice lowering used across LeanPcs8288Verifier and EIP-8288 proof decoders, closing the opcode refinement gap between raw calldata bytes and decoded 16-bit query indices.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/260",
+      "relationship": "Credited dependency (ByteLutBitRev.result) supplying O(1) bitRevLUT equivalence for 2-byte indices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/265",
+      "relationship": "Verified Mode 1 calldata cursor refinement; here we prove CALLDATALOAD + SHR(256 - 8*w) byte-slice equivalence."
+    }
+  ],
+  "research_direction": "EVM opcode refinement for calldata proof decoding in LeanPcs8288Verifier.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "LeanPcs8288Verifier.sol calldata parsing and ByteLutBitRev (PR #260)",
+        "authors": [
+          "ABMCodex"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/260",
+        "relationship": "Credited 2-byte query bit-reversal bundle paired with CALLDATALOAD + SHR slicing.",
+        "priority_evidence": "Merged and credited on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Formalized EVM CALLDATALOAD + SHR(256 - 8*w) byte-slice equivalence for LeanPcs8288Verifier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/evm-calldataload-refinement.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for EvmCalldataLoadRefinement.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-260-762af5935613-bdb2d299202d",
+      "use": "Supplies ByteLutBitRev.bitRevLUT, bitRevLoop, and k <= 16 equivalence for 2-byte calldata indices.",
+      "importance": "Connects calldata index decoding directly to O(1) bit-reversal."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Covers w <= 32 byte slices from calldata; does not emit raw Yul/revm gas traces."
+}
