@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact Keccak input of the wallet flat DepClaim96 witness branch",
+  "claim": "For the pinned verifyMode3Eip8288 flat branch, every bit read by the final Keccak is the witness prefix, the canonical 96-byte typed claim, or the witness suffix at the expected offset. This holds for all prior scratchpad states and includes empty prefix or suffix.",
+  "novelty": "Formalizes the actual copy-write-copy order and proves the five typed fields from the four overlapping MSTORE operations. The final MSTORE overhang is overwritten by the suffix copy where it intersects the hash input, or lies outside the read. This supplies byte-exact implementation evidence at the call boundary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4",
+      "relationship": "Proves typed encoding injectivity, while this theorem proves the scratchpad assembly of that encoding and its witness slices."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L493-L529",
+      "relationship": "The exact pinned caller and callee memory operations transcribed here."
+    }
+  ],
+  "research_direction": "W3A wallet verifier and EIP-8288 flat dependency witness input conformance.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L493-L529",
+        "title": "Wallet flat DepClaim96 verifier branch",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Exact copy-write-copy order, word shifts and offsets.",
+        "priority_evidence": "Pinned published baseline revision ac780403a2f0ab10934b9eeff24bc1e72cc19bda."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4",
+        "title": "Wallet preimage and DepClaim96 encoding injectivity",
+        "authors": [
+          "cgmello"
+        ],
+        "relationship": "Earlier typed field layout and injectivity result.",
+        "priority_evidence": "Credited PR #4 proves the field lengths and encoding injectivity."
+      }
+    ],
+    "discovery_basis": "Reviewed related DepClaim96 records and separated typed wire injectivity and protocol fixes from the actual flat-branch scratchpad assembly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-flat-depclaim-hash-input.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit WalletDepClaim.flat_hash_input."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex modeled the concrete branch and proved its Keccak input equality for halihalibt."
+  },
+  "limitations": "Successful bit-level memory transcription relative to the Keccak start address, with witness slices and fields supplied by the caller. Excludes calldata guard verification, gas, compiled EVM refinement and hash assumptions."
+}
