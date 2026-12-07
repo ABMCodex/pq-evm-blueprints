@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "CL-A3 (EthLib#5566): Cross-duty and cross-fork leanXMSS SigningData domain separation over EthLib XmssDuty.SignedAt",
+  "research_direction": "Upstream EthLib@pq (#5566 CL-A3): prove cross-duty/cross-fork SigningData domain-byte separation directly over EthLib XmssDuty.SignedAt.",
+  "claim": "Solves top-priority upstream `EthLib@pq` target `CL-A3` (`EthLib5566_XmssDutyDomainSep`) directly over imported `EthLib.Consensus.Proofs.XmssLeaves` and `EthLib.Consensus.Proofs.Signing` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper structs and full `ethlibLint: true` compliance. Proves `xmssDuty_signingData_domain_ne_of_ctorIdx_ne`: for any two `XmssDuty` values `duty1, duty2` of distinct constructor kinds (`duty1.ctorIdx ≠ duty2.ctorIdx`) signed across arbitrary forks (`fork1, fork2`), chain configs (`config1, config2`), and beacon states (`state1, state2`) via `XmssDuty.SignedAt`, there exist SSZ `SigningData` preimages `d1, d2` and roots `root1, root2` such that `hashTreeRoot d1 = .ok root1`, `hashTreeRoot d2 = .ok root2`, `sig1 = prover.sign key leaf1 root1`, `sig2 = prover.sign key leaf2 root2`, the leading domain bytes strictly differ (`d1.domain.get ⟨0, _⟩ ≠ d2.domain.get ⟨0, _⟩`, witnessing pairwise distinct `DOMAIN_BEACON_PROPOSER = 0x00`, `DOMAIN_BEACON_ATTESTER = 0x01`, `DOMAIN_AGGREGATE_AND_PROOF = 0x06`, `DOMAIN_BEACON_BUILDER = 0x0B`, `DOMAIN_PTC_ATTESTER = 0x0C`, `DOMAIN_PROPOSER_PREFERENCES = 0x0D`), and therefore either `root1 ≠ root2` or `(d1 ≠ d2 ∧ hashTreeRoot d1 = hashTreeRoot d2)` (an explicit SSZ `hashTreeRoot` collision).",
+  "novelty": "First complete, upstream-ready machine-checked proof of `CL-A3` (`EthLib5566_XmssDutyDomainSep`) directly against `ethereum/EthLib@7e6e4b91` (`EthLib.Consensus.Proofs.XmssLeaves` and `EthLib.Consensus.Proofs.Signing`), extending `XmssDuty.SignedAt.signs` (which proves only existence of an unstructured signing root) to full cross-duty, cross-fork, cross-state SSZ `SigningData` domain-byte separation across all 6 post-quantum validator/builder duties (`attestation`, `proposal`, `aggregate`, `payloadAttestation`, `preferences`, `envelope`) with zero custom wrapper types. Checked against all open PRs and merged `research` on 2026-12-07: zero overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/XmssLeaves.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `XmssDuty`, `XmssDuty.SignedAt`, per-duty `*_signsAt` lemmas, and `XmssDuty.SignedAt.signs`, directly imported and extended here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Signing.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module providing `computeDomain_prefix`, directly imported here to extract byte 0 of every duty domain."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#leaf-reuse",
+      "relationship": "Normative EIP-8530 specification of post-quantum validator leanXMSS signing duties and domain/leaf separation."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/XmssLeaves.lean",
+        "title": "EthLib Consensus Proofs: XmssLeaves",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream definitions (`XmssDuty`, `XmssDuty.SignedAt`) extended with cross-duty domain separation.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Signing.lean",
+        "title": "EthLib Consensus Proofs: Signing",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies `computeDomain_prefix` used directly in the proof.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited `pq-evm-blueprints` Policy v7 `CL-A3` (`EthLib5566_XmssDutyDomainSep`), `EthLib/Consensus/Proofs/XmssLeaves.lean`, `Signing.lean`, `Accessors.lean`, `Transition/Payload.lean`, and `Gossip/ProposerPreferences.lean` at pinned commit `7e6e4b91`, verified zero open-PR overlap on 2026-12-07, and proved the exact `CL-A3` theorem statement directly over imported `EthLib` types."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-xmss-duty-domain-sep.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5566-xmss-duty-domain-sep.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5566_XmssDutyDomainSep.xmssDuty_signingData_domain_ne_of_ctorIdx_ne`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "Proved `CL-A3` (`xmssDuty_signingData_domain_ne_of_ctorIdx_ne`) directly over imported `EthLib@7e6e4b91` (`XmssLeaves` and `Signing`) across all six post-quantum `XmssDuty` kinds with zero custom wrapper types and full `ethlibLint` compliance."
+  },
+  "limitations": "Establishes domain-byte separation between distinct `XmssDuty` constructor kinds (`duty1.ctorIdx ≠ duty2.ctorIdx`) and reduces any signing-root equality to an explicit `hashTreeRoot` collision on distinct `SigningData` values. Does not prove cryptographic collision resistance of SHA-256 / SSZ `hashTreeRoot`, nor separation between two duties of the same constructor kind at different slots or epochs."
+}
