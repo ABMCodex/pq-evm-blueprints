@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The wallet nonce guard and rollback produce a contiguous committed lane trace",
+  "claim": "In a source transcription of the pinned nonce slot stores, load-and-compare guard, modular increment and authorization rollback, the successful sequence numbers observed in a lane across any interleaving are exactly a contiguous range starting at that lane’s pre-state nonce. The final observed nonce equals the range end.",
+  "novelty": "PR #144 proves isolation and commutation for unconditional nonce bumps. This theorem connects the guarded update and failed-authorization rollback to both the committed event list and the final counter across arbitrary attempts.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/144",
+      "relationship": "Shows lane-slot isolation for unconditional bumps. The new result models when the bump commits and what appears in the committed sequence."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/232",
+      "relationship": "Studies observation stability for FOCIL VERIFY frames. This result concerns nonce writes and concrete per-lane commit events."
+    }
+  ],
+  "research_direction": "W3A.FocilStorageIsolation, compositional nonce accounting for verifyAuthFrame.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L137-L168",
+        "title": "Pinned wallet nonce guard and mode dispatch",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "The paired MSTOREs, hash read, equality guard and increment precede the authorization subcalls.",
+        "priority_evidence": "Pinned baseline ac780403a2f0ab10934b9eeff24bc1e72cc19bda."
+      }
+    ],
+    "discovery_basis": "Compared the nonce guard and commit log with the credited storage-isolation proof and reviewed open FOCIL work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-nonce-commit-trace.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit WalletNonceTrace.committed_nonces."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the source model for halihalibt."
+  },
+  "limitations": "Word-level model with a parameter for hashing the ordered 64-byte buffer. Assumes the observed nonce slot does not collide with the slots of other attempted lanes, decoded u64 sequence numbers, and no unrelated storage writes between attempts. The authorization result and EVM rollback semantics are explicit inputs to the model; the proof does not verify the authorizers or the deployed bytecode."
+}
