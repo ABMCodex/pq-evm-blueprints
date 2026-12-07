@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EL-A3 (EthLib#5604): EIP-8141 PROOF-frame leading-prefix and static field invariants over EthLib validateFrameTransaction",
+  "research_direction": "Upstream EthLib@pq (#5604 EL-A3): prove EIP-8141 PROOF-frame prefix and static field invariants directly over EthLib validateFrameTransaction.",
+  "claim": "Solves top-priority upstream `EthLib@pq` Execution Layer target `EL-A3` (`EthLib5604_ProofFramePrefixInvariants`) directly over imported `EthLib.Execution.Transactions.FrameValidity` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper structs (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. Proves `validateFrameTransaction_proofFrame_prefix_invariants`: for every fork `fork`, frame transaction `tx`, and validation witness `v` with `validateFrameTransaction fork tx = .ok v`: (1) **Leading-prefix invariant**: for all `j < i < tx.frames.length`, if `tx.frames[i].mode = .proof` then `tx.frames[j].mode = .proof` (proved by induction from `validateFrame`'s adjacent-predecessor check across `validateFrames`); (2) **Per-frame `.proof` static invariants**: every `.proof` frame in `tx.frames` satisfies `frame.value = 0`, `frame.limits.state = 0`, `frame.flags = { FrameFlags.none with proofCommit := frame.flags.proofCommit }`, `PROOF_CLAIM_LENGTH <= frame.data.size`, `claimWord frame.data 0 != 0`, and `frame.flags.proofCommit = true -> claimWord frame.data 32 != 0`; (3) **Non-`.proof` flag isolation**: every frame in `tx.frames` with `frame.mode != .proof` satisfies `frame.flags.proofCommit = false`.",
+  "novelty": "First complete, upstream-ready machine-checked proof of `EL-A3` (`EthLib5604_ProofFramePrefixInvariants`) directly against `ethereum/EthLib@7e6e4b91` (`EthLib.Execution.Transactions.FrameValidity`) with zero custom wrapper types and full `ethlibLint` compliance. Establishes the exact leading-prefix and static claim-layout invariants for EIP-8141 `PROOF` frames required by downstream frame-transaction execution and claim-approval proofs (`EL-A4`). Checked against all open PRs and merged `research` on 2026-12-07: zero overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameValidity.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `validateFrame`, `validateFrames`, and `validateFrameTransaction`, directly imported and proved here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#constraints",
+      "relationship": "Normative EIP-8141 specification of frame transaction static validity constraints and PROOF-frame rules."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameValidity.lean",
+        "title": "EthLib Execution Transactions: FrameValidity",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream frame-transaction static validator whose PROOF-frame invariants are proved here.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited `pq-evm-blueprints` Policy v7 `EL-A3` (`EthLib5604_ProofFramePrefixInvariants`) and `EthLib/Execution/Transactions/FrameValidity.lean` at pinned commit `7e6e4b91`, verified zero open-PR overlap on 2026-12-07, and proved the exact `EL-A3` theorem statement directly over imported `EthLib.Execution.Transactions.FrameValidity`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5604-proof-frame-prefix-invariants.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5604-proof-frame-prefix-invariants.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5604_ProofFramePrefixInvariants.validateFrameTransaction_proofFrame_prefix_invariants`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "Proved `EL-A3` (`validateFrameTransaction_proofFrame_prefix_invariants`) directly over imported `EthLib@7e6e4b91` (`EthLib.Execution.Transactions.FrameValidity`) with zero custom wrapper types and full `ethlibLint` compliance."
+  },
+  "limitations": "Proves the static EIP-8141 PROOF-frame leading-prefix and per-frame field/flag invariants implied by `validateFrameTransaction fork tx = .ok v`. Does not cover dynamic EVM execution of frames, cryptographic verification of proof payloads, or trailing ASSERT/expiry/atomic-batch invariants outside the `EL-A3` statement."
+}
