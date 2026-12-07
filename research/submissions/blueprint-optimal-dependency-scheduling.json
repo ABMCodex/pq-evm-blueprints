@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Optimal dependency-slot scheduling for the Blueprint CLI depth fold",
+  "claim": "For a nonempty normalized Blueprint graph with a complete trace of fresh zero-in-degree pops, the depth fold used by topologicalSchedule provides a feasible schedule whose assigned slot is pointwise minimal among all schedules respecting direct dependencies. Its emitted layer-array length is the minimum slot budget for unit-duration nodes with unrestricted parallelism. Any other valid pop order covering the same vertices yields identical depths and layer count. The theorem also proves the exact in-degree initialization and decrement laws and the order of node insertion into each layer.",
+  "novelty": "The classical earliest-slot argument is applied to the pinned Blueprint CLI. The proof connects its zero-counter pop, single depth assignment and per-layer append passes to feasible, pointwise minimal depths and an attained minimum slot budget. PR #269 studies dependency closure and does not certify these scheduling outputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pnp.fun/blob/339cb10a73aeb16bf62be51aa0bae3c1368d6a9c/src/blueprint-dag.mjs#L122-L181",
+      "relationship": "Production reference for the in-degree updates, max-of-predecessor depths and layer-array construction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/269",
+      "relationship": "Closest checkpoint result. It proves closure laws and does not establish depth, feasibility or minimum slot count."
+    }
+  ],
+  "research_direction": "Machine-checked scheduling invariants for the production Blueprint dependency DAG",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pnp.fun/blob/339cb10a73aeb16bf62be51aa0bae3c1368d6a9c/src/blueprint-dag.mjs#L122-L181",
+        "title": "Blueprint DAG production scheduler",
+        "authors": [
+          "pnp.fun contributors"
+        ],
+        "relationship": "Supplies the exact in-degree recurrence, per-node depth update and layer-construction order that the Lean bundle models.",
+        "priority_evidence": "Immutable public scheduler source at commit 339cb10a73aeb16bf62be51aa0bae3c1368d6a9c."
+      }
+    ],
+    "discovery_basis": "Compared the pinned CLI with accepted and open Blueprint research, including PR #269 and targeted scheduler, topological-order, and critical-path queries. The contribution formalizes the production pass; the general scheduling principle is classical."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/blueprint-optimal-dependency-scheduling.json",
+    "reproduce": "Run the official Policy v7 verifier on this version-2 bundle. The entry point is BlueprintScheduling.result, with no credited dependencies. The native and verifier-assembled source can also be checked with Lean 4.36.0 at --trust=0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "contributions": "alaminvyn approved the research task. Codex designed the production-model proof, derived and checked the prefix invariant and schedule optimality, and prepared the reproducible bundle."
+  },
+  "limitations": "The model starts from the normalized graph and a complete recorded sequence of fresh zero-in-degree pops. It checks the mathematical counter and ordering invariants of that trace, not the JavaScript parser, sorting runtime, or execution engine. Slots assume unit-duration nodes and unrestricted parallelism. No optimality claim is made about maxParallelWidth, worker capacity, or wall-clock runtime."
+}
