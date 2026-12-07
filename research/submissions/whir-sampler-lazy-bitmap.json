@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "WHIR sampler reuses dirty bitmap memory without clearing it between invocations",
+  "claim": "For every candidate stream of 16-bit indices represented as high/low byte pairs and every quota, a sampler that starts with a zero 256-bit touched-word mask and arbitrary bitmap memory returns the exact same ordered selections and examined-candidate count as the deployed list-membership loop. On first use the backend ignores the old word and writes a singleton. Later uses read and update the word in place. Each invocation can start with a fresh mask without a bitmap reset walk.",
+  "novelty": "The credited #263 bitmap has an initially zero memory requirement and clears words by walking retained outputs. The proposed backend uses one local 256-bit touched-word mask instead and proves refinement for every prior scratch value across the complete scan, including the stopping point. #289 supplies the candidate extraction and list-based collection model.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/263",
+      "relationship": "Credited sparse-reset bitmap. The new backend avoids both initially zero bitmap memory and the output-driven reset walk."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/289",
+      "relationship": "Credited transcription of candidate extraction and list-based collection. The same order and stopping boundary are preserved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/262",
+      "relationship": "Credited distribution result for the original sampler, independent of the new operational refinement."
+    }
+  ],
+  "research_direction": "Reset-free bitset membership for the pinned WHIR sampler.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol#L408-L432",
+        "title": "Pinned squeezeIndices loop",
+        "authors": [
+          "MuncleUscles baseline contributors"
+        ],
+        "relationship": "Defines the membership test, append and early-stop boundary replaced here.",
+        "priority_evidence": "Pinned repository at ac780403a2f0ab10934b9eeff24bc1e72cc19bda."
+      }
+    ],
+    "discovery_basis": "Compared the pinned list scan and the credited sparse-reset algorithm with the proposed separate touched-word mask."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-sampler-lazy-bitmap.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit WhirLazyBitmap.lazy_bitmap_sampler."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the reset-free membership strategy for halihalibt."
+  },
+  "limitations": "Proposed membership backend at the candidate-stream boundary. Extraction and transcript hash calls are shared. Models actual 256-bit SHL/OR updates and bit tests for a disjoint 256-word bank and one local mask. Does not measure gas or model Solidity integration."
+}
