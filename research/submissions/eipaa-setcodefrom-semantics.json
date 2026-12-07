@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8298 SETCODEFROM: pending code-hash frame semantics and irreversible ECDSA retirement",
+  "claim": "The artifact proves EipAccountSpecs.setCodeFrom_frame_invariants over a frame model of the EIP-8298 instructions that build on EIP-8298 SETCODEFROM (0xA7). Seven kernel-checked invariants: (1) SETCODEFROM writes no code hash, so the world state is untouched while sources are recorded; (2) it never changes another account's pending code hash; (3) a source must hold regular code that was not created in the current transaction, and the last valid source recorded is the pending code hash of the executing account; (4) while a code hash is pending for an account, it is not a delegation target (DELEGATECALL/CALLCODE resolve to nothing) until the frame commits; (5) an account with no pending code hash is unchanged by the frame's publication; (6) publishing a non-empty code hash makes the account unable to originate ECDSA transactions (EIP-3607) and unable to accept a new EIP-7702 authorization, so its secp256k1 key is retired permanently; (7) a creation frame records nothing, because SETCODEFROM halts unless the frame executes the account's own code. The proof depends only on propext.",
+  "novelty": "This is the EIPAA.SetCodeFromSemantics node itself, not a finite-map frame lemma. What is proved is an instruction-level semantics: the deferred pending-code-hash write, the last-source-wins replacement, the creation-frame and created-in-transaction source restrictions, the delegation-amnesia rule for pending accounts, and the publication/retirement consequence. It is the formal core of the IrreversibleEcdsaRetirement child node (the composition step that composes it with EIP-7702 re-delegation is left to that node), and it does not reuse the earlier delegated-frame artifact, which modelled no pending table, no source validation and no retirement.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8298",
+      "relationship": "Normative statement of SETCODEFROM 0xA7: pending code hash, deferred write at end of frame, revert and exceptional-halt discard, last-recorded-source replacement, own-code precondition, created-in-transaction source restriction, gas."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-6780",
+      "relationship": "Supplies the creation-tracking rule reused as the source restriction; the model abstracts creation tracking as a freshness predicate on candidate sources."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-3541",
+      "relationship": "0xEF-prefixed code is undeployable, hence every EIP-7702 delegation indicator is an invalid code record; this is why a non-empty code hash means regular deployed code in the model."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-3607",
+      "relationship": "An account with code cannot originate a transaction, the first half of the retirement consequence."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7702",
+      "relationship": "Re-delegation is refused once the account has regular code, the second half of the retirement consequence."
+    }
+  ],
+  "research_direction": "Formalize the EIP-8298 SETCODEFROM pending-code-hash frame semantics and prove the retirement consequence for an account that publishes regular code",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8298",
+        "title": "EIP-8298: SETCODEFROM opcode and pending code hash frame semantics",
+        "authors": [
+          "Ethereum EIPs authors (EIP-8298)"
+        ],
+        "relationship": "Normative source for the modelled instruction: deferred pending-code-hash write, end-of-frame publication, revert and exceptional-halt discard, last-recorded-source replacement, own-code precondition and created-in-transaction source restriction.",
+        "priority_evidence": "Text is the specification this artifact formalizes; no formal proof of it was found in the public ledger list at the time of writing."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-6780",
+        "title": "EIP-6780: SELFDESTRUCT only in same transaction",
+        "authors": [
+          "Ethereum EIPs authors (EIP-6780)"
+        ],
+        "relationship": "Supplies the creation-tracking rule reused as the source restriction: the model abstracts it as an explicit freshness predicate on candidate sources.",
+        "priority_evidence": "Read directly from the EIP text; the artifact cites it only for the creation-tracking semantics, not for an unproved claim."
+      }
+    ],
+    "discovery_basis": "Read the live blueprint node EIPAA.SetCodeFromSemantics in blueprints/pq-account-eips.blueprint.json, searched the credited ledger list for SETCODEFROM, and read the EIP-8298 and EIP-6780 texts. Search limits: only the pinned EthLib and Mathlib toolchains were used, no prior proof term was copied, and no upstream formal proof of EIP-8298 was found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eipaa-setcodefrom-semantics.json",
+    "reproduce": "Run pnp check research/submissions/eipaa-setcodefrom-semantics.json --lean; the artifact imports Mathlib only, compiles under Lean 4.36.0, and #print axioms EipAccountSpecs.setCodeFrom_frame_invariants reports [propext]."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9eB8FA4074B7717AC33B6EE1415Eb68618b42C60",
+    "contributions": "Wrote the frame model (account records, pending table, source validation with an abstracted creation-freshness predicate, publication and retirement predicates) and all proofs in this artifact. The EIPs are cited as prior art and are not copied."
+  },
+  "limitations": "The model is deliberately a frame algebra over abstract states, not a refinement of the pinned EthLib.Execution.Evm interpreter. Code hashes and addresses are opaque identifiers; gas accounting, static-context and system-contract halts, EIP-6780 creation tracking, the CREATE exceptional-halt path, transient storage, access lists and bytecode are not modelled. Creation freshness is an explicit hypothesis of type Freshness rather than a proved predicate, and the attribution of retirement to EIP-3607 plus EIP-7702 is stated as predicates, not derived from their own specifications."
+}
