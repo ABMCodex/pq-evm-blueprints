@@ -1,0 +1,41 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal lemma: eliminate per-query fpInvP in LeanPcs8288Verifier via OMEGA_INV powers",
+  "claim": "PROVED IN THIS SUBMISSION (OmegaInvPowEquiv.result): In LeanPcs8288Verifier (KoalaBear P = 2^31 - 2^24 + 1), replacing per-query fpInvP (fpPow omega e) with fpPow (fpInvP omega) e using precomputed OMEGA_INV = fpInvP omega is bit-exact for all omega, e : Nat (proved via ZMod P exponentiation commutativity), eliminating 85 fpInvP calls (5,185 mulmods in fpPow square-and-multiply, or 2,635 mulmods at 31 mulmods/inv). Also verifies KoalaBear constants (2 * INV2) % P = 1 and (4 * INV4) % P = 1.",
+  "novelty": "Formalizes Hotspot #3 of the pq-evm-blueprints README (eliminating per-query fpInvP calls in LeanPcs8288Verifier foldCoset4 via OMEGA_INV powers) with zero dependencies and a fast self-contained Lean 4.36.0 proof.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Upstream Solidity verifier calling fpInvP(fpPow(OMEGA, bitRev(qIdx))) on each of the 85 queries."
+    }
+  ],
+  "research_direction": "Exact algebraic elimination of per-query Fermat inversions in LeanPcs8288Verifier.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "LeanPcs8288Verifier.sol & pq-evm-blueprints README Hotspot #3",
+        "authors": [
+          "pnp.fun contributors"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+        "relationship": "Identifies per-query fpInvP elimination via OMEGA_INV powers as a concrete verifier optimization.",
+        "priority_evidence": "Pinned baseline on main."
+      }
+    ],
+    "discovery_basis": "Inspected LeanPcs8288Verifier.sol and formalized exact fpPow/fpInvP commutativity over ZMod 2130706433."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/omega-inv-pow-equiv.json",
+    "reproduce": "Compile with Lean 4.36.0 at --trust=0 (pnp preflight PR_NUMBER --wait) for OmegaInvPowEquiv.result. Zero dependencies; axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models fpPow and fpInvP as exact uint256 mulmod arithmetic over KoalaBear P = 2130706433; does not emit or benchmark Yul/Solidity bytecode via revm."
+}
