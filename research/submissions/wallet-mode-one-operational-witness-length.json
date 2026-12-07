@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Mode 1 multisig witness cursor checks are equivalent to the exact suffix size",
+  "claim": "The Yul header guard, per-entry bound check, 34-byte header advance, repeated Merkle-sibling advances, signature advance, and final offset equality admit exactly the size computed by the typed suffix formula. The computed end cannot wrap under the modeled bounds.",
+  "novelty": "Proves the exact successful loop and all cursor bounds for the Mode 1 variable-depth and profile-sized layout. The credited flat witness guard describes a different branch.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/249",
+      "relationship": "The related credited result; the novelty field identifies the additional verified relation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L170-L239",
+      "relationship": "Pinned source for the model."
+    }
+  ],
+  "research_direction": "Operational Mode 1 leanSPHINCS wallet refinement.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L170-L239",
+        "title": "Pinned implementation",
+        "authors": [
+          "Upstream contributors"
+        ],
+        "relationship": "Defines the executable steps modeled by the theorem.",
+        "priority_evidence": "Public immutable implementation revision precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited the actual loop and compared the stated relation with cited prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-mode-one-operational-witness-length.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit ModeOneWitnessLength.bounded_exact_suffix."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the result for halihalibt."
+  },
+  "limitations": "Proves bounds and exact consumption conditional on other semantic checks succeeding. Offsets are natural numbers under the stated word bounds. Doesn't claim full parser or signature-verifier correctness."
+}
