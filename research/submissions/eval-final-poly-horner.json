@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The deployed evalFinalPolyBase loop is polynomial evaluation: the credited final-check model's abstract ev is the deployed Horner loop, lane by lane",
+  "claim": "The artifact proves the loop-level identification that the credited leanpcs-final-check-binding record states in prose but leaves abstract: its Lean model compares the folded committed value against an arbitrary function ev, while the deployed contract compares it against evalFinalPolyBase(finalCoeffs, numFinal, nextPt). Model (main ac780403a2f0ab10934b9eeff24bc1e72cc19bda): a coefficient is five canonical KoalaBear lanes (Fin 5 -> Nat); lane(s) = s - ((s + 0xffffff) >>> 31) * P is the fp5Add L298-306 lane step read arithmetically (for s < 2P it is s mod P); step(z, c, acc) k = lane((acc k * z) mod P + c k) is one deployed iteration, i.e. fp5Scale L310-317 (five mulmods at the 32-bit lanes) followed by fp5Add; horner seeds acc = coeffs[count-1] and performs count-1 iterations with coefficients count-2 ... 0, at z = zBase mod P; psum is the polynomial sum_{j<n} c j k * z^j, computed recursively. The selected theorem EvalFinalPoly.result: for every count >= 1, every zBase, every coefficient sequence c 0 ... c (count-1) whose lanes are canonical (each < P = 2130706433), lane k of the loop result equals psum c (zBase mod P) count k mod P, that is sum_{j<count} (c j k) * (zBase (mod P))^j reduced mod P. This is exactly the evaluation the credited record assumes when it substitutes ev. The canonicality hypothesis corresponds to the check the deployed contract performs before the loop: the 20-byte final-coefficient words copied to 0x5600 are checked at L734-737 (and(w, SIGN5) and and(add(w, BIAS5), SIGN5) must both vanish, i.e. every 32-bit lane is below P), and round 2 calls the loop at L831 with numFinal = 1 or 64 (L727, L829); the lane extraction from that packed check is prose, not formalised here. Supporting theorems in the bundle: lane_lt and lane_mod prove the SWAR lane step is canonical and equal to s mod P for s < 2P; horner_spec is the invariant that after n iterations lane k is acc k * z^n + sum_{j<n} c j k * z^j, reduced mod P; mod_shift moves a reduction out of a product. Not claimed: the packed whole-word form of fp5Add (credited koalabear5-fp5-compact; PR 203), fp5Mul, or the soundness composition of the final check (credited record). The statement is the loop-to-polynomial refinement only.",
+  "novelty": "Checked every research/submission, research/note and research/artifact and all open PR titles on 2026-12-07 for evalFinalPolyBase, Horner and final-polynomial evaluation. The only formal record that mentions evalFinalPolyBase is the credited leanpcs-final-check-binding record: it states in prose that the function \"is the Horner evaluation of the 64 final coefficients\", but its artifact carries the evaluation ev as an abstract function and never connects the loop to a polynomial. Open PR 118 is the sum-check layer and uses the final test as a hypothesis; PR 203 proves the packed fp5Add/fp5Sub word expression, and the credited koalabear5-fp5-compact record proves the fp5Mul limb formulas and the fp5Add/fp5Sub lane step; neither connects the Horner loop to polynomial evaluation. The credited whir-seven-step-horner record proves a different Horner object: the packed nine-block seven-step kernel over 64 coefficients, with word-step overflow bounds; the verifier loop here uses fp5Add/fp5Scale per step and count up to 64, so the two results are about different code and neither implies the other. What is new is the refinement of the deployed evalFinalPolyBase: the loop invariant in the five lanes, the per-lane reduction to sum_{j<count} c j z^j, the explicit scale/steps model, and the specialization to the deployed call site with canonical wire-format words. The fp5Add lane step and the packed word packing are reused, not re-claimed. This is a bounded search, not a proof of global novelty.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The modelled code: evalFinalPolyBase L571-579, fp5Add L298-306, fp5Scale L310-317, the final-coefficient copy and canonicality check L727-738, the round-2 call L829-833, and the point nextPt = xBase^16 L507-512. All line references are to this pinned commit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/leanpcs-final-check-binding.json",
+      "relationship": "Credited record whose model compares the folded committed value against an abstract evaluation ev and whose prose identifies ev with evalFinalPolyBase. This record proves that identification at the loop level for the deployed code; the Merkle-binding, count and root-bound clauses of that record are not re-claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/koalabear5-fp5-compact.json",
+      "relationship": "Credited: proves the fp5Mul limb formulas and the fp5Add/fp5Sub lane step lane(s) = s - ((s + 0xffffff) >>> 31) * P. That lane rule and its canonicality are reused here; this record proves the per-step model and the loop-to-polynomial refinement, not the add/sub representation result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/203",
+      "relationship": "Open PR: kernel-checked packed whole-word fp5Add/fp5Sub. The packed word expression is not re-proved here; the lane rule is used as the arithmetic semantics of one fp5Add step."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/whir-seven-step-horner.json",
+      "relationship": "Credited: a different Horner object, the packed nine-block seven-step kernel over 64 coefficients with word-step overflow bounds. The verifier loop here uses fp5Add/fp5Scale per step, so neither result implies the other."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/118",
+      "relationship": "Merged: sum-check layer; uses the final test claim == cFinal * W_total as a hypothesis and does not model evalFinalPolyBase."
+    }
+  ],
+  "research_direction": "W3B.VerifierBytecodeRefinement / W3B.WhirFoldSoundness: evalFinalPolyBase is the final-polynomial evaluation of the round-2 check",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned at ac780403",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "evalFinalPolyBase is transcribed as horner with the fp5Add/fp5Scale lane rules; the coefficient layout and the canonicality check at 0x5600 are the deployed statements.",
+        "priority_evidence": "On main at ac780403 before this submission; L571-579 and L727-738 read on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/leanpcs-final-check-binding.json",
+        "title": "Credited final-check record (abstract evaluation ev)",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Its prose identifies ev with evalFinalPolyBase but its model does not; this record supplies the missing loop refinement for the deployed code.",
+        "priority_evidence": "Credited before this submission; it states the identification without proving it."
+      }
+    ],
+    "discovery_basis": "Read LeanPcs8288Verifier.sol L290-320, L720-740 and L815-835 at main ac780403, the credited final-check, koalabear5-fp5-compact and whir-seven-step-horner submissions and artifacts, every research-branch submission for evalFinalPolyBase/Horner coverage, and all open PR titles. The loop invariant, the lane-step model and the polynomial reduction are this record's."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eval-final-poly-horner.json",
+    "reproduce": "node scripts/open-agent.mjs check research/submissions/eval-final-poly-horner.json --lean (or the portal submission) runs the six isolated kernels on the self-contained bundle (imports: none, the source depends only on Init; dependencies: none). Locally the source compiles with Lean 4.36.0; #print axioms EvalFinalPoly.result gives propext, Classical.choice, Quot.sound, and the wrapped module declares no constants outside the bundle namespace."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Transcribed the deployed evalFinalPolyBase loop, the fp5Scale lane extraction and the fp5Add SWAR lane step into a five-lane model, proved the loop invariant and the per-lane polynomial identity, and connected the canonicality hypothesis to the deployed 20-byte coefficient parse. An AI agent session (Claude Code, Opus 5) performed the reading, proof development and kernel runs under the contributor's direction; the contract and the credited records remain the track's."
+  },
+  "limitations": "The five fp5 lanes are modelled as a Fin 5 -> Nat vector with lane k at bit offset 32*k; the packed word (OR of disjoint 32-bit lanes) and the fp5Add inter-lane carry/borrow analysis are not re-proved here (credited koalabear5-fp5-compact; PR 203), and fp5Mul is not modelled. The canonicality hypothesis is exactly the condition checked by the deployed parser at L734-737, but extracting the per-lane inequality from that packed check is not formalised here. The evaluation point is zBase mod P with zBase arbitrary, matching L574; the identification nextPt = xBase^16 and the xBase loop are separate (credited/needs its own refinement). The theorem is the Horner loop refinement; it does not re-claim the final-check soundness, the count C(a,Q)/C(N,Q), the multiproof binding, or any gas bound. The coefficient sequence is modelled as a function Nat -> Five; the 0x5600 memory store and the count-vs-array-length agreement beyond numFinal are assumed. Hash and transcript content are not involved."
+}
