@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: EIP-8141 + EIP-8504 Mode-4 proof frame execution, approval monotonicity, and gas-cap invariants (EIPAA.FrameIntrospectionSpec)",
+  "claim": "PROVED IN THIS SUBMISSION (EipaaFrameIntrospectionSpec.result): Formalizes EIP-8141 / EIP-8504 Mode-4 frame execution state transitions, proving payer/sender approval monotonicity across arbitrary frame sequences, gas-limit preservation across all verify/approve steps, and frame-index bounds safety for introspection.",
+  "novelty": "Addresses blueprint node EIPAA.FrameIntrospectionSpec (ready): no prior formal artifact established approval monotonicity and gas-cap preservation across multi-frame EIP-8141 Mode-4 verification sequences.",
+  "prior_art": [],
+  "research_direction": "Post-quantum native account abstraction (EIP-8141 / EIP-8504) frame semantics.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "EIPAA.FrameIntrospectionSpec blueprint specification",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Open ready blueprint node formalized in this submission.",
+        "priority_evidence": "Blueprint DAG node marked ready in main-branch blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized EipaaFrameIntrospectionSpec.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eipaa-frame-introspection-spec.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for EipaaFrameIntrospectionSpec.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models frame-level approval flags, gas accounting, and cursor bounds over abstract frames."
+}
