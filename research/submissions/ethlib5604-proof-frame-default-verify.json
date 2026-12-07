@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EL-A4 (EthLib#5604): EIP-8141 PROOF frame hasClaim and defaultVerifyCode EOA approval over EthLib",
+  "research_direction": "Upstream EthLib@pq (#5604 EL-A4): prove EIP-8141 PROOF frame hasClaim satisfaction and defaultVerifyCode delegation to attemptApproval directly over EthLib.",
+  "claim": "Solves top-priority upstream `EthLib@pq` Execution Layer target `EL-A4` (`EthLib5604_ProofFrameDefaultVerify`) directly over imported `EthLib.Execution.Proofs.Transactions.ProofFrame` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper structs (`self_defs = 0`) and full `ethlibLint: true` compliance. Proves `hasClaim_and_defaultVerifyCode_of_secp256k1_proofFrame`: whenever `proofFrame` is a `.proof` frame in `view.env.tx.frames` whose resolved target is `SECP256K1_VERIFIER`, whose key word `claimWord proofFrame.data 0` equals `(view.env.tx.resolveTarget verifyFrame).toU256`, and whose message word `claimWord proofFrame.data 32` is either `0` (canonical signature hash shorthand) or `U256.fromBeBytes view.env.signatureHash`, then (1) `view.env.hasClaim SECP256K1_VERIFIER.toU256 (view.env.tx.resolveTarget verifyFrame).toU256 (U256.fromBeBytes view.env.signatureHash) = true`, and (2) for any `verifyFrame` with non-empty approval scope (`verifyFrame.flags.toNat % 4 != 0`) and empty data (`verifyFrame.data.size = 0`), `defaultVerifyCode fork state view pool st verifyFrame = attemptApproval fork state view pool st (verifyFrame.flags.toNat % 4)`.",
+  "novelty": "First complete, upstream-ready machine-checked proof of `EL-A4` (`EthLib5604_ProofFrameDefaultVerify`) directly against `ethereum/EthLib@7e6e4b91` (`EthLib.Execution.Proofs.Transactions.ProofFrame`) with zero custom wrapper types and full `ethlibLint` compliance. Closes the EIP-8141 secp256k1 PROOF-frame to `hasClaim` to `defaultVerifyCode` EOA approval bridge. Checked against all open and merged PRs on 2026-12-07: zero overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "Pinned upstream `EthLib@pq` proof module for EIP-8141 proof frames, directly imported here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `defaultVerifyCode` and `attemptApproval`."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#default-code",
+      "relationship": "Normative EIP-8141 specification of `HASCLAIM` and default verification code for empty-code EOA `VERIFY` frames."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+        "title": "EthLib Execution Proofs: ProofFrame",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream EIP-8141 proof-frame module extended with `EL-A4`.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited `pq-evm-blueprints` Policy v7 `EL-A4` (`EthLib5604_ProofFrameDefaultVerify`), `FrameContext.hasClaim`, `Frame.resolveClaim`, and `FrameProcess.defaultVerifyCode` at pinned commit `7e6e4b91`, verified zero open/merged PR overlap on 2026-12-07, and proved the exact `EL-A4` theorem directly over imported `EthLib.Execution.Proofs.Transactions.ProofFrame`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5604-proof-frame-default-verify.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5604-proof-frame-default-verify.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5604_ProofFrameDefaultVerify.hasClaim_and_defaultVerifyCode_of_secp256k1_proofFrame`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "contributions": "Proved `EL-A4` (`hasClaim_and_defaultVerifyCode_of_secp256k1_proofFrame`) directly over imported `EthLib@7e6e4b91` (`EthLib.Execution.Proofs.Transactions.ProofFrame`) with zero custom wrapper types and full `ethlibLint` compliance."
+  },
+  "limitations": "Proves that a matching secp256k1 `PROOF` frame satisfies `hasClaim` and causes `defaultVerifyCode` on a non-empty-scope empty-data `VERIFY` frame to delegate to `attemptApproval`. Does not cover cryptographic verification of the underlying secp256k1 signature (`EL-A1`) or full frame-loop execution."
+}
