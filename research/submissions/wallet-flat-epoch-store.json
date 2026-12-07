@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An in-bounds DepClaim96 epoch store preserves flat batch hashing and removes one spill word exactly",
+  "claim": "In the pinned Mode 3 flat branch, replace the final 32-byte store at dst+88 by MSTORE(dst+64, OR(SHL(64, preimageHash), epoch)) for the typed 64-bit epoch. Every bit in the complete 96*batch-byte Keccak read is unchanged for all valid slots and arbitrary original memory. The EVM memory high-water mark drops by exactly one word when the inserted claim is last and incoming memory has not already reached the spill word, and otherwise stays unchanged. The theorem gives the exact memory expansion cost difference in both cases.",
+  "novelty": "Credited #245 explained the original store spill while proving the hash input; #249 proved the flat guard and address arithmetic. This checks an alternative executable store schedule with actual 256-bit shift and OR semantics, proves equality of the complete observed hash input, and characterizes suppression of the spill at the transaction memory boundary.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/245",
+      "relationship": "Credited original Mode 3 flat hash input and describes the spill. The new proof checks a replacement store and quantifies the change at the memory high-water mark."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/249",
+      "relationship": "Credited guard and extent arithmetic supplying the valid slot and the two witness slices."
+    },
+    {
+      "reference": "https://ethereum.github.io/yellowpaper/paper.pdf",
+      "relationship": "Appendix H supplies the word-rounding and memory expansion cost schedule C_mem(a) = 3a + floor(a^2/512)."
+    }
+  ],
+  "research_direction": "Byte-level and memory-expansion refinement of the wallet Mode 3 flat 96-byte dependency assembly.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L493-L529",
+        "title": "Pinned flat Mode 3 branch and four DepClaim96 stores",
+        "authors": [
+          "MuncleUscles baseline contributors"
+        ],
+        "relationship": "Pins the exact write offsets, prefix and suffix copy schedule and the 96*batch hash read.",
+        "priority_evidence": "Published wallet Yul at ac780403a2f0ab10934b9eeff24bc1e72cc19bda."
+      }
+    ],
+    "discovery_basis": "Compared the Yul sequence with the credited hash-input and guard proofs, and searched open and merged PRs for the epoch spill."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-flat-epoch-store.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit WalletFlatEpochStore.flat_epoch_store_refinement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the byte-level replacement and memory expansion bound for halihalibt."
+  },
+  "limitations": "Starts after the credited header and offsets guard, with typed 64-bit epoch, a valid slot and identical calldata slices for both schedules. The observable is the hash slice and memory expansion cost for the flat branch. Bytes outside the read can differ. The result does not measure total gas or assert bytecode equivalence."
+}
