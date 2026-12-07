@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Native Mode 2 frame-tag comparison refines the typed 117-byte preimage",
+  "claim": "For all starting scratchpads and correctly sized input byte fields, replaying the five overlapping 32-byte writes in the pinned verifyMode2Native tag path gives the typed tag comparison result on its 117-byte Keccak read and leaves all bytes at offsets 117 or above unchanged.",
+  "novelty": "Verifies the Mode 2 frame-tag branch at the memory-read boundary, including last-writer behavior on overlapping stores and independence from arbitrary scratch contents. Prior Mode 3 DepClaim96 work does not cover the native frame tag.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/245",
+      "relationship": "Verifies the separate Mode 3 DepClaim96 preimage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/240",
+      "relationship": "Verifies the initial auth preimage store fusion, not the subsequent Mode 2 native tag check."
+    }
+  ],
+  "research_direction": "Byte-level source refinement of the leanSPHINCS wallet Mode 2 native frame tag.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L430-L436",
+        "title": "Pinned verifyMode2Native scratch writes and tag comparison",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Source of every store offset, the domain bytes and the 117-byte hash read.",
+        "priority_evidence": "Public wallet baseline ac780403a2f0ab10934b9eeff24bc1e72cc19bda."
+      }
+    ],
+    "discovery_basis": "Compared the selected Mode 2 branch with credited wallet scratch refinements and searched public open and merged submissions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-mode-two-native-tag-memory.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit WalletModeTwoTag.native_tag_check_refines."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the pinned source model for halihalibt."
+  },
+  "limitations": "Starts after the previous witness checks and assumes the big-endian field bytes and zero-filled tails of the shifted words. Models actual scratch store order and hash read offsets, with Keccak as a pure function. Does not verify witness decoding, the preceding checks, or EVM bytecode."
+}
