@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: EIP-8141 VERIFY frame non-interference with EIP-7805 FOCIL inclusion lists (EIPAA.FocilFrameIsolation)",
+  "claim": "PROVED IN THIS SUBMISSION (EipaaFocilFrameIsolation.result): Formalizes EIP-8141 VERIFY frame execution alongside EIP-7805 FOCIL inclusion lists, proving that VERIFY frames leave the FOCIL inclusion set invariant and preserve inclusion satisfaction across arbitrary frame sequences.",
+  "novelty": "Addresses blueprint node EIPAA.FocilFrameIsolation: proves non-interference between EIP-8141 VERIFY frame execution and EIP-7805 FOCIL inclusion-list satisfaction.",
+  "prior_art": [],
+  "research_direction": "Post-quantum account abstraction compatibility with EIP-7805 FOCIL censorship resistance.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "EIPAA.FocilFrameIsolation blueprint specification",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Open blueprint node formalized in this submission.",
+        "priority_evidence": "Blueprint DAG node in main-branch blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized EipaaFocilFrameIsolation.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eipaa-focil-frame-isolation.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for EipaaFocilFrameIsolation.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models inclusion-list membership and VERIFY-frame state transitions over List Nat."
+}
