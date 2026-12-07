@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The deployed fpPow and bitRev loops compute the foldCoset4 base xBase = omega^bitrev(qIdx)",
+  "claim": "The artifact refines the two deployed loops that LeanPcs8288Verifier.sol uses at L507 to compute the fold base of foldCoset4, xBase := fpPow(omega, bitRev(qIdx, qBits)), over the KoalaBear base field P = 2130706433 at main ac780403a2f0ab10934b9eeff24bc1e72cc19bda. (1) fpPow (L239-250) is transcribed as a fuel-bounded structural recursion: res starts at 1, cur at mod(base,P), and each iteration consumes the low bit of e (mulmod res by cur when e%2=1), squares cur, and replaces e by e/2, matching the Yul and(e,1), mulmod and shr(1,e); the starting exponent bounds the number of iterations, so the fuel never runs out and no well-founded recursion is used. The invariant res*cur^e modulo P is preserved, so for every natural base and exponent, fpPow base e = base^e % P; every register stays below P, so the output is canonical. (2) bitRev (L290-296) is transcribed as the accumulator loop r := 2*r + v%2, v := v/2, run bits times; it equals revLow, the reversal of the low bits of the argument, so bitRev x bits = revLow x bits and bitRev x bits < 2^bits. (3) Consequently fpPow omega (bitRev q bits) = omega^(bitRev q bits) % P, so the deployed code computes exactly the xBase value that the credited whir-fold-coset4 record takes as an abstract parameter in its foldCoset4 model. Both proofs are loop invariants, not unfoldings of a definition that records the answer. No primality is needed for the exponentiation identity, so the bundle has no dependencies.",
+  "novelty": "Checked every research/submission, research/note and research/artifact on 2026-12-07 for fpPow, bitRev, bit reversal and binary exponentiation: no formal record proves either loop. The credited whir-fold-coset4 record (research/submissions/whir-fold-coset4.json, commit 61cabe36) does use the value xBase := fpPow(omega, bitRev(qIdx,qBits)) from L507, but it models foldCoset4 with xBase as an abstract parameter satisfying xBase*invX=1; it defines brev3 and brev4 as closed formulas only for the LUT width 3 and the 16-point coset width 4, never relating them to the deployed bitRev loop, and its limitations place opcode-level computation out of scope. koalabear-inv37-correct proves an inversion chain, not exponentiation. KronFp5 and KronBf prove packed fp5 multiplication and the butterfly, not fpPow or bitRev. The new content is the binary-exponentiation invariant res*cur^e modulo P for the deployed loop, canonicity of every register, the refinement of the deployed bitRev loop against the low-bits reversal with its 2^bits bound, and the resulting identification of the deployed fold base with omega^(bitRev q bits).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The modelled code: fpPow L239-250, bitRev L290-296, and the fold-base call xBase := fpPow(omega, bitRev(qIdx, qBits)) at L507 of foldCoset4. All line references are to this pinned commit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/whir-fold-coset4.json",
+      "relationship": "Credited WHIR fold record: models foldCoset4 (including the 4-stage coset fold) with xBase and invX as abstract parameters satisfying xBase*invX=1, and defines brev3/brev4 only as closed formulas for widths 3 and 4. It does not prove how the deployed fpPow/bitRev loops compute xBase; this record supplies that link."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/76",
+      "relationship": "Credited koalabear-inv37-correct: a 37-operation inversion chain with the register-program semantics used elsewhere in this verifier. It proves an addition chain for x^(P-2), not the binary-exponentiation fpPow loop or bitRev."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/koalabear5-fp5-compact.json",
+      "relationship": "Credited packed-lane fp5 arithmetic (lane packing, biased reduction) for the same verifier; it does not model fpPow or bitRev."
+    }
+  ],
+  "research_direction": "Wave 3 Grand Challenge 1, node W3B.WhirFoldSoundness: deployed fpPow/bitRev loop refinement for the foldCoset4 base xBase = omega^bitrev(qIdx).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned at ac780403",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The deployed fpPow and bitRev loops transcribed step for step, together with the fold-base call at L507; the code remains the track's.",
+        "priority_evidence": "On main at ac780403 before this submission; L239-250, L290-296 and L507 read on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/whir-fold-coset4.json",
+        "title": "Credited WHIR foldCoset4 record (W3B.WhirFoldSoundness)",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "This record proves that the deployed loops compute the abstract xBase that the credited fold model assumes; the fold model itself is unchanged.",
+        "priority_evidence": "Credited before this submission; its record leaves the deployed computation of xBase outside its Lean model."
+      }
+    ],
+    "discovery_basis": "Read LeanPcs8288Verifier.sol L239-250, L290-296 and L506-535 at main ac780403, the credited whir-fold-coset4 submission and artifact, the credited inversion record PR #76, the credited packed-arithmetic records, every research-branch submission, note and artifact for fpPow/bitRev/bit-reversal coverage, and the open PR titles. The loop invariants, the reversal spec, the canonicity and bound lemmas and the xBase identification are this record's."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/fppow-bitrev.json",
+    "reproduce": "node scripts/open-agent.mjs check research/submissions/fppow-bitrev.json --lean (or the portal submission) runs the six isolated kernels on the self-contained bundle (imports: Mathlib.Data.Nat.Basic, Mathlib.Data.Nat.ModEq, Mathlib.Tactic.Ring; dependencies: none). Locally the source compiles with Lean 4.36.0 --trust=0 -DmaxHeartbeats=400000; #print axioms FpPowBitRev.result gives propext and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Transcribed the deployed fpPow and bitRev loops from the pinned Solidity, built the binary-exponentiation loop invariant and the low-bits reversal spec, proved canonicity and the 2^bits bound, and identified the deployed fold base with omega^(bitRev q bits). An AI agent session (Claude Code, Opus 5) performed the reading, proof development and kernel runs under the contributor's direction; the contract and the credited records remain the track's."
+  },
+  "limitations": "Transcription, not a bytecode or EVM refinement: shr is floor division by 2, and(e,1) is e%2, mulmod is Nat multiplication modulo P, and the Yul loop is modelled by structural recursion on a fuel bound (the starting exponent bounds the number of iterations); 256-bit words are not modelled. No truncation can occur on these paths because every operand is below P (which is below 2^31) and products are below 2^62, but that is an argument, not a theorem about the EVM. bitRev models only the low bits argument of x; the Yul shifts in zeros, which the reversal spec matches. The bundle does not prove injectivity or involution of bit reversal, does not model the rest of foldCoset4 (the butterfly, INV_ZETA_BITREV_LUT, the 16-point coset walk), and makes no gas claim. P is used only as the numeral 2130706433; no primality is proved or imported."
+}
