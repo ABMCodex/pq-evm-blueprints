@@ -1,0 +1,75 @@
+{
+  "attribution": {
+    "contributions": "All work is the author's: the accounting boundary, the settlement/lifecycle model S(B) and N(B), every computed figure and crossover, the README-drift comparison, the Appendix A checker, and the note text. Upstream inputs are the pinned public track baselines listed under provenance (BENCHMARK-128BIT.md and the pq-privacy-pool artifact JSON at main@ac780403); no third-party code or text is incorporated beyond the short pinned figures needed to state the audit.",
+    "wallet": "0x5E558BD7778d2A66EAAE8f13892D52Cf59EEC21C"
+  },
+  "claim": "For the pinned PqPrivacyPool8288 (MuncleUscles/pq-evm-blueprints main@ac780403a2f0ab10934b9eeff24bc1e72cc19bda, runtime 4,035 B, artifact pq-privacy-pool-8288-v1), on the track's own accounting boundary (published revm execution gas plus calldata at 16 gas/byte, 21,000 intrinsic excluded symmetrically, exactly as the track's verifier totals): a deposit is 276,261 exec + 36 calldata bytes = 276,837 all-in, and a spend2In2Out is 126,660 exec + 388 calldata bytes = 132,868 own cost plus one DepClaim96 share of its settling batch (the artifact's spendPreimage is a single hash, so one spend is one claim). Settlement per spend S(B) = 132,868 + V(B)/B over the benchmark's measured batch totals V: MCA-128 gives S = 340,765 (B=32), 236,627 (64), 184,630 (128), 158,841 (256); Johnson-128 gives 468,291 / 300,547 / 216,696 / 174,606. Entry-plus-one-transfer per note N(B) = 276,837 + S(B)/2 falls to 356,258 (MCA-128) and 364,140 (Johnson-128) at B=256, of which the deposit alone is 77.71% (MCA-128). Exact crossovers against the measured totals (which vary at most 0.5% in B because verification is O(1) in claim count): the per-claim verifier share drops below one deposit at B=25 (MCA-128, worst-case total; B=24 on the smallest total) and at B=39 (Johnson-128), and below the pool's own fixed spend cost at B=51 (MCA-128) and B=81 (Johnson-128), so at every batch size the track targets (B>=64) a privacy spend is priced by the pool contract, not by WHIR verification; S(B) < 150,000 first at B=389 (MCA-128) and only at B=627 (Johnson-128, outside the <=512 blueprint range). The research-branch README's pool row (deposit 281,216, spend 138,197, runtime 4,138 B, '40,015 Glamsterdam gas at B=256 under MCA-128') matches none of the pinned figures: deltas -1.76%, -8.35%, -2.49%, and 40,015 equals no measured per-claim figure at B=256 in either profile (MCA-128 25,973; Johnson-128 41,738), while BENCHMARK-128BIT.md and the machine-readable artifact agree with each other on every pool figure. Every number is recomputed by the stdlib checker in Appendix A of the note from the pinned constants.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/notes/pool-spend-gas-envelope.md",
+    "kind": "research-note",
+    "reproduce": "Run the trusted open-agent check research/submissions/pool-spend-gas-envelope.json. To reproduce the numbers: extract the checker from Appendix A of research/notes/pool-spend-gas-envelope.md and run it with python3 (stdlib only); it recomputes both entrypoint all-ins, the S(B) and N(B) tables for both profiles, and all crossovers from the constants pinned in BENCHMARK-128BIT.md section 2 and artifacts/pq-privacy-pool.evm-artifact.v1.json at main@ac780403a2f0ab10934b9eeff24bc1e72cc19bda, ending with 'all envelope figures verified'."
+  },
+  "kind": "research-note",
+  "limitations": "No new revm run is claimed: this is an exact audit of the track's pinned published measurements, and every figure is arithmetic on BENCHMARK-128BIT.md section 2 and the artifact JSON, which agree with each other. The 388-byte spend calldata is the artifact's stated typical; the spend layout carries dynamic batchPrefix/batchSuffix bytes, so worst-case spend calldata is larger, while deposit calldata is fixed-length. indexApprovedClaims is measured only at B=32 (13,991 exec, about 437 per claim) and is excluded from S(B); including it at that rate raises S(32) by 437. Verifier batch totals are per-instance measurements varying at most 0.5% across B, so the MCA-128 deposit crossover is stated as the exact band B=24-25. Pool soundness is out of scope (pr-43, pr-53, open PRs #137/#180/#237). The 21,000 intrinsic is excluded symmetrically, as in the track's own totals.",
+  "novelty": "No credited contribution on this track prices PqPrivacyPool8288: the 35 credited notes cover the WHIR verifier's gas and soundness (pr-20, pr-26, pr-36, pr-125, pr-152), PeerDAS/LeanDA sampling and openings (pr-29, pr-81, pr-238), the LeanSphincsWallet (pr-50), and W3-D sortition/ratchets, while every pool contribution is a binding or soundness result (pr-43 vacuous statement, pr-53 recipient binding; open PRs #137 amount binding, #180 cross-chain replay, #237 repaired claim) with no entrypoint, settlement-share, or lifecycle gas figures. The incremental work is the first exact all-in envelope for the pool the W3B.PqPrivacyPoolConservation node must budget: both entrypoints all-in, the S(B)/N(B) tables for both 128-bit profiles, the three crossovers showing the pool (not the verifier) prices a spend at every targeted batch size, and the pinning of the research README's stale pool row against the artifact tiebreaker.",
+  "prior_art": [
+    {
+      "reference": "pr-53 (credited, this track): PqPrivacyPool8288 does not bind the payout recipient",
+      "relationship": "Soundness of the same contract at an earlier baseline (main@228432a, pre-hardening). Its only gas figure is a 184,279 settle gas in a MockVerifier harness on a different accounting boundary; it prices neither entrypoint of the current pinned artifact and no batch settlement share. This note audits the hardened artifact's gas and proves no soundness."
+    },
+    {
+      "reference": "pr-43 (credited, this track): LeanPcs8288Verifier accepts honest proofs for every depsHash; PqPrivacyPool8288 root pinning",
+      "relationship": "Soundness (vacuous statement, root0 pinning) for the verifier and pool. No gas accounting for the pool; the hardening it motivated is already reflected in the pinned artifact this note prices."
+    },
+    {
+      "reference": "pr-20 (credited, this track): LeanPCS-8288 verifier gas profile, in-context hotspots and one verified micro-improvement",
+      "relationship": "Profiles the WHIR verifier contract only. This note takes the verifier's measured batch totals as an input (from BENCHMARK-128BIT.md) and prices the pool side those totals settle; no verifier figure is re-claimed."
+    },
+    {
+      "reference": "pr-50 (credited, this track): Gas audit of the k-of-n threshold leanSPHINCS wallet",
+      "relationship": "Genre precedent (exact entrypoint gas audit of a pinned Wave-3 contract) for a different contract, the account wallet. No shared figures; this note is the first such audit for the privacy pool."
+    },
+    {
+      "reference": "Open PRs #137, #180, #237 in MuncleUscles/pq-evm-blueprints: pool amount binding, cross-chain spend replay, repaired claim binding",
+      "relationship": "Concurrent open soundness work on the same contract. None contains entrypoint gas, settlement-share, or lifecycle figures; this note is the quantitative complement and does not duplicate their claims."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Read the full track ledger via the evidence-branch index.json (161 records: 111 credited, 35 of them research notes at 300 points; this account has 0 records) and listed all open PRs against research (about 55) on 2026-12-07. Every credited pool contribution (pr-43, pr-53) and every open pool PR (#137, #180, #237) is a binding/soundness result; no credited note or open PR contains PqPrivacyPool8288 entrypoint gas, a per-spend settlement share, or a per-note lifecycle figure. The verifier-gas notes (pr-20, pr-26, pr-36, pr-125, pr-152) price only LeanPcs8288Verifier. Limits: the search covers this track's ledger and open PRs as of 2026-12-07.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "priority_evidence": "Pinned main commit ac780403a2f0ab10934b9eeff24bc1e72cc19bda predates this submission; the file is the track's verified M2 benchmark record.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/BENCHMARK-128BIT.md",
+        "relationship": "Supplies the measured MCA-128 and Johnson-128 batch totals V(B) for B in {1, 32, 64, 128, 256} and the indexApprovedClaims figure used in this note; its section 2 is the measurement source, not a result this note re-claims.",
+        "title": "W3-B Milestone 2: 128-Bit Production Soundness & Glamsterdam Gas Benchmarks"
+      },
+      {
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "priority_evidence": "Machine-readable artifact at the same pinned main commit ac780403a2f0ab10934b9eeff24bc1e72cc19bda; agrees with BENCHMARK-128BIT.md on every pool figure.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/artifacts/pq-privacy-pool.evm-artifact.v1.json",
+        "relationship": "The pinned artifact this note prices: runtimeByteLength 4035, deposit worst-case execution gas 276261 with 36 typical calldata bytes, spend2In2Out worst-case execution gas 126660 with 388 typical calldata bytes, and the single-hash spendPreimage that makes one spend exactly one batch claim.",
+        "title": "PqPrivacyPool8288 EVM artifact (pq-privacy-pool-8288-v1)"
+      },
+      {
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "priority_evidence": "Research-branch README as read on 2026-12-07; its pool row is the stale source pinned in Result 4 of the note.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/README.md",
+        "relationship": "Supplies the drift target only: its Verified Wave 3 Reference Baselines table quotes deposit 281,216, spend 138,197, runtime 4,138 B and 40,015 Glamsterdam gas at B=256, none of which matches the pinned main baselines.",
+        "title": "Post-Quantum EVM Blueprints research brief (README)"
+      }
+    ]
+  },
+  "research_direction": "W3-B PqPrivacyPool8288: exact all-in gas envelope, settlement crossovers, and baseline drift",
+  "schema_version": 3,
+  "title": "Exact all-in gas envelope for PqPrivacyPool8288: the deposit, not the WHIR verifier, prices a privacy spend"
+}
