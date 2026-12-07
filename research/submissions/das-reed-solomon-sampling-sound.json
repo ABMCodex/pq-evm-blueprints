@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: PolyFun Reed-Solomon 128-column withholding threshold and custody sampling soundness (DAS.ReedSolomonSamplingSound)",
+  "claim": "PROVED IN THIS SUBMISSION (DasReedSolomonSamplingSound.result): Formalizes the 128-column PeerDAS Reed-Solomon threshold (K = 64), proving MDS reconstruction equivalence (64 <= avail <-> 128 - avail <= 64), withholding impossibility below 64 columns, monotonicity of Nat.choose (128 - w) s under adversarial withholding, and pigeonhole custody-intersection soundness whenever sampled + available > 128.",
+  "novelty": "Addresses blueprint node DAS.ReedSolomonSamplingSound (ready): provides exact kernel-checked combinatorial bounds on 128-column withholding, Nat.choose sampling pass counts, and custody-node overlap.",
+  "prior_art": [],
+  "research_direction": "PeerDAS / EIP-8479 post-quantum blob data-availability sampling soundness.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "DAS.ReedSolomonSamplingSound blueprint specification",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Open ready blueprint node formalized in this submission.",
+        "priority_evidence": "Blueprint DAG node marked ready in main-branch blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized DasReedSolomonSamplingSound.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/das-reed-solomon-sampling-sound.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for DasReedSolomonSamplingSound.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models exact binomial sample-space counts and pigeonhole intersection over Nat."
+}
