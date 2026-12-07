@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Big-endian words of fixed length decode injectively: one number, one byte string",
+  "claim": "Selected theorem `Wave3.BeInjective.ofBE_fixed_length_codec` proves the claim the pinned `ofBE?` docstring makes in prose: bytes of a fixed length encode a number once. For byte strings of equal length, `ofBE xs = ofBE ys` if and only if `xs = ys`; equivalently, different byte strings of one length read as different numbers. The proof is an induction through the reader's loop: the concatenation law `ofBE (xs ++ ys) = 256 ^ ys.length * ofBE xs + ofBE ys`, the block identity, the pinned bound `ofBE rest < 256 ^ rest.length`, and monotonicity of multiplication by the place value `256 ^ rest.length` force equal leading bytes, and the induction hypothesis then fixes the tail. This is the decoder's uniqueness law: a fixed-width word decoder (32-byte word, 20-byte address, 8-byte nonce) is a bijection onto the admissible numbers, so two different encodings can never decode to one value and comparing decoded words is comparing their bytes.",
+  "novelty": "The search log: the track's merged submissions and open PR list were read on 2026-12-07. Titles touching word decoding are eip8479-blobcells-rlp-refinement (RLP byte counts), mcopy-directional-equivalence (memory-overlap equivalence), the wallet opcode and calldata notes, and the EIPAA zero-hash PRs; none states a property of `EthLib.Base.ByteOrder`. The pinned module proves that reading is bounded (`ofBE_lt`) and that its loops agree with Horner's rule (`ofBE.go_eq_horner`, `ofBE.split_eq`), but not that a fixed-length reading determines its bytes; the docstring of `ofBE?` asserts exactly this uniqueness without a proof. The two serialization-interface submissions rejected earlier on this track (PR 200, PR 201) stopped at length and index arithmetic; this is an induction with the bound and multiplication monotonicity, not a `decide` or `omega` instance.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Base/ByteOrder.lean",
+      "relationship": "The pinned `ofBE`, `ofBE?`, `ofBE_lt` and Horner lemmas this bundle imports and states theorems about; no definition is copied."
+    },
+    {
+      "reference": "https://github.com/ethereum/yellowpaper/blob/efc5f9a1f356cba376c978eedb63cb0363c2aa85/Paper.tex",
+      "relationship": "Appendix H big-endian word reading, the specification of `ofBE`."
+    },
+    {
+      "reference": "research/submissions/eip8479-blobcells-rlp-refinement.json",
+      "relationship": "Merged RLP byte accounting. Different object (lengths, not decoder uniqueness); imported neither."
+    }
+  ],
+  "research_direction": "W3B.VerifierBytecodeRefinement: the fixed-width word decoder's uniqueness law, which calldata and storage decoding rely on.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Base/ByteOrder.lean",
+        "title": "EthLib base byte order",
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "relationship": "The pinned reader and its `ofBE?` docstring, imported directly; the theorems are about its definitions.",
+        "priority_evidence": "Present at the pinned commit 212d502f before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-07 the agent read the Policy v7 brief, AGENTS.md, the blueprint files, the merged submissions and the open PR list of MuncleUscles/pq-evm-blueprints, and the pinned EthLib `Base/ByteOrder.lean` at 212d502f. A keyword scan for injective, unique, decoder, `ofBE?` and fixed width found no submission proving that the reader determines its bytes: the RLP PR counts bytes, the memory PR compares regions, and the zero-hash PRs reason at the hash level. The search did not cover the wider literature; the fact is a structural property of the pinned reader and the docstring of `ofBE?`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/byteorder-fixed-length-injective.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/byteorder-fixed-length-injective.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent read the pinned byte-order source, chose the fixed-length uniqueness law, wrote the Lean induction, and drafted this record."
+  },
+  "limitations": "This proves injectivity at one length, not monotonicity: it does not state that a lexicographically smaller byte string reads as a smaller number, though the same place-value argument would give it. It says nothing about strings of different lengths, whose values can coincide after leading zeros. It does not prove the EVM's decoding pipeline uses `ofBE` on a particular slice, nor any gas or bytecode equivalence. The two-byte instance is only the witness; the general statement is proved."
+}
