@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Lossless WHIR sibling-wire conversion and a sharp workspace bound for the V7 traversal model",
+  "claim": "The selected theorem gives a lossless conversion of every correctly sized level-order sibling wire into postorder. For every finite height, activity predicate, leaf assignment, binary compression function and trailing stream, the reader consumes the converted section, returns the same position-addressed root and leaves the exact suffix. Conversion back recovers every original word, including repeated digests. In the abstract V7 workspace model, for every d and 2 ≤ q ≤ 2^d, the exact maximum over admissible occupancy profiles of the difference between the level and postorder write counts is 2·maxSiblings(d,q)+d−1. The level model counts one sentinel and two writes per active parent on each non-singleton pass. Its comparison count is 2q−1 for the postorder sentinel and pushes. Both counts exclude hash scratch. A balanced tree realizes the maximum. Separately, in paired Osaka verifier transactions on a fresh one-claim V7 Johnson proof, gas falls from 2,918,289 to 2,808,840 (109,449 saved). Standalone execution falls from 1,901,021 to 1,791,572. On the two original 64-claim Johnson fixtures, transactions save 110,231 and 109,172 gas. Both encodings retain the same queried positions, sibling digests and ABI byte histogram.",
+  "novelty": "Integrate an index-driven postorder stream into the published V7 prover and Solidity verifier. The highest differing bit between consecutive sorted indices marks a split. Pending left digests and their heights replace repeated active-row array rewrites. Unary chains process eight, four, two and one steps while preserving left/right orientation. The Lean artifact proves inverse wire conversion, exact unread tail, and a sharp extremum for the two abstract traversal-workspace counts. A replayable fork contains both directions, a new honest one-claim Johnson proof, the two original 64-claim Johnson comparisons, all ten canonical mainline fixtures, the previous V6 profile and fresh Osaka receipts. On the two 64-claim V7 Johnson traces, original traversal writes number 3,279 and 3,261; each postorder evaluation writes 230. Applying the same change separately to the canonical mainline verifier saves 282,546 execution gas on its one-claim Johnson fixture (9,330,575 to 9,048,029). The implementation uses the Osaka CLZ instruction (EIP-7939). Fork heights, stack-based Merkle evaluation and compact positional multiproofs predate this work.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/125",
+      "relationship": "The credited V7 provides the verifier, prover, schedules and original fixture gas baseline. This work replaces its level-by-level multiproof reader."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/226",
+      "relationship": "Provides the certified maximum sibling count and its balanced attaining tree. We derive a different objective that counts parent-array and stack writes, including the register-only tail."
+    },
+    {
+      "reference": "https://github.com/nervosnetwork/sparse-merkle-tree/blob/ad555350c866b2265d87d2d7fbd146fbc918bfe5/src/merkle_proof.rs",
+      "relationship": "Uses fork heights of adjacent sorted keys and a stack to compile sparse-tree proof operations. Our verifier computes the schedule from public indices and consumes sibling digests directly."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8364",
+      "relationship": "Specifies descriptor-guided depth-first compact multiproofs. The V7 variant retains the two-byte sibling count and infers the positional schedule from existing queries."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2002.07648",
+      "relationship": "Ramabaja and Avdullahu describe compact positional multiproofs derived from the opened leaf indices. This work compares the specific old and new V7 execution paths."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/178",
+      "relationship": "Counts deduplicated Keccak applications and proves root equivalence with a sharp ancestor bound. Our resource is traversal workspace under two concrete wire orders, with an inverse conversion for all digest lists."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/247",
+      "relationship": "Studies conditional calldata-size lower bounds for V7 Johnson query samplers. Here sampling stays fixed and the verifier performs fewer traversal writes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/263",
+      "relationship": "Equates two LeanVM aggregate hint schedules and characterizes cap-slot write order independence. V7 serializes external siblings for a single sparse opening tree and reconstructs its root from the new wire."
+    }
+  ],
+  "research_direction": "Challenge II, EIP-8288 WHIR verification. Reduce the cost of outer PCS openings under the V7 Johnson and MCA schedules.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/125",
+        "title": "V7 WHIR verifier and four-round schedules",
+        "authors": [
+          "chimera-defi"
+        ],
+        "relationship": "The credited V7 provides the verifier, prover, schedules and original fixture gas baseline. This work replaces its level-by-level multiproof reader.",
+        "priority_evidence": "Credited PR 125 pins commit 68ff0c8776e19897488c75dc0c856dbc59ce983d."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/226",
+        "title": "Exact worst-case WHIR payload at four query schedules",
+        "authors": [
+          "infobitctrl"
+        ],
+        "relationship": "Provides the certified maximum sibling count and its balanced attaining tree. We derive a different objective that counts parent-array and stack writes, including the register-only tail.",
+        "priority_evidence": "Credited contribution pr-226-9c28f0d60853-2656d9c27d37."
+      },
+      {
+        "reference": "https://github.com/nervosnetwork/sparse-merkle-tree/blob/ad555350c866b2265d87d2d7fbd146fbc918bfe5/src/merkle_proof.rs",
+        "title": "sparse-merkle-tree: MerkleProof::compile",
+        "authors": [
+          "Nervos Network contributors"
+        ],
+        "relationship": "Uses fork heights of adjacent sorted keys and a stack to compile sparse-tree proof operations. Our verifier computes the schedule from public indices and consumes sibling digests directly.",
+        "priority_evidence": "Published sparse-merkle-tree v0.6.1; tag ad555350c866b2265d87d2d7fbd146fbc918bfe5."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8364",
+        "title": "EIP-8364: SSZ Compact Multiproofs",
+        "authors": [
+          "Zsolt Felföldi",
+          "Cayman",
+          "Lodekeeper"
+        ],
+        "relationship": "Specifies descriptor-guided depth-first compact multiproofs. The V7 variant retains the two-byte sibling count and infers the positional schedule from existing queries.",
+        "priority_evidence": "Ethereum Improvement Proposal 8364."
+      }
+    ],
+    "discovery_basis": "Compared the mainline verifier, credited V6/V7 baselines, Merkle bounds and related open submissions with the SSZ multiproof specification, earlier compact-multiproof literature, and Nervos’s explicit fork-height implementation. The contribution is a verified positional conversion and exact source-specific workspace bound, paired with a measured implementation on the published WHIR verifier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-postorder-equivalence.json",
+    "reproduce": "Run pnp check research/submissions/whir-postorder-equivalence.json --lean for WhirProofOrder.result. For paired executable benchmarks, check out playfaculty/pq-evm-blueprints at 1146b2eb44e31e4871246837a4fc7a31e974aacc and run bash baselines/evm-leanpcs-verifier/postorder/replay.sh /tmp/whir-postorder. Uses Foundry/Anvil 1.7.1, solc 0.8.37 f401782d, Osaka, via-IR and 3,000 optimizer runs. Runtime, fixture and ABI hashes, full tables, optional native one-claim proof generation and exact receipts are archived at https://github.com/playfaculty/pq-evm-blueprints/tree/1146b2eb44e31e4871246837a4fc7a31e974aacc/baselines/evm-leanpcs-verifier/postorder."
+  },
+  "dependencies": [
+    {
+      "id": "pr-226-9c28f0d60853-2656d9c27d37",
+      "use": "Applies WhirCalldataEnvelope.exact_envelope to every valid occupied-prefix profile and uses its balanced-tree construction for attainment.",
+      "importance": "Its sharp sibling envelope and attaining profile supply the universal and existential components of the workspace maximum. Bundle 8eef5cb4e5dcfccb20e1149e6ecafbd0f4f1e76b115b75005cd3bc956761dbed."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "contributions": "playfaculty with AI assistance developed the V7 prover/reader change, positional wire and workspace proofs, parameter-preserving benchmark harness, fresh prover fixture and independent comparisons. PR 125 (credited research-note pr-125-a8a1ccbd015a-28555ef24790) contributes the original V7 prover and verifier, and PR 226 contributes its formally certified envelope and attaining tree. The Nervos implementation and EIP-8364 are related traversal precedents."
+  },
+  "limitations": "The theorem specifies an abstract positional reader and a count of writes to traversal workspace, excluding shared hashing scratch. The universal d,q workspace statement is mathematical. The V7 fixtures use depths at most 20 and at most 42 queries per round within their fixed memory layout. The root theorem holds for arbitrary activity masks; its V7 interpretation uses the prefix trie of the public distinct sorted in-range indices. The Yul implementation, trace-derived counts and gas receipts are independently replayed evidence, with no machine-checked bytecode refinement or all-input gas guarantee. The gas fixtures benchmark standalone PCS verifier calls. The new one-claim fixture uses a deterministic benchmark statement, and the original Johnson fixtures use 64 claims. The changed sibling order requires a version-matched prover and verifier. V7 runtime increases from 22,083 to 22,751 bytes. Upstream’s calculator reports 128.07 Johnson bits or 128.08 MCA bits on the respective V7 schedules under its model. This artifact proves Merkle wire equivalence; complete Fiat–Shamir/WHIR security, a verified whole-withdrawal gas cost and the 600,000-gas privacy-pool objective remain open."
+}
