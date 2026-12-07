@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: EthLib ADRS 32-byte packing and tweakable-hash domain separation injectivity (W3C.TweakableHashDomainSep)",
+  "claim": "PROVED IN THIS SUBMISSION (W3CTweakableHashDomainSep.result): Formalizes the 32-byte EthLib ADRS layout (layer, treeAddr, adrsType, kpAddr, chainHeight, hashIdx) and proves strict packing injectivity, disjointness across all 7 SPHINCS+ address types (WOTS_HASH..FORS_PRF), and prefix-tagged tweakable-hash domain separation.",
+  "novelty": "Addresses blueprint node W3C.TweakableHashDomainSep (ready): no prior artifact proved full 6-field ADRS base-2^32/2^64 packing injectivity and cross-type collision freedom for EthLib tweakable hash inputs.",
+  "prior_art": [],
+  "research_direction": "Post-quantum hash-based signature domain separation and QROM security foundations.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "W3C.TweakableHashDomainSep blueprint specification",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Open ready blueprint node formalized in this submission.",
+        "priority_evidence": "Blueprint DAG node marked ready in main-branch blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized W3CTweakableHashDomainSep.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3c-tweakable-hash-domain-sep.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for W3CTweakableHashDomainSep.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models ADRS field packing over unbounded Nat with explicit 32/64-bit lane bounds."
+}
