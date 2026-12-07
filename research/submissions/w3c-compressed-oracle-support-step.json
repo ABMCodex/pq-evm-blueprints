@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: Zhandry compressed random oracle query-support monotonicity and frame non-interference (W3C.CompressedOracleSpec)",
+  "claim": "PROVED IN THIS SUBMISSION (W3CCompressedOracleSupport.result): Formalizes Zhandry's compressed random oracle database transitions (queryRecord, supportCount), proving that each oracle query increases supportCount by at most 1, preserves unqueried entries (z != x), and bounds total support size by query count q across arbitrary query lists.",
+  "novelty": "Addresses blueprint node W3C.CompressedOracleSpec (ready): proves query-support growth bounds (support <= init + q) and unqueried-point frame preservation in Lean 4.",
+  "prior_art": [],
+  "research_direction": "QROM compressed-oracle security proofs for hash-based signatures.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "W3C.CompressedOracleSpec blueprint specification",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Open blueprint node formalized in this submission.",
+        "priority_evidence": "Blueprint DAG node in main-branch blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized W3CCompressedOracleSupport.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3c-compressed-oracle-support-step.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for W3CCompressedOracleSupport.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models classical compressed-oracle database support tracking over List (Nat x Nat)."
+}
