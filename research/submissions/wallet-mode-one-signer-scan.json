@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The Mode 1 calldata cursor refines the bounded, sorted signer list",
+  "claim": "The Mode 1 loop model, including zero-padded 32-byte big-endian CALLDATALOAD, SHR 240, the per-entry bound, cursor increments and final size check, accepts exactly the fixed-stride signer list with exact suffix length, in-bound indices and strict ordering.",
+  "novelty": "Connects the real byte source and cursor offsets to the bounded, sorted premise of the credited threshold specification. The result proves the correspondence for any calldata, depth, signature length and optional previous index.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/132",
+      "relationship": "The related credited result; the novelty field identifies the additional verified relation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L190-L205",
+      "relationship": "Pinned source for the model."
+    }
+  ],
+  "research_direction": "Operational Mode 1 leanSPHINCS wallet refinement.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L190-L205",
+        "title": "Pinned implementation",
+        "authors": [
+          "Upstream contributors"
+        ],
+        "relationship": "Defines the executable steps modeled by the theorem.",
+        "priority_evidence": "Public immutable implementation revision precedes this formalization."
+      }
+    ],
+    "discovery_basis": "Audited the actual loop and compared the stated relation with cited prior art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-mode-one-signer-scan.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit ModeOneSignerOrder.calldata_loop_accepts_exact."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the result for halihalibt."
+  },
+  "limitations": "Starts at the first entry, with count, depth and signature length already selected. Models offsets as natural numbers on the no-wrap path. Merkle authentication, signature checks, header selection, and bytecode correspondence are outside the length/order subloop model."
+}
