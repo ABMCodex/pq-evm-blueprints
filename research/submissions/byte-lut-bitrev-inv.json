@@ -1,0 +1,47 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal lemma: Range bound and exact involution/bijectivity of O(1) ByteLutBitRev.bitRevLUT (k <= 16)",
+  "claim": "PROVED IN THIS SUBMISSION (ByteLutBitRevInv.result): Imports credited PR #260 (ByteLutBitRev) and proves that bitRevLUT maps [0, 2^k) into [0, 2^k) and is an exact involution (bitRevLUT (bitRevLUT x k) k = x), hence a bijection on [0, 2^k) for every k <= 16.",
+  "novelty": "Establishes range preservation and bijectivity/involution for the O(1) byte-LUT bit-reversal in LeanPcs8288Verifier so WHIR/NTT foldCoset4 domain permutations map uniquely.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/260",
+      "relationship": "Credited dependency (ByteLutBitRev.result) supplying bitRevLoop and bitRevLUT equivalence for k <= 16."
+    }
+  ],
+  "research_direction": "Exact permutation and bijectivity guarantees for O(1) byte-LUT bitRev in LeanPcs8288Verifier.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "Formal lemma: O(1) byte-LUT bitRev equivalence for LeanPcs8288Verifier up to 16-bit domains (PR #260)",
+        "authors": [
+          "ABMCodex"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/260",
+        "relationship": "Credited dependency providing ByteLutBitRev.bitRevLUT and 16-bit equivalence.",
+        "priority_evidence": "Merged and credited on 2026-12-07."
+      }
+    ],
+    "discovery_basis": "Proved range closure and exact involution on [0, 2^k) for credited PR #260 ByteLutBitRev.bitRevLUT."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/byte-lut-bitrev-inv.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for ByteLutBitRevInv.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-260-762af5935613-bdb2d299202d",
+      "use": "Supplies ByteLutBitRev.bitRevLoop, bitRevLUT, and k <= 16 equivalence.",
+      "importance": "Core byte-LUT equivalence building block."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Covers domains up to 16 bits (k <= 16); does not emit EVM bytecode."
+}
