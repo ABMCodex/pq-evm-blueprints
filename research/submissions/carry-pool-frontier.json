@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Carry-only privacy-pool appends preserve every public Merkle cache entry with exact per-level carry-assignment counts",
+  "claim": "In the Lean model, for every depth d, binary compression function, stored frontier, starting index n and nonempty batch of m leaves fitting within the tree, initialize the eager cache by reading the starting carry frontier through the public getter. The carry and eager insertions return the same root. The final public cache getter agrees at every level i<d, including stale and partially filled entries. Under the credited eager invariant and an empty suffix strictly above n, that root equals the full tree after replacing the m consecutive leaves. Each level i<d receives exactly floor((n+m+2^i)/2^(i+1))−floor((n+2^i)/2^(i+1)) assignments, counted by the same carryAt predicate that guards the modeled register updates. The full-capacity endpoint is included. Separately, one funded PqPrivacyPool8288 reference spend with a one-claim Johnson V7 opening costs 3,109,505 gas with eager insertion and 2,984,139 with the new pool on the same postorder input. On the original level-order verifier the corresponding receipts are 3,221,277 and 3,095,911. Both comparisons save 125,366 gas at starting index two. On net execution plus 16 gas per byte, excluding the 21,000 transaction base, the postorder full coordinator call drops from 3,112,757 to 2,987,391 gas.",
+  "novelty": "Integrate a binary carry frontier into the pinned pool while preserving the values returned by its public filledSubtrees getter. An inactive level can retain a stale value or expose the padded root of the in-progress left subtree. The getter distinguishes these cases from the next leaf index and reconstructs the latter using lower stored peaks. A two-output spend commits both branches but computes only the final root. The public getters check the index before using the inline empty-subtree hash table. The original public zeros getter values and mapping slot offsets are preserved without separately populating twenty known storage slots. The Lean result composes the reference insertion law with a new full-observation simulation and an exact level frequency on every admissible nonempty interval. An executable replay combines the actual V7 verifier, exact 96-byte claim, funded pool, and payout in one transaction on a local Osaka chain per deployment. In the postorder sweep, across 66 starting indices from 2 through 67, the two-output transaction saves 96,358–129,582 gas. Across 67 deposits it saves 88,085–131,046.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/42",
+      "relationship": "Supplies the eager insertion root theorem, preserved invariant and empty-tail fact. Its invariant constrains completed left siblings at levels with odd path index. The carry update and reconstruction of every eager cache value require a separate simulation."
+    },
+    {
+      "reference": "https://daejunpark.github.io/papers/deposit.pdf",
+      "relationship": "Proves the deposit-contract carry update, early termination and root computation. The reference pool also exposes its eager filled-subtree cache, including inactive cells, and materializes a root on each deposit or spend."
+    },
+    {
+      "reference": "https://github.com/tornadocash/tornado-core/blob/master/contracts/MerkleTreeWithHistory.sol",
+      "relationship": "Provides an earlier public filledSubtrees mapping and eager level-by-level insertion. The integration here replaces physical writes while retaining public values for the fixed-depth reference pool."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/125",
+      "relationship": "Provides the original verifier and level-order prover schedule used for the positive one-claim spend. The optimization targets the pool contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/251",
+      "relationship": "The second benchmark uses the public postorder V7 wire. Its verifier and prover are unchanged across the paired pool revisions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/PqPrivacyPool8288.sol",
+      "relationship": "Supplies the pinned depth-20 eager cache, claim approval, root history, two-output insertion and payment flow."
+    }
+  ],
+  "research_direction": "Challenge IV, single-withdrawal hash-SNARK privacy pool. Reduce reference-pool settlement gas after a B=1 V7 Johnson-profile opening.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/42",
+        "title": "PqPrivacyPool8288 arbitrary-trace conservation, nullifier monotonicity, and incremental _insertLeaf Merkle correctness",
+        "authors": [
+          "Zhou Xin (nh0cksh0ck02)"
+        ],
+        "relationship": "Supplies the eager insertion root theorem, preserved invariant and empty-tail fact. Its invariant constrains completed left siblings at levels with odd path index. The carry update and reconstruction of every eager cache value require a separate simulation.",
+        "priority_evidence": "Credited formal contribution pr-42-072f4b88d034-cb169c4db933."
+      },
+      {
+        "reference": "https://daejunpark.github.io/papers/deposit.pdf",
+        "title": "End-to-End Formal Verification of Ethereum 2.0 Deposit Smart Contract",
+        "authors": [
+          "Daejun Park",
+          "Yi Zhang",
+          "Grigore Roșu"
+        ],
+        "relationship": "Proves the deposit-contract carry update, early termination and root computation. The reference pool also exposes its eager filled-subtree cache, including inactive cells, and materializes a root on each deposit or spend.",
+        "priority_evidence": "Published CAV 2020 deposit-contract verification."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/125",
+        "title": "V7 WHIR verifier, prover and four-round schedules",
+        "authors": [
+          "chimera-defi"
+        ],
+        "relationship": "Provides the original verifier and level-order prover schedule used for the positive one-claim spend. The optimization targets the pool contract.",
+        "priority_evidence": "Credited PR 125, commit 68ff0c8776e19897488c75dc0c856dbc59ce983d."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/251",
+        "title": "Lossless WHIR sibling-wire conversion and a sharp workspace bound for the V7 traversal model",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "The second benchmark uses the public postorder V7 wire. Its verifier and prover are unchanged across the paired pool revisions.",
+        "priority_evidence": "PR 251, merged at 8a5fe3b4c7f6e6ba199c5f3de772ed639bbdf991."
+      }
+    ],
+    "discovery_basis": "Checked the public blueprint submissions and forks, deposit-contract verification, EIP-4881, Tornado Cash and other incremental Merkle libraries. Carry update, early termination and batching are established techniques. The new result connects a carry-only representation to this pool's public eager-cache semantics and its previous formal insertion model, and supplies funded matched-calldata EVM receipts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/carry-pool-frontier.json",
+    "reproduce": "Run pnp check research/submissions/carry-pool-frontier.json --lean. At https://github.com/playfaculty/pq-evm-blueprints/tree/cf449c3f28c97e2b8d2082f7ce0cf9d8dcb68900/baselines/evm-leanpcs-verifier/pool-carry run python3 replay.py --output /tmp/carry-receipts.json and diff -u receipts.json /tmp/carry-receipts.json, then python3 boundaries.py. The fork contains the paired pool and verifier sources, full proof fixtures and exact receipt details. It requires solc 0.8.37 and Anvil 1.7.1."
+  },
+  "dependencies": [
+    {
+      "id": "pr-42-072f4b88d034-cb169c4db933",
+      "use": "Applies the Merkle conjunct of Contribution.result to every eager insertion. Its full-tree root, preserved active-branch invariant and empty suffix are threaded through the batch.",
+      "importance": "The independent sparse-to-eager cache simulation combines with this credited single-step law to yield the final full-tree statement. Bundle d23c9b2adc2fe7f5e27c746c9555421adc71b436794827d002fdb561df867054."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "contributions": "playfaculty with AI assistance implemented the carry pool and public cache getter, formalized the simulation and frequency law, and produced the funded matched-input replays. The credited eager insertion model is Zhou Xin’s. The original verifier and schedule are from chimera-defi; postorder V7 is from PR 251."
+  },
+  "limitations": "The kernel theorem concerns the Merkle algorithms and counts logical assignments to physical branch levels. The Solidity and EVM refinement, actual storage gas, hardcoded empty hashes, payouts and event equality are outside the kernel proof. The depth-20 replays compare public values, payout, spend logs and out-of-range getter revert payloads. Smaller trees at depths 1 through 5 also reach capacity and check full-tree reversion. The reference pool accepts a pinned Round-0 table under its documented claim approval model. The deterministic benchmark opening does not supply a production private-transfer circuit or establish unconditional Johnson security. The proof has 64,016 bytes and the coordinator input 64,868 bytes. The depth-20 pool runtime grows from 4,035 to 5,898 bytes. Deployment falls from 1,835,155 to 1,816,013 gas. The 2,555,090 calldata floor alone exceeds the 600,000 target on this fixture. The sampled level-19 cold getter at index 63 costs 45,353 versus 23,828 gas. The raw branch and zero-table storage representation changes. The 600,000-gas single-withdrawal goal remains open."
+}
