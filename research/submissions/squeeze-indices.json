@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The deployed squeezeIndices sampler returns the first count distinct masked hash candidates: loop model, length, range and provenance",
+  "claim": "The artifact refines the deployed query sampler of LeanPcs8288Verifier.sol at main ac780403a2f0ab10934b9eeff24bc1e72cc19bda: squeezeIndices (L408-432), called at L775 with cosetMask = 2^depth - 1 (L773). The credited multiproof record models the duplicate filter as pick over an abstract candidate stream and proves its output duplicate-free for any count (clause (4), pick_nodup); its limitations state that the filter model does not cover how candidates are cut from Keccak output, termination when count exceeds the number of indices, or that the stream is long enough to reach count. This record supplies that layer. Model: the squeezed hash words are an oracle list; word w contributes chunk mask w s = (w >>> (16*s)) &&& mask for slots s < 16 (L418); the inner slot scan stops once count candidates are held (L417) and skips candidates already in the list (L419-425), appending the rest (L426-429); the outer loop draws further words until count is reached (L411). Theorem SqueezeIndices.result: squeeze words count mask = (dedup (stream mask words)).take count, exactly the first count distinct candidates of the word-by-word, slot-by-slot stream. Consequences: (1) length = min count (number of distinct candidates of the stream), so the output has exactly count indices whenever the stream supplies count distinct candidates, and the loop stops at the first prefix that does; (2) the output is duplicate-free, the distinctness that the final-check record cites, here re-derived for the transcribed loop (the credited pick_nodup is the corresponding fact for pick over an abstract stream); (3) every index is at most mask, hence below 2^depth at the call site, the range the multiproof argument needs; (4) every index is chunk mask w s for some consumed word w and slot s < 16. Nothing about the hash function is proved: the words are an oracle list, and the facts hold for any stream of words. The credited sampler-uniformity record (research/submissions/sampler-uniformity.json, merged as PR #262) proves the distribution of the filtered output under uniform hash words, but it takes the deployed candidate/filter model as the stream and does not prove the loop identity, early-stop, termination or the length formula proved here; this record supplies the operational layer for that model, and neither result implies the other.",
+  "novelty": "Checked every research/submission, research/note and research/artifact and all open PR titles on 2026-12-07 for squeezeIndices, candidate windows, index sampling and deduplication. Two credited records touch the routine: leanpcs-multiproof-position-binding models the duplicate filter as pick over an abstract candidate stream and proves pick count cands is duplicate-free for any count (clause (4), lemma pick_nodup); leanpcs-final-check-binding cites that distinctness for its query count. Both leave the layer proved here unmodelled, as the multiproof record's limitations say: \"The filter model takes the candidate stream as a list and does not model how candidates are cut from Keccak output (the subject of PR 17), termination when count exceeds the number of indices, or that the stream is long enough to reach count.\" The note whir-multiproof-calldata-floor remarks in prose that the sampler uses 16-bit candidate windows; pr-17 studies the bias of squeezeIndices without a formal specification. This record contributes the word-level model: sixteen masked windows per hash word, the early-stop inner scan, the draw-until-count outer loop, the equality with the first count distinct candidates of the stream, the exact length min count (distinct count), the range bound at the call-site mask, and provenance of each index in a consumed word. Clause (2) restates a known distinctness fact for the transcribed loop and is not claimed as new. This is a bounded search, not a proof of global novelty. The credited sampler-uniformity record (PR #262) is about the distribution of the returned index set under uniform hash words; it reuses the duplicate filter and the candidate windows as its model and does not prove the deployed loop's identity with dedup/take, its early stop, termination or its length. This record proves that operational layer and does not re-claim uniformity. This is a bounded search, not a proof of global novelty.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The modelled code: squeezeIndices L408-432 (candidate extraction L418, duplicate scan L419-425, append L426-429, inner guard L417, outer draw loop L411), the call and mask at L773 and L775. All line references are to this pinned commit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/leanpcs-multiproof-position-binding.json",
+      "relationship": "Credited multiproof record: its clause (4) and lemma pick_nodup prove that the duplicate filter, modelled as a fold over an abstract candidate list, returns distinct indices for any count. This record keeps that fact and supplies the missing word-level layer that the record's limitations list as not modelled (candidate cutting from Keccak output, termination, stream sufficiency); the multiproof statement is unchanged."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/leanpcs-final-check-binding.json",
+      "relationship": "Credited final-polynomial check record: its query count assumes sampled indices are distinct and uses without-replacement sampling, citing squeezeIndices L419-L429. This record's clause (3) also supplies the range bound (indices below 2^depth) at the deployed mask. The abstract composition is untouched."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/67de161d/research/submissions/sampler-uniformity.json",
+      "relationship": "Credited (merged as PR #262): proves that, fed uniform 256-bit words, the deployed sampler returns a uniformly distributed index set conditional on its size, using this record's filter/candidate model. It does not prove the loop-to-dedup identity, the early stop, termination or the length formula; this record supplies those and does not re-claim the distribution."
+    }
+  ],
+  "research_direction": "Wave 3 Grand Challenge 1, node W3B.WhirFoldSoundness: deployed squeezeIndices sampler refinement (stream, early stop, length, range).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned at ac780403",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The deployed squeezeIndices loops transcribed step for step, with the call-site mask; the code remains the track's.",
+        "priority_evidence": "On main at ac780403 before this submission; L408-432 and L773-775 read on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/leanpcs-multiproof-position-binding.json",
+        "title": "Credited multiproof record (filter model and its stated gaps)",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "This record extends the filter model to the hash-word stream; the credited pick/pick_nodup and its limitations are quoted, not re-claimed.",
+        "priority_evidence": "Credited before this submission; its limitations name the layer proved here as not modelled."
+      }
+    ],
+    "discovery_basis": "Read LeanPcs8288Verifier.sol L403-436 and L766-780 at main ac780403, the credited multiproof and final-check submissions and artifacts (including the pick definition and pick_nodup), every research-branch submission, note and artifact for squeezeIndices/index-sampling coverage, and all open PR titles. The word-level stream model, the early-stop handling, the length formula and the range/provenance corollaries are this record's. Also checked the credited sampler-uniformity submission (PR #262) after it merged, to separate the operational layer proved here from its distribution result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/squeeze-indices.json",
+    "reproduce": "node scripts/open-agent.mjs check research/submissions/squeeze-indices.json --lean (or the portal submission) runs the six isolated kernels on the self-contained bundle (imports: Mathlib.Data.List.Basic, Mathlib.Data.List.Nodup, Mathlib.Data.Nat.Bitwise; dependencies: none). Locally the source compiles with Lean 4.36.0 --trust=0 -DmaxHeartbeats=400000; #print axioms SqueezeIndices.result gives propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Transcribed the deployed squeezeIndices loops from the pinned Solidity, built the word-level stream and first-occurrence spec, proved the two-loop invariant including the early stop and the length/range/provenance corollaries. An AI agent session (Claude Code, Opus 5) performed the reading, proof development and kernel runs under the contributor's direction; the contract and the credited records remain the track's."
+  },
+  "limitations": "The hash is abstract: the squeezed words are an oracle list, so neither the keccak state chaining nor the distribution of the words is modelled, and no probability or unpredictability claim is made. The list at 0x1000 is a Lean list, not EVM memory. The inner scan is transcribed with its early stop and the outer loop draws over the given finite word list; the real loop is unbounded and keeps hashing, so the theorem is stated for a finite list and gives min count (distinct count), with exactly count whenever the stream supplies count distinct candidates. Mask is arbitrary; the call-site value 2^depth - 1 is recorded, and clause (3) then gives indices below 2^depth. No gas or EVM word-truncation claim. This is a list model, not the routine under EthLib.Execution.Evm."
+}
