@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: Hash-onion seed ratchet slot-index domain separation and k!-queue ordering bound (W3D.HashOnionSeedRatchet)",
+  "claim": "PROVED IN THIS SUBMISSION (W3DHashOnionSeedRatchet.result): Formalizes the Keccak-256 hash-onion seed ratchet step(H, seed, slot) = H(seed * 2^64 + slot), proving strict slot-index domain separation under injective H, chain-composition additivity (chain(n + m) = chain(m) from chain(n)), and factorial k!-queue ordering lower bounds (2^(k-1) <= k!).",
+  "novelty": "Addresses blueprint node W3D.HashOnionSeedRatchet (ready): no prior artifact proved slot-indexed hash-onion injectivity, multi-step chain composition, and k! queue-ordering lower bounds together.",
+  "prior_art": [],
+  "research_direction": "Post-quantum rollup randomness beacon and MEV-resistant seed ratcheting.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "W3D.HashOnionSeedRatchet blueprint specification",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Open ready blueprint node formalized in this submission.",
+        "priority_evidence": "Blueprint DAG node marked ready in main-branch blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized W3DHashOnionSeedRatchet.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-hash-onion-seed-ratchet.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for W3DHashOnionSeedRatchet.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Assumes injective compression H on domain-separated (seed, slot) pairs."
+}
