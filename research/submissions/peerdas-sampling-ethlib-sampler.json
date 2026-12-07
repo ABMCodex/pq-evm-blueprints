@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib's Fulu sampler, SHA-256 as random oracle: a node sampling s columns accepts unrecoverable data w.p. <= C(63,s)/C(128,s); custody >= 64 always rejects",
+  "claim": "Proves, under the top-theorem name of node DAS.ReedSolomonSamplingSound (PeerDasLeanDaSpecs.peerdas_sampling_sound), the single-node part of that node on EthLib's own Fulu sampler (ethereum/EthLib 212d502f); the node's 128-bit target is reached here only for custody >= 64. Take any field, 128 distinct evaluation points and a served-column pattern on which two distinct polynomials of degree < 64 agree, so the rate-1/2 data is not determined by the served columns. (1) For every node ID, custody count c and fuel, with a random oracle in place of the SHA-256 calls of EthLib's custody search (queryCustodyGroups, empty cache, pattern fixed first), a node sampling s = samplingSize(c) = max(8, c) groups accepts with probability at most C(63,s)/C(128,s). (2) If c >= 64, every successful getSamplingColumns run contains an unserved column, for every node ID and fuel, with no assumption on SHA-256. (3) Answering the oracle with SHA-256 gives EthLib's getCustodyGroups. (4) At the mainnet CUSTODY_REQUIREMENT, s = 8 and the bound is 682689/252018800. (5) For s <= 63 the bound is at most 2^-30 exactly when s >= 26, at most 2^-64 exactly when s >= 45, above 2^-128 for every s, and at most the with-replacement value (63/128)^s; for s >= 64 it is 0. So this bound reaches 2^-128 only at s >= 64, where (2) gives rejection with certainty.",
+  "novelty": "Not claimed: hypergeometric sampling, Reed-Solomon (Lagrange) uniqueness, and EthLib's random-oracle bound prEvent_queryCustodyGroups_served_le_mainnet, which already gives C(63,k)/C(128,k) on EthLib's sampler when at most 63 columns are served and is used as is. pr-64 stated this node in a uniform counting model (its review: the model is not shown to be EthLib's sampler) and kernel-checked C(63,8), C(128,8) and the per-sampler 2^-128 impossibility; pr-29 computed the per-sampler values and certain detection from s = 64. New here: EthLib's sampler bound with unrecoverability stated as Reed-Solomon ambiguity instead of a column count; the certainty for custody >= 64 on getSamplingColumns, with no hash assumption; and the kernel-checked thresholds 26 (2^-30) and 45 (2^-64), with the comparison to (63/128)^s.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/64",
+      "relationship": "Credited pr-64 (PowerVANO): this node in a uniform counting model. Its Lagrange threshold, 8-column counts and 2^-128 tightness are re-proved locally here, not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/29",
+      "relationship": "Credited note pr-29 (0xDimzy): per-sampler frontier C(63,s)/C(128,s), certain detection from s = 64, and the repaired statement shape."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/153",
+      "relationship": "Note on several nodes sharing EthLib's search (ID gaps). Joint probabilities are not bounded here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/33",
+      "relationship": "Note on coordinated and overlapping samples (minimax over a distinct-query budget); a different model."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Consensus/Proofs/DataAvailability/SamplingRandomOracle.lean",
+      "relationship": "EthLib's bound C(a,k)/C(G,k) for its custody search with a random oracle; used unchanged in (1)."
+    }
+  ],
+  "research_direction": "IV-C PeerDAS / LeanDA blueprint: node DAS.ReedSolomonSamplingSound on EthLib's Fulu sampler.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Consensus/Proofs/DataAvailability/SamplingRandomOracle.lean",
+        "title": "EthLib: column sampling with a cached random oracle",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the sampler (queryCustodyGroups, getSamplingColumns) and the random-oracle bound composed in (1); CC0-1.0.",
+        "priority_evidence": "Pinned commit 212d502f4cdecf59985e427a7c31e5a623be5416 predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/64",
+        "title": "DAS.ReedSolomonSamplingSound in a counting model (pr-64)",
+        "authors": [
+          "PowerVANO"
+        ],
+        "relationship": "Credited formalization of this node in a uniform counting model; the Reed-Solomon threshold and 2^-128 tightness follow it and are re-proved locally.",
+        "priority_evidence": "Merged and credited on this track on 2026-12-05."
+      }
+    ],
+    "discovery_basis": "Read the blueprint DAG, pr-64's record and review, the records of notes pr-29, pr-33, pr-110 and pr-153, the list of all PRs on this track (none open on this node), and EthLib's Fulu sampling modules and proofs at 212d502f. PolyFun at 7f64d8b2 has no Reed-Solomon code."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peerdas-sampling-ethlib-sampler.json",
+    "reproduce": "pnp check research/submissions/peerdas-sampling-ethlib-sampler.json --lean, or pnp preflight on the PR. Selected theorem PeerDasLeanDaSpecs.peerdas_sampling_sound; no dependencies."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "contributions": "acastellana, with Claude Opus 5.5. Follows PowerVANO's credited pr-64 (PR 64) and 0xDimzy's credited note pr-29 (PR 29); the sampler and its random-oracle bound are by the ethereum/EthLib contributors."
+  },
+  "limitations": "Random-oracle model of SHA-256, as in EthLib: the served pattern is fixed before the oracle answers, so an adversary that computes a known node ID's columns is not covered, and a node's columns are the same every slot, so repeated slots give no fresh samples. One node only: several nodes sharing the oracle are not bounded jointly (see pr-153), so the node's 128-bit target is not reached below custody 64. The 2^-128 clause is about the bound, not a lower bound on acceptance. Unrecoverability is stated with one evaluation per column, for any rate-1/2 Reed-Solomon code on 128 points over any field (Mathlib polynomials). EthLib's own Fulu cell extension and recovery (Kzg, recoverCellsAndKzgProofs) are not connected; PolyFun at 7f64d8b2 has no Reed-Solomon code and EthLib at 212d502f has no EIP-8479 module. Column authentication and per-request serving are out of scope."
+}
