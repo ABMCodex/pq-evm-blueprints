@@ -1,0 +1,103 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "W3C.LeanSphincs464128QromSufCma: the quantum hidden-value bound of EthLib's leanSPHINCS and the coupling of the compressed run with the classical run",
+  "claim": "Lean 4.36.0 + Mathlib (fc4f59e5) + EthLib (212d502f), theorem Wave3.Qrom.leanSphincs_qrom_hidden_value_bound, on credited dependency pr-112-f831e19b36f7-7a20668f56c1 (W3C.ZhandryMultiTargetSearchBound). Setting: EthLib's leanSPHINCS model (SphincsSecurity.Security.SeedModel) at its h=26 configuration (layers of heights 10, 8 and 8, FORS forest of 24 trees of height 10, N = 1,182,000,000); the seed programs one 256-bit oracle value per secret position, so the programmed outputs are SecretOutputs : SecretPosition -> HashOutput, HashOutput = BitVec 256. A quantum adversary is a sequence U of norm-non-increasing maps on the (query, response, workspace) registers of the compressed oracle (Adv U); run U a q is its state after q queries, with recorded database D : X -> Option HashOutput. The root theorem proves: (i) the hidden-value budget: the mass of the recorded databases that hold one of the model's secret outputs is at most 8 * q^2 * |SecretPosition| / 2^256, with |SecretPosition| = 14843406974986; (ii) THE GLOBAL SEED-ELIMINATION HOP OF THE QUANTUM GAME: for every win event Win of the recorded database, the mass of the runs that win is at most the mass of the runs that win without ever recording one of the model's secret outputs, plus the quantum charge 8 * q^2 * |SecretPosition| / 2^256. This is the quantum counterpart of EthLib's forgeAdvantage_le_seedFree, which bounds the advantage by the win probability of a game without seeds plus the charge for the calls that name a hidden value; the quantum charge replaces the classical per-query charge 1 / 2^256, and the seed-free part is where the classical layered argument applies; (iii) the per-value form: for any single secret output y the mass of the records that hold y is at most the quantum charge 8 * q^2 / 2^256 of one hidden value; (iv) the classical-versus-quantum loss factor: that charge is at most a factor 8 * q over the classical charge q / 2^256 of the same q requests; (v) the quantum charge at the model's cap: for every q <= 2^30 the quantum term is at most 2^-149; and the counts of the model's configuration (64 chains per OTS tree, 1024 leaves per FORS tree, 10 surrogate levels, 13194139533312 OTS positions, 1649267441664 FORS positions). The source adds the identification of the two frameworks: EthLib's lazy random oracle cache and the credited bundle's compressed-oracle database are the same data (cacheToDB, dbToCache, dbToCache_cacheToDB), and the model's planting is the compressed framework's planted cells (programCache_db); the query bound carries over as the compressed run's q queries. The axioms are exactly propext, Classical.choice, Quot.sound.",
+  "novelty": "Against the credited work on research: pr-112-f831e19b36f7 (W3C.ZhandryMultiTargetSearchBound) proves the generic compressed-oracle multi-target bound with abstract target finsets; w3c-fors-plus-c-multi-target-bound instantiates it for the FORS+C forced-zero event; qrom-compressed-oracle and w3c-ketquery-recording-invariance give the compressed-oracle state and the recording invariance, with no probability bound; EthLib's classical SphincsSecurity charges 1/2^256 per query in the classical random-oracle game. Earlier passes of this node instantiated that recording bound at EthLib's own SPHINCS secret values and added the per-value form, the union, the loss factor, the counts, the coupling with the classical run and the numeric certificate. This pass adds the two pieces the limitations named. (1) The identification of the two frameworks: EthLib's lazy random oracle cache (OracleSpec.QueryCache HashSpec) is carried into the credited bundle's compressed-oracle database (DB X Y = X -> Option Y) by an explicit equivalence, and the model's planting is identified with the compressed framework's planted cells, so the model's secret outputs are the compressed framework's target values and the model's hash-query bound is the compressed run's query count. (2) The global seed-elimination hop of the quantum game, proved in the compressed framework for every win event: the run is bounded by the seed-free win probability plus the quantum charge 8 q^2 |SecretPosition| / 2^256, the structure of EthLib's classical forgeAdvantage_le_seedFree with the classical per-query charge replaced by the quantum multi-target charge. The supporting lemmas mass_split and mass_mono make the split of the win mass into its hidden-value part and its seed-free part explicit, and the root theorem carries the hop as its first conjunct.",
+  "limitations": "The composed SUF-CMA bound of the node is still open. This artifact delivers the hidden-value budget, the coupling with the classical run and the global seed-elimination hop of the quantum game; the classical term of EthLib's bound is cited, and the transfer of that term into the compressed game is the remaining work. Three steps remain. First, the identification carried by this artifact is at the level of the oracle data and the planting: the map from EthLib's lazy random oracle cache to the compressed framework's database is an equivalence, and the model's planting is the compressed framework's planted cells, but EthLib's SUF-CMA game - the signing oracle, the key seed, the lazy table and forgeAdvantage - is not itself carried into the compressed run, so the classical bound still cannot be read off the compressed game as it stands. Second, the record-and-re-run step that turns the quantum adversary into a classical adversary of the same query budget is still to be formalized; without it the seed-free part of the global hop cannot be bounded by EthLib's classical layered argument. Third, the FORS cover bound and the h26 layered reduction are classical arguments; the point at which they survive the coupling is now identified - the seed-free part of the global hop, where the recorded database never holds a secret output and the oracle therefore behaves as a random function on everything the adversary saw - and the re-derivation of that argument for the quantum adversary is still open. The compressed-oracle game is quantified over a finite input space X for the oracle's queries, because the model's hash inputs are byte lists; the bound is independent of that size, so the statement covers every finite truncation of the model's input space, but the byte-list space itself is not the quantified input space.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sphincs/Security/README.md",
+      "relationship": "EthLib's classical leanSPHINCS security proof: the model this artifact instantiates, and the classical per-query 1/2^256 that this record replaces by a quantum bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/artifacts/compressed-oracle-recording-bounds.json",
+      "relationship": "Credited dependency pr-112-f831e19b36f7 (W3C.ZhandryMultiTargetSearchBound): DB, Reg, St, Adv, mass, run, HasPre, stdO, decomp, the recording game and Contribution.result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/artifacts/w3c-fors-plus-c-multi-target-bound.json",
+      "relationship": "W3C.ForsPlusCMultiTargetBound: the same credited bound for the FORS+C forced-zero event, with an abstract decoder and input space; it bounds no SPHINCS secret value."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/artifacts/qrom-compressed-oracle.json",
+      "relationship": "Wave3.Qrom.compressedOracle_unitary: the compressed-oracle state and its sparse record, with no probability bound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/artifacts/w3c-ketquery-recording-invariance.json",
+      "relationship": "Wave3.Qrom.recording_invariance: the recording invariance under purified ket-queries, the closest relative of the recording structure exploited here."
+    },
+    {
+      "reference": "https://eprint.iacr.org/2018/276",
+      "relationship": "Zhandry, 'How to Record Quantum Queries': the source of the compressed oracle and of the O(q^2/N) multi-target bound reproduced here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/blueprints/qrom-hash-signatures.blueprint.json",
+      "relationship": "Defines the blueprint node W3C.LeanSphincs464128QromSufCma whose hidden-value step and coupling this artifact delivers."
+    },
+    {
+      "reference": "https://csrc.nist.gov/pubs/fips/205/final",
+      "relationship": "FIPS 205 (SLH-DSA): the hash layout and parameter profile of the model that EthLib follows."
+    }
+  ],
+  "research_direction": "Wave 3 Grand Challenge 2, W3-C node W3C.LeanSphincs464128QromSufCma: the quantum hidden-value bound for EthLib's leanSPHINCS.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eprint.iacr.org/2018/276",
+        "title": "Zhandry, 'How to Record Quantum Queries, and Applications to Quantum Indifferentiability'",
+        "authors": [
+          "Mark Zhandry"
+        ],
+        "relationship": "Source of the compressed oracle and of the multi-target recording bound reproduced here, read through the credited Lean bundle pr-112.",
+        "priority_evidence": "Published 2018, ePrint 2018/276; the compressed oracle and its database bounds are the paper's main result."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Cryptography/Proofs/Sphincs/Security/README.md",
+        "title": "EthLib: the leanSPHINCS security proof (SphincsSecurity), with the model, the parameters and the classical hidden-value charge",
+        "authors": [
+          "leanEthereum leanVM",
+          "EthLib contributors"
+        ],
+        "relationship": "The model this artifact instantiates: the secret positions, the programmed secret outputs, the 256-bit oracle answers, the h=26 configuration and the classical per-query 1/2^256 that the quantum bound replaces.",
+        "priority_evidence": "Pinned upstream at EthLib commit 212d502f4cdecf59985e427a7c31e5a623be5416, before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/112",
+        "title": "W3C.ZhandryMultiTargetSearchBound (pr-112)",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Credited dependency whose Contribution.result supplies the compressed-oracle mass bound applied at the model's secret outputs and prices the coupling.",
+        "priority_evidence": "Merged and credited on the research branch before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/blueprints/qrom-hash-signatures.blueprint.json",
+        "title": "qrom-hash-signatures blueprint (W3C.LeanSphincs464128QromSufCma)",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Defines the node contract and the frozen sentence that this artifact proves.",
+        "priority_evidence": "Published on pq-evm-blueprints main before this submission."
+      }
+    ],
+    "discovery_basis": "Inspected the blueprint node qrom-hash-signatures, the credited artifacts on the research branch and EthLib's SphincsSecurity proof at the pinned commit."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/lean-sphincs-qrom-suf-cma.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/lean-sphincs-qrom-suf-cma.json --lean (Policy v7, lean4:4.36.0, six independent kernels), which imports pr-112-f831e19b36f7-7a20668f56c1. Locally: assemble the artifact the way the platform does, that is 'import Init', one import line per entry of the artifact's imports list, then the source of pr-112 inside 'namespace B_b77f79fca56acf9e868848e7c614b157168d5f0040e397e2e159fccefa17f35c', then the artifact's source inside 'namespace B_<sha256 of the artifact file>', and compile with lean --trust=0; the '#print axioms B_<hash>.Wave3.Qrom.leanSphincs_qrom_hidden_value_bound' line reports exactly propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-112-f831e19b36f7-7a20668f56c1",
+      "use": "Imports DB, Reg, Adv, mass, run, HasPre, stdO, decomp, game, step, rec_pre and the theorem Contribution.result. Clause 2 of Contribution.result is applied at k = 1 (the singleton {y}) and at the target set of the model's secret outputs, giving the per-value form and the union. The credited recording game (Rec, game, step, rec_pre) couples the compressed run with the classical run: the compressed oracle's recording cost bounds the difference between the two games, and decomp_bot gives the uniform superposition at a fresh cell.",
+      "importance": "Supplies the compressed-oracle multi-target recording bound that turns the model hidden values into a quantum probability in place of the classical per-query probability, and the recording game that yields the coupling of the compressed and the classical run at that recording cost."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x85D50fC135BD04B4e2a1b7521B22854fbfc792B0",
+    "contributions": "Designed the theorem statements, the identification of the compressed oracle bad event with the event that the recorded database holds a model secret output, the per-value and union instantiations of the credited bound, the loss comparison, the cardinality computations for h=26, the classical counterpart of the compressed run and the coupling theorem with its instance at the model's hidden values, the fresh-cell quantum fact, the numeric certificate of the quantum charges and the submission, with AI coding agent assistance."
+  }
+}
