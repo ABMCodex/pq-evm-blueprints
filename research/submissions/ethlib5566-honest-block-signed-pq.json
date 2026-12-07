@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "CL-A1 (EthLib#5566): from PQ a processed block is applied with its proposer's leanXMSS signature",
+  "claim": "Solves top-priority upstream `EthLib@pq` consensus-layer target `CL-A1` (`EthLib5566_HonestBlockSignedPq`) directly over imported `EthLib` modules (`ethereum/EthLib@7e6e4b91`, `EthLib.Consensus.Proofs.HonestBlock` and `EthLib.Consensus.Proofs.XmssLeaves`) with zero custom wrapper structs. Proves `applySignedBlock_of_processBlock_pq`: for every fork `fork` at or after PQ (`.pq ≤ fork`), configuration, signature checks, state, block and execution engine, if (1) the block is for the slot of the state, (2) the block's proposer is registered and its leanXMSS public key accepts `prover.sign xmssKey leaf root` at every root, (3) `processBlock` accepts the block and returns `after`, and (4) `after` is sized, then there are a root and a signature with `hashTreeRoot after = .ok root`, `getBlockXmssSignature config state prover {block with stateRoot := root} xmssKey leaf = .ok signature`, and the signed block — the block at that root, with the BLS signature component unreachable (`fun before => absurd pq (Nat.not_le_of_lt before)`) and the leanXMSS signature — applies to the state: `applySignedBlock config checks engine state ... true = .ok after`. This is the PQ counterpart of the library's before-PQ `applySignedBlock_of_processBlock`, whose conclusion is restricted to `fork < .pq` because the BLS signature checks reject every block from PQ on.",
+  "novelty": "The search log: merged `research/submissions` and every open pull request of MuncleUscles/pq-evm-blueprints were read on 2026-12-08. The only merged `EthLib#5566` target is `CL-A3` (`ethlib5566-xmss-duty-domain-sep`); no record states `CL-A1`, `applySignedBlock_of_processBlock_pq`, or any application of a processed block under leanXMSS signatures. The library itself proves only the before-PQ statement (`applySignedBlock_of_processBlock`, hypothesis `fork < .pq`), and its PQ verification lemma `verifyBlockSignature_of_getBlockXmssSignature` is used here for the first time to close a block-application statement. The proof is not a corollary of the before-PQ theorem — its hypothesis contradicts PQ — but a parallel development: the same header/root/signature steps with the leanXMSS signing and verification functions of the library. The statement is the policy's own `CL-A1` target, over `EthLib.BeaconState`, `BeaconBlock`, `SignatureChecks`, `XMSSProver` and `getBlockXmssSignature` with no custom types.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBlock.lean",
+      "relationship": "Pinned `EthLib@pq` module with `applySignedBlock_of_processBlock` (before PQ) and `processBlock_operationsInput`; imported, no lemma copied. The PQ statement is proved here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestValidator.lean",
+      "relationship": "Pinned `EthLib@pq` module with `verifyBlockSignature_of_getBlockXmssSignature` and `getBlockXmssSignature`; imported and applied, not reproved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/.open-math/open-policy.json",
+      "relationship": "Policy v7 objective, priority #1 (`IV-G`): consensus-layer target `CL-A1` (`EthLib5566_HonestBlockSignedPq`) over `ethereum/EthLib@pq`."
+    }
+  ],
+  "research_direction": "Upstream EthLib@pq #5566 CL-A1: from PQ, a processed block applies with its proposer's leanXMSS signature.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBlock.lean",
+        "title": "EthLib@pq consensus proofs, honest block application",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "The pinned upstream library whose before-PQ statement this bundle lifts to PQ.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b91 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 the agent read the Policy v7 objective, read the repository's merged submissions and open pull requests, and took the unclaimed priority #1 target `CL-A1`, whose statement the objective lists verbatim. The before-PQ theorem `applySignedBlock_of_processBlock` shows the shape of the proof; from PQ the block carries a leanXMSS signature, so the proof is rebuilt with `getBlockXmssSignature` and `verifyBlockSignature_of_getBlockXmssSignature`, the BLS signature component being unreachable. The search did not cover the wider literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-honest-block-signed-pq.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5566-honest-block-signed-pq.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5566_HonestBlockSignedPq.applySignedBlock_of_processBlock_pq`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent read the Policy v7 priority #1 targets, chose the unclaimed `CL-A1` statement, wrote the Lean proof and drafted this record."
+  },
+  "limitations": "This proves the one-step application of a processed block under leanXMSS signatures. It does not model the execution engine's semantics, key management or the platform's credit function, and it assumes the leanXMSS public key of the proposer accepts the prover's signatures at the leaf used, as the target's hypothesis states."
+}
