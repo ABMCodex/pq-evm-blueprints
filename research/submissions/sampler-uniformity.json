@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The deployed query sampler is uniform without replacement for depth at most 16: equal-size index sets have equal fiber counts over uniform hash words",
+  "claim": "The artifact's selected theorem UniformSampler.result proves that the deployed query sampler, fed uniform 256-bit hash words, returns a uniformly distributed index set for every depth at most 16: for every count, every number m of words and every two finite sets S, S' of indices of the same size, the number of uniform hash-word streams on which the deployed sampler returns S equals the number on which it returns S'; hence, conditioned on the size of its output, the returned set is uniform. This is the without-replacement model that the credited final-check record's C(a,Q)/C(N,Q) count presupposes. Model (main ac780403a2f0ab10934b9eeff24bc1e72cc19bda): the duplicate filter is the credited pick fold of leanpcs-multiproof-position-binding (squeezeIndices L408-432) over Fin N; the candidate stream is the deployed one: each hash word contributes sixteen candidates, word by word and slot 0 to 15 in stream order, candidate slot s = and(shr(16*s, h), 2^depth - 1) (L418), at the call-site mask 2^depth - 1 (L773). The bundle also proves the supporting steps, each a separate theorem: (1) candidate level: for every N, count, m and every two finite sets S, S' of the same size, the number of candidate streams c : Fin m -> Fin N whose first-occurrence output set is S equals that for S', by a permutation of Fin N carrying S to S' that maps streams bijectively and commutes with the filter; (2) pick count (map sigma c) = map sigma (pick count c) for every permutation sigma; (3) for depth at most 16 the Yul window and(shr(16*s, h), 2^depth - 1) equals the low depth bits of limb s in the 16-bit limb decomposition of h (L418); (4) the deployed candidate sequence equals the word/slot stream. Consequence: at the rounds with depth at most 16 (depths 11, 7, 3 (profile 0), 17, 14, 11 (profile 1) and 18, 15, 12 (default) at rounds 0, 1 and 2 (L754-771)) the exact count C(a,Q)/C(N,Q) of the credited final-check record applies to the deployed sampler, not only to an abstract uniform sampler. The 17- and 18-bit round-0 trees (profile 1 and the default profile) are excluded: their windows overlap, matching the open note pr-17. The hash words are assumed independent uniform (random-oracle model); keccak itself is not modelled.",
+  "novelty": "Checked every research/submission, research/note and research/artifact and all open PR titles on 2026-12-07 for uniform sampling, without replacement, hypergeometric and sampler distribution: no formal record proves the distribution of the deployed sampler. The credited leanpcs-multiproof-position-binding record proves the filter's output is duplicate-free (pick_nodup), not that it is uniform; the credited leanpcs-final-check-binding record's C(a,Q)/C(N,Q) count assumes without-replacement sampling. Open note pr-17 (whir-verifier-query-sampler-and-cap) argues in prose that round-0 trees (17-18 bits) share hash bits between neighbouring indices and proposes non-overlapping windows; it does not prove uniformity for the non-overlapping regime. The new content is the exact equal-fiber theorem for the deployed candidate stream (candidate level and word level), the limb/window execution link for depth at most 16, and the induced uniformity of the returned index set, which turns the count's sampling hypothesis into a theorem about the deployed candidate extraction in the random-oracle model. Two credited records prove distributions of a different sampler: whir-fp5-exact-fibers computes the exact fibers of sampleFp5 (five 50-bit slices reduced mod p, the folding-challenge sampler, L304-312), and whir-uniform-fp5 gives an exact-uniform replacement for it; neither models squeezeIndices, the query-index sampler with 16-bit candidate windows and a duplicate filter. This is a bounded search, not a proof of global novelty.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The modelled code: squeezeIndices L408-432 with the candidate window L418 and the call-site mask L773, the call L775; round profiles L754-771. All line references are to this pinned commit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/leanpcs-multiproof-position-binding.json",
+      "relationship": "Credited multiproof record: defines pick, the duplicate filter of squeezeIndices over an abstract candidate list, and proves pick_nodup (clause (4)). This record reuses that filter model with values in Fin N and proves the distribution of its output; distinctness is not re-claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/leanpcs-final-check-binding.json",
+      "relationship": "Credited final-check record: its query count C(a,Q)/C(N,Q) assumes a uniformly random Q-subset. This record proves that the deployed candidate extraction, under uniform hash words and depth at most 16, makes the returned set uniform conditional on its size, which is that assumption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/whir-fp5-exact-fibers.json",
+      "relationship": "Credited: exact fiber counts of sampleFp5, the folding-challenge sampler (five disjoint 50-bit slices reduced mod p, L304-312), and the related exact-uniform replacement whir-uniform-fp5. Those cover the challenge sampler; this record is the analogous distribution result for the query-index sampler squeezeIndices, whose 16-bit candidate windows and duplicate filter are different objects."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/17",
+      "relationship": "Open note: observes the round-0 sharing of hash bits between neighbouring 17-18-bit windows and the resulting query-term loss; proposes non-overlapping windows. It does not prove the uniformity proved here for depths at most 16."
+    }
+  ],
+  "research_direction": "Wave 3 Grand Challenge 1, node W3B.WhirFoldSoundness: deployed squeezeIndices sampling distribution (uniform without replacement, depth <= 16).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned at ac780403",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The deployed candidate window and call-site mask are transcribed; the limb/window identity is proved against the Yul expression for depth <= 16.",
+        "priority_evidence": "On main at ac780403 before this submission; L408-432 and L763-L775 read on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/leanpcs-multiproof-position-binding.json",
+        "title": "Credited multiproof record (pick filter model)",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The filter modelled here is the credited pick fold; the new statement is its distribution, not its distinctness.",
+        "priority_evidence": "Credited before this submission; it states the filter but not its sampling distribution."
+      }
+    ],
+    "discovery_basis": "Read LeanPcs8288Verifier.sol L403-436 and L755-780 at main ac780403, the credited multiproof and final-check submissions and artifacts, every research-branch submission, note and artifact for uniform/without-replacement/distribution coverage, open PR #17, and all open PR titles. The limb decomposition, the word permutation, the equal-fiber argument and the conditional-uniformity statement are this record's."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sampler-uniformity.json",
+    "reproduce": "node scripts/open-agent.mjs check research/submissions/sampler-uniformity.json --lean (or the portal submission) runs the six isolated kernels on the self-contained bundle (imports: Mathlib.Data.List.NodupEquivFin, Mathlib.Data.Fintype.Card, Mathlib.Data.Fintype.EquivFin, Mathlib.Logic.Equiv.Set, Mathlib.Data.Nat.Bitwise, Mathlib.Algebra.BigOperators.Fin, Mathlib.SetTheory.Cardinal.Finite, Mathlib.Logic.Equiv.Fin.Basic, Mathlib.Tactic; dependencies: none). Locally the source compiles with Lean 4.36.0 --trust=0 -DmaxHeartbeats=800000; #print axioms UniformSampler.result gives propext, Classical.choice, Quot.sound, and the olean contains no private declarations."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Built the limb decomposition of a 256-bit word, the low/high limb split and the word permutation extending a permutation of the depth-bit index space, and proved the equal-fiber distribution theorem at the candidate and word levels. An AI agent session (Claude Code, Opus 5) performed the reading, proof development and kernel runs under the contributor's direction; the contract and the credited records remain the track's."
+  },
+  "limitations": "The hash words are assumed independent uniform over 2^256 bits (random-oracle model); keccak is not modelled, so the result is conditional on the words. The filter is the credited pick fold, a list model of the duplicate filter, not the literal EVM loop; the loop-to-filter refinement is separate. The stream has finitely many words m; no statement is made about how many draws are needed. Only depth at most 16 is covered, because the sixteen 16-bit windows must be disjoint; the 17-bit and 18-bit round-0 trees are outside the theorem and are the regime of the open note pr-17. Uniformity is stated as equality of fiber cardinalities over the uniformly counted word streams (a counting measure), not inside a probability space, and only conditioned on the size of the returned set. No claim about the ordered output list beyond the set, and no gas or EVM memory claim."
+}
