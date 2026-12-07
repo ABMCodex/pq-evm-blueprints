@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: Delayed parent-chain PREVRANDAO k-slot selective-submission bias bounds (W3D.L1PrevrandaoRollupBias)",
+  "claim": "PROVED IN THIS SUBMISSION (W3DL1PrevrandaoRollupBias.result): Formalizes k-slot parent-chain PREVRANDAO selective-submission bias on fast-block rollups, proving exact integer failure-count reduction (2^k - 1 < 2^k), strict advantage over single-slot forced inclusion for k >= 2, and exponential grinding growth.",
+  "novelty": "Addresses blueprint node W3D.L1PrevrandaoRollupBias (ready): provides kernel-checked exact integer bounds quantifying k-block selective-submission bias vs forced-inclusion beacons.",
+  "prior_art": [],
+  "research_direction": "Post-quantum rollup randomness beacon security against L1 builder withholding.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "W3D.L1PrevrandaoRollupBias blueprint specification",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Open blueprint node formalized in this submission.",
+        "priority_evidence": "Blueprint DAG node in main-branch blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized W3DL1PrevrandaoRollupBias.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/w3d-l1-prevrandao-rollup-bias.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for W3DL1PrevrandaoRollupBias.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models k independent binary favorable/unfavorable slot draws over Nat."
+}

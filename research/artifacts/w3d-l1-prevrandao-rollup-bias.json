@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "imports": [],
+  "source": "namespace W3DL1PrevrandaoRollupBias\n\ndef favorableWays (k : Nat) : Nat := 2^k - 1\n\ntheorem two_pow_pos : ∀ k : Nat, 1 ≤ 2^k\n  | 0 => by decide\n  | k + 1 => by\n    rw [Nat.pow_succ]\n    have ih := two_pow_pos k\n    omega\n\ntheorem selective_strict_gain (k : Nat) (hk : 2 ≤ k) :\n    1 < favorableWays k := by\n  unfold favorableWays\n  have h4 : 4 ≤ 2^k := by\n    induction k with\n    | zero => omega\n    | succ n ih =>\n      rcases Nat.lt_or_ge n 2 with hn | hn\n      · have hn1 : n = 1 := by omega\n        subst hn1\n        decide\n      · rw [Nat.pow_succ]\n        have := ih hn\n        omega\n  omega\n\ntheorem favorable_lt_total (k : Nat) :\n    favorableWays k < 2^k := by\n  unfold favorableWays\n  have h1 := two_pow_pos k\n  omega\n\ntheorem favorable_mono (k1 k2 : Nat) (h : k1 ≤ k2) :\n    favorableWays k1 ≤ favorableWays k2 := by\n  unfold favorableWays\n  have hp : 2^k1 ≤ 2^k2 := Nat.pow_le_pow_right (by decide) h\n  omega\n\ntheorem result :\n    (∀ k, 1 ≤ 2^k) ∧\n    (∀ k, 2 ≤ k → 1 < favorableWays k) ∧\n    (∀ k, favorableWays k < 2^k) ∧\n    (∀ k1 k2, k1 ≤ k2 → favorableWays k1 ≤ favorableWays k2) :=\n  ⟨two_pow_pos, selective_strict_gain, favorable_lt_total, favorable_mono⟩\n\nend W3DL1PrevrandaoRollupBias\n",
+  "theorem": "W3DL1PrevrandaoRollupBias.result",
+  "dependencies": []
+}
