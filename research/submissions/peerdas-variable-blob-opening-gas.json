@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Exact L1 cell-and-Merkle opening gas envelope for variable-size PeerDAS blocks",
+  "claim": "Under PR #57 EIP-8521 blob-gas feasibility (4064n + 1024u <= B, n <= u <= 512n, floor(u/512)+popcount(u mod 512) <= n) and PR #81 Glamsterdam L1 cell+KECCAK256 boundary, opening column set S of size d with sigma(S) minimal canonical siblings over n blobs summing to u with n_1 unit blobs costs exactly G = 259*d*u + (554*sigma(S)+72*d-42)*n + 3*d*n_1 gas. Worst-case G flips from max-u to max-n when 554*sigma(S) > (30589/32)*d + 42, exhibits a word-rounding +512 slack uplift at M=1 (108,932 gas for d=1, 2.94x single-blob 256 KiB), splits PR #33 width d=16 between aligned (533,204) and dispersed (837,436), and reaches an interior maximum (n=4, u=774, 12,989,912 gas) at M=6 checkerboard d=64.",
+  "novelty": "Extends PR #57 block-level column-payload bounds and PR #81 single-blob L1 opening costs into the exact multi-blob mixed-size L1 opening envelope across arbitrary 128-column Merkle multiproof geometries, deriving the threshold criterion, the unit-blob word-rounding penalty, and the discrete interior optimum at M=6.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/57",
+      "relationship": "Provides the exact EIP-8521 feasible (n, u) constraint and four reference budget levels M in {1, 6, 9, 14} whose cryptographic L1 verification cost this note computes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/81",
+      "relationship": "Fixes the single-blob EIP-8479 L1 calldata-plus-KECCAK256 gas boundary and baseline 0x0a precompile comparison extended here to feasible multi-blob blocks and arbitrary multiproofs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/33",
+      "relationship": "Motivates the d=16 PeerDAS custody sampler width whose aligned vs dispersed sibling counts straddle our corner-flip boundary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/21",
+      "relationship": "Bounds separate execution-layer WHIR Kronecker field verification hotspots orthogonal to L1 LeanDA Merkle opening calldata and KECCAK256 gas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/212",
+      "relationship": "Verifies EVM MCOPY word-copy semantics; orthogonal execution-layer primitive outside our calldata-plus-KECCAK256 opening cost boundary."
+    }
+  ],
+  "research_direction": "Post-Quantum PeerDAS / LeanDA variable-size block L1 cell-opening gas bounds under EIP-8521 and EIP-8479.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/57",
+        "title": "Exact commitment-count and column-payload bounds for variable-size PeerDAS",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Defines the exact variable-size blob-gas feasible region and schedule budgets M in {1, 6, 9, 14}.",
+        "priority_evidence": "Merged research note research/notes/variable-blob-column-budget.md in pq-evm-blueprints."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/81",
+        "title": "Exact L1 gas frontier for EIP-8479 LeanDA cell and slice openings",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Defines the exact L1 calldata + KECCAK256 verification gas model for 128-column LeanDA blobs.",
+        "priority_evidence": "Merged research note research/notes/leanda-cell-opening-gas-frontier.md in pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Unified PR #57 mixed-size block feasibility with PR #81 L1 cell-opening gas accounting and PR #33 sampler geometry."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/peerdas-variable-blob-opening-gas.md",
+    "reproduce": "Run the Python script in Appendix A to verify multiproof sibling/merge counts, exact M=1 exhaustive partition DP equivalence, explicit multiset witness gas sums, and all 20 block-level optima."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "contributions": "Derived the exact block-level L1 cell-and-Merkle opening gas formula, the corner-flip criterion, and the M=6 interior optimum, and implemented the Python verification checks."
+  },
+  "limitations": "Counts L1 opening calldata and KECCAK256 gas only under the PR #81 boundary; excludes 21,000 intrinsic gas, ABI framing, memory expansion, EVM control flow, and execution-layer caps outside EIP-8521 blob gas."
+}
