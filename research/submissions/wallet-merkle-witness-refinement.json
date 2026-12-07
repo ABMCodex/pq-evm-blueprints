@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The wallet Merkle witness loop reads and hashes siblings in canonical order",
+  "claim": "The fixed verifyMode3Eip8288 Merkle branch reads precisely one full 32-byte sibling at each admitted witness offset and produces the original-index ordered hash fold. The theorem covers the empty path and arbitrary depth satisfying the calldata length equation.",
+  "novelty": "Proves the joint calldata stride and rolling-index refinement for the actual verification loop. It justifies the sibling selected at each round and the order of the two hash inputs after destructive SHR.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/245",
+      "relationship": "Proves hash input assembly in the separate flat witness branch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/132",
+      "relationship": "Handles signer Merkle binding in the multisig branch. Here the verified path belongs to the EIP-8288 dependency branch."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L465-L490",
+      "relationship": "Pins the actual calldata length check, running cursor, index shifts and branch-specific hash order."
+    }
+  ],
+  "research_direction": "W3A wallet and EIP-8288 Merkle witness interpreter conformance.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L465-L490",
+        "title": "Wallet Merkle dependency witness verifier",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Fixed implementation of the sibling read, index shift and ordered hash loop.",
+        "priority_evidence": "Pinned published baseline revision ac780403a2f0ab10934b9eeff24bc1e72cc19bda."
+      }
+    ],
+    "discovery_basis": "Compared the flat witness formalizations and earlier multisig contribution with the concrete Merkle dependency branch."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-merkle-witness-refinement.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit WalletMerklePath.merkle_witness_refinement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the concrete sibling loop and its path refinement for halihalibt."
+  },
+  "limitations": "Models the accepted path with natural offsets, a parameterized CALDATALOAD and an ordered 64-byte hash-pair operation. The admitted length equation and initial leaf are hypotheses. Compiled opcode semantics, gas, and cryptographic assumptions are outside scope."
+}
