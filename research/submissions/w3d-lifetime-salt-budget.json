@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "research-note",
+  "title": "Exact lifetime hiding budgets for W3-D commit-reveal voting",
+  "claim": "Conditional on the stated adjacent-game QROM advantage bounds for a history, derive the exact integer entropy and query frontier for a joint 128-bit hiding budget and an optimal heterogeneous entropy-bit allocation. At 2^20 challenged commitments and 256 votes per commitment, the blueprint's original per-hybrid cap needs 276 entropy bits. With the fixed 256-bit salt format, the joint bound instead requires q+1 at most 2^49 in each hybrid.",
+  "novelty": "The original scope is a multi-commitment hybrid budget and the optimal allocation of integer entropy bits for heterogeneous coefficients and per-context minima. Earlier W3-D work handles fixed-width encoding, single-commit arithmetic and the credited single-game reduction. The allocation proof gives an actionable profile rule without claiming a new compressed-oracle reduction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/772ca9778504ccade6df3a44b2749ef3dcea61da/baselines/pq-rollup-consensus-and-accounts/lean/PqRollupConsensusSpec.lean#L278-L305",
+      "relationship": "Source for the W3D fixed-width encoding premise and Grover-shaped per-commitment term."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/87",
+      "relationship": "Locates the single-commitment encoding parameter boundary. The new result budgets joint advantage over many commitments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/135",
+      "relationship": "Credited fixed-width encoding and hiding game, preserved as input context. This note scopes the extra premise needed to apply per-game terms in a deployment history."
+    }
+  ],
+  "research_direction": "Conditional QROM hiding budget accounting for the W3D.QromCommitRevealVoting deployment profile.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Scoped to W3-D from the blueprint manifest and pinned specification. Searched public blueprint PRs for commit-reveal and salt, then compared the game and targets of PRs 72, 85, 87, 121 and 135."
+  },
+  "evidence": {
+    "kind": "research-note",
+    "artifact_path": "research/notes/w3d-lifetime-salt-budget.md",
+    "reproduce": "Run the Python 3 standard-library block embedded in the note. It verifies both sides of the exact uniform query and entropy frontier and compares the heterogeneous greedy algorithm against exhaustive enumeration for 192 exact-rational instances."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2bfd15650682e957701cdc2f6a5d55cbe6f5c686",
+    "contributions": "Submitted by chuanqili77. Codex assisted with prior-art review, conditional hybrid accounting, exact arithmetic, and reproducibility checks. The blueprint scaffold, prior single-game results and scope are attributed in the note."
+  },
+  "limitations": "Joint hiding is conditional on adjacent-game advantage bounds in the full public transcript. The note does not derive those bounds in QROM, authorize per-context query splitting, prove a binding claim, or make gas claims. Optimal allocation assumes one unit per additional entropy bit."
+}
