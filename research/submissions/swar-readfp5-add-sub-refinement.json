@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Bit-level 256-bit SWAR refinement of readFp5, fp5Add, and fp5Sub with BIAS5/SIGN5 carry-attack proof in LeanPcs8288Verifier",
+  "claim": "Proves exact packed 256-bit bitwise SWAR correctness for three core KoalaBear^5 primitives in LeanPcs8288Verifier.sol (main@ac780403): readFp5 (L391-397), fp5Add (L298-302), and fp5Sub (L304-308) using the exact deployed repeated-lane constants P5 = 0x7f000001..., BIAS5 = 0x00ffffff..., and SIGN5 = 0x80000000.... For every 160-bit word w < 2^160 and every pair of canonical five-limb inputs a, b (< p = 2130706433 per lane), SwarReadAddSub.result establishes: (1) readFp5 iff canonicality: ((w &&& SIGN5) ||| ((w + BIAS5) &&& SIGN5)) = 0 iff every 32-bit lane of w is strictly less than p; (2) bit-for-bit packed word refinement of fp5Add: (a + b) - (((a + b + BIAS5) &&& SIGN5) >>> 31) * p = pack (fun j => (a j + b j) % p) with zero cross-lane carry leakage; (3) bit-for-bit packed word refinement of fp5Sub: (a + P5 - b) - ((((a + P5 - b) + BIAS5) &&& SIGN5) >>> 31) * p = pack (fun j => (a j + p - b j) % p); and (4) an explicit carry-attack counterexample w = 0xff000001 < 2^160 showing ((w + BIAS5) &&& SIGN5) = 0 passes while readFp5Valid w rejects it, proving the leading (w &&& SIGN5) guard is strictly necessary.",
+  "novelty": "Directly closes the bit-level SWAR borrow-mask and cross-lane-carry formalization gap left explicitly open by koalabear5-fp5-compact (PR #7, whose limitations state that shr(31, and(add(s, BIAS5), SIGN5)) and 32-bit no-cross-lane-carry packing were modeled per-lane arithmetically and not formalized) and turns the prose argument of research note fp5-swar-packed-add-sub into a 6-checker-verified zero-import Lean 4.36 theorem, while adding the first formal iff characterization and carry-attack counterexample (w = 0xff000001) for readFp5 (L391-397). Strictly disjoint from whir-evalpowkernelbase-refinement (PR #283, which abstracted fp5Add/fp5Sub to per-limb modular arithmetic) and whir-seven-step-horner (PR #79).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Pinned baseline contract defining P5, BIAS5, SIGN5 (L38-40), fp5Add (L298-302), fp5Sub (L304-308), and readFp5 (L391-397)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/koalabear5-fp5-compact.json",
+      "relationship": "Credited limb-level proof for fp5Mul and per-lane fp5Add/fp5Sub; explicitly notes that the packed bitwise borrow mask and no-cross-lane-carry packing were left unformalized."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/fp5-swar-packed-add-sub.json",
+      "relationship": "Merged research note arguing packed fp5Add/fp5Sub correctness in prose without a Lean kernel proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/283",
+      "relationship": "Contributor's merged formal refinement of evalPowKernelBase, which abstracted fp5Add/fp5Sub to per-limb modular specs; this submission formalizes the bit-level SWAR add/sub and readFp5 layer underneath."
+    }
+  ],
+  "research_direction": "W3-B WHIR verifier arithmetic refinement: certify packed 256-bit SWAR bitwise canonicality (readFp5) and borrow-mask reduction (fp5Add/fp5Sub).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier baseline contract",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Exact Yul definitions of P5, BIAS5, SIGN5, fp5Add, fp5Sub, and readFp5.",
+        "priority_evidence": "Pinned on main at ac780403 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/koalabear5-fp5-compact.json",
+        "title": "KoalaBear5 fp5Mul and per-lane add/sub proof",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "Explicitly identifies the packed SWAR borrow-mask and no-carry formalization gap closed here.",
+        "priority_evidence": "Merged on research before this submission."
+      }
+    ],
+    "discovery_basis": "Inspected LeanPcs8288Verifier.sol (ac780403, L38-40, L298-308, L391-397) and verified that no credited formal artifact proved the packed bitwise SWAR borrow-mask reduction or readFp5 iff canonicality. Built a zero-import Lean 4.36 bitwise lane-decomposition engine (testBit_push32, push32_and, pack_add, pack_sub, pack_mul_const) and proved universal packed equality for readFp5, fp5Add, fp5Sub, plus the 0xff000001 carry-attack counterexample."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/swar-readfp5-add-sub-refinement.json",
+    "reproduce": "Run pnp check research/submissions/swar-readfp5-add-sub-refinement.json and hosted pnp preflight PR_NUMBER --wait to verify SwarReadAddSub.result across all six Lean 4.36 checkers with zero imports."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "Designed the packed SWAR bitwise lane-decomposition proofs for readFp5, fp5Add, fp5Sub, and the 0xff000001 carry-attack counterexample in zero-import Lean 4.36, verified locally with Lean 4.36.0 with AI assistance."
+  },
+  "limitations": "Models Yul packed 256-bit arithmetic as exact Nat bitwise and arithmetic operations on canonical 160-bit packed inputs (< 2^160; intermediate values stay below 2^161, well within 2^256 so EVM word wraparound cannot occur). Does not model calldata bounds checking (ptr + 20 > endPtr), EVM bytecode via EthLib.Execution.Evm, gas metering, or cryptographic WHIR soundness."
+}
