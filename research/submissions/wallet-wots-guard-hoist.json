@@ -1,0 +1,41 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Hoisting the radix-4 wallet WOTS+C guard preserves acceptance and skips rejected chain work",
+  "claim": "For the pinned radix-4 verifyWotsAndTree loop, a digest-only scan of the 64 masked digits can perform the sum-128 guard before calldata signature reads and TH1 chains. The two orders agree on rejection and on accepted endpoint order and cursor. Accepting inputs retain exactly 64 TH1 calls and advance 1,024 bytes. The proposed rejected branch performs no TH1 calls. The original rejected branch can perform all 192 calls, attained at the digest-word boundary by the zero word.",
+  "novelty": "Credited #129 models the existing digest-to-endpoint loop and accepting counts. This proof relates that order to a different executable schedule that exits before signature-chain processing, and proves the sharp avoidable work at the digest boundary. Both models execute the chain recurrence, and the accepting result includes the endpoint vector and final calldata cursor.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/129",
+      "relationship": "Credited endpoint reconstruction and exact accepting work. The new proof relates a hoisted guard schedule to the existing guarded loop and counts the work avoided on rejection."
+    }
+  ],
+  "research_direction": "Check a fail-fast scheduling change to the pinned radix-4 wallet WOTS+C verifier.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L360-L396",
+        "title": "Pinned radix-4 verifyWotsAndTree digit and chain loops",
+        "authors": [
+          "MuncleUscles baseline contributors"
+        ],
+        "relationship": "Provides the 64 digits, mask, sum guard, chain bounds and 16-byte pointer steps.",
+        "priority_evidence": "Pinned Yul at ac780403a2f0ab10934b9eeff24bc1e72cc19bda."
+      }
+    ],
+    "discovery_basis": "Compared the closest credited WOTS+C proof and searched the public research tree and PRs for guard hoisting and rejection work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-wots-guard-hoist.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit WalletWotsGuardHoist.guard_hoist_exact."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the result for halihalibt."
+  },
+  "limitations": "The proposed schedule uses an extra digest scan on accepting inputs. Calldata reads are modeled as a shared pure reader and TH1 as a shared indexed function. The zero word is a boundary-model witness, without a Keccak preimage claim. The theorem measures TH1 calls and cursor steps, without asserting an EVM gas, bytecode or runtime improvement."
+}
