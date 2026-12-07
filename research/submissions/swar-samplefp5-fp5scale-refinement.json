@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Packed 256-bit SWAR refinement of fp5Scale (with INV_16 inverse law) and sampleFp5 (50-bit slice extraction, top-6-bit invariance, and exact modular bias)",
+  "research_direction": "W3-B WHIR verifier arithmetic refinement: certify packed SWAR fp5Scale/INV_16 action laws and sampleFp5 50-bit Fiat-Shamir hash slicing.",
+  "claim": "Proves exact packed 256-bit SWAR refinement and algebraic/sampling properties for two remaining unverified KoalaBear^5 primitives in `LeanPcs8288Verifier.sol` (`main@ac780403`): `fp5Scale` (L310-317, with `INV_16 = 1997537281` at L52 / `foldCoset4` L532) and `sampleFp5` (L381-389). For every canonical five-limb packed input `pack a` (`a j < p = 2130706433` for `j < 5`), every scalars `s, t : Nat`, and every 256-bit Keccak digest `h : Nat`, `SwarSampleScale.result` establishes: (1) **Exact `fp5Scale` SWAR refinement & canonicality (`fp5Scale_refines`)**: `fp5ScaleYul (pack a) s = pack (fun j => (a j * s) % p)` and every unpacked output limb satisfies `< p`; (2) **Scalar action homomorphism & `INV_16` cancellation (`fp5Scale_laws`)**: scaling is associative (`fp5ScaleYul (fp5ScaleYul (pack a) s) t = fp5ScaleYul (pack a) ((s * t) % p)`), has identity `1`, and satisfies exact `16 * INV_16 ≡ 1 (mod p)` cancellation `fp5ScaleYul (fp5ScaleYul (pack a) 16) 1997537281 = pack a` used by `foldCoset4` (L532); (3) **Exact `sampleFp5` 50-bit Fiat-Shamir slice refinement & top-6-bit invariance (`sampleFp5_refines`)**: for every `h`, each lane `j < 5` unpacks to `((h / 2^(j * 50)) % 2^50) % p < p`, and replacing bits `250..255` (adding any `hi * 2^250` to `h % 2^250`) leaves `sampleFp5Yul h` bit-for-bit identical; (4) **Exact modular bias decomposition (`slice50_bias_exact`)**: `2^50 / p = 528416`, `2^50 % p = 536342496`, and `2^50 = 528416 * p + 536342496`, certifying the exact residue multiplicity (`528417` vs `528416`) of each 50-bit slice reduced mod `p`.",
+  "novelty": "Extends the W3-B `LeanPcs8288Verifier.sol` packed 256-bit SWAR verification suite immediately after merged PR #283 (`evalPowKernelBase`) and PR #291 (`readFp5`, `fp5Add`, `fp5Sub`) to cover the two remaining packed-field primitives: `fp5Scale` (L310-317, including the exact `INV_16 = 1997537281` inverse law invoked by `foldCoset4` at L532) and `sampleFp5` (L381-389). No credited or open PR on `pq-evm-blueprints` formalizes `fp5Scale` or `sampleFp5`: PR #7 (`koalabear5-fp5-compact`) covers `fp5Mul` and per-limb add/sub; PR #283 covers `evalPowKernelBase`; PR #291 covers `readFp5`/`fp5Add`/`fp5Sub`; open PR #298 covers `evalFinalPolyBase`; open PR #292 covers `foldCoset4` in-place memory layout; PR #289 covers `squeezeIndices`. Verified locally in zero-import Lean 4.36.0 (`--trust=0`, zero warnings, axioms `[propext, Classical.choice, Quot.sound]`).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "Pinned baseline contract defining `INV_16` (L52), `fp5Scale` (L310-317), `sampleFp5` (L381-389), and the `fp5Scale(..., INV_16)` call in `foldCoset4` (L532)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/291",
+      "relationship": "Contributor's merged formal SWAR refinement of `readFp5`, `fp5Add`, and `fp5Sub`; this bundle certifies the companion `fp5Scale` and `sampleFp5` SWAR routines."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/283",
+      "relationship": "Contributor's merged formal refinement of `evalPowKernelBase`; disjoint from `fp5Scale` and `sampleFp5`."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/289",
+      "relationship": "Merged formalization of WHIR `squeezeIndices` transcript extraction; disjoint from `sampleFp5` 50-bit KoalaBear^5 field sampling."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier baseline contract",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Exact Yul definitions of `INV_16`, `fp5Scale` (L310-317), and `sampleFp5` (L381-389).",
+        "priority_evidence": "Pinned on main at ac780403 before this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/291",
+        "title": "Bit-level 256-bit SWAR refinement of readFp5, fp5Add, and fp5Sub with BIAS5/SIGN5 carry-attack proof in LeanPcs8288Verifier",
+        "authors": [
+          "wallechj"
+        ],
+        "relationship": "Companion SWAR refinement covering `readFp5`/`fp5Add`/`fp5Sub`; this bundle covers `fp5Scale` and `sampleFp5`.",
+        "priority_evidence": "Merged into research (`4343da22`) before this submission."
+      }
+    ],
+    "discovery_basis": "Audited `LeanPcs8288Verifier.sol` (ac780403) and all merged and open PRs on `pq-evm-blueprints` on 2026-12-07. Identified `fp5Scale` (L310-317, `INV_16` at L52/L532) and `sampleFp5` (L381-389) as unverified packed-field primitives, and proved their exact SWAR refinement, scalar action laws, top-6-bit invariance, and exact `2^50 mod p` bias in zero-import Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/swar-samplefp5-fp5scale-refinement.json",
+    "reproduce": "Run `pnp check research/submissions/swar-samplefp5-fp5scale-refinement.json` or `lean --trust=0` on the extracted Lean source; selected theorem is `SwarSampleScale.result` with axioms `[propext, Classical.choice, Quot.sound]`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x4a529400832AB51aBed9d03477Ff3f5E25abDfb9",
+    "contributions": "Formalized packed 256-bit SWAR `fp5Scale` refinement, scalar homomorphism and `INV_16` cancellation laws, `sampleFp5` 50-bit slice extraction and top-6-bit invariance, and exact `2^50 mod p` modular bias in zero-import Lean 4.36.0."
+  },
+  "limitations": "Models `fp5Scale` and `sampleFp5` over unbounded `Nat` matching the Yul bitwise shift/mask/mulmod expressions for 256-bit inputs `h` and canonical five-limb packed inputs `pack a` (`a j < p`). Does not model EVM gas metering, Keccak-256 transcript sponge state updates outside `sampleFp5`, or statistical total-variation distance beyond the exact Euclidean division `2^50 = 528416 * p + 536342496`."
+}
