@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A semantics-preserving MCOPY fusion rule saving 3 to 6 gas",
+  "claim": "Two contiguous MCOPY instructions with the same offset translation in the address-safe order can be fused. The replacement preserves every byte and final capacity and saves between 3 and 6 gas for the opcodes and memory expansion.",
+  "novelty": "Certifies a whole two-to-one rewrite with a quantitative improvement, including overlapping ranges, zero lengths and memory expansion. The single-copy and batch-meter results do not prove that replacing two instructions by one preserves these observations.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-5656",
+      "relationship": "Defines the snapshot memory effect and copy gas rule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/212",
+      "relationship": "Proves directional realization of one snapshot copy. This contribution instead certifies a two-instruction rewrite."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/235",
+      "relationship": "Separate batch meter proof used as context for the common expansion potential."
+    }
+  ],
+  "research_direction": "EVM verifier building blocks, formally justified gas-improving memory-opcode rewrites.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-5656",
+        "title": "EIP-5656 MCOPY",
+        "authors": [
+          "Alex Beregszaszi",
+          "Paul Dworzanski",
+          "Jared Wasinger",
+          "Casey Detrio",
+          "Pawel Bylica",
+          "Charles Cooper"
+        ],
+        "relationship": "Specifies snapshot memory effects and the gas formula.",
+        "priority_evidence": "The publicly accepted Core EIP defines the two semantics preserved by this rewrite."
+      }
+    ],
+    "discovery_basis": "Reviewed prior single-copy conformance and batch gas accounting, then proved the distinct fusion rule for contiguous accesses."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mcopy-contiguous-coalescing.json",
+    "reproduce": "Compile with Lean 4.36.0 at --trust=0 and audit McopyCoalesce.coalesce_preserves_memory_and_saves_gas."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized and proved the MCOPY fusion rule for halihalibt."
+  },
+  "limitations": "Models the successful paths on natural addresses. Requires the original instruction order described in the theorem. Counts only MCOPY gas including memory expansion. Stack setup, bytecode changes, integer overflow and exceptional execution are outside the scope."
+}
