@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The wallet flat witness guard refines the typed layout under EVM word arithmetic",
+  "claim": "For the pinned flat witness branch, its modulo-2^256 guard accepts exactly the typed calldata length and index predicate, for a bounded cursor and SHR-decoded u32 inputs. On acceptance the actual suffix start and length consume exactly the witness, and the hash read spans precisely the declared number of 96-byte slots.",
+  "novelty": "Checks the word-to-natural refinement at the actual Yul control-flow boundary. In particular the two modular subtractions and the stride computations are justified under the concrete guard, rather than assuming the prefix, suffix and lengths as inputs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/245",
+      "relationship": "Proves the byte composition given caller slices. This contribution checks how the caller computes those slices using EVM words."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4",
+      "relationship": "Proves the layout length of typed claims independently of the flat branch guard."
+    }
+  ],
+  "research_direction": "W3A wallet and EIP-8288 flat witness decoder conformance.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L493-L529",
+        "title": "Wallet flat DepClaim96 verifier branch",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Fixed Yul source for the modular guard and output offsets.",
+        "priority_evidence": "Pinned published baseline revision ac780403a2f0ab10934b9eeff24bc1e72cc19bda."
+      }
+    ],
+    "discovery_basis": "Compared the exact-hash-input submission with the pinned Yul caller. The caller arithmetic and length predicate were excluded from the earlier submission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-flat-guard-refinement.json",
+    "reproduce": "Compile with Lean 4.36.0 --trust=0 and audit WalletFlatOffsets.flat_machine_refinement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex formalized the modular guard and its typed layout refinement for halihalibt."
+  },
+  "limitations": "The cursor is below 2^64 and the decoded words range below 2^32. The theorem concerns the guard and offset arithmetic after header extraction. Gas, opcode decoding and Keccak are outside scope."
+}
