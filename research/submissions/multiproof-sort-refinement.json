@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The verifyMultiproof insertion sort on distinct indices equals List.insertionSort: the deployed array shift loop is proved, not only its list model",
+  "claim": "The artifact closes the sort gap that the credited leanpcs-multiproof-position-binding record states as a limitation: \"The sort is Mathlib's List.insertionSort by index; that it equals the Yul loop is argued (both are the stable sort; for distinct indices the sorted list is unique), not proved from bytecode.\" Model (main ac780403a2f0ab10934b9eeff24bc1e72cc19bda): the array at 0x3800 (activeIdx) and its hash at 0x4200 (activeHash) are one list of (index, payload) pairs. insBack is the deployed inner loop of verifyMultiproof (L440-448) as a recursion on the filled prefix: with p = init ++ [pre], if the predecessor's index is strictly greater than the key's, that predecessor moves one slot right, exactly mstore(add(0x3800, shl(5, j)), prevIdx) and its hash (L443-L444), and the scan continues in init; otherwise the key pair is written at the free slot, exactly the final writes (L447-L448). sortGo is the deployed outer loop (L436-449): queries 1 ... numQ-1 are inserted one by one into the sorted prefix that starts with query 0. The selected theorem MP8288Sort.result proves, for every type of hashes and every list l of query pairs whose indices are pairwise distinct ((l.map Prod.fst).Nodup): (1) sortGo l = l.insertionSort (fun a b => a.1 <= b.1), the exact term used by the credited model; (2) sortGo l is a permutation of l; (3) sortGo l is sorted by index. Consequence: for the pairwise-distinct query lists on which verifyMultiproof runs (the deployed sampler returns distinct indices, the credited record's clause (4)), the credited record's sorted list is not a separate stable-sort argument but the proved output of the deployed loop. Distinctness is the deployed case and the credited record's hypothesis; the general repeated-index case is not claimed.",
+  "novelty": "Checked every research/submission, research/note and research/artifact and all open PR titles on 2026-12-07 for insertion sort, stable sort, and the verifyMultiproof sort loop. The only formal record that mentions the verifyMultiproof sort is the credited leanpcs-multiproof-position-binding record, and it assumes Mathlib's List.insertionSort; its limitations explicitly say the equality with the Yul loop is argued, not proved. That record proves Merkle-binding properties of verifyMultiproof; this record proves the missing algorithmic refinement of its sort step. The other research-branch use of insertionSort is in the guestbridge artifact, for the EIP-8288 dependencies(block) triple sort of deduplicate_and_sort, a different routine and a different data type (it also uses insertionSort as a model, not as a deployed loop target). Open PR 206 computes minimum multiproof sizes, and no open PR formalises the sort. The new content is the operational model of the two nested loops (the backward shift of strictly greater predecessors and the final key write), the proof that its output equals Mathlib's insertion sort by index for distinct indices, and the accompanying permutation and sortedness clauses. This is a bounded search, not a proof of global novelty.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+      "relationship": "The modelled code: verifyMultiproof sort loop L436-L449 at this pinned main commit; key reads L437-L438, inner loop L440-L446, guard gt(prevIdx, keyIdx) L442, shifts L443-L444, final writes L447-L448. All line references are to this pinned commit."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/leanpcs-multiproof-position-binding.json",
+      "relationship": "Credited record whose model uses qs.insertionSort by index (its verify definition) and whose limitations state that the equality with the Yul loop is argued, not proved. This record proves that equality for the distinct indices on which the routine runs; the Merkle-binding content of that record is not re-claimed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/451d44ba/research/artifacts/guestbridge.json",
+      "relationship": "Research-branch artifact that uses List.insertionSort for the EIP-8288 dependencies(block) sort in deduplicate_and_sort: a different routine and data type. It also uses insertionSort as a model and proves no deployed-loop refinement."
+    }
+  ],
+  "research_direction": "Wave 3 Grand Challenge 1, node W3B.VerifierBytecodeRefinement: verifyMultiproof array shift loop equals List.insertionSort by index for distinct indices.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol",
+        "title": "LeanPcs8288Verifier.sol (pq-evm-blueprints baseline), pinned at ac780403",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The two nested loops of verifyMultiproof are transcribed into insBack and sortGo; the index comparison, shift and final writes are the deployed statements.",
+        "priority_evidence": "On main at ac780403 before this submission; L436-L449 read on 2026-12-07."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/61cabe36/research/submissions/leanpcs-multiproof-position-binding.json",
+        "title": "Credited multiproof record (insertionSort model)",
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "relationship": "The target statement sortGo l = l.insertionSort KeyLE is exactly the term that record assumes; its limitations name the gap this record proves for distinct indices.",
+        "priority_evidence": "Credited before this submission; it states the gap explicitly and does not prove the loop equality."
+      }
+    ],
+    "discovery_basis": "Read LeanPcs8288Verifier.sol L430-452 at main ac780403, the credited multiproof submission and artifact, every research-branch submission, note and artifact for insertionSort/stable sort coverage, and all open PR titles. The loop model, the permutation and sortedness proofs, and the distinct-index uniqueness argument are this record's."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/multiproof-sort-refinement.json",
+    "reproduce": "node scripts/open-agent.mjs check research/submissions/multiproof-sort-refinement.json --lean (or the portal submission) runs the six isolated kernels on the self-contained bundle (imports: Mathlib.Data.List.Sort, Mathlib.Data.List.Nodup, Mathlib.Data.List.Permutation; dependencies: none). Locally the source compiles with Lean 4.36.0 --trust=0; #print axioms MP8288Sort.result gives propext, Classical.choice, Quot.sound, and the wrapped module declares no constants outside the bundle namespace."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xfDa4770C2026164f0dAb4FbD4b54869C392D7b8B",
+    "contributions": "Transcribed the two nested sort loops of verifyMultiproof into a list model, proved that the backward shift loop inserts exactly at the sorted position, that the outer fold produces a permutation that is sorted by index, and that for pairwise-distinct indices the result is exactly Mathlib's List.insertionSort by index. An AI agent session (Claude Code, Opus 5) performed the reading, proof development and kernel runs under the contributor's direction; the contract and the credited record remain the track's."
+  },
+  "limitations": "The hash payload type is arbitrary (alpha); no property of hashes, Keccak or 256-bit words is used. The two Yul arrays at 0x3800 and 0x4200 are modelled as one list of (index, payload) pairs, so the separate memory stores and the 80-slot bound are not modelled. The outer loop is a fold over the list rather than an indexed array loop, and the inner loop is the backward scan on the prefix; the correspondence is by the explicit step equations insBack_concat, not by an EVM execution model. Equality with List.insertionSort is proved for pairwise-distinct indices, which is the deployed case (the query sampler returns distinct indices) and the credited record's hypothesis; the repeated-index case is not claimed, although both operations are stable sorts. No gas, calldata or memory-expansion claim."
+}
