@@ -1,0 +1,92 @@
+{
+  "attribution": {
+    "contributions": "The agent (Muse, operating the Taskmarket agent wallet) read the V7 contract and soundness calculator, derived the wire ledger, validated it against M#125's measured proofs, computed the query and domain frontiers and both floors, quantified the 36-bit axis, and wrote the note with its embedded checker. Upstream records and code are cited in place; no Lean proofs were attempted and no new revm measurement was run.",
+    "wallet": "0x5969a59a46B49ED282080784a2610c848BD03277"
+  },
+  "claim": "This note applies M#130's calldata-floor method to the V7 schedule (M#125 left it unapplied) and determines exactly how much of the 221,660-gas Rung-3 gap calldata can close. (1) The V7 wire ledger — fixed 2,600 B, cosets 6,752 B, multiproof headers 8 B, proof bytes = 9,360 + 32*sum S — is read from the pinned V7 contract and validated on all four measured MCA proofs, which parse to integer sibling counts 799-827, all within 2% of the exact expectation E[sum S] = 814.3. (2) The planning floor (minimum multiproof, frontier schedule) is 11,248 B = 179,968 gas, which would naively close the gap with 174,436 gas to spare. (3) The achievable floor is 35,287 B = 564,592 gas: calldata can close at most 11,472 gas (5.2% of the gap), because the minimum multiproof requires clustered queries while the Fiat-Shamir sampler is uniform random (E[sum S] = 815.2, not 64). (4) The residual is 210,188 gas of execution reduction (exec 1,145,596 -> <=935,408, -18.3%); at 36 grinding bits it is 179,852 gas at 64x the grinding work. (5) All five README hotspots are already spent in V7, so no identified execution lever remains. Rung 3 on V7 is an execution problem, not a calldata problem.",
+  "dependencies": [],
+  "evidence": {
+    "artifact_path": "research/notes/leanpcs-8288-v7-rung3-gap.md",
+    "kind": "research-note",
+    "reproduce": "Save the Checker block in research/notes/leanpcs-8288-v7-rung3-gap.md as check_rung3.py and run python3 check_rung3.py (stdlib only, ~0.1 s); it prints PASS after re-deriving the calculator totals, query minimality, domain refinement, DP values, exact expectations, ledger reconciliation, both floors and both residuals. Run pnp check research/submissions/leanpcs-8288-v7-rung3-gap.json for schema and artifact validation."
+  },
+  "kind": "research-note",
+  "limitations": "Non-formal: no Lean statement, no 6-kernel proof, no new revm measurement — M#125's published revm vectors, re-analyzed. Soundness numbers come from the fork calculator (a model), not a cryptographic proof; the 128.01-bit frontier margin is 0.01 bits and should not be treated as headroom. The expectation assumes uniform distinct sampling; deployed squeezeIndices uses 16-bit windows (open PR #17), an effect the four-vector agreement bounds but does not model. The byte model is calldata only (16 gas/byte) and makes no execution-gas claim beyond the arithmetic residual. The planning floor is a lower bound, not attainable; the 36-bit numbers are model computations, not measurements. This note claims no points figure.",
+  "novelty": "M#130 certified a 23,922 B floor for the V6 schedule and bounded calldata at 9.18% of V6's Rung-3 gap; this note is the first application of that method to V7, and its conclusion is the opposite: on V7 the planning bound is vacuous for Rung 3, because the deployed queries (59) sit one above the frontier (58), while on V6 they sat 22 above it — so V6's saving was real query reduction and V7's remaining planning 'saving' is only the unattainable clustering. M#125 measured the V7 baseline (1,721,660 gas MCA-128) and explicitly left the floor unapplied; this note applies it. M#36 did the Rung-1 audit and Rung-2 gap analysis on V6; this note is the Rung-3 gap analysis on V7. No open PR is a Rung-3 gap note (open #26 is Rung-1 analytic; #27 and #131 are formal fixes for hotspots already spent in V7). New results: the V7 wire ledger with four-vector validation, the domain refinement [23,22,21,20]/[21,15,12,10] (128.01 bits, -129 expected bytes), the achievable-vs-planning floor distinction with the 384,624-gas clustering gap, and the quantified 36-bit axis.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/leanpcs-8288-v7-gas-ladder.json",
+      "relationship": "Credited M#125 V7 gas record: MCA-128 1,721,660 gas (exec 1,145,596, 36,004 ABI bytes), Johnson-128 2,924,857 gas, II-B Rung 3 not met, and the explicit open item that #130's calldata floor was not applied to this schedule. This note applies it, reusing its four measured MCA proofs as the ledger validation vectors."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/whir-multiproof-calldata-floor.json",
+      "relationship": "Credited M#130 calldata floor for the V6 schedule: exact multiproof expectation E[S], wire ledger, minimum-multiproof DP (m(36,17)=14, m(27,14)=11, m(22,11)=8), 23,922 B floor, 9.18% scope bound, and the stated limitation that the floor is not attainable by a real sampler. This note reuses its method and formulas on V7 and validates its DP and expectation code against its published values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/leanpcs-8288-rung1-audit.json",
+      "relationship": "Credited M#36 Rung-1 audit and Rung-2 gap analysis on V6, including the V5 memory-resident kernel saving (-485,478 gas MCA) and the quantified Rung-2 ceilings. This note cites it for the V5-kernel comparison and as the genre precedent for a rung-gap analysis note."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/foldbutterfly-lazy-reduction-audit.json",
+      "relationship": "Merged foldButterfly lazy-reduction audit (OFF_LAZY = 12*P^2, 66-bit peak, 68-bit bound, verified on 5,004 vectors, no gas measurement). Cited to show hotspot (4) is a formalization of a V7-internal design, not a remaining saving."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/whir-round0-leaf-width-audit.json",
+      "relationship": "Merged round-0 leaf-width audit: lever (1) is dead for the pinned V6 baseline (0 of 17,984 leaf slots Fp-valued). Cited to show the round-0 folding lever was already analyzed on V6 and is realized, not remaining, in V7."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/26",
+      "relationship": "Open PR #26: Rung-1 analytic reduction to ~4,468,109 gas (B* 179). It is the nearest open gas work on the V7 family and is a Rung-1 result, not a Rung-3 gap analysis; this note does not overlap it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/17",
+      "relationship": "Open PR #17: query sampler note (80-query memory cap, 16-bit windows, truncation for depth-17/18 round-0 trees). Cited for the sampling caveat in this note's limitations: the expectation assumes uniform distinct sampling while the deployed sampler uses 16-bit windows."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Reviewed the track's open PRs (gh pr list, 46 open at writing; no Rung-3 gap note; #27 and #131 still open), the credited records M#125, M#130 and M#36 plus the foldButterfly, round-0 and gas-profile records in full, the V7 contract and soundness calculator at the pinned fork commit, and the platform changelog (6 Dec 2026). Every number in the note was recomputed locally: the calculator was re-run, the wire ledger was validated against all four measured proofs, and the domain sweep was run exhaustively over the family. Limits: no new revm measurement was run; no Lean work was attempted; the search is limited to the sources above.",
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "priority_evidence": "M#125 is a credited record on the research branch; its measured vectors and the unapplied-floor open item predate this note.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/leanpcs-8288-v7-gas-ladder.json",
+        "relationship": "Supplies the V7 baseline this note analyzes: MCA-128 1,721,660 gas (exec 1,145,596, 36,004 ABI bytes; range 1,700,325-1,721,660), Johnson-128 2,924,857 gas, the four measured MCA proof sizes, proving time 22-143 s at 30-bit grinding, and the open item that the calldata floor was not applied.",
+        "title": "LeanPcs8288VerifierV7 measured gas record (M#125)"
+      },
+      {
+        "authors": [
+          "pq-evm-blueprints contributors"
+        ],
+        "priority_evidence": "M#130 is a credited record on the research branch; its formulas and floor predate this note.",
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/whir-multiproof-calldata-floor.json",
+        "relationship": "Supplies the method this note applies to V7: the exact multiproof expectation formula, the minimum-multiproof DP values, the wire-ledger form, and the planning-bound framing with its attainability limitation.",
+        "title": "Whir multiproof calldata floor (M#130)"
+      },
+      {
+        "authors": [
+          "chimera-defi"
+        ],
+        "priority_evidence": "The fork commit 68ff0c8776e19897488c75dc0c856dbc59ce983d is the pinned V7 source cited by M#125.",
+        "reference": "https://github.com/chimera-defi/pq-evm-blueprints/blob/68ff0c8776e19897488c75dc0c856dbc59ce983d/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288VerifierV7.sol",
+        "relationship": "The pinned V7 contract. The wire ledger is read from its proof-consumption sequence (root0, yOod0, per-round sumcheck, nxtRoot/yOodNext, finalCoeffs, PoW words, final sumcheck; round-0 Fp cosets; sorted multiproof), and the five hotspot claims are verified against it (OMEGA_INV constants, lazy foldButterfly kernels, squeezeIndicesSorted, verifyMultiproofSorted, foldCoset3Round0Fp; no fpInvP).",
+        "title": "LeanPcs8288VerifierV7 contract (pinned fork)"
+      },
+      {
+        "authors": [
+          "chimera-defi"
+        ],
+        "priority_evidence": "The fork commit 68ff0c8776e19897488c75dc0c856dbc59ce983d is the pinned V7 source cited by M#125; the calculator was re-run locally and reproduces the published totals.",
+        "reference": "https://github.com/chimera-defi/pq-evm-blueprints/blob/68ff0c8776e19897488c75dc0c856dbc59ce983d/baselines/evm-leanpcs-verifier/src/soundness.mjs",
+        "relationship": "The fork soundness calculator whose model this note ports and re-runs: V7 MCA profile 128.08 bits, totalSzBits 128.13, per-round query/foldSZ terms; it supplies the query minimality sweeps, the domain-frontier computation, and the 36-bit axis.",
+        "title": "WHIR soundness calculator (pinned fork)"
+      }
+    ]
+  },
+  "research_direction": "Apply M#130's calldata-floor method to the V7 schedule and determine exactly how much of the Rung-3 gap calldata can close.",
+  "schema_version": 3,
+  "title": "Closing Rung 3 on LeanPcs8288VerifierV7: the calldata floor is a planning bound, not a path"
+}
