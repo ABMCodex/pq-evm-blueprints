@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Fuse the auth mode byte into the first wallet signing-preimage store",
+  "claim": "In the pinned leanSPHINCS wallet verifyAuthFrame, replace the initial MSTORE followed by MSTORE8 at 0x1e with one MSTORE that ORs the mode shifted by eight into the header word. Every bit in the 87-byte Keccak input is unchanged for all typed inputs and previous memory states.",
+  "novelty": "Certifies an actual wallet scratchpad rewrite with exact 256-bit OR and shift operations and the actual overlapping 0x1f and 0x37 continuation stores. Removes one memory write in the transcription and proves the preimage presented to Keccak is identical.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4",
+      "relationship": "Proves 87-byte encoding injectivity. This theorem certifies a different implementation rewrite before hashing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L144-L152",
+      "relationship": "Pinned baseline Yul contains the exact offsets, shifts and stores verified here."
+    }
+  ],
+  "research_direction": "W3A wallet verifier scratchpad semantics and byte-exact signing preimages.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leansphincs-wallet/src/wallet.yul#L144-L152",
+        "title": "leanSPHINCS wallet verifyAuthFrame",
+        "authors": [
+          "MuncleUscles contributors"
+        ],
+        "relationship": "Exact Yul sequence transcribed in the lemma.",
+        "priority_evidence": "Fixed repository revision ac780403a2f0ab10934b9eeff24bc1e72cc19bda."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/4",
+        "title": "Wallet preimage and DepClaim96 encoding injectivity",
+        "authors": [
+          "cgmello"
+        ],
+        "relationship": "Earlier wire-format proof for the same 87-byte preimage.",
+        "priority_evidence": "Credited PR #4 proves typed encoding length and injectivity."
+      }
+    ],
+    "discovery_basis": "Checked existing wallet preimage and memory effects proofs, then identified a distinct store fusion in the actual verifier."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-auth-prefix-store-fusion.json",
+    "reproduce": "Compile with Lean 4.36.0 at --trust=0 and audit WalletAuthPrefix.auth_preimage_fusion."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xCD9EF000DfB722CB541477c578F1E854F1d35a4E",
+    "contributions": "Codex transcribed and proved the scratchpad rewrite for halihalibt."
+  },
+  "limitations": "Bit-level memory transcription of the successful Yul path with masked 64-bit chain ID, account address and byte-sized auth mode. This theorem does not establish net gas savings, compiler output equivalence or whole-wallet correctness."
+}
