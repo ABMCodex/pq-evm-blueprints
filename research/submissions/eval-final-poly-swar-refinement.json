@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: Packed 256-bit SWAR refinement of evalFinalPolyBase via pmul and embed",
+  "claim": "PROVED IN THIS SUBMISSION (EvalFinalPolySwarRefinement.result): Proves full 256-bit packed 5x32-bit KoalaBear SWAR refinement of LeanPcs8288Verifier.sol's evalFinalPolyBase Horner loop through pack/unpack, embed zBase, pmul, and lane-wise SWAR addition, establishing word-level equivalence, per-lane polynomial evaluation soundness, and canonicality (< p).",
+  "novelty": "PR #282 proved evalFinalPolyBase correctness only on an abstract unpacked Fin 5 -> Nat lane model assuming fp5Scale/fp5Add acted lane-by-lane, while PR #283 proved 256-bit SWAR pack/unpack/pmul refinement only for evalPowKernelBase. End-to-end 256-bit packed SWAR refinement of evalFinalPolyBase through pmul(w, pack(embed zBase)) and lane-wise SWAR addition was previously unproved.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/282",
+      "relationship": "Prior unpacked Horner polynomial evaluation model (EvalFinalPoly)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/283",
+      "relationship": "Prior 256-bit SWAR model (pack/unpack/embed/pmul) for evalPowKernelBase."
+    }
+  ],
+  "research_direction": "End-to-end EVM opcode and 256-bit SWAR refinement of the deployed KoalaBear WHIR verifier.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "LeanPcs8288Verifier.sol evalFinalPolyBase (L571-579)",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/282",
+        "relationship": "Target deployed Yul/Solidity Horner loop refined to 256-bit SWAR words.",
+        "priority_evidence": "Pinned baseline contract and prior unpacked Horner model."
+      }
+    ],
+    "discovery_basis": "Proved packedStep_eq, packedHorner_eq, and EvalFinalPolySwarRefinement.result end-to-end on 256-bit SWAR words."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eval-final-poly-swar-refinement.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for EvalFinalPolySwarRefinement.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models the 256-bit word-level fp5Add/fp5Scale refinement without modeling Solidity calldata/memory pointer layout."
+}
