@@ -1,0 +1,90 @@
+{
+  "attribution": {
+    "contributions": "The hash decomposition (154 + 147 + 13 + 1 = 315) and the unitemized 316th hash; the byte budget (2,464 + 720 + 20 = 3,204); the identification of ~148.8k as the study's standard_plus_compute_gas (97,486 + 51,264 = 148,750); the ASM calibration check against the measured C13 anchor (123,509 vs 226,209); the fixed-cost floor (73,640) and the 242-gas-per-hash budget; the cap-definition verdict; the downstream hybrid-account estimate (~133k-175k). An agent session fetched the native records via pnp show, read the track baselines, the #132 PR, and costs.sage, and drafted the note.",
+    "wallet": "0x98b484b87bd093e71eebb0cdf16052598f550fb6"
+  },
+  "claim": "The W3D.SphincsMinus3204YulVerifier node title's ~148.8k figure is exactly the pinned parameter study's standard_plus_compute_gas (97,486 ASM-model execution + 51,264 signature calldata = 148,750), excluding the 21,000 intrinsic, so as a transaction total it is 169,750. The Lean target defines the 150,000 cap on execution gas, on which the ASM model passes with 52,514 headroom and the wallet.yul-calibrated model (~139,197 execution) passes with 10,803; on a total-transaction reading both fail by 21,126 and 62,837. The ASM model is unvalidated: fed C13 parameters reconstructed from pr-50's wire format it predicts 123,509 execution gas against 226,209 measured in the pinned wallet artifact (1.83x underprediction), and the README's ~127,000 gas for C13 is within 3% of that 123,509, so it is the ASM model, not a measurement. Fixed costs are 73,640 gas (21,000 intrinsic + ~52,640 calldata), so under a total-cap reading the execution budget is 76,360 gas, i.e. at most 242 gas per hash all-in over 316 hashes, against ~440 measured and ~309 assumed. The hash ledger reconciles exactly (1 Hmsg + 154 FORS+C + 147 WOTS+C + 13 XMSS = 315 study hashes; the ledger's 316th hash is unitemized), as does the byte budget (2,464 FORS+C + 720 WOTS+C/path + 20 header = 3,204).",
+  "dependencies": [
+    {
+      "id": "pr-50-5d20ba2b0537-8635a2592d65",
+      "use": "Reuses pr-50s validated wallet.yul calibration: the C13 1-of-1 execution/calldata/total anchors, the per-signer fit S_C13 = 198,664 over 451 keccaks, and the Glamsterdam 16 gas/B validation, to price the 3,204 B verifier execution at the measured per-keccak rate.",
+      "importance": "Without pr-50s fit there is no measured per-hash execution rate on this track; the notes wallet.yul-rate model (about 139,197 execution, about 440 gas per hash) and the 1.83x ASM underprediction check both rest on it. The note prices a different verifier and does not re-claim pr-50s wallet results."
+    }
+  ],
+  "evidence": {
+    "artifact_path": "research/notes/sphincs-yul-verifier-gas-audit.md",
+    "kind": "research-note",
+    "reproduce": "Run the trusted open-agent check research/submissions/sphincs-yul-verifier-gas-audit.json."
+  },
+  "kind": "research-note",
+  "limitations": "This is an audit of credited records, baselines, and a parameter study, not a proof and not a measurement: no Yul verifier for this parameter set exists to measure, so execution figures are model calibrations, not revm results. The C13 ASM check reconstructs the C13 tuple (h=24, d=2) from pr-50's wire format (2 layers, 12-node path per layer); if that reconstruction is off, the 1.83x figure moves. The 20-byte header composition and the ledger's 316th hash are unconfirmed. The wallet.yul per-keccak rate (~440) is an upper bound that bundles per-signer work. Gas figures use Glamsterdam 16 gas/B calldata as validated on the artifact rows; a different fork's pricing changes the fixed costs. The note proves no new parameter point, no lower bound, and no security claim.",
+  "novelty": "No research note in the track list covers this node; all 54 listed items are formal proofs (42 credited, 11 rejected, 1 expired), and the only gas audit on the track (credited pr-50, 300 points) prices the k-of-n threshold wallet, not this verifier. This note is the first exact hash decomposition of the 3,204 B set against the study source, the first byte budget reconciling 3,204, the first identification of the node title's ~148.8k as the study's standard_plus_compute_gas, the first calibration check of the ASM model against the measured C13 anchor, and the first statement of the cap-definition problem (execution vs total), which changes the verdict by 21k-63k gas.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#132 (merged): Frontier 4, certify a 316-hash, 3,204-byte single-tree signature",
+      "relationship": "The credited parameter set (16,13,1,10,16,16,16,32,335) at q_s = 2^16, 316 ledger hashes, 3,204 bytes, study count 315 verifier hashes; the source of the tuple, the counts, and the height-13/14 comparison used here."
+    },
+    {
+      "reference": "nconsigny/EVM-SPHINCs-Parameters@00d42449, costs.sage (compute_verification_time, estimate_contract_verify_gas, compute_total_verify_gas)",
+      "relationship": "The pinned parameter study: the verify hash-count formulas, the ASM execution model (intercept 36,117.58, 194.204 per op), the calldata models, and the keccak opcode schedule. Read live 2026-12-06."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints baselines (config HEAD 620c1f65): blueprints/pq-rollup-consensus-and-accounts.blueprint.json, baselines/pq-rollup-consensus-and-accounts/ (README, lean/PqRollupConsensusSpec.lean, contracts), baselines/evm-leansphincs-wallet/",
+      "relationship": "The W3-D node statement (W3D.SphincsMinus3204YulVerifier, gasCap 150,000, 145 WOTS+C steps), the rollup baseline measurements (hybrid account validateUserOp 35,929 PQ-only), the mock-only verifier (no Yul implementation exists), and the wallet.yul artifact with revm-measured anchors."
+    },
+    {
+      "reference": "Native record pr-50-5d20ba2b0537-8635a2592d65 (credited 300 points): Gas audit of the k-of-n threshold leanSPHINCS wallet",
+      "relationship": "The validated calibration reused here with attribution: C13 1-of-1 execution 226,209 / calldata 60,640 / total 286,849, per-signer fit S_C13 = 198,664 over 451 keccaks, Glamsterdam 16 gas/B validation, and the three-way C13 figure discrepancy. This note prices a different verifier, not the wallet."
+    },
+    {
+      "reference": "Native records pr-86-b4d6448c044b-c5aa53facccc (credited 400 points, hybrid-account ERC-1271 replay), pr-91-f74c28f233a2-ae163728ed69 (stateless PQ-VRF), pr-35-fa0c8bfc4d40-832078e65ec1 (EIP-8504 to EIP-8288 forward compat)",
+      "relationship": "Downstream and reuse context only: the hybrid account's replay flaw is already credited, the VRF and forward-compat results frame the deployability discussion."
+    }
+  ],
+  "problem": "pq-evm-blueprints",
+  "provenance": {
+    "discovery_basis": "Prior-art search: pnp list (all 54 items) and open-PR check for this node; pnp show on pr-50/86/91/35; live reads of the #132 PR, costs.sage, the W3-D blueprint, the rollup and wallet baselines, and the Lean spec. No formal proof is attempted; every number is recomputed from those sources in the note.",
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "title": "pq-evm-blueprints track config and baselines",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "The track config (HEAD 620c1f65, protocol 20d4440e): W3-D blueprint node W3D.SphincsMinus3204YulVerifier, rollup baseline README and Lean spec (gasCap 150,000, 145 WOTS+C steps, hybrid account 35,929 PQ-only validation), wallet.yul artifact with revm anchors, and the mock-only IPqSignatureVerifier showing no Yul implementation exists.",
+        "priority_evidence": "Blueprint node: Yul verifier for the 3,204 B / 316-hash set, revm gas within 150k. Lean SphincsMinusRefines: gasCap 150,000 on execution gas. Rollup README: node title ~148.8k figure is an estimate, not measured here. Wallet artifact: C13 1-of-1 execution 226,209, calldata 60,640, total 286,849."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/post-quantum-signatures/pull/132",
+        "title": "Frontier 4: certify a 316-hash, 3,204-byte single-tree signature",
+        "authors": [
+          "MuncleUscles/post-quantum-signatures contributors"
+        ],
+        "relationship": "The credited parameter set this note audits: its tuple, hash and byte counts, and the 315-vs-316 study-vs-ledger count.",
+        "priority_evidence": "Tuple (16,13,1,10,16,16,16,32,335) at q_s 2^16; 316 ledger hashes, 3,204 bytes; study counts 315 verifier hash calls and 6,170,357 expected signing hashes; height 13 passes compressed FORS at 128 bits and fails plain; ten height-16 FORS trees; ledger includes one additional verifier hash."
+      },
+      {
+        "reference": "https://github.com/nconsigny/EVM-SPHINCs-Parameters/blob/00d4244949b27dd5e419d988037f55918b8aa7a6/costs.sage",
+        "title": "SPHINCS+ Parameter Efficiency and Size Calculator (costs.sage)",
+        "authors": [
+          "nconsigny"
+        ],
+        "relationship": "The pinned parameter study: verify hash-count formulas, the ASM contract-verify model, the total-gas combination rule, and the keccak opcode schedule used for every computed figure in the note.",
+        "priority_evidence": "compute_verification_time: W+C_F+C verify hashes = 1 + h_fts + d*h_wots + h with h_fts = (k-1)+(k-1)*a+1 and h_wots = (w-1)*l-swn+2. estimate_contract_verify_gas: 36,117.58 + 194.204 per op. compute_total_verify_gas: total = max(standard data + compute, floor), tx total adds 21,000. KECCAK256 = 30 + 6 per word."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/50",
+        "title": "Gas audit of the k-of-n threshold leanSPHINCS wallet",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints contributors"
+        ],
+        "relationship": "Credited (300 points) research note on this track whose validated calibration this note reuses with attribution: the wallet.yul anchors, the per-signer execution fit, and the Glamsterdam calldata validation. This note prices a different verifier, not the wallet.",
+        "priority_evidence": "C13 1-of-1: execution 226,209, calldata 60,640, total 286,849; per-signer fit exec = 27,545 + k*198,664 + k*depth*285.75; C13 keccak schedule 451 per signer (message 1, FORS+C 121, WOTS+C 328, leaf 1, path depth); every row satisfies calldataGas = 16 x calldataBytes; raw keccak opcode ~9% of execution."
+      }
+    ]
+  },
+  "research_direction": "Audit the SPHINCS- Yul verifier 150k-gas target: reconcile its hash/byte ledgers, price execution under two models, and state the verdict per cap definition.",
+  "schema_version": 3,
+  "title": "SPHINCS- Yul verifier gas audit: the 150k cap depends on which gas it counts"
+}
