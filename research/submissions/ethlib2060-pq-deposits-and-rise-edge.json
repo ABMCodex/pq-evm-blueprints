@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#2060: Post-PQ pending-deposit churn bound and delay-free epoch-boundary rise decomposition",
+  "claim": "Formal Lean 4.36.0 proof directly over pinned ethereum/EthLib@pq (7e6e4b91) with zero custom wrapper definitions (self_defs = 0). EthLib2060_PqDepositsAndRiseEdge.pq_deposits_and_rise_edge proves two clauses over arbitrary preset, config, and checks for lifting effectiveRise_le and Execution.quorumDriftWithin (EthLib#2060) to PQ forks: (1) for any fork f with electra : .pectra <= f (including .pq), processPendingDeposits config checks s electra = .ok t from BalancesMatch s yields a credit map supported on at most preset.MAX_PENDING_DEPOSITS_PER_EPOCH.toNat validator indices bounding every existing validator's balance rise and bounding sum_{i in U} credit i <= (s.depositBalanceToConsume electra).toNat + churn.toNat for any Finset U of validators with not (v.withdrawableEpoch < getCurrentEpoch s + 1) and depositChurnLimit config s = .ok churn, removing the f < .pq restriction of upstream rise_pendingDeposits under depositRegistryKey f d.pubkey and topUpRefused; (2) for any epoch-crossing step advanceSlotAcross config checks z = .ok z' with altair : .altair <= z.fork (including .pq), it exposes the intermediate epoch states (cached, justified, scored, rewarded, reset, before = processPendingBalances reset), z.state-to-reset registry/activity/EffectiveKept/RegistryLifecycle/WithdrawableKept/slashed/ExitsOrdered/BalancesMatch/pendingConsolidations/depositBalanceToConsume preservation, and the per-validator upward-band bound of effectiveAt z' by the balance in before, without PendingConsolidationInvariant.",
+  "novelty": "Upstream EthLib@pq (7e6e4b91) restricts private rise_pendingDeposits (EffectiveRise.lean L235-246) to early : f < .pq because post-PQ applyPendingDeposit keys validators by depositRegistryKey f d.pubkey, checks topUpRefused, and encounters mid-pass legacy exits; upstream private rise_epoch/rise_edge (L532-755) are unexported and coupled to PendingConsolidationInvariant (whose upstream PQ proof requires MIN_VALIDATOR_WITHDRAWABILITY_DELAY <= UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY, absent in EthLib#2060's quorumDriftWithin_pq). For f < .pq, Clause (1) overlaps upstream private rise_pendingDeposits (not claimed as new); the genuinely new formal results proved here are the full .pq <= f deposit recipient-count and churn bound in Clause (1) and the public PendingConsolidationInvariant-free rise-edge decomposition in Clause (2). Audited upstream/research and open PRs on pq-evm-blueprints as of 2026-12-08: we found no other merged or open PR proving post-PQ pending-deposit churn bounds or post-PQ effective-rise components.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EffectiveRise.lean",
+      "relationship": "Upstream private rise_pendingDeposits (L235-246, f < .pq) and rise_epoch/rise_edge (L532-755, coupled to PendingConsolidationInvariant); Clause (1) lifts f < .pq; Clause (2) exposes only the invariant-free part of rise_edge."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EpochPending.lean",
+      "relationship": "Provides processPendingDeposits_pass, passPendingDeposits_processed_le, depositTargetStatus_of_ok, and applyPendingDeposit_kept."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/369",
+      "relationship": "Companion #2060 DAG step (pr-369-4a819e171d40-44d5cd1ab033) proving the delay-free post-PQ pending-consolidation invariant and QueueFrom preservation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/QuorumDrift.lean",
+      "relationship": "Downstream Challenge IV-G target (Execution.quorumDriftWithin L782-827 and EthLib#2060 quorumDriftWithin_pq)."
+    }
+  ],
+  "research_direction": "EthLib #2060 post-PQ pending-deposit churn bound and delay-free epoch-boundary rise decomposition",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EffectiveRise.lean",
+        "title": "ethereum/EthLib@pq EffectiveRise.lean at 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Upstream rise_pendingDeposits generalized to .pq <= f; rise_epoch/rise_edge restated as a public partial decomposition without PendingConsolidationInvariant.",
+        "priority_evidence": "Committed upstream at 7e6e4b91; audited 2026-12-08."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EpochPending.lean",
+        "title": "ethereum/EthLib@pq EpochPending.lean at 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Upstream pending-deposit pass helpers used in Clause (1).",
+        "priority_evidence": "Committed upstream at 7e6e4b91; audited 2026-12-08."
+      }
+    ],
+    "discovery_basis": "Audited EthLib#2060 (quorumDriftWithin_pq) across EffectiveRise.lean and EpochPending.lean at 7e6e4b91; isolated the f < .pq restriction on rise_pendingDeposits and the private/PendingConsolidationInvariant-coupled rise_edge as epoch-transition blockers needed alongside PR #369 to prove effectiveRise_le at .pq."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib2060-pq-deposits-and-rise-edge.json",
+    "reproduce": "pnp check research/submissions/ethlib2060-pq-deposits-and-rise-edge.json --lean (Policy v7, EthLib@7e6e4b91, 0 self-defs)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2c6Cc0c3880Fd0b69ABC0BeED3D25b69709B1866",
+    "contributions": "Proved the post-PQ depositRegistryKey/topUpRefused pending-deposit churn bound across Pectra..PQ and the public PendingConsolidationInvariant-free rise-edge decomposition in Lean 4.36.0 over EthLib@7e6e4b91."
+  },
+  "limitations": "Does not assemble effectiveRise_le, effectiveFall_le or quorumDriftWithin_pq at .pq; that needs a follow-up combining this with pr-369-4a819e171d40-44d5cd1ab033. Clause 1 assumes BalancesMatch s, covers only indices already in s, and bounds summed credit only over validators not withdrawable by the next epoch. Clause 2 assumes .altair <= z.fork and a +1 epoch step; its preservation facts are z.state-to-reset only, and the rise is bounded only up to the balance in before, so the reset-to-before increase (pending deposits and consolidations) is not bounded here."
+}
