@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EthLib#5604): EIP-8141 frameFees escrow, GASPRICE bounds, and frameDisbursement conservation & monotonicity",
+  "research_direction": "Upstream EthLib@pq (#5604 IV-H): prove EIP-8141 frameFees escrow, GASPRICE bounds, and frameDisbursement conservation & monotonicity.",
+  "claim": "Proves `frameFees_disbursement_spec` directly over imported `EthLib.Execution.Transactions.FrameFees` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper definitions (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. For every `FrameTransaction` `tx` and `maxGas`, `baseFee`, `blobBaseFee : Nat`, establishes: (1) **Fee-budget refusal**: whenever `tx.fees.maxFee < requiredMaxFee tx maxGas baseFee blobBaseFee`, `frameFees` returns `.error ⟨tx.fees.maxFee, requiredMaxFee tx maxGas baseFee blobBaseFee⟩`; (2) **Escrow & GASPRICE bounds**: whenever `frameFees tx maxGas baseFee blobBaseFee = .ok fees`, `requiredMaxFee tx maxGas baseFee blobBaseFee ≤ tx.fees.maxFee`, `requiredMaxFee tx maxGas baseFee blobBaseFee ≤ fees.maxCost ≤ tx.fees.maxFee`, `baseFee ≤ fees.gasPrice ≤ baseFee + tx.fees.maxPriorityFeePerGas`, and when `0 < maxGas`, `fees.gasPrice * maxGas + frameBlobGas tx * blobBaseFee ≤ fees.maxCost`; (3) **Exact wei conservation & burn/tip bounds**: for every `gasUsed ≤ maxGas` with `d := frameDisbursement tx fees.maxCost gasUsed baseFee blobBaseFee`, `d.burned + d.priorityFee + d.payerRefund = fees.maxCost`, `d.burned = gasUsed * baseFee + frameBlobGas tx * blobBaseFee ≤ fees.maxCost`, `d.priorityFee ≤ tx.fees.maxPriorityFeePerGas * gasUsed`, and `d.burned + d.priorityFee ≤ fees.maxCost`; (4) **Full-gas zero-refund saturation**: when `gasUsed = maxGas`, `d.payerRefund = 0`; (5) **Gas-usage monotonicity**: for `g₁ ≤ g₂ ≤ maxGas`, burned fee is non-decreasing and payer refund is non-increasing.",
+  "novelty": "First machine-checked end-to-end economic and accounting specification of EIP-8141 `frameFees` and `frameDisbursement` directly over `ethereum/EthLib@7e6e4b91` (`EthLib.Execution.Transactions.FrameFees`) with zero custom wrapper types and full `ethlibLint` compliance. Complements static `validateFrameTransaction` invariants (#334), `SECP256K1_VERIFIER` / `defaultVerifyCode` (#332), and dynamic `attemptApproval` security (#357) by verifying payer escrow bounds, `GASPRICE` rounding bounds, exact wei conservation between burn/coinbase/refund, full-gas zero-refund saturation, and refund monotonicity. Checked against all open and merged PRs on 2026-12-08: zero overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameFees.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `frameBlobGas`, `requiredMaxFee`, `frameFees`, and `frameDisbursement`, directly imported here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f1bcca1b56ee91fe115d2a8d8fd731fd6ca38bb3/EIPS/eip-8141.md#fee-budget",
+      "relationship": "Normative EIP-8141 specification of the unified execution/state/blob fee budget, payer escrow, `GASPRICE`, and post-execution disbursement."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameFees.lean",
+        "title": "EthLib Execution Transactions: FrameFees",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream EIP-8141 fee-budget and disbursement module proved here.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited `EthLib/Execution/Transactions/FrameFees.lean` at pinned commit `7e6e4b91`, verified zero open/merged PR overlap on 2026-12-08, and proved the complete fee-budget, escrow, GASPRICE, wei-conservation, saturation, and monotonicity specification of `frameFees` and `frameDisbursement`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5604-frame-fees-conservation.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5604-frame-fees-conservation.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5604_FrameFeesConservation.frameFees_disbursement_spec`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "contributions": "Proved `frameFees_disbursement_spec` (EIP-8141 fee-budget threshold, payer escrow bounds, GASPRICE bounds, exact wei conservation of frameDisbursement, full-gas zero-refund saturation, and gas-usage monotonicity) directly over imported `EthLib@7e6e4b91` (`EthLib.Execution.Transactions.FrameFees`) with zero custom wrapper types and full `ethlibLint` compliance."
+  },
+  "limitations": "Proves the fee-budget, escrow, GASPRICE, and disbursement accounting properties of `frameFees` and `frameDisbursement` in `EthLib.Execution.Transactions.FrameFees`. Does not cover block-level gas reservation (`FrameInclusion`) or EVM state-balance transfers applying the disbursement."
+}
