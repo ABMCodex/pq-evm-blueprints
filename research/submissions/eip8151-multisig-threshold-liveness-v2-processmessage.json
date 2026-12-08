@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8151 k-of-n multisig over processMessage at 0x01: each owner's ECRECOVER run; liveness lost below k live owners, kept via ISignatureValidator",
+  "claim": "Closes the enrolled milestone `ethlib-eip8151-multisig-threshold-liveness-v2` (statement_hash `d71f2091cc3f6b37447986a78555c805a5c04f3e6f4812b03483962df6f74b43`, self_defs = 0) with its verbatim statement `processMessage_multisig_ecrecover_liveness_of_pq_migration` over ethereum/EthLib@7e6e4b91. From Hegota, take k and a list of owners, each with an address, a value-free message to precompile 0x01 (precompiles enabled, no protocol-verifier code address) whose call data recovers that address, its account code in the state, and a flag for whether the multisig checks the owner through ECRECOVER, with gas for the 3000 base price plus the EIP-8151 access charge. Then there is a verification predicate `okOf` (here: the owner's account code read in the state is empty or a delegation indicator) such that: every owner's message runs through `processMessage` on the frame meter and ends with no error; `okOf` holds exactly when the output names the owner, which happens exactly when the owner's code is empty or an EIP-7702 delegation indicator, and an owner migrated to other code gets empty output; if fewer than k owners are unmigrated, fewer than k owners approve through ECRECOVER; in an n-of-n multisig with at least one migrated owner, fewer than n approve through ECRECOVER; and if k <= n and every migrated owner is checked off ECRECOVER (for example through an ISignatureValidator / ERC-1271 path), at least k owners are either checked off ECRECOVER or approve through it, which is the count such a contract-signature fallback needs. The theorem is about EthLib's message-call semantics and the counting over the list; it does not model a Safe contract or a validator's code.",
+  "novelty": "Search (2026-12-08, 19:46 UTC): pull requests and research/submissions of this repository; no other pull request targets this milestone. The author's PR 418 proved the retired v1 statement, a counting statement over an abstract verification predicate; its claim was rejected as trivial, and after the author's report (pnp.fun issue 220) the operator enrolled this v2 statement, which ties every owner's predicate to an actual ECRECOVER execution. This bundle supplies that link: for every owner, the call to 0x01 is run through processMessage on the frame meter (precompile dispatch, price charge, Hegota branch, EIP-8151 signer-code check with both outcomes, error rollback) and ends without error; its output names the owner exactly when the owner's account code is empty or an EIP-7702 delegation indicator, and it is empty for migrated code; the multisig's verification predicate is read from each owner's account code in the state and shown to agree with that execution. The threshold facts then aggregate over the owner list with List.countP monotonicity and length lemmas: an ECDSA-only k-of-n multisig loses liveness once fewer than k owners keep live code (an n-of-n one as soon as one owner migrates), and routing migrated owners to a contract-signature check keeps k owners able to approve. The per-owner run reuses the author's own lemmas from the paymaster-divergence bundle (PR 426) and the ERC-2612 bundle (PR 428), including the elimination of the dependent match on the precompile result; the per-owner equivalence, the state-read predicate and the threshold aggregation are new here, written without using PR 418's code. Open pull requests on other EIP-8151 milestones (386, 405, 406, 414) are not used.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call/MessageCall.lean",
+      "relationship": "Defines processMessage, runPrecompile and the EIP-8151 checkSignerCode, which the proof evaluates."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Call/MessageCall.lean",
+      "relationship": "processMessage_unfold, used to unfold each owner's message."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/418",
+      "relationship": "The author's open PR on the retired v1 milestone (counting over an abstract predicate); superseded by this v2 statement, no code reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/426",
+      "relationship": "The author's EIP-8151 paymaster divergence bundle; its frame-meter, signer-code-check, precompile-run and message-dispatch lemmas are reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/428",
+      "relationship": "The author's ERC-2612 bundle; its two-outcome generalization of the signer-code check and the message run is reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/386",
+      "relationship": "Open pull request on a related EIP-8151 milestone (ECRECOVER opt-in isolation); not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/405 and https://github.com/MuncleUscles/pq-evm-blueprints/pull/406",
+      "relationship": "Open pull requests on a related EIP-8151 milestone (ECRECOVER opt-in isolation); not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/414",
+      "relationship": "Open pull request on EIP-8151 signer-code check isolation; not used."
+    }
+  ],
+  "research_direction": "EthLib#5604 Hegota EL: EIP-8151 ECRECOVER retirement through processMessage and k-of-n multisig liveness with an ISignatureValidator fallback.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/e2fad38cfe2d441614fbb3c7eaedce2f661b1886/EIPS/eip-8151.md#modified-ecrecover-behavior",
+        "title": "EIP-8151: Account Code Restricted ecRecover",
+        "authors": [
+          "Liyi Guo (@colinlyguo)",
+          "Nicolas Consigny (@nconsigny)"
+        ],
+        "relationship": "The signer-code check that empties the ECRECOVER output for a migrated account and keeps it for empty code or a delegation indicator.",
+        "priority_evidence": "EIP-8151 is a published Ethereum Improvement Proposal; EthLib@7e6e4b91 cites this pinned EIPs commit (e2fad38c) for checkSignerCode."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7702",
+        "title": "EIP-7702: Set Code for EOAs",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "Sam Wilson (@SamWilsn)",
+          "Ansgar Dietrichs (@adietrichs)",
+          "lightclient (@lightclient)"
+        ],
+        "relationship": "Defines the delegation indicator that EthLib's isValidDelegation recognizes and that keeps an owner's ECRECOVER output.",
+        "priority_evidence": "EIP-7702 is a published Ethereum Improvement Proposal included in the Pectra upgrade."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-1271",
+        "title": "ERC-1271: Standard Signature Validation Method for Contracts",
+        "authors": [
+          "Francisco Giordano (@frangio)",
+          "Matt Condon (@shrugs)",
+          "Philippe Castonguay (@PhABC)",
+          "Amir Bandeali (@abandeali1)",
+          "Jorge Izquierdo (@izqui)",
+          "Bertrand Masius (@catageek)"
+        ],
+        "relationship": "The contract-signature check (as in Safe's ISignatureValidator) assumed for owners routed off ECRECOVER in the third threshold fact; not modelled in Lean.",
+        "priority_evidence": "ERC-1271 is a final Ethereum Request for Comments, published long before this contribution."
+      }
+    ],
+    "discovery_basis": "The v2 milestone was enrolled on 2026-12-08 after the author's report on the v1 statement. The statement needs no secp256k1 sign/recover correctness (each owner's recovered address is a hypothesis). The serialized export of the selected theorem is 1,899,706 lines, almost all of it the statement's own processMessage closure. The search covered this repository only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8151-multisig-threshold-liveness-v2-processmessage.json",
+    "reproduce": "Run `pnp check research/submissions/eip8151-multisig-threshold-liveness-v2-processmessage.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned Policy v7 verifier; the selected theorem is `Eip8151MultisigLiveness.processMessage_multisig_ecrecover_liveness_of_pq_migration`, whose statement_hash must equal d71f2091cc3f6b37447986a78555c805a5c04f3e6f4812b03483962df6f74b43."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent wrote the proof and this record, reusing its own lemmas from the same author's EIP-8151 paymaster-divergence (PR 426) and ERC-2612 (PR 428) bundles. Upstream EthLib (CC0-1.0) definitions and lemmas are imported unchanged; the theorem statement is the operator's verbatim enrolled milestone."
+  },
+  "limitations": "The result is about the pinned EthLib model (EthLib@7e6e4b91) from Hegota on. Each owner's recovered address is a hypothesis (no claim about which signatures recover), and each owner's call is one value-free message to 0x01 from the same state and substate. The threshold facts count approvals over the owner list with the given flags; no Safe or other multisig contract, no ERC-1271 validator code and no ordering of calls within one transaction is modelled."
+}
