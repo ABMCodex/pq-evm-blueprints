@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7892 stages future blob schedules without changing the current fee schedule",
+  "claim": "For a block that has reached none of the appended activations, a chain configuration can stage those future overrides and drop an earlier override shadowed by a later one at the same activation without changing EthLib chainBlobSchedule. The two entries can carry different fork labels and have arbitrary intervening entries. The result preserves the schedule supplied to excess-gas calculation, reserve pricing and the block blob gas limit, including the default schedule when no override applies.",
+  "novelty": "EthLib proves that an immediately appended reached entry takes effect and that the fork schedule is used when no override is found. This proof instead formalizes a configuration update combining an inactive suffix and deletion of a shadowed entry at an arbitrary earlier position. The EIP-8479 fee parity theorem takes schedules as input and does not prove when a configuration edit preserves those inputs.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7892",
+      "relationship": "EIP-7892 defines configuration ownership of the blob schedule and the schedule activation rule."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7840",
+      "relationship": "EIP-7840 defines the execution configuration representation and separates entries by fork name."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/ChainConfig.lean",
+      "relationship": "Provides the actual Activation, BlobSchedule, and ChainConfig definitions and lookup logic."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Proofs/ChainConfig.lean",
+      "relationship": "Proves that a reached entry appended at the end wins and specifies when the lookup returns none."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Fees/BlobBaseFee.lean",
+      "relationship": "Provides the actual effective blob schedule lookup and the excess-gas and base-fee functions that consume it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/378",
+      "relationship": "The earlier EIP-8479 proof assumes the active schedule is shared. This contribution establishes equality of that input for the scoped configuration edits."
+    }
+  ],
+  "research_direction": "EIP-7892 configuration staging and same-activation override preservation for EIP-8479 fee accounting",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7892",
+        "title": "EIP-7892 Blob Parameter Only Hardforks",
+        "authors": [
+          "Mark Mackey",
+          "Raúl Kripalani"
+        ],
+        "relationship": "Specifies the configuration inputs and the activation rule whose preservation is formalized.",
+        "priority_evidence": "Public EIP-7892 specification defines the original activation rule."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/ChainConfig.lean",
+        "title": "EthLib chain configuration and override lookup",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof uses the pinned definitions from this upstream module.",
+        "priority_evidence": "The implementation is recorded at the public ETHPQ Policy v7 EthLib pin."
+      }
+    ],
+    "discovery_basis": "Checked open and closed Verified Ethereum and PQ EVM Blueprints PRs for blob schedule and blobScheduleAt. Compared the proposed statement with the existing pinned EthLib ChainConfig and blob fee proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7892-blob-schedule-staging.json",
+    "reproduce": "Run pnp check --lean research/submissions/eip7892-blob-schedule-staging.json with the current reviewed tools, or use exact-head hosted preflight. The bundle exports chainBlobSchedule_prune_and_stage and contains the separate arbitrary-shadow and inactive-suffix lemmas."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe764a3aaf18fc6fe4179e8230c5f2ff8dab53210",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "BitCtrl used Codex to compare the upstream lemmas, formulate the configuration staging result, and write and check the Lean proof."
+  },
+  "limitations": "The future suffix is required to be inactive at the observed block. The equality concerns the effective blob fee schedule. It does not claim that deleting an entry preserves configuration serialization, validation, provenance, or fork labels in other lookups."
+}
