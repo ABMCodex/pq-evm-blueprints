@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#5604 P-256 protocol verifier accepts low-s signatures from signing",
+  "claim": "For a private key d with affine public key (qx,qy), if EthLib Secp256r1 Ecdsa.sign d msg = some (r,s) with s at most half the curve order and gas at least P256_VERIFIER_GAS, then proveWithProtocolVerifier at P256_VERIFIER (0x81a2) returns true for the owner key given by the last 20 bytes of keccak256(qx||qy) and the 128-byte proof r||s||qx||qy, each word 32-byte big-endian. This is the P-256 completeness analogue for the EIP-8141 protocol verifier.",
+  "novelty": "EthLib at the pinned commit proves only the leanSPHINCS verifier 0x81a3 in ProtocolVerifiers.lean; no theorem covers 0x81a2. A scan of all 107 open research PRs and all merged research submissions on 2026-12-08 found zero hits for p256Verifier, P256_VERIFIER, secp256r1, or 0x81a2. The bridging proof connects upstream Ecdsa.verify_sign_of_sign and Precompiles.P256Verify.isValid_callData to proveWithProtocolVerifier, discharging claimWord reads, the public-key slice, range and low-s checks, and gas.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Secp256r1/Sign.lean",
+      "relationship": "Upstream Ecdsa.verify_sign_of_sign and verify_range are reused directly; this contribution adds the protocol-verifier bridge on top."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Precompiles/P256Verify.lean",
+      "relationship": "Upstream isValid_callData bridges calldata bytes to Secp256r1 verify; reused as the precompile input check."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/ProtocolVerifiers.lean",
+      "relationship": "Defines P256_VERIFIER, P256_VERIFIER_GAS, p256Verifier and proveWithProtocolVerifier whose completeness is proved here."
+    }
+  ],
+  "research_direction": "IV-H execution layer: protocol verifier completeness for EthLib#5604",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/commit/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib pinned pq branch",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "All definitions and upstream lemmas are from this pin; the new theorem and bridging proof are original to this submission.",
+        "priority_evidence": "README of pq-evm-blueprints states ProtocolVerifiers.lean proves only leanSphincsVerifier 0x81a3 with zero theorems for 0x81a1 or 0x81a2."
+      }
+    ],
+    "discovery_basis": "Searched open and merged pq-evm-blueprints research PRs and submissions for p256Verifier, P256_VERIFIER, secp256r1 and 0x81a2 on 2026-12-08; zero hits. Adjacent secp256k1 EL-A1 work exists in three open duplicate PRs and is distinct."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-p256-protocol-verifier.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-p256-protocol-verifier.json, then hosted pnp preflight on the PR for the Policy v7 six-checker verification. Locally the source compiles with lake env lean --trust=0 against EthLib@7e6e4b9152 with Lean 4.36.0."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7236143fb3353595c907293c367931c118429778",
+    "contributions": "Selected the unclaimed 0x81a2 gap, wrote the bridging Lean proof over upstream EthLib lemmas, verified it compiles under lean --trust=0, and prepared this submission. AI assistance was used for proof development and submission preparation."
+  },
+  "limitations": "Completeness only for signatures produced by EthLib Ecdsa.sign with low s; high-s signatures are rejected by the verifier and excluded by hypothesis. No enrolled statement_hash milestone exists for P-256, so this is ordinary merit adjudication. Soundness of the verifier and of Secp256r1 verify itself are upstream results, not reproved here."
+}
