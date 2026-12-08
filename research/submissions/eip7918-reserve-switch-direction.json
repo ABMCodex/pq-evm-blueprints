@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7918 reserve switch direction at the child blob gas cap",
+  "claim": "For the pinned EthLib excess blob gas function from Fusaka, compare two parent execution fees on opposite sides of the reserve threshold with the parent usage, parent excess and child schedule fixed and the child target reached. When parent blob usage is at or below the child schedule maximum, crossing to reserve cannot lower child excess. At the maximum the branches agree. Above the maximum the reserve output cannot be greater and is strictly smaller when the child target is positive. A synthetic 15-to-9-cap reduction at Hegotá yields 1,179,648 at fee 16 and 655,360 at fee 17.",
+  "novelty": "The pinned upstream lemmas give branch formulas and monotonicity in parent blob usage. PR #434 proves two execution-fee endpoint evaluations suffice to obtain the maximum. This theorem identifies the direction of the switch and which branch can give the larger output by comparing parent usage to the child cap. The exact integer comparison also proves equality at the cap and strict decrease on a downward schedule change above the new cap. The regression uses positive fees on both sides of the strict threshold.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7918",
+      "relationship": "EIP-7918 defines the reserve threshold and the two excess updates under the child schedule."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7892",
+      "relationship": "EIP-7892 links changes in blob targets and maxima to configuration activations."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Fees/BlobBaseFee.lean",
+      "relationship": "Defines the actual blob excess computation and fee schedule used in the theorem."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Fees/BlobBaseFee.lean",
+      "relationship": "Provides the checked branch reductions and existing monotonicity in parent blob gas usage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/434",
+      "relationship": "Earlier ETHPQ work derives a sharp maximum from endpoint evaluations. It does not characterize the direction between the endpoints."
+    }
+  ],
+  "research_direction": "EIP-7918 exact reserve-switch behavior across reductions in the EIP-8479 blob gas schedule.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7918",
+        "title": "EIP-7918 Blob base fee bounded by execution cost",
+        "authors": [
+          "Anders Elowsson",
+          "Ben Adams",
+          "Francesco D’Amato"
+        ],
+        "relationship": "Provides the published branch formulas and strict threshold compared by the theorem.",
+        "priority_evidence": "The published EIP defines the underlying reserve rule."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Fees/BlobBaseFee.lean",
+        "title": "EthLib proofs for blob base fee and excess gas",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof calls the upstream branch lemmas and supplies an integer order comparison across their outputs.",
+        "priority_evidence": "The branch lemmas and usage monotonicity are part of the track’s pinned public EthLib snapshot."
+      }
+    ],
+    "discovery_basis": "Checked open and closed PRs in Verified Ethereum and PQ EVM Blueprints for EIP-7918 and reserve pricing. Compared the claim with the pinned EthLib blob fee lemmas and BitCtrl’s credited endpoint construction in PR #434."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7918-reserve-switch-direction.json",
+    "reproduce": "Run pnp check --lean research/submissions/eip7918-reserve-switch-direction.json with the reviewed client and verifier or run exact-head hosted preflight. The bundle exports calcExcessBlobGas_order_at_reserve_switch and includes the boundary regression calcExcessBlobGas_reserve_drop_regression."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe764a3aaf18fc6fe4179e8230c5f2ff8dab53210",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "BitCtrl used Codex to derive the integer branch comparison, write the Lean proof against EthLib, and verify a positive-fee boundary case."
+  },
+  "limitations": "The theorem compares two reserve modes at fixed parent excess and usage after the child target is reached. The decrease requires a positive child target. It does not claim that the example occurs on mainnet, prove block-history validity, or model client arithmetic overflow."
+}
