@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141: a proof frame aimed at a precompile, a codeless EOA or an EIP-7702-delegated account makes the whole frame transaction invalid",
+  "claim": "Over ethereum/EthLib@7e6e4b9152 (Hegota EIP-8141), for any frame transaction whose first frame is a PROOF frame whose resolved target is not a protocol verifier (0x81a1..0x81a3) and is either a precompile, an account with no code (EMPTY_CODE_HASH), or an account whose code is a valid EIP-7702 delegation, processFrameTransaction returns .error (.invalid (.claimFailed 0)), whatever the claim, proof bytes, budget, fees or state. The core lemma proveClaim_false_of_nonVerifier shows that for such a target the claim of a proof frame at any index never holds: proveClaim returns .ok (false, _) without running any code. Consequence: under EIP-8141 as formalized, plain EOAs and EIP-7702-delegated EOAs cannot act as PROOF-frame verifiers; only protocol verifiers and deployed non-delegated contracts can.",
+  "novelty": "Upstream ProofFrame.lean characterises protocol-verifier claims (proveClaim_of_isProtocolVerifier), write-freedom (proveClaim_sameWrites) and the failure-to-invalidity step (runFrames_claimFailed), but no theorem pins down the three non-verifier branches of proveClaim or lifts them to processFrameTransaction. This is the first kernel-checked end-to-end statement that a proof frame targeting a precompile, a codeless account or a 7702 delegate invalidates the transaction, which bears directly on the live EIP-8141 question of how EOAs and delegated EOAs can use proof frames during PQ migration.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/395 (playfaculty)",
+      "relationship": "Shows the enrolled contract proof-frame milestone is false; this bundle covers the complementary non-verifier branches of proveClaim that #395 and the contract milestone leave out."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/309 (ABMCodex)",
+      "relationship": "Studies Mode-4 proof-frame execution in a standalone EIPAA model; this bundle works directly over the pinned EthLib executeFrame/proveClaim/processFrameTransaction definitions."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152 EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "Uses executeFrame_of_proof, runFrames_claimFailed and processFrameTransaction_of_runFrames_invalid as upstream lemmas."
+    }
+  ],
+  "research_direction": "EIP-8141 proof-frame verifier admissibility: which targets can make a PROOF-frame claim hold",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "relationship": "Specification of proof frames whose EthLib formalisation is the subject of the theorem.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked statements over EthLib are claimed.",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "lightclient (@lightclient)",
+          "Felix Lange (@fjl)",
+          "Yoav Weiss (@yoavw)",
+          "Alex Forshtat (@forshtat)",
+          "Dror Tirosh (@drortirosh)",
+          "Derek Chiang (@derekchiang)",
+          "Toni Wahrstätter (@nerolation)"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library of definitions and reused lemmas.",
+        "priority_evidence": "The upstream lemmas are credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Read EthLib's proveClaim and executeFrame (FrameProcess.lean) and the upstream lemmas in ProofFrame.lean, found that the precompile, empty-code and delegated branches had no theorem, and lifted them through runFrames_claimFailed to processFrameTransaction."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-nonverifier-proof-frame-invalid.json",
+    "reproduce": "pnp check research/submissions/eip8141-nonverifier-proof-frame-invalid.json --lean (Policy v7 image sha256:ba418ed153df...)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana (acastellana) with an AI research agent stated and kernel-checked the theorems against the pinned v7 image. The upstream proof-frame lemmas are by the ethereum/EthLib contributors, and EIP-8141 is by its authors (credited in provenance). Disclosure: Albert is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Covers only the first frame (index 0) for the end-to-end processFrameTransaction statement; the proveClaim lemma holds at any index. The codeless and delegated cases are stated over the state after the frame's read of its target with transient storage cleared, exactly as runFrames passes it. It says nothing about protocol verifiers or deployed contract verifiers, and it does not argue whether the EIP should allow EOA or delegated verifiers; it only fixes what the pinned formalization does."
+}
