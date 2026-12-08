@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: EIP-8479 128-column PeerDAS custody deduplication refinement via BitVec 128 bitmap",
+  "claim": "PROVED IN THIS SUBMISSION (PeerdasColCustodyBitmap.result): Proves exact refinement of EIP-8479 / PeerDAS 128-column custody sampling deduplication using a single 128-bit EVM BitVec bitmap (colMask), showing O(1) bit-test/set equivalence to list membership and exact distinct-column count preservation across arbitrary column streams.",
+  "novelty": "Extends the lazy-bitmap pattern of whir-sampler-lazy-bitmap to EIP-8479 128-column PeerDAS custody sampling, proving single-word BitVec 128 deduplication soundness.",
+  "prior_art": [],
+  "research_direction": "EIP-8479 LeanDA PeerDAS EVM verifier optimization and custody soundness.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "baselines/eip-account-and-peerdas-specs PeerDAS 128-column custody sampling",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Refines deployed EVM/Yul or PeerDAS verification logic.",
+        "priority_evidence": "Pinned baseline in baselines/."
+      }
+    ],
+    "discovery_basis": "Formalized PeerdasColCustodyBitmap.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/peerdas-col-custody-bitmap.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for PeerdasColCustodyBitmap.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models the 128-column custody mask as BitVec 128 over Fin 128 streams."
+}
