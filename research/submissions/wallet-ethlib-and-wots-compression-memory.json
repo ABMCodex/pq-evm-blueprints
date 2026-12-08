@@ -1,0 +1,58 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact packed memory spans at EthLib FORS and both WOTS compression sites",
+  "claim": "Under the published LeanSphincsWallet store schedule, the 416-byte EthLib FORS input is its 32-byte header and 24 intact 16-byte roots. The C13 and EthLib WOTS public-key hash inputs have lengths 720 and 1056 and consist of their 32-byte headers followed by the 43 or 64 chain endpoints. Lean proves that each later 32-byte mstore leaves the retained high halves of all earlier nodes untouched, for all bytes and initial memory.",
+  "novelty": "PR 129 stops before compression. The credited W3A.KeccakScratchpad record proves the C13 160-byte FORS input and has an explicit eight-cell scope. This contribution certifies the three other actual compression sites at 24, 43, and 64 cells, beyond that scope.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/129",
+      "relationship": "Credited starting theorem whose remaining implementation scope this work extends."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul#L338-L405",
+      "relationship": "Pinned implementation from which the parameters and program order in the arithmetic model are transcribed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/187",
+      "relationship": "Certifies the C13 eight-cell FORS memory region, leaving the WOTS and larger EthLib FORS regions beyond its stated scope."
+    }
+  ],
+  "research_direction": "Exact packed memory spans at EthLib FORS and both WOTS compression sites",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/129",
+        "title": "LeanSphincsWallet WOTS+C endpoint and work reconstruction",
+        "authors": [
+          "playfaculty"
+        ],
+        "relationship": "Supplies the credited precursor and the boundary of its checked claim.",
+        "priority_evidence": "Prior public merged PR #129 in the canonical research history."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul#L338-L405",
+        "title": "Yul stores and lengths passed to the three Keccak compression calls",
+        "authors": [
+          "Upstream implementation contributors"
+        ],
+        "relationship": "Fixed source revision used to identify the implementation constants and operation order.",
+        "priority_evidence": "Public immutable implementation revision linked above."
+      }
+    ],
+    "discovery_basis": "Compared the named merged record and neighboring implementation refinements in the local canonical research checkout, read the relevant constants and flow, and checked a self-contained Lean theorem for the remaining claim. No credited theorem is imported in the proof body."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-ethlib-and-wots-compression-memory.json",
+    "reproduce": "Prepend import Init to the source in the artifact and run Lean 4.36.0. The selected theorem is WalletScratch.result."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "contributions": "Modeled the published implementation step and proved the stated property in Lean with Codex assistance."
+  },
+  "limitations": "The source-level model represents the big-endian MSTORE of a high-128-bit masked node as a retained 16-byte node and a zero low half. The theorem assumes the header bytes are already written as in Yul. It excludes Keccak correctness, gas, bytecode execution, and storage provenance."
+}
