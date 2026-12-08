@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EL-A1-v2 (EthLib#5604): EIP-8141 verifier 0x81a1 accepts every canonical low-s secp256k1 signature that recovers to the claimed address, iff gas >= 3000",
+  "claim": "Over ethereum/EthLib@7e6e4b91 (pq branch), the selected theorem `proveWithProtocolVerifier_secp256k1_iff_recover` is the enrolled milestone `ethlib-el-a1-v2-protocol-verifier-secp256k1`, verbatim (statement_hash 1c93714c..., the milestone's two imports, no dependencies). For every `ProofVerifiers` value, message `msg`, gas `gas`, parity `odd` and naturals `r`, `s` with `0 < r < n` (`Fn.modulus`), `0 < s` and the EIP-2 low-s rule `Ecdsa.isLowS s`, if `Ecdsa.recover msg r s (if odd then 1 else 0)` returns the affine point `(qx, qy)`, then `proveWithProtocolVerifier` at `SECP256K1_VERIFIER` (0x81a1) proves the claim of the key `(address qx qy).toU256.toBeBytes` on `msg` with the 65-byte proof `v || r || s` (`v` = 1 if `odd` else 0; `r`, `s` as 32-byte big-endian words) if and only if `SECP256K1_VERIFIER_GAS <= gas` (3000). What this establishes about EthLib's model of 0x81a1: (1) completeness relative to ECDSA public-key recovery, the condition through which `secp256k1Verifier` (following EIP-8141) defines acceptance: no canonical low-s signature that recovers to the claimed address is rejected by the byte-level check (65-byte size test, recovery byte at offset 0, `r` and `s` read back at offsets 1 and 33, range and low-s guards, address comparison); (2) for such a proof the verdict is decided by gas alone, at exactly 3000, whatever the environment's `ProofVerifiers` (the leanSPHINCS check). Because the statement fixes the bytes `v || r || s` with `v` in {0, 1} and requires low `s`, it checks EthLib's parsing of 0x81a1's input against EIP-8141's layout, which differs from the ECRECOVER precompile (0x01): a 128-byte input with `v` in {27, 28} and no low-s rule. The proof never unfolds `Ecdsa.recover` or curve arithmetic. Named lemmas: `proveWithProtocolVerifier_secp256k1` (for every key, message, proof and gas, the verifier at 0x81a1 equals `decide (SECP256K1_VERIFIER_GAS <= gas) && secp256k1Verifier key msg proof`, so short gas rejects every proof); `secp256k1Verifier_of` (acceptance of any 65-byte proof from its recovery byte, its claim words at offsets 1 and 33, the range checks and a recovery to the key's address, however the bytes were built); and the layout of `v || r || s` (65 bytes, byte 0 is `v`, the claim words at offsets 1 and 33 are `r` and `s`, via Lean core's `ByteArray` append/extract lemmas and EthLib's `U256.fromBeBytes_toBeBytes`). The leanexport closure of the selected theorem is 687,319 lines in the pinned v7 image, 577,900 of them the closure of `proveWithProtocolVerifier` itself. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-08, 18:30-19:03 UTC): issue #413 and the operator's reply enrolling EL-A1-v2 via PR #419; the EL-A1-v2 section of the track README; open and merged PRs of MuncleUscles/pq-evm-blueprints (searches `iff_recover`, `el-a1-v2`, `EL-A1`, `secp256k1`, `protocol verifier`): no PR targets the v2 statement. The open EL-A1 (v1) PRs #338, #341 and #342 target the original `Ecdsa.sign` statement, which, per #413, cannot pass the six kernels at the pin; they were not used. In the pinned EthLib, no proof file mentions `claimWord`, and `secp256k1Verifier` occurs in a proof only inside the statement of `proveWithProtocolVerifier_eq_true_iff` (ProofFrame.lean), which reduces acceptance to `secp256k1Verifier key msg proof = true` without saying when that check holds. Closest results on the sibling verifiers: EthLib's own `proveWithProtocolVerifier_leanVM_leanSphincs` (leanSPHINCS, 0x81a3) and the merged #382 (P-256, 0x81a2, completeness from `Secp256r1.Ecdsa.sign`, one direction). The merged EL-A4 (#332) works one layer up, from a proof frame at 0x81a1 to `hasClaim` and `defaultVerifyCode`, and does not involve the verifier's byte-level check. New here: an acceptance theorem for the byte-level check of 0x81a1, so that each of the three EIP-8141 protocol verifiers 0x81a1..0x81a3 has one over EthLib@7e6e4b91 (secp256k1 here, P-256 in #382, leanSPHINCS in EthLib). It evaluates the `proveWithProtocolVerifier` conjunct that EthLib's `proveClaim_of_isProtocolVerifier` leaves for a proof frame at 0x81a1 whose claim carries such a key, message and proof. The v2 statement takes recovery as its hypothesis, and this proof keeps the closure small by never unfolding `Ecdsa.recover` (0.69M export lines, against about 4.84M export nodes for the `Ecdsa.sign` route per the README).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/ProtocolVerifiers.lean",
+      "relationship": "Defines `proveWithProtocolVerifier`, `protocolVerifierGas`, `secp256k1Verifier` and `SECP256K1_VERIFIER_GAS` (with `SECP256K1_VERIFIER` and `claimWord` from `EthLib/Execution/FrameTransactions/Types.lean`); imported, not modified. The proof unfolds the verifier with `delta` and rewrites its conditionals."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/ProtocolVerifiers.lean",
+      "relationship": "EthLib's acceptance theorem for the leanSPHINCS verifier 0x81a3 (`proveWithProtocolVerifier_leanVM_leanSphincs`: gas covers the price and leanVM's verification accepts). Same shape for another verifier; this bundle proves the secp256k1 counterpart. Not imported; no code reused."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "Milestone import, not used in the proof. `proveWithProtocolVerifier_eq_true_iff` reduces acceptance to `secp256k1Verifier key msg proof = true` without saying when that check holds; `proveClaim_of_isProtocolVerifier` reduces a proof frame's claim at a protocol verifier to `proveWithProtocolVerifier`, the conjunct this bundle evaluates at 0x81a1 for a canonical recovered signature."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Proofs/U256.lean",
+      "relationship": "Proves `U256.fromBeBytes_toBeBytes`, used to read `r` and `s` back from their 32 big-endian bytes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#protocol-verifiers",
+      "relationship": "EIP-8141 at the revision EthLib cites: specifies the secp256k1 protocol verifier, its input `v || r || s`, its range checks and its gas. EthLib's `secp256k1Verifier` formalizes it."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/issues/413",
+      "relationship": "akrusz's diagnosis that every proof of the original EL-A1 statement carries `MulAdd.commonJointTable_spec` / `Montgomery.scanProductDiff_spec` through `Ecdsa.sign` and fails the kernels; the operator's reply enrolls the EL-A1-v2 statement proved here (PR #419, statement_hash 1c93714c...)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/382",
+      "relationship": "Merged P-256 counterpart by muhamadlangg71-prog: a low-s `Secp256r1.Ecdsa.sign` signature with enough gas is accepted at P256_VERIFIER (0x81a2). Sibling verifier, stated from signing and in one direction; this bundle treats 0x81a1, stated from recovery, with an iff in the gas. No code reused."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/332",
+      "relationship": "Merged EL-A4 by PowerVANO: from a proof frame at SECP256K1_VERIFIER to `hasClaim` and `defaultVerifyCode`. One layer above this bundle, different statement; no code reused."
+    }
+  ],
+  "research_direction": "EIP-8141 protocol verifiers in EthLib: byte-level acceptance of 0x81a1 secp256k1 proofs against ECDSA recovery, EIP-2 low s and gas.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+        "title": "pq-evm-blueprints README, EL-A1-v2 milestone",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Source of the theorem statement, copied verbatim; the statement_hash matches the enrolled 1c93714c6489d268bccbd775ea9ed5a82d531e86e3b51db058c0a14e8c941986.",
+        "priority_evidence": "Enrolled by the operator in PR #419 (merged 2026-12-08T18:25:01Z) with statement_hash 1c93714c..."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/ProtocolVerifiers.lean",
+        "title": "EthLib@pq protocol verifiers",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Definitions the theorem is about.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b91 of the track policy (the v7 verifier image's EthLib)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Specification of the protocol verifiers that EthLib formalizes.",
+        "priority_evidence": "The EIP revision that EthLib@7e6e4b91 cites."
+      }
+    ],
+    "discovery_basis": "The statement is the operator's enrolled EL-A1-v2 milestone. The agent read `secp256k1Verifier` and `proveWithProtocolVerifier` at EthLib@7e6e4b91, noted that the statement's recovery hypothesis matches the verifier's last step, so no signing or curve lemma is needed, and wrote the proof: unfold the two definitions with `delta`, settle the size test and the range checks, and read the proof bytes back with Lean core's `ByteArray.extract_append_*` lemmas and EthLib's `U256.fromBeBytes_toBeBytes`. It measured the export of each declaration with leanexport in the pinned v7 image and checked that the bundle generates no declaration outside its namespace."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5604-el-a1-v2-secp256k1-recover.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5604-el-a1-v2-secp256k1-recover.json --lean` or the hosted preflight with the pinned Policy v7 verifier; the selected theorem is `proveWithProtocolVerifier_secp256k1_iff_recover` (two EthLib imports, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent wrote the Lean proof and this record. The theorem statement is the operator's enrolled EL-A1-v2 milestone (MuncleUscles, PR #419), copied verbatim. The proof uses EthLib's definitions and `U256.fromBeBytes_toBeBytes` (ethereum/EthLib contributors) and Lean core's `ByteArray` lemmas; it reuses no code from other contributions."
+  },
+  "limitations": "The theorem is conditional on `Ecdsa.recover` returning `(qx, qy)`: it does not prove that `recover` inverts `Ecdsa.sign` (the route of the original EL-A1, blocked at EthLib@7e6e4b91 per #413), that a recovering signature exists for a given key, nor any unforgeability property of ECDSA. It is a completeness result for canonical encodings: it does not prove that 0x81a1 rejects other proofs (wrong size, `v` >= 2, high `s`, a different key) and does not characterize every accepted proof. It concerns EthLib's model at EthLib@7e6e4b91, with the provisional address 0x81a1 and gas 3000 of EIP-8141 at 75fa26cc, and does not cover the P-256 and leanSPHINCS verifiers or the proof-frame layer above `proveWithProtocolVerifier` (`proveClaim`, warm access cost)."
+}
