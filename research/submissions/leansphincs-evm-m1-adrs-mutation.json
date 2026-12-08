@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "M1 (IV-I): leanSPHINCS ADRS packed into one big-endian EVM word and mutated in place matches makeAddress and all 7 verification hash domains",
+  "claim": "Closes the enrolled milestone `leansphincs-evm-m1-adrs-mutation` (statement_hash `836a09f2db083ae1611a9947b07ad55531edfc9b54cbef0ca3dbe367f3bc0ea6`, self_defs = 0) with the policy's verbatim statement `leanSphincs_adrs_u256_encoding_and_mutation`, over `EthLib.Execution.Evm` (ethereum/EthLib@7e6e4b91) and the leanSPHINCS statement of leanEthereum/leanVM@b813e679 re-exported by `EthLib.Cryptography.Proofs.LeanSphincs.Permutations`. For all fields, payload, public key, index, FORS tree and leaf, hypertree layer, chain, step, height and node index with `1 <= height <= forsTreeHeight` and `nodeIdx < 2^32`: (1) the word built with EVM SHL/OR from layer, tree, type, key pair, chain/height and hash/index (each taken modulo its field width) has 32 big-endian bytes (`wordBytes`) equal to `(Sphincs.makeAddress ...).toBytes`; (2) `PK.seed || wordBytes ADRS || payload` (the first 16 key bytes) equals `Sphincs.addressedHashInput` of the key's public seed; (3)-(9) the in-place updates an EVM verifier performs, OR of the FORS leaf position into the FORS base word, AND with the high-192-bit mask then OR of height and `t0 >>> height`, AND with the tree/key-pair mask then type 4, and from the per-layer base word type 7, chain||step, type 1, and AND with the high-128-bit mask then type 2, height and node index, give exactly the bytes of `Sphincs.hashDomainFields` for `.forsLeaf`, `.forsNode` (node `forsLeaf / 2^height`), `.forsRoots`, `.encoding`, `.chain`, `.leaf` and `.node`. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-08): merged `research/submissions` and all open pull requests of MuncleUscles/pq-evm-blueprints were read after the milestones were enrolled (PR 336); none states M1 or relates EVM word operations to `makeAddress`/`hashDomainFields`. Adjacent work: open PR 307 (ABMCodex) proves ADRS packing and domain-separation injectivity for a blueprint node, and open PR 261 (halihalibt) proves field recovery for the leanSPHINCS wallet's masked makeAdrs; neither is this milestone's refinement of `EthLib.Execution.Evm.{bitwiseOr, bitwiseAnd, bitwiseShl, wordBytes}` to the pinned leanVM address encoding, and neither is used. Credited PR 136 is a cardinality bound on a different ADRS encoding. The proof method used here: every word is read bit by bit (`getLsbD_pw`), each in-place update is proved equal to a packed word, and the packed number is split into big-endian field bytes with EthLib's `toList_toBE_add` without SAT-based tactics or evaluation of 256-bit words.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Defines `Address`, `Address.toBytes`, `makeAddress`, `hashDomainFields`, `treeOfIndex`, `leafOfIndex`, `forsTreeIndex`, `bigEndianBytes` and `addressedHashInput`, the specification side; imported via EthLib, not modified."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/Codec.lean",
+      "relationship": "Provides `littleEndianBytes_ofLittleEndianBytes`, used for the public-seed bytes; imported, not reproved."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Instructions/Bitwise.lean",
+      "relationship": "Defines `bitwiseOr`, `bitwiseAnd` and `bitwiseShl`, the EVM side; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Proofs/ByteOrder.lean",
+      "relationship": "Provides `toList_toBE_add`, `toBE_mod`, `getElem_toBE` and `length_toList_toBE`; imported and applied."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/307",
+      "relationship": "Open PR on ADRS packing and tweakable-hash domain separation injectivity for a W3C blueprint node; adjacent topic, different statement, not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/261",
+      "relationship": "Open PR on recovering the masked makeAdrs fields of the leanSPHINCS wallet; adjacent topic, different statement, not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/.open-math/open-policy.json",
+      "relationship": "Policy v7 milestone `leansphincs-evm-m1-adrs-mutation` (IV-I, M1), whose signature and statement_hash this bundle matches exactly."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/136",
+      "relationship": "Credited impossibility result: no injective 5x64-bit + tag encoding fits EthLib's 32-byte ADRS type; a different encoding question, not used here."
+    }
+  ],
+  "research_direction": "IV-I leanSPHINCS EVM bytecode refinement, milestone M1: ADRS word packing and in-place mutation over EthLib@pq.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM leanSPHINCS statement: addresses and hash domains",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "The pinned specification the EVM word operations are refined to.",
+        "priority_evidence": "Present at the pinned leanVM commit b813e679 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 the agent read the Policy v7 milestones of pq-evm-blueprints, the merged submissions and the open pull requests, checked that M1 had no competing pull request, and proved the policy's verbatim statement. The search did not cover the wider literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-evm-m1-adrs-mutation.json",
+    "reproduce": "Run `pnp check research/submissions/leansphincs-evm-m1-adrs-mutation.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; the selected theorem is `LeanSphincsEvm_M1_AdrsEncodingMutation.leanSphincs_adrs_u256_encoding_and_mutation`, whose statement_hash must equal the milestone's 836a09f2…3bc0ea6."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent chose the milestone, wrote the bit-level and byte-level Lean proof and this record. Upstream EthLib (CC0-1.0) and leanVM (MIT/Apache-2.0) definitions and lemmas are imported, not copied."
+  },
+  "limitations": "This is milestone M1 only: it relates EVM word operations (as EthLib's pure functions) to the leanSPHINCS address encoding. It does not run EVM bytecode, does not cover H_msg, FORS recovery, the WOTS+C hypertree or the end-to-end verifier (M2 to M5), and says nothing about the scheme's security. The hash-input conjunct uses the first 16 bytes of the key as PK.seed, as the statement fixes."
+}
