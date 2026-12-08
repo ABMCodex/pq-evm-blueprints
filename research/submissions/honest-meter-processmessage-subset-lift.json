@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "processMessage under any honest gas meter, at every fork from Dencun, returns the halting Nat-gas Fusaka run of EVM code in a 22-opcode subset",
+  "claim": "Selected theorem `MessageLift.processMessage_honest_meter_of_fusaka_run`, stated over EthLib@7e6e4b91 types (no dependencies; axioms propext, Classical.choice, Quot.sound; statement renders 15,437 B). For every n, size with `SubsetCode.cwalk n size size 0 = true` (code `NatCode.ofNat n size`), every fork >= dencun (dencun, pectra, fusaka, bpo1-bpo5, glamsterdam, hegota, pq), every `[GasMeter Meter] [LawfulGasMeter Meter]` satisfying M5-v2's start law and charge-success law (written inline), every message running that code with value 0, no protocol verifier and no precompile, every state and substate, and every Fusaka message `msgN` with the same code and call data and Nat gas `g <= message.gas`: if `startFrame msgN state substate g` reaches a halted `lo_end` through `Logic.Reaches` over running `.next` steps of `step .fusaka`, then `processMessage fork message state substate = .ok ended` with `SameWrites ended.val.state state`, `ended.val.substate = substate`, and the error and output of `lo_end`. The two laws hold for EthLib's Nat, StateGasMeter and FrameGasMeter (proved in the bundle), so the theorem applies to processMessage with each of EthLib's meters. `cwalk`, `subsetByte` and `isTerminalByte`, the only bundle definitions in the statement, are Bool functions on EthLib's NatCode bytes: walking opcode boundaries from pc 0 (`NatCode.nextPc` skips PUSH data), every opcode is one of 22 kinds (ADD, MUL, SUB, EQ, ISZERO, AND, OR, SHL, SHR, KECCAK256, CALLDATALOAD, CALLDATASIZE, POP, MSTORE, JUMP, JUMPI, JUMPDEST, PUSH1-32, DUP1-16, SWAP1-16, RETURN, REVERT) and an opcode that ends the code is RETURN, REVERT or JUMP; `decide +kernel` closes it for a concrete bytecode. The 1,227-byte runtime of pr-219/pr-220 passes the certificate (decided here as SubsetCode.spxMinus1227_cwalk), so its Nat-gas Fusaka traces can be lifted with this theorem. Proof (the on-chain summary omits the 96,874-byte source; 142 theorems): (1) certificate soundness: every reachable frame sits on an opcode boundary holding a subset byte; (2) a cross-fork relation: the fork/Meter frame equals the Nat frame on every fork-free field, keeps the call data, and its meter has at least the Nat gas left; (3) one simulation lemma per opcode kind, using the charge law at every static, memory-expansion and KECCAK256 word charge; the instruction table gives each subset opcode the same transition from Byzantium on, `Op.since` puts all of them at or before Dencun, and EIP-8141's pure gate admits all 22 kinds (`pureAdmitted`); no subset opcode reads the gas; (4) the run lift along `Logic.Reaches`; (5) write freedom: no subset opcode writes state or substate, and REVERT halts with both unchanged; (6) processMessage as the rolled-back runFrame of the start frame (`Logic.processMessage_map_val`).",
+  "novelty": "EthLib's MeterReach and MeterRun move runs of supported code (every instruction but creations) from a Nat counter to the concrete EIP-8037 state gas meter, at the same fork. The credited symbolic executor (pr-214) and the runtime refinements built on it (pr-219, pr-220) prove runFrame results with Nat gas at .fusaka only. This bundle lifts a halting Nat-gas Fusaka trace to processMessage under an arbitrary meter that is known only through the two honest laws, at every fork from Dencun through pq, for any bytecode that passes a decidable 22-opcode certificate. It answers the gap behind pr-364, which proved the original M5 statement false because LawfulGasMeter alone admits a meter that refuses every charge; under the start and charge laws processMessage of certified code reproduces its Nat run. The obstacle is that the meter is abstract: the proof has no access to its state, only to gasLeft and the two laws, so each charge of every opcode kind (static costs, memory expansion, KECCAK256 word costs) must be shown to succeed from the Nat accounting alone, across forks, where decoding and the instruction table are fork-indexed. The statement names no particular bytecode: it is the processMessage step for any Nat-gas Fusaka refinement of certified code, and it discharges the meter, fork and processMessage obligations of the enrolled M5-v2 statement (f0933a71) for any such bytecode.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Logic/Callee.lean",
+      "relationship": "Logic.processMessage_map_val (processMessage as the rolled-back runFrame of the start frame) is used for the processMessage wrapper."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Logic/Reach.lean",
+      "relationship": "Logic.Reaches and Logic.runFrame_of_reaches are used to turn the lifted trace into a runFrame result. Logic.instruction_revert (Rules.lean) gives REVERT's instruction entry from Byzantium on."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Logic/MeterReach.lean",
+      "relationship": "Used: nextOpcode_eq and opWidth. SubsetCode.boundaryFrom_extend restates its private boundaryFrom_next verbatim (a private lemma cannot be imported). Contrast: MeterReach and MeterRun carry Nat runs of every instruction but creations (GAS only right before a call) to the EIP-8037 state gas meter at the same fork; this bundle covers 22 opcode kinds only, but any meter satisfying the two honest laws and a change of fork from .fusaka to every fork from Dencun."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Logic/NatCode.lean",
+      "relationship": "NatCode.ofNat, natByte, nextPc and their lemmas are used to state the code certificate and prove it sound."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/214",
+      "relationship": "acastellana's credited symbolic executor proves runFrame results with Nat gas at .fusaka. This bundle neither imports nor adapts it; it supplies the step from such Nat-gas runs to processMessage under honest meters and across forks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/364",
+      "relationship": "Our counterexample proving the original M5 statement false: LawfulGasMeter alone admits a meter that refuses every charge. The two laws assumed here are the ones M5-v2 adds to close that gap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+      "relationship": "The M5-v2 milestone section: source of the inline start and charge-success laws and of the processMessage hypotheses (value 0, no protocol verifier, no precompile)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/219",
+      "relationship": "acastellana's credited 1,227-byte SPHINCS- runtime; its bytes are a test input of the certificate here (spxMinus1227_cwalk). Its proofs are not used."
+    }
+  ],
+  "research_direction": "Priority IV bytecode refinement: lift Nat-gas Fusaka runs of certified EVM code to processMessage under honest meters at every fork from Dencun.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call/MessageCall.lean",
+        "title": "EthLib processMessage, startFrame and rollbackOnError (pq branch)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Definitions the selected theorem is stated over and the wrapper unfolds.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91, one of the Policy v7 libraries of this track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+        "title": "pq-evm-blueprints README, M5-v2 milestone",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Source of the two honest-meter laws, stated inline in the selected theorem.",
+        "priority_evidence": "Enrolled milestone leansphincs-evm-m5-v2-honest-meter-verify (statement f0933a71)."
+      }
+    ],
+    "discovery_basis": "Read every pq-evm-blueprints PR mentioning processMessage, runFrame, LawfulGasMeter or GasMeter, and EthLib@7e6e4b91's Logic/Meter*.lean, Reach.lean and Callee.lean, on 2026-12-08. No accepted contribution or EthLib lemma lifts a Nat-gas run to processMessage under a meter given only by the two laws, or across forks. The certificate, the cross-fork relation, the per-opcode simulations and the wrapper are original Lean; SubsetCode.boundaryFrom_extend restates EthLib's private MeterReach.boundaryFrom_next."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/honest-meter-processmessage-subset-lift.json",
+    "reproduce": "pnp check research/submissions/honest-meter-processmessage-subset-lift.json --lean, or pnp preflight PR_NUMBER --wait, on the pinned 8-library Policy v7 verifier (image ba418ed1). No dependencies. Selected theorem MessageLift.processMessage_honest_meter_of_fusaka_run; axioms propext, Classical.choice, Quot.sound; statement_hash a7da418cd2089659...; bundle sha256 c8706e34f7ee026312ee447cdf65383b9c5c9376d1a402252616658cbcd7c501."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent wrote the code certificate and its soundness, the OnCode and write-freedom invariants, the cross-fork honest-meter relation with its per-opcode simulations, the run lift, the processMessage wrapper, the proofs of the two laws for EthLib's three meters and this record. It uses EthLib@7e6e4b91 library lemmas (listed in prior_art) and restates one private EthLib lemma verbatim (MeterReach.boundaryFrom_next, as SubsetCode.boundaryFrom_extend); no code from other contributors. It contains acastellana's 1,227-byte runtime bytes from pr-219 as a certificate test input."
+  },
+  "limitations": "(1) Opcode subset: only the 22 kinds listed, and an opcode that ends the code must be RETURN, REVERT or JUMP. Code using any other opcode (CALL, CREATE, SLOAD, SSTORE, LOG, GAS, MLOAD, CALLDATACOPY, PUSH0, environment reads, ...) fails the certificate and is outside the theorem. (2) One direction: a halting Nat run with gas g <= message.gas determines processMessage's result. A meter run is not shown to imply a Nat run, and nothing is said about the meter's final gas or about runs that do not halt in the Nat model. (3) Forks: every fork from Dencun in the pinned EthLib; the Nat run is taken at .fusaka. (4) Message: value 0, no protocol verifier, no precompile, processMessage's own start meter; msgN only needs the same code and call data because the subset reads no other message field. (5) The theorem exhibits no run: for a concrete bytecode it must be combined with a halting Nat-gas Fusaka trace of that bytecode, for example one obtained with the credited symbolic executor of pr-214. (6) The two meter laws are hypotheses of the theorem. They hold for the three meters EthLib defines (Nat up to BPO5, the EIP-8037 StateGasMeter from Glamsterdam, the EIP-8141 FrameGasMeter of frame calls), proved here as MessageLift.honest_laws_nat, honest_laws_stateGas and honest_laws_frameGas; any other meter must supply them. (7) Code is given as NatCode.ofNat n size, EthLib's big-endian form for concrete bytecode. (8) For the state gas meter at a fixed fork, EthLib's MeterReach already covers far more instructions; the gain here is the abstract meter and the change of fork, not opcode coverage."
+}
