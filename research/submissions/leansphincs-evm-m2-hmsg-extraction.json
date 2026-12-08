@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "M2 (IV-I): EthLib and leanVM Keccak-256 agree byte for byte, and two 84-byte EVM KECCAK256 words give the leanSPHINCS H_msg index and 24 FORS leaves",
+  "claim": "Closes the enrolled milestone `leansphincs-evm-m2-hmsg-extraction` (statement_hash `47a78a88ef73051998333860d767e2eab4a5f036109a39f7f88b210081673b63`, self_defs = 0) with the policy's verbatim statement `leanSphincs_hmsg_and_digest_extraction`, over `EthLib.Execution.Evm` (ethereum/EthLib@7e6e4b91) and the leanSPHINCS statement of leanEthereum/leanVM@b813e679 re-exported by `EthLib.Cryptography.Proofs.LeanSphincs.Permutations`. For every byte string `data`, public key `pk`, message `msg` and signature `sig`: (1) `EthLib.Cryptography.Hash.Keccak.keccak256 data` has the same 32 bytes as leanVM's `KeccakHash.digestBytes (KeccakHash.keccak256 data)`, for every input length, so the two independent Keccak-256 definitions (EthLib's lane-read sponge with its `pad10*1` padding, leanVM's `absorbWith`/`padBlock` over `keccakF1600`) are one function; (2) the scheme's `Truncate_16` of `HashSig.OverPermutation.keccakHash keccakF1600 data` is the first 16 bytes of the EVM `KECCAK256` word `wordBytes (keccak data)`; (3)-(4) the two inputs `calldata[64..80] || calldata[0..64] || BE_32(i)` cut from the 7,804-byte calldata `pk || msg || sig` have 84 bytes; (5) with `d_i = keccak in_i`, the 26-bit index `digestIndex` of `messageDigest keccakF1600` is `((d0 & 0x3ff) << 16) | (d1 >> 240)`; (6) every FORS leaf `digestForsLeaves digest k` is `(d0 >> (246 - 10k)) & 0x3ff`, with the EVM's SHL, SHR and AND. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-08): merged `research/submissions` and all open pull requests of MuncleUscles/pq-evm-blueprints were read after the milestones were enrolled (PR 336); none states M2, and no merged artifact relates leanVM's `keccakF1600` or `KeccakHash.keccak256` to EthLib's Keccak. Adjacent work: keccak-proving PR 322 (merged) proves leanVM's Rust GKR bit-position model equal to EthLib's `keccakF`, a different object (no sponge, no padding, not the leanVM Lean statement); open PR 253 lays out the Keccak inputs of a wallet program and open PR 234 relates a SPHINCS- EVM runtime to a Nat-level reference verifier, other programs and other hash interfaces; keccak-proving PR 31 (merged) proves sponge/padding equivalence for a transcription of leanVM's Rust keccak_hash, not for EthLib's or the leanVM Lean statement's Keccak-256. None is used. Method: the permutation equality is taken round by round from leanVM's own lane-by-lane `round_eq_roundLanes`, the sponge equality is an induction over whole blocks against EthLib's `spongeAbsorb_eq` (the last block's `padBlock` matched byte by byte with `pad`, including the single `0x81` byte at 135 remaining bytes), and the digest bits are read from big-endian words with plain `Nat` arithmetic; no SAT tactic and no evaluation of a hash on symbolic data.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Keccak.lean",
+      "relationship": "Defines `keccakF1600`, `Keccak.round`, `absorbWith`, `padBlock`, `littleEndianLane`, `KeccakHash.keccak256` and `digestBytes`, the scheme side of the bridge; imported via EthLib, not modified."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Fast/Keccak.lean",
+      "relationship": "Provides `round_eq_roundLanes` (a round with its 25 lanes written out), from which the round equality with EthLib's theta, rho, pi, chi and iota is read off; imported and applied."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Defines `messageDigestCall`, `messageDigest`, `truncateMessageDigest`, `digestIndex`, `digestForsLeaves` and the key and signature field readers, the H_msg specification; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean",
+      "relationship": "Defines `keccakF`, `keccak256`, `pad`, `paddingByte` and the lane-read sponge, the EthLib side of the bridge; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Hash/Keccak/Basic.lean",
+      "relationship": "Provides `spongeAbsorb_eq`, `byteAtOrZero_pad_of_lt` and `byteAtOrZero_pad_of_le`, the sponge over the padded message; imported and applied."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Instructions/Keccak.lean",
+      "relationship": "Defines the EVM `keccak` word (big-endian bytes of `keccak256`); with `wordBytes` and the `bitwiseShl`, `bitwiseShr`, `bitwiseAnd`, `bitwiseOr` of the same EVM module, the EVM side; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/322",
+      "relationship": "Merged proof that leanVM's Rust GKR bit-position Keccak model equals EthLib's `keccakF`; adjacent permutation-level result on a different object, not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/keccak-proving/pull/31",
+      "relationship": "Merged `keccak256-pad10-multiblock-sponge`: leanVM's Rust keccak_hash, transcribed over an arbitrary permutation, equals the FIPS 202 pad10*1 sponge (including the single-byte ds^0x80 case at 135 remaining bytes). A transcribed Rust model; this bundle instead proves EthLib's keccak256 equal to leanVM's Lean `KeccakHash.keccak256` with both imported, and does not use PR 31."
+    }
+  ],
+  "research_direction": "IV-I leanSPHINCS EVM bytecode refinement, milestone M2: Keccak-256 bridge, H_msg evaluation and digest index extraction over EthLib@pq.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM leanSPHINCS statement: message digest and index extraction",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "The pinned specification the EVM KECCAK256 calls and word operations are refined to.",
+        "priority_evidence": "Present at the pinned leanVM commit b813e679 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 the agent read the Policy v7 milestones of pq-evm-blueprints, the merged submissions and the open pull requests, checked that M2 had no competing pull request, and proved the policy's verbatim statement. The search did not cover the wider literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-evm-m2-hmsg-extraction.json",
+    "reproduce": "Run `pnp check research/submissions/leansphincs-evm-m2-hmsg-extraction.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; the selected theorem is `LeanSphincsEvm_M2_HmsgDigestExtraction.leanSphincs_hmsg_and_digest_extraction`, whose statement_hash must equal the milestone's 47a78a88…81673b63."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent chose the milestone, wrote the permutation, sponge, byte-order and bit-extraction Lean proofs and this record. Upstream EthLib (CC0-1.0) and leanVM (MIT/Apache-2.0) definitions and lemmas are imported, not copied."
+  },
+  "limitations": "This is milestone M2 only: it relates EthLib's Keccak-256 and EVM word operations (as EthLib's pure functions) to leanVM's Keccak-256 and the leanSPHINCS H_msg digest. It does not run EVM bytecode, does not cover FORS recovery, the WOTS+C hypertree or the end-to-end verifier (M3 to M5), and says nothing about the scheme's or Keccak's security. The byte bridge (1) holds for every input length; the digest conjuncts are about the fixed 84-byte inputs the statement cuts from the calldata."
+}
