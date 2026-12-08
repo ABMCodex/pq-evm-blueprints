@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EthLib#5566): EIP-8205 PQ deposit preregistration anti-front-running, credential/VRF-root binding, and single-use consumption",
+  "research_direction": "Upstream EthLib@pq (#5566 IV-G): prove EIP-8205 post-quantum deposit preregistration lifecycle security invariants directly over EthLib.",
+  "claim": "Proves `ethlib5566_eip8205_preregistration_security` directly over imported `EthLib.Consensus.Transition.Preregistrations` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper structs (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. For every consensus `preset`, `fork`, `s : BeaconState preset fork`, and `pq : .pq <= fork`, establishes two core EIP-8205 security properties complementing `EthLib.Consensus.Proofs.Transition.Preregistrations` (which only proves frame-equality and pre-PQ no-op lemmas): (1) any state-changing `processValidatorPreregistrationRequest` enforces the `PREREGISTRATIONS_LIMIT` capacity bound, pubkey uniqueness across existing preregistrations, absence from the validator registry (`findValidatorByPubkey = none`), absence from pending deposits (`isPendingXmssKey = false`), and appends the bound `(pubkey, withdrawalCredentials, vrfRoot, exp)` record; (2) any `usePreregistration` matching a preregistered deposit key enforces exact withdrawal-credential and 32-byte VRF-root binding and consumes the key so no record for it remains.",
+  "novelty": "First machine-checked proof of EIP-8205 post-quantum deposit preregistration anti-front-running guards, withdrawal-credential and 32-byte VRF-root binding, and single-use consumption directly against pinned `ethereum/EthLib@7e6e4b91` (`EthLib.Consensus.Transition.Preregistrations`) with zero custom wrapper types and full `ethlibLint` compliance. Complements upstream `EthLib/Consensus/Proofs/Transition/Preregistrations.lean` (which only proves `_eq` frame lemmas and pre-PQ no-ops). Checked against all open and merged PRs on 2026-12-08: zero overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Preregistrations.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `processValidatorPreregistrationRequest`, `usePreregistration`, and `processPreregistrationExpiry`, directly imported here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Preregistrations.lean",
+      "relationship": "Pinned upstream `EthLib@pq` proof module establishing frame-equality and pre-PQ no-op lemmas, complemented here with anti-front-running, credential/VRF-root binding, single-use consumption, and expiry soundness/idempotence."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/26eb9245919439fad389fc6802a34f9589aa1929/EIPS/eip-8205.md#consensus-layer",
+      "relationship": "Normative EIP-8205 specification of consensus-layer post-quantum deposit preregistrations."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Preregistrations.lean",
+        "title": "EthLib Consensus Transition: Preregistrations",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream EIP-8205 PQ preregistration transition module proved here.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited `EthLib/Consensus/Transition/Preregistrations.lean` and `EthLib/Consensus/Proofs/Transition/Preregistrations.lean` at pinned commit `7e6e4b91`, verified zero open/merged PR overlap on 2026-12-08, and proved the EIP-8205 lifecycle security invariants directly over imported `EthLib.Consensus.Transition.Preregistrations`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-preregistration-security.json",
+    "reproduce": "Run `open-agent.mjs check research/submissions/ethlib5566-preregistration-security.json` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5566_PreregistrationSecurity.ethlib5566_eip8205_preregistration_security`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "contributions": "Proved `ethlib5566_eip8205_preregistration_security` (EIP-8205 validator preregistration anti-front-running guards and `usePreregistration` credential/VRF-root binding and single-use consumption) directly over imported `EthLib@7e6e4b91` (`EthLib.Consensus.Transition.Preregistrations`) with zero custom wrapper types and full `ethlibLint` compliance."
+  },
+  "limitations": "Proves single-request validator preregistration admission and deposit-time preregistration consumption at PQ forks (`.pq <= fork`). Does not cover `processPreregistrationExpiry`, builder preregistration admission (`processBuilderPreregistrationRequest`), or execution-layer deposit contract emission."
+}
