@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-I step toward a bytecode refinement of Sphincs.verify: it equals a pure EVM-word model of the 7,804-byte calldata, composed from milestones M2, M3 and M4",
+  "claim": "`SphEvm.verify_eq_evmAccepts`: for every 32-byte public key, 32-byte message and signature, `Sphincs.verify pk msg sig = evmAccepts (pk || msg || sig)`; since every 7,804-byte calldata has this form, the theorem fixes `evmAccepts` on all inputs of that size. `evmAccepts` is a pure function on the calldata built from EthLib EVM word operations (`keccak`, `wordBytes`, AND/OR/SHL/SHR), byte slices, Nat index arithmetic (`/`, `%`, `>>>`, `testBit`, `Fin.ofNat`), list folds over `List.range`/`List.finRange`, and the leanSPHINCS layout helpers `treeOfIndex`, `leafOfIndex`, `layerHeight`, `layerSignatureOffset` and `layerSignatureByteCount` that milestone M4's enrolled statement itself uses: it rejects unless the calldata has 7,804 bytes, computes the two 84-byte H_msg words and derives the 26-bit index and the 24 FORS leaves from them (M2), recovers the FORS public key with 24 leaf hashes, 240 node hashes and the 432-byte T_k hash (M3), runs the three WOTS+C layers bottom up, each with its 68-byte encoding hash, digit-sum test, 64 chain walks, 1,072-byte leaf hash and 8/8/10-level Merkle fold and each fed the 16 bytes the layer below produced (M4), and accepts iff the top root equals PK.root. The model is written with shared helper definitions (one addressed hash, one Merkle fold used for FORS and the hypertree, one chain walk). Proved by composing the milestone theorems M2, M3 and M4 (and through them M1) with the leanVM verifyFields and verifyLayers structure; axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-08, 06:07 UTC): all open and merged pull requests of MuncleUscles/pq-evm-blueprints were read; none composes the leanSPHINCS milestones or states the EthLib leanSPHINCS `Sphincs.verify` as an EVM-word function. The closest credited work is acastellana's SPHINCS- line (PRs 214, 219, 220, open 234): it goes further, down to a 1,227-byte runtime run under EthLib, but for a different scheme (3,204-byte SPHINCS- signatures) and its own byte-level specification; none of it is used here. This lemma is the pure-function core any bytecode refinement of the pinned leanSPHINCS `Sphincs.verify` (including a corrected M5) needs: such a proof only has to show that its bytecode computes `evmAccepts`, without redoing the cryptographic refinement. It is meter-free and fork-free by construction. Proof method: verifyLayers and verifyFields are unfolded with the equation lemmas EthLib already generates, over an abstract permutation to avoid evaluating Keccak, and each layer is split by M4's digit-sum conjuncts; the model's FORS and layer terms are matched to the M3/M4 statements after full let and have reduction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Defines `verifyWithKeccak`, `verifyFields`, `verifyLayers`, `otsLeaf`, `treeFold` and `forsRecover`, the specification side; imported via EthLib, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/HashSignatures.lean",
+      "relationship": "Defines `Sphincs.verify` as `verifyWithKeccak` and the key/signature types used in the statement."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+      "relationship": "Its proofs generate the `verifyLayers`/`verifyFields` equation lemmas reused here; the counting theorems themselves are not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/350",
+      "relationship": "Our M2 (Keccak bridge, H_msg words, index and leaves), a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/344",
+      "relationship": "Our credited M1 (ADRS words), used through M3 and M4."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/220",
+      "relationship": "Credited (acastellana, building on PRs 214 and 219): a hand-written 1,227-byte EVM runtime refines `spx`, a byte-level SPHINCS- verification of PR 120's 3,300-byte calldata, under EthLib `runFrame`; open PR 234 relates that runtime to the Nat-level form of PR 120's verify. Bytecode-level and further along than this lemma, but for a different scheme and specification; not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/.open-math/open-policy.json",
+      "relationship": "Policy v7 milestone `leansphincs-evm-m5-processmessage-iff-verify` (IV-I, M5); this lemma does not close it, and M5 as enrolled is false (see PR 364)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/364",
+      "relationship": "Our separate formal counterexample to M5 as enrolled; independent of this lemma (no dependency either way)."
+    }
+  ],
+  "research_direction": "IV-I leanSPHINCS EVM bytecode refinement: composing M2-M4 into a pure EVM-word model of verification.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM leanSPHINCS statement",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "The pinned specification the EVM-word model is proved equal to.",
+        "priority_evidence": "Present at the pinned leanVM commit b813e679 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 the agent assessed milestone M5, found that its enrolled statement is false (PR 364), and built on top of our M2, M3 and M4 the meter-independent part that any bytecode refinement of Sphincs.verify needs. The search covered this repository's pull requests, not the wider literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-evm-verify-model.json",
+    "reproduce": "Run `pnp check research/submissions/leansphincs-evm-verify-model.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; the selected theorem is `SphEvm.verify_eq_evmAccepts`. Dependencies: pr-350-33ebb243f7e1-ecc43d5010fc (M2), pr-355-62f5da5893f7-921bd9938278 (M3), pr-361-2d9bc13157d5-f67fa0a6bb70 (M4), and transitively pr-344-28455192cd7d-2fabdae93795 (M1)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-350-33ebb243f7e1-ecc43d5010fc",
+      "use": "Uses the M2 theorem's fifth and sixth conjuncts: the leanVM digest index and the 24 FORS leaves equal the values the model reads from the two 84-byte KECCAK256 words.",
+      "importance": "Fixes the index and leaves the FORS and hypertree steps are evaluated at; without it the model's H_msg part would be unrelated to the specification."
+    },
+    {
+      "id": "pr-355-62f5da5893f7-921bd9938278",
+      "use": "Uses the M3 theorem's fourth conjunct: the first 16 bytes of the EVM T_k hash are the little-endian bytes of `forsRecover`, which becomes the message signed by the bottom layer.",
+      "importance": "Supplies the whole FORS part of the composition."
+    },
+    {
+      "id": "pr-361-2d9bc13157d5-f67fa0a6bb70",
+      "use": "Uses the M4 theorem at each of the three layers: a digit sum other than 128 gives `otsLeaf = none`, and a digit sum of 128 gives `otsLeaf = some v` with the EVM root bytes equal to the little-endian bytes of `treeFold` at `v` (the leaf-byte conjunct is not needed).",
+      "importance": "Supplies every hypertree layer; the composition only chains its three instances."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent designed the EVM-word model and its compact shared-definition form, wrote the composition proof and this record, and checked the bundle with the real pinned Policy v7 verifier and its dependencies. EthLib (CC0-1.0) and leanVM (MIT/Apache-2.0) definitions are imported, not copied."
+  },
+  "limitations": "This is not milestone M5 and claims none of its bonus: it does not run EVM bytecode, says nothing about gas, forks, state or logs, and `evmAccepts` is a pure function, not a deployed contract. M5 as enrolled is false; see the counterexample in PR 364. A corrected M5, or any bytecode refinement of Sphincs.verify, would still need a symbolic execution proof that some bytecode computes `evmAccepts`. The model relies on M2, M3 and M4 being credited."
+}
