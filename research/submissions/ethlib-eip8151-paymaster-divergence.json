@@ -1,0 +1,96 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8151 vs EIP-8141 paymaster divergence through processMessage and proveClaim: ECRECOVER (0x01) gives no signer for a migrated account, 0x81a1 accepts",
+  "claim": "Closes the enrolled milestone `ethlib-eip8151-paymaster-0x01-vs-0x81a1-divergence` (statement_hash `0f2aab3f06f3689f62e74250e23ee0c45688968053e89e14006c82b77baafe6e`, self_defs = 0) with the verbatim statement `eip8151_ecrecover_silenced_while_secp256k1Verifier_hasClaim_accepts` over ethereum/EthLib@7e6e4b91. From Hegota, take one secp256k1 signature on `msg` (0 < r < n, 0 < s, low s) whose recovery `Ecdsa.recover msg r s parity` gives the key (qx, qy), and let the signer's account `address qx qy` hold non-empty code that is not an EIP-7702 delegation indicator (an account migrated to contract code). For this one signature: (1) ECRECOVER at 0x01 returns no signer. The proof executes `processMessage` with the frame-transaction gas meter for a value-free call to precompile 0x01 (precompiles enabled, code address not a protocol verifier, gas covering both charges below) whose data is the canonical ECRECOVER encoding hash || v || r || s with v = 27 + parity: the precompile computes the signer's address, the meter charges the 3000 base price, the Hegota branch of `runPrecompile` passes the signer to the EIP-8151 `checkSignerCode`, which charges the cold or warm account access, records the account read, reads the raw code and, since it is neither empty nor a delegation indicator, empties the output without an error; nothing is rolled back and `outputSigner` of the output is none. (2) A proof frame of the frame transaction targeting SECP256K1_VERIFIER (0x81a1) accepts it. For frame data key || msg || parity || r || s (key = the signer's address as a 32-byte word) with a nonzero message word and an execution limit covering warm access plus 3000, the proof decodes the claim (key and message words at offsets 0 and 32, the 65-byte proof from offset 64), evaluates `secp256k1Verifier` (proof size, recovery byte, r and s at proof offsets 1 and 33, the range and low-s checks, recovered address equal to the key), and obtains `proveClaim = ok (true, run.state)` and `HASCLAIM(0x81a1, signer, msg) = true`. Both halves decode their own byte layout back to the same recovery call, so the divergence concerns one signature. Consequence for paymasters (the case raised in ethereum/EIPs#12803, discussion_r4818902442): once the signer migrates, a paymaster that authorizes by ECRECOVER gets no signer, while the frame transaction's own proof frame verifies and HASCLAIM is true. In EthLib's model the 0x81a1 check reads only the key, the message, the proof and the gas, not the signer's code, so a contract that trusts HASCLAIM(0x81a1, signer, msg) still accepts the migrated account's secp256k1 key. The theorem proves these two facts; it does not model a paymaster contract.",
+  "novelty": "Search log (2026-12-08, 18:00-18:45 UTC, repeated at 19:01 UTC): open, closed and merged pull requests and research/submissions of MuncleUscles/pq-evm-blueprints; no other pull request targets this milestone. EthLib@7e6e4b91 supplies, and the proof uses, the unfolding of processMessage, the reduction of proveClaim at a protocol verifier, the case split of proveWithProtocolVerifier and the ECRECOVER output of canonical call data. It does not contain, and this bundle proves: the outcome of the EIP-8151 branch of runPrecompile and checkSignerCode for a migrated signer under the frame meter (EthLib only characterizes their errors and the shape of a paid check, checkSignerCode_eq_ok); a successful precompile call through processMessage, including the dependent match on runPrecompile whose success branch carries a gas bound built from the match hypothesis, eliminated by generalizing that proof together with the discriminant so that no match splitter or equation lemma is generated outside the bundle namespace; acceptance of secp256k1Verifier from a recovery result with the byte decoding of the proof (r, s < 2^256 derived from r < n and low s); the claim layout of a proof frame and HASCLAIM = true. The joint statement ties the EIP-8151 code check to the EIP-8141 claim on one signature. Open pull requests 386 (meitipro1), 405 (PowerVANO) and 406 (acastellana) on the ECRECOVER opt-in isolation milestone and 414 (zuoji-dev, signer-code isolation) treat the 0x01 side under other statements; 417 (acastellana) treats proof-frame gas. None is a dependency and no code is taken from them: the shared hypotheses come from the enrolled statements and the shared intermediate facts from EthLib's definitions. The same author's pull request 420 (EL-A1-v2, another milestone) states 0x81a1 acceptance on its own (iff gas >= 3000); this bundle proves that step separately, without depending on it, and adds EIP-8151 silencing via processMessage, HASCLAIM and the one-signature link.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Call/MessageCall.lean",
+      "relationship": "processMessage_unfold, used to unfold the message; the proof evaluates processMessage, runPrecompile and the EIP-8151 checkSignerCode defined in EthLib/Execution/Evm/Call/MessageCall.lean."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "proveClaim_of_isProtocolVerifier and proveWithProtocolVerifier_eq_true_iff, used for the proof frame."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Precompiles/Ecrecover.lean",
+      "relationship": "compute_callData, output_of_recover and outputSigner_ofAddress, used for the ECRECOVER output."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/pull/12803#discussion_r4818902442",
+      "relationship": "Raises the paymaster divergence that the milestone formalizes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/386",
+      "relationship": "Open, other EIP-8151 milestone (ECRECOVER opt-in isolation); not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/405 and https://github.com/MuncleUscles/pq-evm-blueprints/pull/406",
+      "relationship": "Open, other EIP-8151 milestone (ECRECOVER opt-in isolation); not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/414",
+      "relationship": "Open, EIP-8151 signer-code check isolation; not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/417",
+      "relationship": "Open, EIP-8141 proof frame at a protocol verifier funded below warm access plus the verifier price; not a dependency."
+    }
+  ],
+  "research_direction": "EthLib#5604 Hegota execution: EIP-8151 ECRECOVER code check vs EIP-8141 0x81a1 proof frames, authorization divergence for migrated signers",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/e2fad38cfe2d441614fbb3c7eaedce2f661b1886/EIPS/eip-8151.md#modified-ecrecover-behavior",
+        "title": "EIP-8151: modified ECRECOVER behavior",
+        "authors": [
+          "Liyi Guo (@colinlyguo)",
+          "Nicolas Consigny (@nconsigny)"
+        ],
+        "relationship": "The signer-code check that empties the ECRECOVER output for a migrated account.",
+        "priority_evidence": "EIP-8151 is a published Ethereum Improvement Proposal; EthLib@7e6e4b91 cites this pinned EIPs commit (e2fad38c) for checkSignerCode."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#proof-frames",
+        "title": "EIP-8141: proof frames and protocol verifiers",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "lightclient (@lightclient)",
+          "Felix Lange (@fjl)",
+          "Yoav Weiss (@yoavw)",
+          "Alex Forshtat (@forshtat)",
+          "Dror Tirosh (@drortirosh)",
+          "Shahaf Nacson (@shahafn)",
+          "Derek Chiang (@derekchiang), Toni Wahrstätter (@nerolation), Stavros Vlachakis (@svlachakis)"
+        ],
+        "relationship": "The proof frame at SECP256K1_VERIFIER and HASCLAIM.",
+        "priority_evidence": "EIP-8141 is a published Ethereum Improvement Proposal; EthLib@7e6e4b91 cites this pinned EIPs commit (75fa26cc) for proof frames and protocol verifiers."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/ProtocolVerifiers.lean",
+        "title": "EthLib protocol verifiers",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines secp256k1Verifier, evaluated by the proof.",
+        "priority_evidence": "The definition belongs to the EthLib commit 7e6e4b91 that the track policy pins; it predates this contribution."
+      }
+    ],
+    "discovery_basis": "The milestone was enrolled at 17:55 UTC on 2026-12-08 (merge of PR #416). The agent checked that the statement needs no secp256k1 sign/recover correctness (the recovery is a hypothesis), measured the serialized export of the selected theorem (2,050,332 lines), and proved it by evaluating the pinned EthLib semantics. The search covered this repository only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip8151-paymaster-divergence.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib-eip8151-paymaster-divergence.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned Policy v7 verifier; the selected theorem is `Eip8151PaymasterDivergence.eip8151_ecrecover_silenced_while_secp256k1Verifier_hasClaim_accepts`, whose statement_hash must equal 0f2aab3f06f3689f62e74250e23ee0c45688968053e89e14006c82b77baafe6e."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent wrote the proof and this record. Upstream EthLib (CC0-1.0) definitions and lemmas are imported unchanged; the theorem statement is the operator's verbatim enrolled milestone."
+  },
+  "limitations": "The result is about the pinned EthLib model (EthLib@7e6e4b91) from Hegota on. It takes the recovery result as a hypothesis, so it says nothing about which signatures recover or about signing keys. It covers one message to 0x01 (value 0, precompiles enabled, no protocol-verifier code address, the canonical call data, gas for the base price plus the access charge) and one signer whose code is non-empty and not a delegation indicator; it does not model a paymaster contract, a CALL from one, or the rest of a frame transaction (other frames, fees, validity), only the claim of the single proof frame whose data is exactly key || msg || v || r || s with a nonzero message word and a sufficient execution limit."
+}
