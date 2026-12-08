@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EthLib#5604): EIP-8141 & EIP-8250 frameIntrinsicGas, frameDataTokens, paysTransfer, and frameBaseGas invariants",
+  "research_direction": "Upstream EthLib@pq (#5604 IV-H): prove EIP-8141/8250 frameDataTokens, paysTransfer, frameBaseGas, and frameIntrinsicGas invariants.",
+  "claim": "Proves `frameIntrinsicGas_spec` directly over imported `EthLib.Execution.Transactions.FrameGas` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper definitions (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. For every `fork₁`, `fork₂ : Fork` and `tx : FrameTransaction`, establishes: (1) **Frame data token sandwich**: for every frame `f`, `f.data.size ≤ frameDataTokens f ≤ TX_DATA_TOKEN_STANDARD * f.data.size`; (2) **Proof-tail byte-insensitivity**: for any two `.proof` frames `f₁`, `f₂` with equal data size and equal `PROOF_CLAIM_LENGTH`-byte claim prefix, `frameDataTokens f₁ = frameDataTokens f₂` (preventing proof-grinding gas malleability); (3) **Transfer surcharge characterization**: `paysTransfer tx f = true ↔ f.value ≠ 0 ∧ ∃ target, f.target = some target ∧ target ≠ tx.sender`; (4) **Tight base-gas bounds**: `FRAME_TX_INTRINSIC_COST + FRAME_TX_PER_FRAME_COST * tx.frames.length + KEYED_NONCE_ACCESS_COST * tx.nonceKeys.length ≤ frameBaseGas tx ≤ FRAME_TX_INTRINSIC_COST + (FRAME_TX_PER_FRAME_COST + TX_VALUE_COST) * tx.frames.length + KEYED_NONCE_ACCESS_COST * tx.nonceKeys.length`; (5) **Universal execution-vs-calldataFloor sandwich**: whenever `frameIntrinsicGas fork₁ tx = .ok g`, `frameBaseGas tx ≤ g.execution`, `frameBaseGas tx ≤ g.calldataFloor`, `(gasSchedule fork₁).TX_DATA_TOKEN_FLOOR * (g.execution - frameBaseGas tx) ≤ TX_DATA_TOKEN_STANDARD * (g.calldataFloor - frameBaseGas tx)`, `g.calldataFloor - frameBaseGas tx ≤ (gasSchedule fork₁).TX_DATA_TOKEN_FLOOR * (g.execution - frameBaseGas tx)`, and whenever `TX_DATA_TOKEN_STANDARD ≤ (gasSchedule fork₁).TX_DATA_TOKEN_FLOOR`, `g.execution ≤ g.calldataFloor`; (6) **Fork-independence & floor monotonicity**: whenever `frameIntrinsicGas fork₁ tx = .ok g₁` and `frameIntrinsicGas fork₂ tx = .ok g₂`, `g₁.execution = g₂.execution`, and `(gasSchedule fork₁).TX_DATA_TOKEN_FLOOR ≤ (gasSchedule fork₂).TX_DATA_TOKEN_FLOOR → g₁.calldataFloor ≤ g₂.calldataFloor`.",
+  "novelty": "First machine-checked end-to-end specification of EIP-8141/EIP-8250/EIP-7976 `frameDataTokens`, `paysTransfer`, `frameBaseGas`, and `frameIntrinsicGas` directly over `ethereum/EthLib@7e6e4b91` (`EthLib.Execution.Transactions.FrameGas`) with zero custom wrapper types and full `ethlibLint` compliance. Complements static `validateFrameTransaction` invariants (#334), `SECP256K1_VERIFIER` / `defaultVerifyCode` (#332), dynamic `attemptApproval` security (#357), and `frameFees` wei conservation (#363) by verifying proof-tail gas invariance, transfer surcharge characterization, tight base-gas bounds, the universal execution-vs-calldataFloor sandwich, and fork-independence of execution intrinsic gas. Checked against all open and merged PRs on 2026-12-08: zero overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameGas.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `frameDataTokens`, `paysTransfer`, `frameBaseGas`, `nonceCalldata`, and `frameIntrinsicGas`, directly imported here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#gas-accounting",
+      "relationship": "Normative EIP-8141 specification of frame transaction intrinsic gas, proof-frame token pricing, and transfer surcharges."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8250.md#transaction-payload",
+      "relationship": "Normative EIP-8250 specification of keyed nonce access cost and priced nonce calldata."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameGas.lean",
+        "title": "EthLib Execution Transactions: FrameGas",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream EIP-8141/EIP-8250 intrinsic gas and calldata floor module proved here.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited `EthLib/Execution/Transactions/FrameGas.lean` at pinned commit `7e6e4b91`, verified zero open/merged PR overlap on 2026-12-08, and proved the complete frameDataTokens, paysTransfer, frameBaseGas, and frameIntrinsicGas specification."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5604-frame-gas-invariants.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5604-frame-gas-invariants.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5604_FrameGasInvariants.frameIntrinsicGas_spec`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "contributions": "Proved `frameIntrinsicGas_spec` (EIP-8141/EIP-8250/EIP-7976 frameDataTokens sandwich & proof-tail invariance, paysTransfer characterization, frameBaseGas tight bounds, universal execution-vs-calldataFloor sandwich, and fork-independence of execution gas) directly over imported `EthLib@7e6e4b91` (`EthLib.Execution.Transactions.FrameGas`) with zero custom wrapper types and full `ethlibLint` compliance."
+  },
+  "limitations": "Proves the intrinsic gas, calldata floor, token accounting, transfer surcharge, and base-gas properties of `EthLib.Execution.Transactions.FrameGas`. Does not cover EIP-7825 block-level gas cap validation (`FrameValidity`) or fee disbursement (`FrameFees`)."
+}
