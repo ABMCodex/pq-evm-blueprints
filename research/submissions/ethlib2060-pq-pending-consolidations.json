@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#2060: Post-PQ pending consolidation invariant and same-epoch QueueFrom preservation without the unregistered withdrawability delay assumption",
+  "claim": "Formal Lean 4.36.0 proof directly over pinned ethereum/EthLib@pq (7e6e4b91) with zero custom wrapper definitions in the theorem statement (self_defs = 0). EthLib2060_PqPendingConsolidations.pq_pending_consolidations_invariant_and_queue proves two clauses over arbitrary preset, config, and checks without assuming MIN_VALIDATOR_WITHDRAWABILITY_DELAY <= UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY: (1) for any run from Genesis config checks g to x with electra : .pectra <= x.fork (covering all consensus forks from Pectra through PQ) and 0 < config.MIN_VALIDATOR_WITHDRAWABILITY_DELAY.toNat, the source indices of (x.state.pendingConsolidations electra).data.toList are pairwise distinct (Nodup), and every entry c in the queue names an existing validator v in x.state.validators.data with v.activationEpoch <= getCurrentEpoch x.state, v.exitEpoch != FAR_FUTURE_EPOCH, and the disjunction v.exitEpoch.toNat + config.MIN_VALIDATOR_WITHDRAWABILITY_DELAY.toNat <= v.withdrawableEpoch.toNat or v.exitEpoch <= getCurrentEpoch x.state; (2) for any reachable state x (from Genesis config checks g) and any same-epoch run tail from x to y with 1 <= config.MIN_VALIDATOR_WITHDRAWABILITY_DELAY.toNat, ConsolidationQueueRise.QueueFrom L (getCurrentEpoch x.state) is preserved from x.state to y.state at every fork (including PQ).",
+  "novelty": "Upstream EthLib@pq (7e6e4b91) proves Run.pendingConsolidation_invariant (PendingConsolidations.lean L2144-2156) only under the extra premise delays : .pq <= x.fork -> config.MIN_VALIDATOR_WITHDRAWABILITY_DELAY.toNat <= config.UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY.toNat, and private run_queueFrom (EffectiveRise.lean L50-57) inherits that same premise. By contrast, both EthLib's Execution.quorumDriftWithin (QuorumDrift.lean L782-827) and the enrolled Challenge IV-G target EthLib2060_QuorumDriftWithinPq.quorumDriftWithin_pq (pq-evm-blueprints README.md, EthLib#2060/#5566) assume only withdrawDelay : 1 <= config.MIN_VALIDATOR_WITHDRAWABILITY_DELAY.toNat and do not assume MIN_VALIDATOR_WITHDRAWABILITY_DELAY <= UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY; upstream effectiveRise_le (L1104-1115) and effectiveFall_le (L2647-2649) therefore discharge delays vacuously via early : fork < .pq. For forks before PQ or configs satisfying MIN <= UNREG, Clause (1) is implied by upstream Run.pendingConsolidation_invariant; the genuinely new formal result proved here is the post-PQ regime (.pq <= x.fork) without any bound on UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY (including MIN > UNREG), together with delay-free same-epoch QueueFrom preservation in Clause (2). Downstream motivation sketch (not proved in this bundle): when a consolidation source is due at epoch e (withdrawable <= e + 1) with MIN >= 1, the left disjunct gives exit <= e and the right disjunct gives exit <= current = e directly; conversely, for an active validator at epoch e (e < exit), the right disjunct is impossible, leaving exit + MIN <= withdrawable and hence e + 1 < withdrawable. Audited upstream/research and open PRs on pq-evm-blueprints as of 2026-12-08: zero merged or open PRs target #2060 or post-PQ pending consolidations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/PendingConsolidations.lean",
+      "relationship": "Upstream Run.pendingConsolidation_invariant (L2144-2156) requires MIN_VALIDATOR_WITHDRAWABILITY_DELAY <= UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY at PQ; our Clause (1) drops that premise by weakening the delay conjunct to a disjunction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq.lean",
+      "relationship": "Upstream PQ upgrade migration specification (PqMigrated, upgradeToPq_validator) used in our proof at the Heze-to-PQ boundary."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EffectiveRise.lean",
+      "relationship": "Upstream private run_queueFrom (L50-57) requires the unregistered-delay premise at PQ; our Clause (2) proves QueueFrom preservation without it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/QuorumDrift.lean",
+      "relationship": "Target downstream setting (Execution.quorumDriftWithin L782-827 and Challenge IV-G target EthLib2060_QuorumDriftWithinPq.quorumDriftWithin_pq), which takes withdrawDelay : 1 <= MIN_VALIDATOR_WITHDRAWABILITY_DELAY without bounding UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY."
+    }
+  ],
+  "research_direction": "EthLib #2060 post-PQ pending consolidation invariant and QueueFrom preservation without the unregistered delay premise",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/PendingConsolidations.lean",
+        "title": "ethereum/EthLib@pq PendingConsolidations.lean at 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream consensus transition proofs extended to post-PQ without the unregistered withdrawability delay premise.",
+        "priority_evidence": "Committed upstream at 7e6e4b91 prior to this formalization; audited 2026-12-08."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EffectiveRise.lean",
+        "title": "ethereum/EthLib@pq EffectiveRise.lean at 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream run_queueFrom (L50-57) generalized across PQ without the unregistered-delay premise.",
+        "priority_evidence": "Committed upstream at 7e6e4b91 prior to this formalization; audited 2026-12-08."
+      }
+    ],
+    "discovery_basis": "Audited EthLib #2060 (quorumDriftWithin_pq) proof obligations across QuorumDrift.lean, QuorumDriftBound.lean, EffectiveRise.lean, EffectiveFall.lean, and PendingConsolidations.lean at EthLib@7e6e4b91; identified the absent UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY premise as one of the concrete barriers blocking PQ extensions of EffectiveRise and EffectiveFall, and proved the weakened disjunctive invariant and QueueFrom preservation directly over EthLib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib2060-pq-pending-consolidations.json",
+    "reproduce": "pnp check research/submissions/ethlib2060-pq-pending-consolidations.json --lean (Policy v7, 8-library EthLib@7e6e4b91 image, 0 self-defs, standard axioms only)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2c6Cc0c3880Fd0b69ABC0BeED3D25b69709B1866",
+    "contributions": "Formulated the post-PQ disjunctive pending-consolidation invariant removing the unregistered withdrawability delay premise, proved full-run invariance and same-epoch QueueFrom preservation in Lean 4.36.0 directly over EthLib@7e6e4b91, and verified locally across all six checkers."
+  },
+  "limitations": "Clause (1)'s disjunctive conclusion (exit + MIN <= withdrawable or exit <= currentEpoch) is strictly weaker than upstream PendingConsolidationInvariant and is not a drop-in replacement for upstream lemmas expecting PendingConsolidationInvariant verbatim; downstream PQ versions of effectiveRise_le and effectiveFall_le must adapt their consolidation-source steps to consume this disjunction. For forks before PQ or configs satisfying MIN_VALIDATOR_WITHDRAWABILITY_DELAY <= UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY, Clause (1) follows from upstream Run.pendingConsolidation_invariant; the new coverage is specifically PQ runs where that delay ordering is not assumed. Sufficiency of this invariant for closing effectiveRise_le, effectiveFall_le, and EthLib #2060 (quorumDriftWithin_pq) — alongside extending rise_pendingDeposits and quorumDrift_le_quorumReserve to PQ — is sketched as downstream motivation and left to subsequent contributions depending on this artifact."
+}
