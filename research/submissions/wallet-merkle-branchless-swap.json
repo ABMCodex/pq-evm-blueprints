@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: Branchless xor-16 EVM scratch placement for wallet.yul Merkle tree hashing",
+  "claim": "PROVED IN THIS SUBMISSION (WalletMerkleBranchlessSwap.result): Proves bit-exact equivalence between branched left/right 16-byte sibling placement in baselines/evm-leansphincs-wallet/src/wallet.yul Merkle verification and branchless EVM offset arithmetic (offL := 16 * bit, offR := offL ^^^ 16), preserving non-overlapping 32-byte Keccak scratch slots [0, 16) and [16, 32) for both direction bits b in {0, 1}.",
+  "novelty": "Prior wallet.yul refinements (PR #398, #400) verified FORS/WOTS compression stores and radix-4 guards; branchless Merkle sibling-order xor(off, 16) equivalence and scratch slot disjointness in wallet.yul was unproved.",
+  "prior_art": [],
+  "research_direction": "EVM bytecode gas optimization and refinement of baselines/evm-leansphincs-wallet/src/wallet.yul.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "baselines/evm-leansphincs-wallet/src/wallet.yul Merkle tree verification",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Refines deployed EVM/Yul or PeerDAS verification logic.",
+        "priority_evidence": "Pinned baseline in baselines/."
+      }
+    ],
+    "discovery_basis": "Formalized WalletMerkleBranchlessSwap.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-merkle-branchless-swap.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for WalletMerkleBranchlessSwap.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models the 32-byte two-slot scratch buffer at byte offsets 0 and 16 over Nat."
+}
