@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 proof witness elision preserves the signature hash and binds the transaction hash",
+  "claim": "Changing equally long uncommitted proof suffixes of accepted frame transactions preserves the signing hash and resolved claims. If the identifying hashes agree, the transactions agree or an explicit Keccak collision occurs in witness bytes, concatenated witness digests, or the typed RLP envelope.",
+  "novelty": "The proof aligns the filtered proof frames, recovers the ordered witness digest list from its fixed-width concatenation, and identifies an explicit colliding pair at the relevant hashing layer. The enrolled statement comes from the repository README.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+      "relationship": "Exact enrolled statement and policy context. The contribution supplies a proof over the imported EthLib definitions."
+    }
+  ],
+  "research_direction": "EIP-8141 signature hash witness elision and canonical transaction hash binding over EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+        "title": "Blueprints milestone statements",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Source of the transcribed milestone signature.",
+        "priority_evidence": "The theorem signature was published in main before this submission."
+      }
+    ],
+    "discovery_basis": "Checked recent Blueprint merges and verdicts, then searched the exact theorem name in GitHub PRs on 2026-12-09. The repo README supplies the statement. The proof was developed against the pinned EthLib source."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-proof-witness-hash-binding.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/frame-proof-witness-hash-binding.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex, directed by contributor of record zuotu295, wrote and compiled the Lean proof and prepared the formal evidence bundle."
+  },
+  "limitations": "The result assumes accepted transactions with aligned metadata, equal claim prefixes and equal proof lengths. It proves binding up to explicit collisions and does not establish Keccak collision resistance or verifier soundness."
+}
