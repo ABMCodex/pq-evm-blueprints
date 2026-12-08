@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#5566 (IV-G): from PQ a block passes the parent payload step of a parent before the PQ fork",
+  "claim": "Proves the PQ half of the parent payload step over imported `EthLib@pq` transition and proof modules (`ethereum/EthLib@7e6e4b91`, `EthLib.Consensus.Proofs.Transition.ParentPayload`) with no custom types. Two theorems: `parentRequestsRoot_of_preFork_pq` shows that, from PQ, the root of the requests of a parent whose slot is before the PQ fork is the root of their Heze form, provided they carry no PQ-only entry; `processParentExecutionPayload_pq_preFork_ok` shows that a block whose bid builds on the block hash of the parent bid passes the parent payload step, with the result of applying the parent's requests, provided the parent is before the PQ fork, the requests carry no PQ-only entry, their Heze form roots to the root in the parent bid, and the application succeeds. The library proves the parent payload step for an honest block with a parent that carries no request and before the fork rules of PQ; the full parent at PQ, whose requests are read in the Heze form, is not stated there.",
+  "novelty": "The search log: on 2026-12-08 the merged `research/submissions` of MuncleUscles/pq-evm-blueprints and its open pull requests against `research` were read. No record states `parentRequestsRoot_of_preFork_pq`, `processParentExecutionPayload_pq_preFork_ok`, or any parent payload step at `.pq ≤ fork`. The library's `parentRequestsRoot` definition carries the PQ fork rule, and its proof file states the checks and changes of `applyParentExecutionPayload`, but the step theorem for a full parent is only used inside the honest-block proof with a parent that carries no request (`processParentExecutionPayload_honest`, there private and before PQ). The statement here separates the [EIP-7732] parent payload step and states the Heze-form root rule and the acceptance of a full parent from PQ.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ParentPayload.lean",
+      "relationship": "Pinned `EthLib@pq` proofs of the parent payload: the checks of the counts, the settlement and the application of the requests; imported, and its public lemmas are applied by the proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/ParentPayload.lean",
+      "relationship": "Pinned `EthLib@pq` transition definitions `parentRequestsRoot` and `processParentExecutionPayload` ([EIP-7732]); the statement is read from them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/.open-math/open-policy.json",
+      "relationship": "Policy v7 objective, priority #1 (`IV-G`): consensus layer over `ethereum/EthLib@pq`."
+    }
+  ],
+  "research_direction": "Upstream EthLib@pq #5566: the parent payload step of a full parent before the PQ fork.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ParentPayload.lean",
+        "title": "EthLib@pq proofs of the parent payload",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "The pinned upstream library whose parent payload step this bundle states for a full parent from PQ.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b91 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 the agent read the Policy v7 objective and its priority #1 consensus-layer target family, and continued the block pipeline after the bid and the envelope: the parent payload of a full parent. The PQ fork rule of `parentRequestsRoot` and the full parent path of `processParentExecutionPayload` are both present at the pin, and no statement ties them. The search did not cover the wider literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-parent-payload-prefork-pq.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5566-parent-payload-prefork-pq.json` and `pnp preflight PR_NUMBER --wait` on the pinned Policy verifier; selected theorem is `EthLib5566_ParentPayloadPreForkPq.processParentExecutionPayload_pq_preFork_ok`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABFa891aA655d031dE040EE3CCE2a8b67185f02D",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent read the Policy v7 priority #1 targets, chose the parent payload statement at PQ, wrote the Lean proof and drafted this record."
+  },
+  "limitations": "This proves the step and the root rule for a parent whose slot is before the PQ fork. It does not prove that the requests themselves pass: the application of the requests is a hypothesis, as are the counts that the step checks, since they are part of that application. It says nothing about a parent at or after the PQ fork, whose root has no form change."
+}
