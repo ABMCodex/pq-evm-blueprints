@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Symbolic EVM execution for leanSPHINCS hash steps: any-length KECCAK256 and REVERT added to the credited executor (PRs 198/214), shown on a tree-climb level",
+  "claim": "`SpxU.result`, over the pinned EthLib (ethereum/EthLib@7e6e4b91) at Fusaka (Osaka EL, EthLib's `.fusaka`) with EthLib's Nat gas meter and on top of acastellana's credited executor (PR 214, with PR 198), states three facts, and the bundle proves two more that they rest on. (1) `lead_kecU`: for a program `P` at a KECCAK256 opcode, a word-list memory `ws`, a start `32a` and any size `z > 0` with `ceil32 (32a + z) <= 32 |ws|`, the step is a `Lead P d G t t'` between the executor's evaluated states that pushes `keccak` of exactly the `z` bytes from `32a` (`kbytes ws a z`) and charges `keccak256Cost z`; it composes by `Lead.trans` with segments the executor decides. The executor hashes only whole words (its `sKec` requires a size divisible by 32). Underneath it, `kecU` states EthLib's `keccak256Step` at any length on a word-list memory. (2) `climb_step`: an 80-byte program for one level of a leanSPHINCS tree climb (branch on the side bit with JUMPI, build seed16, ADRS, left and right in three aligned words with SHR/SHL/OR, KECCAK256 of 80 bytes, AND with the 16-byte mask `mask16`, return) run by EthLib's `runFrame` from the stack (bit, node, sibling, ADRS, seed), for both child orders, ends with output `mb [mask16 &&& keccak (kbytes ws 0 80)]` with `ws` those three words, using at most 154 gas; the proof composes two decided segments and one `lead_kecU` and closes with the executor's selected theorem `leadFrame`. (3) `revert_runFrame`: a run that reaches REVERT with an empty range ends in EthLib's `runFrame` with error `revert`, empty output and the gas it left; the executor has no REVERT rule. Also proved in the bundle but not stated in the selected conjunction (rendered-statement size): `pg80_nodeInput`, a 31-byte program run by EthLib's `runFrame` from any frame on 80 calldata bytes `seed ++ adrs ++ payload` (lengths 16, 32, 32: the layout of leanVM's `HashSig.hasherInput` for a node) returns `keccak` of exactly those bytes with 111 gas, through the executor's `leadFrame`. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-08, about 08:20-08:45 UTC): read every open and merged PR title of MuncleUscles/pq-evm-blueprints, the merged symbolic-executor chain (PRs 198, 214, 219, 220 by acastellana) and EthLib@7e6e4b91's KECCAK256 and memory definitions. The credited executor proves sound symbolic execution for EthLib's runFrame but its KECCAK256 rule and PR 198's `kecL` cover whole 32-byte words only; no PR extends it. Every leanSPHINCS hash input except the 64-byte chain and FORS-leaf calls has another length (80, 68, 84, 432, 1072 bytes), so a bytecode refinement of leanSPHINCS on this executor needs this step. New here: the any-length KECCAK256 step in EthLib (`kecU`, `read_mb_u`, `em_in_u`) and its `Lead` form, a REVERT step to a runFrame result (`revL`, `revert_runFrame`), an end-to-end EthLib runFrame result for an 80-byte hash of leanSPHINCS's node input, and one leanSPHINCS tree-climb level proved on the executor. The steps are general: any verifier on this executor whose hash inputs are not whole words needs them, leanSPHINCS being the motivating example.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/214",
+      "relationship": "Credited (acastellana): the symbolic executor (`srun`, `sstep_sound`, `Lead`, `Lead.seg`, `leadFrame`). Imported as this bundle's dependency and used: the demonstration's two segments are decided `srun` runs composed by `Lead.seg` and `Lead.trans`, and `leadFrame` gives the runFrame result. `lead_kecU` follows the KECCAK256 case of its `sstep_sound`."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/198",
+      "relationship": "Credited (acastellana): EthLib memory as lists of 32-byte words and the opcode step lemmas, loaded through PR 214. `read_mb_u`, `em_in_u` and `kecU` follow its `read_mb`, `em_in` and `kecL` and extend them from whole words to any length; `mb`, `fl`, `popL`, `bok`, `cgmL`, `puL`, `lenT` and `c32` are used as they are."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/219",
+      "relationship": "Credited (acastellana): the SPHINCS- 3204 runtime proved with the executor, whose hashes all have whole-word lengths. This bundle makes the executor usable for hash inputs of other lengths, such as leanSPHINCS's."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/364",
+      "relationship": "Our credited counterexample: the enrolled M5 is false as stated. A repaired M5 (a leanSPHINCS bytecode verifier refined in EthLib) is the motivation for this step; this bundle does not claim any part of M5."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Instructions/StackOnly.lean",
+      "relationship": "Defines `keccak256Step` and `keccak256Cost`; imported, not modified. `kecU` states its effect on a word-list memory at any length."
+    }
+  ],
+  "research_direction": "IV-I tooling: symbolic EVM execution sound for EthLib, extended to KECCAK256 of any length, toward a leanSPHINCS bytecode refinement.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/214",
+        "title": "A symbolic executor for EVM bytecode proved sound for EthLib",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "The executor this bundle extends and depends on.",
+        "priority_evidence": "Merged and credited on pq-evm-blueprints before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 the agent scoped a leanSPHINCS bytecode refinement on the credited executor, measured its verification cost, and found that the executor's KECCAK256 rule cannot hash leanSPHINCS's 80-byte node input. This bundle removes that obstacle and checks it end to end on one program."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/evm-symbolic-keccak-any-length.json",
+    "reproduce": "Run `pnp check research/submissions/evm-symbolic-keccak-any-length.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier, with the credited PR 214 (and its dependency PR 198) as dependency; the selected theorem is `SpxU.result`, with axioms propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-214-20e57052bed2-8cef7b3043cb",
+      "use": "`climb_step` composes two `srun` segments decided by the executor with `Lead.seg` and `Lead.trans` and applies the executor's selected theorem `leadFrame` to obtain the EthLib runFrame result; `lead_kecU` and `revert_runFrame` use `Lead`, `RW`, `adv_of`, `dec1`, `runE_succ` and `runE_frame`. PR 198, a transitive dependency through PR 214, is used directly (`mb`, `fl`, `popL`, `bok`, `cgmL`, `puL`, `lenT`, `c32`).",
+      "importance": "The executor is what turns the one-step KECCAK256 lemma into a result about whole programs: without it the demonstration would have to run every opcode by hand."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent wrote the any-length KECCAK256 lemmas, the Lead step, the REVERT step, the two demonstration programs and their proofs, and this record. The executor and the word-list memory model are acastellana's (PRs 214 and 198), used through the dependency; the proofs of `read_mb_u`, `em_in_u`, `kecU` and `lead_kecU` follow acastellana's `read_mb`, `em_in`, `kecL` and `sstep_sound`. EthLib (CC0-1.0) is imported, not modified."
+  },
+  "limitations": "The step requires the hashed range to start on a word boundary and to lie inside the current memory (no memory growth), at Osaka with EthLib's Nat meter, like the executor; unaligned starts are not covered. It is a one-step lemma composed by hand between executor segments, not a change to the executor's `sstep`, so a program needs one such step per unaligned KECCAK256 at a fixed point of its control flow. The REVERT step covers the empty range only. The tree-climb level is one level with its inputs on the stack; the loop over levels, the address updates and the link from the three words to leanSPHINCS's byte input are not proved here. The node-input demonstration is one fixed program on exactly 80 calldata bytes, stated on the byte layout of `HashSig.hasherInput` rather than on that definition: importing leanVM's Mathlib-based `Statement` modules beside the dependency changes the simp set its proofs were checked with, so they are not imported; it is not a leanSPHINCS verifier, and no part of the M5 milestone is claimed."
+}
