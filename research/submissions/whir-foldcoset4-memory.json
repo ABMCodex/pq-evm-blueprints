@@ -1,0 +1,76 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "WHIR foldCoset4 in-place word-memory refinement",
+  "claim": "For each of the three production round slots and canonical packed KoalaBear5 input and alpha words, the aligned Yul memory model of foldCoset4 returns exactly the scaled packed word produced by the out-of-place 8/4/2/1 butterfly fold. Every word outside the fold destination and three scratch regions is preserved, including all input alpha words. In a commutative ring of KoalaBear characteristic at a root of X^5+X^2-1, the decoded folded word equals the credited W.foldCoset4 reference and the second return value represents the sixteenth power of the supplied production xBase.",
+  "novelty": "Beyond #14’s pure fold, this proves the ascending Yul schedule: exact read-before-write addresses, frame preservation at caller-specific alpha locations, and equality through final packing and normalization.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol#L346-L378",
+      "relationship": "Source of the per-butterfly alpha, sum and difference scratch addresses and the five limb results."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol#L506-L532",
+      "relationship": "Source of the four production pair loops, destination addresses, inverse powers and two results."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/14",
+      "relationship": "Credited formal dependency: canonical butterfly outputs, field evaluation identity, and the pure fold reference."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/243",
+      "relationship": "Prior proof of binary exponentiation and bit reversal for the xBase input to this memory refinement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/215",
+      "relationship": "One-butterfly arithmetic equivalence, independent of the four-stage mutable workspace traversal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/251",
+      "relationship": "Prior WHIR workspace theorem for the separate sibling-wire multiproof traversal."
+    }
+  ],
+  "research_direction": "Aligned Yul word-memory refinement of the production KoalaBear WHIR four-stage fold",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/ac780403a2f0ab10934b9eeff24bc1e72cc19bda/baselines/evm-leanpcs-verifier/contracts/LeanPcs8288Verifier.sol#L506-L532",
+        "title": "Pinned LeanPCS Solidity Yul verifier",
+        "authors": [
+          "PQ EVM Blueprints contributors"
+        ],
+        "relationship": "Defines the fold workspace, alpha setup, scratch and destination ordering, final scale and second returned point.",
+        "priority_evidence": "Canonical Blueprints main ac780403a2f0ab10934b9eeff24bc1e72cc19bda, verifier SHA-256 0596879fc75712e40fcd53dd96b9697117ac2f37bd236080dcccecc4d3757037."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/14",
+        "title": "Credited Lean proof of the WHIR four-stage fold and butterfly",
+        "authors": [
+          "PR #14 author and contributors"
+        ],
+        "relationship": "W.result certifies the limb bounds and field identity used in the refinement proof.",
+        "priority_evidence": "Finalized credited record pr-14-249b515f6933-271367bb95c4 and exact version-two bundle hash."
+      }
+    ],
+    "discovery_basis": "Reviewed the canonical accepted submissions and open research pull requests for the fold loop, scratch layout, polynomial evaluation, and existing arithmetic and byte-address proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-foldcoset4-memory.json",
+    "reproduce": "Run the official Blueprints Policy v7 verifier on WhirFoldMemory.result. Resolve PR #14 and its PR #2 ancestor using the pinned bundles, then assemble, compile with Lean 4.36.0 --trust=0 and export the resulting theorem with leanexport."
+  },
+  "dependencies": [
+    {
+      "id": "pr-14-249b515f6933-271367bb95c4",
+      "use": "The proof term uses W.result for the canonical bounds of all five butterfly output limbs and for the decoded butterfly identity in the KoalaBear root model.",
+      "importance": "The field bridge relies on the credited arithmetic theorem so the new contribution proves the mutable workspace refinement without reproving the pure fold algebra."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xAbfc1b8Bd5dd1a9C3383cf60c9388f35558B9BAD",
+    "contributions": "alaminvyn approved the research. Codex modeled word memory, proved refinements, checked and packaged the proof."
+  },
+  "limitations": "Starts after pinned xBase exponentiation and canonical word/alpha parsing. Models aligned 32-byte Yul accesses with explicit Nat, field, limb and operation bounds. Excludes full EVM, solc, parser acceptance, gas and full WHIR soundness."
+}
