@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "M5-v2: a 4,234-byte EVM runtime returns 1 exactly when EthLib's Sphincs.verify accepts, under every honest gas meter at every fork from Dencun",
+  "claim": "Selected theorem `M5.leanSphincs_evm_processMessage_honest_meter_iff_verify`: the enrolled M5-v2 statement verbatim (statement_hash f0933a71..., self_defs = 0, 15,313 B rendered). Witnesses: code = our 4,234-byte leanSPHINCS verifier runtime (byte 0 is 0x61, PUSH2, so not 0xEF) and G = 169,661 <= TX_MAX_GAS_LIMIT (16,777,216). Meaning: for every fork >= dencun, every meter satisfying the start and charge-success laws, every message running that code with value 0, no protocol verifier, no precompile, call data below 2^256 bytes and gas >= G, processMessage returns .ok with SameWrites and unchanged logs; call data of any length other than 7,804 = pk 32 + msg 32 + sig 7,740 reverts with empty output; the result is (no error, wordBytes 1) exactly when the call data is pk ++ msg ++ sig with Sphincs.verify pk msg sig = true; otherwise it is a revert or (no error, wordBytes 0). Proof (the on-chain summary omits the 232,031-byte source; 400 theorems): the root destructures kecu's selected theorem SpxU.result and installs its KECCAK256 step as the instance KecuLead. (1) `IvTop.traceMerit`, a trace theorem in EthLib terms: from the runtime's start frame (Fusaka, Nat gas >= 169,661), `Logic.Reaches` over running `.next` steps of `step .fusaka` reaches a halted frame that, on 7,804-byte call data, has no error and output wordBytes (if SphEvm.evmAccepts data then 1 else 0), and on every other length reverts with empty output. It composes segment refinements over the credited executor, with cumulative gas: H_msg and digest extraction (pc 0 to 182, 258 gas); FORS, 24 trees each with a leaf and a 10-node path (pc 1127, 56,308 gas); per hypertree layer, 64 base-4 WOTS+C chains whose gas is an explicit sum over their digits, the leaf compression and the authentication path, with exact pass and fail gas; the root comparison and RETURN at pc 4217 or 4228; the wrong-length REVERT at pc 4233 after 31 gas. (2) `M5.close` applies L's selected theorem to that trace, with the runtime's 22-opcode certificate `M5.pgR_cwalk` decided by `decide +kernel` and L's write-freedom lemma discharging the trace theorem's invariant hypothesis; this gives processMessage at every fork >= dencun under every honest meter, with SameWrites and the substate unchanged. It then applies pr-367's `SphEvm.verify_eq_evmAccepts` (evmAccepts to Sphincs.verify), and a case split gives the statement's three disjuncts.",
+  "novelty": "This closes the enrolled M5-v2 milestone at processMessage level, against EthLib's own Sphincs.verify rather than a contributor-defined predicate. The bundle contains the whole bytecode refinement of the 4,234-byte runtime: H_msg, the FORS loop, the WOTS+C chain loops, three hypertree layers, exact gas per segment and the composition, none of which was credited before. The non-routine parts are the loop invariants over EthLib's interpreter for a full leanSPHINCS verification (24 FORS trees, 192 chains, three authentication paths) with exact gas, and the transfer of the resulting Nat-gas Fusaka trace to processMessage for every fork and honest meter through L. The credited SPHINCS- refinement (pr-219, pr-220) is a different runtime (1,227 bytes, 3,300-byte call data) for a contributor-defined spx; pr-367 links an EVM-word model to Sphincs.verify but runs no bytecode; kecu (pr-381) adds the KECCAK256 and REVERT rules the runtime needs. An earlier filing of the entry, length check and return segments alone (pr-388) was rejected as plumbing and fragmentation; those segments are now one part of this complete refinement, and every dependency is used for its content.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+      "relationship": "EthLib's leanSPHINCS Sphincs.verify is the specification the theorem refines, with its parameters (24 FORS trees of height 10, 64 base-4 WOTS+C chains per layer, three hypertree layers); the milestone imports this module."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Logic/Reach.lean",
+      "relationship": "Logic.Reaches, the trace relation in which the trace theorem is stated; EthLib's runFrame and processMessage lemmas are used through L."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/214",
+      "relationship": "acastellana's credited symbolic executor (Lead, srun, Lead.seg, Lead.trans, runE) and, through it, the word-list memory model of pr-198: every segment of the runtime is executed with them, through the kecu dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/381",
+      "relationship": "Our credited kecu bundle (any-length KECCAK256 Lead step and REVERT rules on top of pr-214), a direct dependency used in the hash segments and the wrong-length path."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/367",
+      "relationship": "Our credited EVM-word model of the 7,804-byte call data, equal to Sphincs.verify via M2, M3 and M4 (pr-350, pr-355, pr-361; M1 pr-344); a direct dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/220",
+      "relationship": "acastellana's credited refinement of a 1,227-byte SPHINCS- runtime to a contributor-defined spx (with pr-219). Same method family (executor segments, loop invariants, exact gas); a different scheme, runtime and specification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/364",
+      "relationship": "Our counterexample to the original M5 statement (a LawfulGasMeter may refuse every charge); M5-v2's two laws, assumed here, close that gap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/388",
+      "relationship": "Our earlier filing of the entry, length check and return segments alone, rejected as plumbing and fragmentation; this bundle files them together with the loops and the composition."
+    }
+  ],
+  "research_direction": "Priority IV-I bytecode refinement: a deployable EVM runtime computes EthLib's Sphincs.verify under honest meters at every fork from Dencun.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+        "title": "pq-evm-blueprints README, milestone leansphincs-evm-m5-v2-honest-meter-verify",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "The enrolled statement, proved verbatim by the selected theorem.",
+        "priority_evidence": "Enrolled with statement_hash f0933a7139d7301ee8105349be84948fee8eeee8e6984bf296685e3607a218ab."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/LeanSphincs/Permutations.lean",
+        "title": "EthLib leanSPHINCS: Sphincs.verify and its 515-permutation count",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The specification refined by the runtime; its hash schedule fixes the segment order.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91, one of the Policy v7 libraries of this track."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/214",
+        "title": "Symbolic EVM executor with runFrame soundness",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "The executor every segment of the runtime is run with (through kecu).",
+        "priority_evidence": "Credited as pr-214-20e57052bed2-8cef7b3043cb."
+      }
+    ],
+    "discovery_basis": "The theorem is the operator's enrolled statement. The runtime, its segment refinements, the trace theorem and the composition are original Lean written for this milestone on 2026-12-07 and 2026-12-08, after reading every pq-evm-blueprints PR on M1-M5, runFrame and processMessage."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-evm-processmessage-honest-meter-iff-verify.json",
+    "reproduce": "pnp check research/submissions/leansphincs-evm-processmessage-honest-meter-iff-verify.json --lean, or pnp preflight PR_NUMBER --wait, on the pinned 8-library Policy v7 verifier (image ba418ed1), with the credited dependencies pr-381-4ce1e3a93b76-10776e5d029d (kecu), pr-367-cf09ebd86f06-e4fea6142a63 and pr-431-75923eceb33b-2085d79c1cb6 (L) and their closure (pr-198, pr-214, pr-344, pr-350, pr-355, pr-361). Selected theorem M5.leanSphincs_evm_processMessage_honest_meter_iff_verify; axioms propext, Classical.choice, Quot.sound; closure of 9 bundles; bundle sha256 b3c51d93a2ac45e19cbb326462a4ade10ba41798433f4be28dc8dd109a044963."
+  },
+  "dependencies": [
+    {
+      "id": "pr-367-cf09ebd86f06-e4fea6142a63",
+      "use": "M5.close applies the selected theorem SphEvm.verify_eq_evmAccepts to turn the acceptance bit SphEvm.evmAccepts cd of the trace theorem into Sphincs.verify pk msg sig for every 7,804-byte call data pk ++ msg ++ sig; the segment proofs are stated against its model (forsKey, idxOf, leavesOf, dig, lB).",
+      "importance": "It is the link between the bytecode's output and EthLib's Sphincs.verify; without it the theorem would only be about an EVM-word model."
+    },
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "The milestone's proof starts by destructuring kecu's selected theorem SpxU.result; its any-length KECCAK256 Lead step (lead_kecU) becomes the instance KecuLead that the H_msg prologue, the FORS trees and T_k compression, and the hypertree layer segments take as an argument (the WOTS+C chain loop does not need it); the wrong-length REVERT trace uses kecu's revL. Through kecu, acastellana's executor (pr-214) and memory model (pr-198) run every segment.",
+      "importance": "The H_msg, FORS and hypertree-layer segments hash inputs that are not one aligned 32-byte word; kecu's any-length rule is what executes those hashes, and its REVERT rule ends every wrong-length call."
+    },
+    {
+      "id": "pr-431-75923eceb33b-2085d79c1cb6",
+      "use": "M5.close applies MessageLift.processMessage_honest_meter_of_fusaka_run with code = the 4,234-byte runtime (certificate M5.pgR_cwalk, decide +kernel), msgN = the Fusaka message with the same code and call data and g = message.gas, to the halting trace of IvTop.traceMerit; SubsetCode.writeFree_of_cwalk discharges the trace theorem's write-freedom hypothesis.",
+      "importance": "The milestone quantifies over every fork from Dencun and every honest meter at processMessage level, while the refinement is a Nat-gas Fusaka trace; L is the bridge."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent wrote the 4,234-byte runtime, its segment and loop refinements, the trace theorem, the closer and this record. acastellana's executor and memory model (pr-214, pr-198) are used through the kecu dependency, credited there; EthLib (CC0-1.0) definitions are imported, not copied."
+  },
+  "limitations": "(1) Functional refinement only: no security claim (unforgeability, QROM, 128-bit), no gas optimality; 169,661 gas suffices on every input; the segment lemmas give the exact charge, which depends on the 192 WOTS+C digits and on the layer at which verification stops. (2) The runtime is ours, written for this milestone; it is not an upstream-deployed contract. (3) The two meter laws are hypotheses of the enrolled statement; L proves them for EthLib's Nat, StateGasMeter and FrameGasMeter. (4) Messages with value 0, no protocol verifier, no precompile, call data below 2^256 bytes and gas >= 169,661; other calls are outside the statement. (5) Forks: every fork from Dencun in the pinned EthLib; the Nat trace is taken at .fusaka and moved to other forks and meters by L. (6) The 4,234-byte code is a Nat literal checked by kernel decisions (opcode certificate, jump table); its source is the bytecode itself, not a compiled Yul or Solidity program."
+}
