@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "M4 (IV-I): the EVM WOTS+C layer (68-byte encoding, 64 base-4 digits, sum 128, 64 chain steps, 1,072-byte leaf, 8/8/10-level fold) matches otsLeaf and treeFold",
+  "claim": "Closes the enrolled milestone `leansphincs-evm-m4-wotsc-hypertree` (statement_hash `9f5823a1eb2079b375958de8d905b92a49fa4da5dcc4d570d6fb5b1baf1a8b2f`) with the policy's verbatim statement `leanSphincs_wotsc_and_hypertree_layer`, over `EthLib.Execution.Evm` (ethereum/EthLib@7e6e4b91) and the leanSPHINCS statement of leanEthereum/leanVM@b813e679. For every key, message, signature, index, layer `l < 3` and signed digest, on the layer slice of the packed calldata: (1) the encoding input has 68 bytes and (2) the `T_l` input 1,072 bytes; (3) every digit `(encWord >> (254 - 2i)) & 3` of the EVM encoding word equals `TargetSum.base2bDigits` of the scheme's encoding digest; (4) a digit sum other than 128 makes `otsLeaf` return `none`; (5) a digit sum of 128 gives exactly 64 remaining chain steps, `otsLeaf = some otsVal`, the first 16 bytes of the EVM `T_l` hash equal to `otsVal`, and the `h_l`-level EVM Merkle fold equal to `treeFold` along `layerPath`. The EVM-to-scheme hash link is M2's Keccak bridge and the address bytes are M1's packed-word theorem, both imported. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-08): the merged submissions and all open pull requests of MuncleUscles/pq-evm-blueprints were read after the milestones were enrolled (PR 324); none states M4. Merged PR 286 (wallet WOTS+C guard hoisting) and open PR 284 (WOTS+C chain-inversion QROM bound) concern WOTS+C but neither relates EVM words to `otsLeaf`/`treeFold`; neither is used. The proof: digits are read from the bridge's byte equality with one `Nat` shift/mod identity per digit over EthLib's `toBE`; the digit sum is matched to `digitSum` through `Fin.sum_univ_def`; `otsLeaf` is unfolded by `delta` and a rewrite of its discriminant, so no match splitter is generated; each chain is an induction against `walkChain`, the leaf payload is `digestsPayload`, and the Merkle fold is an induction against `foldPath`.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+      "relationship": "Defines `otsLeaf`, `encode`, `recoverChain`, `chainWalk`, `leafHash`, `treeFold`, `layerPath`, `TargetSum.base2bDigits`, `TargetSum.decodeDigest` and `LayerSignature.ofBytes`, the specification side; imported via EthLib, not modified."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/HashSignatures.lean",
+      "relationship": "Defines `walkChain`, `foldPath`, `sequenceFin`, `digitSum`, `littleEndianBytes` and `digestsPayload`; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_sphincs/Sphincs/Codec.lean",
+      "relationship": "Its private `bigEndianBytes_ofBigEndianBytes` proof (via `bigEndianBytes_eq_reverse`) is adapted here as `be_rt` for the 4-byte WOTS+C counter (MIT/Apache-2.0)."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/common/Common/Codec.lean",
+      "relationship": "Provides `littleEndianBytes_ofLittleEndianBytes`, `length_littleEndianBytes` and `digestsPayload_length`; imported and applied."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Proofs/ByteOrder.lean",
+      "relationship": "Provides `getElem_toBE`, used to read the EVM word's bytes; imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/344",
+      "relationship": "Our credited M1 (ADRS packed word), imported as a dependency for the address bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/350",
+      "relationship": "Our M2 (Keccak bridge and H_msg extraction), imported as a dependency for the hash link."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/.open-math/open-policy.json",
+      "relationship": "Policy v7 milestone `leansphincs-evm-m4-wotsc-hypertree` (IV-I, M4), whose signature and statement_hash this bundle matches exactly."
+    }
+  ],
+  "research_direction": "IV-I leanSPHINCS EVM bytecode refinement, milestone M4 over EthLib@pq.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanSphincs.lean",
+        "title": "leanVM leanSPHINCS statement",
+        "authors": [
+          "leanEthereum"
+        ],
+        "relationship": "The pinned specification the EVM byte and word operations are refined to.",
+        "priority_evidence": "Present at the pinned leanVM commit b813e679 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 the agent read the Policy v7 milestones of pq-evm-blueprints, the merged submissions and the open pull requests, checked that the milestone had no competing pull request, and proved the policy's verbatim statement on top of our M1 and M2. The search did not cover the wider literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-evm-m4-wotsc-hypertree.json",
+    "reproduce": "Run `pnp check research/submissions/leansphincs-evm-m4-wotsc-hypertree.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; the selected theorem is `LeanSphincsEvm_M4_WotsCHypertreeLayer.leanSphincs_wotsc_and_hypertree_layer`, whose statement_hash must equal the milestone's 9f5823a1…f1a8b2f. Dependencies: pr-344-28455192cd7d-2fabdae93795 (M1) and pr-350-33ebb243f7e1-ecc43d5010fc (M2)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-344-28455192cd7d-2fabdae93795",
+      "use": "Imports the credited M1 theorem (PR 344) and uses its first conjunct: for all fields, the 32 big-endian bytes of the word packed with EVM SHL/OR equal `(Sphincs.makeAddress ...).toBytes`. Every ADRS word this bundle hashes is first rewritten to that packed form, so its bytes are the scheme address of the hash domain.",
+      "importance": "Supplies all address bytes; without it each ADRS word would need M1's bit-level proof again, which would not fit the 30,000-byte source limit."
+    },
+    {
+      "id": "pr-350-33ebb243f7e1-ecc43d5010fc",
+      "use": "Imports the M2 theorem (PR 350) and uses its second conjunct for every input: the 16 little-endian bytes of `truncateHash` of leanVM's Keccak-256 over the permutation `keccakF1600` equal the first 16 bytes of the EVM `KECCAK256` word. Each EVM hash of the statement is turned into the scheme's addressed hash this way.",
+      "importance": "Essential: the statement compares EthLib's EVM `keccak` with leanVM's Keccak-256, and this bridge is the only link between them; this bundle does not reprove it."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent chose the milestone, wrote the Lean proof and this record, and checked the bundle with the real pinned Policy v7 verifier and its two dependencies. The 4-byte big-endian round trip adapts a private proof of leanVM's `Sphincs/Codec.lean` (MIT/Apache-2.0); other EthLib (CC0-1.0) and leanVM definitions and lemmas are imported, not copied."
+  },
+  "limitations": "Milestone M4 only: it relates EthLib's pure EVM functions on one hypertree layer's calldata slice to the leanSPHINCS one-time signature and tree fold; the signed digest `msgDigest` is an arbitrary input, it does not chain the three layers or run EVM bytecode (M5), and says nothing about the scheme's security. The runtime cost of the layer is not addressed."
+}
