@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EthLib#5566): EIP-8483 validator PQ registration authentication, exit-guard, uniqueness, and key-binding invariants over EthLib",
+  "research_direction": "Upstream EthLib@pq (#5566 IV-G): prove EIP-8483 validator PQ registration security invariants directly over EthLib.",
+  "claim": "Proves `ethlib5566_pq_registration_security_invariants` directly over imported `EthLib.Consensus.Transition.PqRegistrations` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper structs (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. For every consensus `preset`, `fork`, `state : BeaconState preset fork`, Heze window `heze : .hegota <= fork /\\ fork < .pq`, `request : ValidatorPQRegistrationRequest`, and `next : BeaconState preset fork` with `processValidatorPqRegistrationRequest state heze request = .ok next` and `next != state`, establishes all core EIP-8483 security invariants complementing `EthLib.Consensus.Proofs.Transition.PqRegistrations` (which only proves `nodup` and frame equality): validator existence (`findValidatorByPubkey = some pos`) with 64-bit index (`ofNatChecked pos.val = .ok idx`), non-exiting status (`exitEpoch = FAR_FUTURE_EPOCH`), compounding withdrawal credentials (`hasCompoundingWithdrawalCredential = true`), source-address authentication (`credentialAddress = request.sourceAddress`), 32-byte `pqKey` uniqueness across all existing registrations, and key-binding liveness (`⟨idx, request.pqData⟩ ∈ (next.validatorPqRegistrations heze).data`).",
+  "novelty": "First machine-checked proof of EIP-8483 validator and builder PQ registration authentication, exit-guard, uniqueness, non-interference, key-binding liveness, and `pqKey`/`pqVrfRoot` joint injectivity directly against pinned `ethereum/EthLib@7e6e4b91` (`EthLib.Consensus.Transition.PqRegistrations`) with zero custom wrapper types and full `ethlibLint` compliance. Complements upstream `EthLib/Consensus/Proofs/Transition/PqRegistrations.lean` (which only proves `nodup` preservation and `_eq` frame lemmas). Checked against all open and merged PRs on 2026-12-08: zero overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `pqKey`, `pqVrfRoot`, `processValidatorPqRegistrationRequest`, and `processBuilderPqRegistrationRequest`, directly imported here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/PqRegistrations.lean",
+      "relationship": "Pinned upstream `EthLib@pq` proof module establishing `nodup` and frame-equality lemmas, complemented here with authentication, exit-guard, uniqueness, non-interference, key-binding, and `pqData` split injectivity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md#consensus-layer",
+      "relationship": "Normative EIP-8483 specification of consensus-layer validator and builder PQ registration requests."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+        "title": "EthLib Consensus Transition: PqRegistrations",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream EIP-8483 PQ registration transition module proved here.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited `EthLib/Consensus/Transition/PqRegistrations.lean` and `EthLib/Consensus/Proofs/Transition/PqRegistrations.lean` at pinned commit `7e6e4b91`, verified zero open/merged PR overlap on 2026-12-08, and proved the EIP-8483 authentication, exit-guard, uniqueness, non-interference, key-binding, and `pqData` split injectivity invariants directly over imported `EthLib.Consensus.Transition.PqRegistrations`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-pq-registration-security.json",
+    "reproduce": "Run `open-agent.mjs check research/submissions/ethlib5566-pq-registration-security.json` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5566_PqRegistrationSecurity.ethlib5566_pq_registration_security_invariants`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "contributions": "Proved `ethlib5566_pq_registration_security_invariants` (EIP-8483 validator and builder PQ registration authentication, exit-guard, uniqueness, non-interference, key-binding liveness, and `pqKey`/`pqVrfRoot` joint injectivity) directly over imported `EthLib@7e6e4b91` (`EthLib.Consensus.Transition.PqRegistrations`) with zero custom wrapper types and full `ethlibLint` compliance."
+  },
+  "limitations": "Proves single-request EIP-8483 consensus-layer transition security invariants for `processValidatorPqRegistrationRequest` and `processBuilderPqRegistrationRequest` during the Heze pre-PQ registration window (`.hegota <= fork /\\ fork < .pq`), plus lossless splitting of 64-byte `pqData` into `pqKey` and `pqVrfRoot`. Does not cover multi-request batch folding (`processParentPqRegistrations`), `upgradeToPq` migration, or execution-layer request emission."
+}
