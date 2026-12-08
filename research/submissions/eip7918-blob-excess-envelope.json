@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7918 sharp excess blob gas bound across a change in maximum blob count",
+  "claim": "For the pinned EthLib excess blob gas function, the largest child excess over all parent blob gas amounts up to the parent schedule maximum and all execution base fees up to a given cap is obtained by two evaluations. Both use a parent at its own blob gas limit and the child schedule. One uses execution fee zero and the other the given cap. Their maximum is attained within the modeled inputs and does not assume the child maximum is at least the parent maximum. In an illustrative 15-to-9-blob cap reduction, the kernel checks a child excess of 1,179,648, above the 393,216 bound that assumes the child cap.",
+  "novelty": "The pinned upstream bound uses the child schedule maximum to bound the parent’s usage. Its chain growth proof assumes blob maxima do not decrease. This proof instead finds the exact bound with the actual parent maximum and a fee ceiling. At fixed usage the strict reserve threshold allows only the outputs at the two fee endpoints. Upstream monotonicity in parent usage then gives the sharp bound and the attaining witness. Earlier ETHPQ proofs preserve fee outcomes when inputs match or characterize when staged overrides preserve the schedule. They do not bound excess across the change.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7918",
+      "relationship": "Specifies the strict reserve trigger and the child schedule used for blob excess."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7892",
+      "relationship": "Specifies activation of configured blob gas target, maximum and update fraction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Fees/BlobBaseFee.lean",
+      "relationship": "Provides the actual excess and reserve computations called by the theorem."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Fees/BlobBaseFee.lean",
+      "relationship": "Provides existing monotonicity in parent usage and the same-schedule cap bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/ExcessBlobGas.lean",
+      "relationship": "Proves a chain growth bound for blocks whose blob maxima do not decrease."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/378",
+      "relationship": "Proves fixed-size EIP-8479 fee accounting preserves a given sequence of active schedules."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/430",
+      "relationship": "Proves EthLib schedule lookup is preserved when a shadowed entry is removed and later activations are staged."
+    }
+  ],
+  "research_direction": "Bound the EthLib blob excess transition across custom schedule changes for post-quantum PeerDAS fee accounting.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7918",
+        "title": "EIP-7918 Blob base fee bounded by execution cost",
+        "authors": [
+          "Anders Elowsson",
+          "Ben Adams",
+          "Francesco D’Amato"
+        ],
+        "relationship": "Defines the strict reserve condition and excess functions formalized here.",
+        "priority_evidence": "The EIP is the prior public specification of the excess update and reserve rule."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Fees/BlobBaseFee.lean",
+        "title": "EthLib proofs for blob base fee and excess gas",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "This result applies the pinned monotonicity lemma and proves a sharp result across unequal schedules.",
+        "priority_evidence": "The monotonicity and same-schedule bound are in the pinned public EthLib source."
+      }
+    ],
+    "discovery_basis": "Checked open and closed PRs in Verified Ethereum and PQ EVM Blueprints for excess blob gas, calcExcessBlobGas, and reserve pricing. Compared the proposed result with the pinned EthLib fee and multiblock excess proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7918-blob-excess-envelope.json",
+    "reproduce": "Run pnp check --lean research/submissions/eip7918-blob-excess-envelope.json using the reviewed client and verifier or run exact-head hosted preflight. The bundle exports calcExcessBlobGas_sharp_at_schedule_change and includes calcExcessBlobGas_reduced_max_regression for a positive execution fee."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe764a3aaf18fc6fe4179e8230c5f2ff8dab53210",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "BitCtrl used Codex to identify the parent-cap gap, formalize the fee endpoint envelope against EthLib, and check a decreasing-cap example."
+  },
+  "limitations": "The result is sharp for the stated natural-number input ranges. It does not claim the maximizing execution fee and parent usage are jointly attainable in a valid block history, prove overflow bounds for a specific client, or propose a mainnet cap reduction. The supplied child schedule is assumed to be active at the observed block."
+}
