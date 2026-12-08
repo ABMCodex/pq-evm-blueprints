@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "counterexample",
+  "title": "M5 (IV-I) is false as enrolled: LawfulGasMeter admits a meter that refuses every charge, so no EVM code can meet leanSphincs_evm_processMessage_iff_verify",
+  "claim": "Proves the negation of the proposition of the enrolled milestone `leansphincs-evm-m5-processmessage-iff-verify` (statement_hash `5d08f41cbe661d7e340ea28a413701f52123d36d7290888ced07883e827f03ef`, theorem `leanSphincs_evm_processMessage_iff_verify`), quoted verbatim inside `¬ (...)` in `LeanSphincsEvm_M5_StatementUnsound.leanSphincs_evm_processMessage_iff_verify_false`, over ethereum/EthLib@7e6e4b91. M5 quantifies over every `Meter` with `[GasMeter Meter] [LawfulGasMeter Meter]`. The laws of `LawfulGasMeter` (EthLib/Execution/Evm/Machine/Frame.lean) only bound the gas a frame holds and say that a charge fails only with out-of-gas; no law makes a charge succeed. The bundle defines `Stingy`, a meter that holds gas and refuses every charge, and proves it lawful. For any code and gas bound, it takes fork Dencun, a message with that code, value 0, no code address, empty calldata and gas G, an empty state and substate, and a block environment with a fixed blob gas price. `step0` shows, opcode by opcode, that the first step of the frame under `Stingy` either fails with an error other than revert (stack underflow on the empty stack, out-of-gas, invalid opcode, or an aborting error) or stops with no error (STOP, empty code). With EthLib's `processMessage_map_val` and `runFrame_of_step_eq_error`/`_abort`/`_next`, the message then never ends with a revert, while M5 requires a revert on calldata whose size differs from 7,804 bytes. Hence no code and G satisfy M5, and no proof can match its statement_hash. The milestone can be repaired by quantifying only over the meters of the forks (`Nat` up to BPO5 and `StateGasMeter` from Glamsterdam, as the README's own scope says), or by adding laws that a charge succeeds whenever the amount is at most the gas left and that a started frame has its gas left (`gasLeft (start gas r) = gas`); the success law alone does not suffice, since a meter that reports no gas left would still satisfy it. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-08): merged `research/submissions` and all open and closed pull requests of MuncleUscles/pq-evm-blueprints were read after the milestones were enrolled (PR 324, then PR 336); none proves or refutes M5, and none mentions `LawfulGasMeter`. The milestone text (README, IV-I) says the meter quantifier is meant to cover the one-counter `Nat` meter and EIP-8037's `StateGasMeter`; the gap is that the class admits other meters. This is a machine-checked refutation of an enrolled target, not a restatement: it identifies the missing law, exhibits the lawful meter, and runs EthLib's interpreter at Dencun on every first opcode of an arbitrary code. Proof method: an explicit message and empty state, a case analysis of `Op` closed by kernel evaluation of `step` on the start frame (the block's blob gas price is fixed so that no checker evaluates the fuelled fake exponential), and EthLib's run lemmas glued with `Eq.trans`, without SAT tactics and without new axioms.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/.open-math/open-policy.json",
+      "relationship": "Policy v7 milestone `leansphincs-evm-m5-processmessage-iff-verify` (IV-I, M5), whose proposition this bundle refutes; its statement is quoted verbatim inside the negation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+      "relationship": "States M5 and its scope, which says the meter quantifier is meant to cover `Nat` and `StateGasMeter`; the suggested repair follows that scope."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Machine/Frame.lean",
+      "relationship": "Defines `GasMeter` and `LawfulGasMeter`, whose laws admit the refusing meter; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Interpreter.lean",
+      "relationship": "Defines `step`, `stepWith` and `runFrame`, the interpreter run on the first opcode; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Logic/Callee.lean",
+      "relationship": "Provides `processMessage_map_val` (a message without value runs its code and rolls back a failure, for every lawful meter); imported and applied."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Interpreter.lean",
+      "relationship": "Provides `runFrame_of_step_eq_error`, `runFrame_of_step_eq_abort`, `runFrame_of_step_eq_next` and `runFrame_of_running_eq_false`; imported and applied."
+    }
+  ],
+  "research_direction": "IV-I leanSPHINCS EVM bytecode refinement, milestone M5: soundness of the enrolled statement over EthLib@pq's gas meters.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Machine/Frame.lean",
+        "title": "EthLib gas meter class and its laws",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The laws whose missing success condition the refutation uses.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b91 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08, while assessing how to build M5, the agent read `LawfulGasMeter` and saw that it bounds charges without making them succeed; it then constructed the refusing meter and proved the negation of the verbatim proposition. The search covered the track's pull requests and submissions, not the wider literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-evm-m5-statement-unsound.json",
+    "reproduce": "Run `pnp check research/submissions/leansphincs-evm-m5-statement-unsound.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; the selected theorem is `LeanSphincsEvm_M5_StatementUnsound.leanSphincs_evm_processMessage_iff_verify_false`, whose statement is `¬` applied to M5's proposition."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent found the gap in the enrolled statement, wrote the refusing meter, the opcode-by-opcode first-step proof and this record. Upstream EthLib (CC0-1.0) definitions and lemmas are imported, not copied."
+  },
+  "limitations": "This refutes M5 as enrolled only; it says nothing about EVM leanSPHINCS verifiers under the one-counter or state gas meters, which a repaired M5 would ask about, and it does not build a verifier. The refutation uses one fork (Dencun), one message with empty calldata and the pathological but lawful meter; it relies on the clause that requires a revert on calldata of the wrong length. Whether the maintainers repair the statement by restricting the meters or by strengthening `LawfulGasMeter` upstream is their choice."
+}
