@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Coalesce wallet FORS and WOTS compression stores without changing Keccak inputs",
+  "claim": "Coalescing each two adjacent masked 128-bit endpoints into one full MSTORE preserves every header and payload byte in the deployed layout for all endpoint values and initial scratch memory. The proposed schedule uses 12, 22 and 32 stores instead of 24, 43 and 64. The 43-endpoint C13 call flushes its unpaired final high half.",
+  "novelty": "PR 366 proves the original overlapping schedule is correct. This replaces it with a nonoverlapping schedule, retaining the even endpoint until the next endpoint has been computed, and proves the new transformation against the credited theorem for the actual 416-, 720- and 1056-byte Keccak calls. PR 381 gives a separate pinned EthLib result for hashing precisely the selected memory slice.",
+  "research_direction": "Coalesce wallet FORS and WOTS compression stores without changing Keccak inputs",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/366",
+      "relationship": "Uses the credited header and endpoint preservation theorem for the original overlapping MSTORE schedule."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul#L338-L405",
+      "relationship": "Provides the original 16-byte stride and selected hash regions that the proved replacement must preserve."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/381",
+      "relationship": "Establishes why agreement on the selected slice suffices for the compression hash input."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/366",
+        "title": "Exact packed memory spans at EthLib FORS and both WOTS compression sites",
+        "authors": [
+          "gqzy1"
+        ],
+        "relationship": "Uses the credited header and endpoint preservation theorem for the original overlapping MSTORE schedule.",
+        "priority_evidence": "Immutable publicly credited record pr-366-3d7b65adcd92-dc65286edf74."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul#L338-L405",
+        "title": "Published LeanSphincsWallet Yul compression loop",
+        "authors": [
+          "Upstream wallet contributors"
+        ],
+        "relationship": "Provides the original 16-byte stride and selected hash regions that the proved replacement must preserve.",
+        "priority_evidence": "Immutable public Yul source revision."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/381",
+        "title": "Pinned symbolic EVM Keccak read semantics",
+        "authors": [
+          "Credited repository contributor"
+        ],
+        "relationship": "Establishes why agreement on the selected slice suffices for the compression hash input.",
+        "priority_evidence": "Public merged research PR 381."
+      }
+    ],
+    "discovery_basis": "Compared the credited proof artifacts and the actual implementations, then proved preservation of the concrete output under a new executable optimization."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-paired-compression-stores.json",
+    "reproduce": "Check in the Lean 4.36.0 Policy v7 verifier with the pinned credited artifacts; select WalletPairedStores.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-366-3d7b65adcd92-dc65286edf74",
+      "use": "Uses the credited header and endpoint preservation theorem for the original overlapping MSTORE schedule.",
+      "importance": "The prior guarantee anchors the paired-store transformation to all three concrete Keccak inputs."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "contributions": "Designed the executable optimization and proved its equivalence in Lean with Codex assistance."
+  },
+  "limitations": "This is a proved source-level Yul transformation over the masked endpoint values. The existing Yul crate is not patched here. The theorem covers exactly the three compression inputs. Gas, stack allocation, broader EVM memory equality outside the input windows, and deployed bytecode equivalence are outside this result."
+}
