@@ -1,0 +1,91 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8479 LeanDA slice-opening verifier in 953 EVM bytes: returns 1 under processMessage iff leanVM's verifyCellWith accepts every cell, gas in closed form",
+  "claim": "Selected theorem `LD.leanDa_evm_processMessage_slice_iff_verifyCell` (statement_hash 9707acb2, renders 25,672 B; stated over EthLib's processMessage and leanVM b813e679's LeanDa.verifyCellWith, cellBytes, climbLevels, siblingIn, digestBytes and keccak256, with no bundle definitions; axioms propext, Classical.choice, Quot.sound). Witness: a 953-byte LeanDA cell and contiguous-slice opening verifier runtime (first byte not 0xEF), the L1 rollup blob-opening verifier of README IV-C for EIP-8479 Keccak commitments. For every fork from Dencun on, every gas meter with the two honest laws (start holds the given gas; a charge covered by the gas left succeeds and leaves gasLeft - amount) and every message running the code with no value, no protocol verifier, no precompile, call data shorter than 2^256 bytes and at least 6000 + |data| gas, processMessage returns a result (.ok) with the same writes and the same substate, and: (1) it returns the word 1 without error iff the call data is commitment || rows || lo || hi (32-byte words) || the hi - lo cells (2,048 bytes each) || the siblings (32 bytes each), with rows <= 32, lo < hi <= 128 * rows, leanVM's climbLevels (Keccak-f[1600], 12 levels) on the leaves (lo + t, keccak256 (cellBytes cell_t)) and the siblings ends with a single root, every position q in [lo, hi) passes LeanDa.verifyCellWith against the commitment with the opening climbLevels reconstructs (levels.zipIdx.map siblingIn), and the gas used is at most G = 2913 + 1717 (hi - lo) + 140 |siblings| - 12 popcount(lo) + 3 (hi mod 2) + floor((80 + hi - lo + hi mod 2)^2 / 512); (2) on single-cell call data commitment || rows || p || p + 1 || cell || opening path it returns 1 iff verifyCellWith accepts (rows, commitment, p, cell, opening); (3) otherwise it reverts with empty output. Proof (328 theorems; the on-chain summary omits the source): the runtime runs on the credited symbolic executor of PRs 198/214 with kecu's KECCAK256 lead (PR 381): a header that checks rows, lo < hi <= 128 rows and the exact call-data length 128 + 2048 (hi - lo) + 32 (popcount(lo) + 12 - popcount(hi - 1)) (SWAR popcount in the EVM), a loop hashing each 2,048-byte cell, a 12-level loop that takes the left boundary sibling iff the run starts on a right child and the right one iff it ends on a left child and hashes pairs in place, proved equal to this bundle's run model of climbLevels (coverRoot), and a final hash of root || count digest compared with the commitment. A Nat-gas Fusaka trace theorem (traceLD) gives the halting frame with exact gas G on acceptance and an empty REVERT otherwise; L's selected theorem (PR 431) lifts it to processMessage, with write freedom from L's code certificate cwalk (decide +kernel on the 953 bytes). This bundle's climbLevels slice theory (climbLevels_slice_iff, climbLevels_coverRoot, slice_iff) turns the machine acceptance condition into the climbLevels / verifyCellWith form (spec_iff), and the single-cell clause is the slice [p, p + 1).",
+  "novelty": "Verified EVM bytecode for EIP-8479 LeanDA openings: the L1 rollup blob-opening verifier of README IV-C (blueprint node DAS.RollupPointOpeningBridge, kind evm-refinement), for its Keccak Merkle cell and slice part. We found no merged or open pq-evm-blueprints PR that proves a deployable verifier equal to leanVM's verifyCellWith or climbLevels (checked 2026-12-08T22:11Z). Earlier LeanDA work is specification or cost level: PR 105 (Hex-Capital, exact exterior-sibling minimum), PR 116 (mieayam9, padded-sibling elision), the gas research notes PR 68 (dorinalunar), PR 81 (ytulogan) and PR 238 (zuotu295); and the open PR 305 (meitipro1), which treats the same node at the specification level (collision extraction, binding soundness, depth-7 completeness) without bytecode. This bundle verifies the bytecode itself: the header's exact call-data length check (the PR 105 count, by SWAR popcount), the cell loop, the parity-driven boundary-sibling logic of the level loop and the final commitment check are proved against leanVM at the processMessage level, for every honest meter and every fork from Dencun, with a closed-form gas bound (exact at the Nat-gas trace level).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/198 and https://github.com/MuncleUscles/pq-evm-blueprints/pull/214",
+      "relationship": "acastellana's credited symbolic EVM executor: EthLib memory as 32-byte words and the symbolic step (198), proved sound for EthLib (214: srun, Lead, RW, runE). Every segment of the trace runs on it, through PR 381; used by name."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/105",
+      "relationship": "Hex-Capital: exact exterior-sibling minimum for contiguous LeanDA slices; the call-data length check enforces this count."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/116",
+      "relationship": "mieayam9: padded-sibling elision for single-cell openings; a different encoding, not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/305",
+      "relationship": "meitipro1 (open): the same node DAS.RollupPointOpeningBridge at the specification level (Merkle collision extraction, binding soundness, EIP-8479 depth-7 completeness); no bytecode; not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/68, https://github.com/MuncleUscles/pq-evm-blueprints/pull/81 and https://github.com/MuncleUscles/pq-evm-blueprints/pull/238",
+      "relationship": "Merged gas-level research notes on L1 LeanDA/PeerDAS openings: dorinalunar (68, verification gas bounds), ytulogan (81, cell and slice opening gas frontier), zuotu295 (238, cell-and-Merkle opening gas envelope). No bytecode proofs; this bundle's gas bound is proved for its own program."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_vm/LeanVM/Protocol/OpenWithHash.lean",
+      "relationship": "leanVM upstream multi-opening lemma climbLevelsWithHash_some (related work, not in the pinned image, not used)."
+    }
+  ],
+  "research_direction": "IV-C L1 rollup blob-opening verifier (node DAS.RollupPointOpeningBridge): verified EVM bytecode for EIP-8479 LeanDA cell and contiguous-slice openings.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/blueprints/peerdas-leanda-blobs.blueprint.json",
+        "title": "pq-evm-blueprints blueprint node DAS.RollupPointOpeningBridge (IV-C, evm-refinement)",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Target node: the L1 rollup blob-slice opening verifier replacing 0x0a KZG; this bundle covers its Keccak Merkle cell and slice openings.",
+        "priority_evidence": "Pending node of the track blueprint; README IV-C names the L1 rollup blob-opening verifier."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanDa.lean",
+        "title": "leanVM Statement/LeanDa.lean and Statement/Verifier/Transcript.lean",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "verifyCellWith, cellBytes, countDigest, climbLevels and siblingIn: the specification the theorem is stated over (imported).",
+        "priority_evidence": "Pinned leanVM b813e679 (Policy v7)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call/MessageCall.lean",
+        "title": "EthLib processMessage",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Execution semantics the statement is about (imported).",
+        "priority_evidence": "Pinned EthLib 7e6e4b91 (Policy v7)."
+      }
+    ],
+    "discovery_basis": "Read every pq-evm-blueprints PR mentioning LeanDA, verifyCellWith, climbLevels or opening verifiers on 2026-12-08; wrote the 953-byte runtime and its Lean refinement from leanVM's LeanDa definitions, composed with the credited executor (198/214), kecu (381) and L (431); also read the open PR 305 on the same node and the gas notes 68, 81 and 238."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanda-evm-slice-opening-verifier.json",
+    "reproduce": "pnp check research/submissions/leanda-evm-slice-opening-verifier.json --lean, or pnp preflight PR_NUMBER --wait, on the pinned 8-library Policy v7 verifier (image ba418ed1), with the 4-bundle closure: PRs 198, 214, 381 and 431. Selected theorem LD.leanDa_evm_processMessage_slice_iff_verifyCell; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "`SpxU.result` (selected theorem) is destructured at the head of `draft6_of_level`; its KECCAK256 lead `SpxU.lead_kecU` hashes each digest pair of the level loop at its computed offset (`pair_step`) and, through the `KecuLead` class, the final root || count digest (`fin924`).",
+      "importance": "KECCAK256 on the executor at computed word-aligned memory offsets, as the level loop hashes in place."
+    },
+    {
+      "id": "pr-431-75923eceb33b-2085d79c1cb6",
+      "use": "`MessageLift.processMessage_honest_meter_of_fusaka_run` (selected theorem) and `processMessage_of_runFrame` lift the halting Nat-gas trace to processMessage in `close_LD`; `SubsetCode.cwalk` certifies the 953 bytes and `SubsetCode.writeFree_of_cwalk` discharges write freedom.",
+      "importance": "It turns the Nat-gas Fusaka trace into the processMessage result for every honest meter and every fork from Dencun."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent wrote the 953-byte verifier program, its Lean refinement (segments, header, cell and level loops, final hash, trace theorem and processMessage closer), the climbLevels slice theory, the specification bridge and this record. The executor of PRs 198/214 (acastellana) is used through PR 381; leanVM and EthLib definitions are imported, not copied."
+  },
+  "limitations": "(1) One concrete runtime (the witness code). (2) Honest meter laws, Dencun or later, no value, no protocol verifier, no precompile, call data shorter than 2^256 bytes and at least 6000 + |data| gas are hypotheses. (3) The processMessage clause bounds the gas used by G; the Nat-level trace theorem shows the frame uses exactly G. (4) Contiguous slices [lo, hi) only; a single cell is [p, p + 1); arbitrary position sets are not covered. (5) Fixed encoding: 32-byte big-endian words, siblings in climbLevels' consumption order. (6) Binding to blob data relies on Keccak-256 collision resistance, not formalized. (7) Of node DAS.RollupPointOpeningBridge only the Keccak Merkle cell and slice openings are covered; its WHIR evaluation claims and dispute openings are not."
+}
