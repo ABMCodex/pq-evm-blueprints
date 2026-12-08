@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G: two ways a legacy deposit is voided from PQ in EthLib: unsigned preregistration (EIP-8205/8530 signature omitted), prior derived-key deposit",
+  "claim": "Two ways a legacy deposit is voided from PQ in pinned EthLib, each with an attack and a control run: (A) is a conformance gap of EthLib, whose preregistration request carries and checks no signature although EIP-8205 and EIP-8530 require one; (B) is the trade-off of EthLib's refusal rule that its authors document. Over pinned ethereum/EthLib@7e6e4b91, write K = computeLegacyXmssPubkey pk = keccak256(pk || 0x00), the leanXMSS key that EthLib uses for a legacy BLS key pk from PQ. The selected theorem `VeLegacyDepositGriefing.legacy_deposit_griefing_pq` proves both, each as an attack run and a control run. (A) If a preregistration request for K with other withdrawal credentials meets the conditions of `processValidatorPreregistrationRequest` (list room, no record, no validator and no pending deposit for K, no epoch overflow), then it succeeds, and `processDepositRequest` on a later legacy deposit request for pk returns the state unchanged: the deposit is not queued. Without the preregistration, the same request appends the pending deposit. (B) If no validator holds the request form of K, the registry has room and the epoch sums fit, then a pending deposit naming the request form of K with non-BLS credentials succeeds, and `applyPendingDeposit` on the legacy pending deposit for pk with other credentials then returns the state unchanged (a refused top-up). Without the first deposit, the legacy deposit appends its own validator with its credentials and amount. Every hypothesis is a checkable condition on the state, so both runs exist. The pinned isolated Policy v7 verifier accepts the bundle locally (axioms propext, Classical.choice, Quot.sound).",
+  "novelty": "Checked on 2026-12-08: EthLib@7e6e4b91's Proofs tree has only `topUpRefused_of_lt_pq` about the refusal rule and no statement about preregistrations of derived keys; pq-evm-blueprints #343 and #349 (PowerVANO) prove the safety reading of the same rules (a preregistration binds credentials; a builder legacy top-up with another address changes nothing) and do not consider legacy keys being blocked or voided; no verified-ethereum PR touches deposits at PQ. Vector (B) is acknowledged upstream: the consensus-specs change behind EthLib's `topUpRefused` (ethereum/consensus-specs#5937, mirrored by ethereum/EIPs#12817) says an attacker \"can still make such a deposit unrefundable, but can no longer profit from it\". So (B) is a formal confirmation of a documented trade-off, here with its control run. Vector (A) arises only because EthLib's EIP-8205 preregistration request carries and checks no signature: EIP-8205 (26eb9245, the revision EthLib cites) has the key holder sign the commitment (L24), verifies it before storing (L398-409) and calls the signature the sole authorization (L501), and EIP-8530 (94433ac7, L26) signs preregistrations with a reserved XMSS leaf. Nobody holds a secret for K, so under the specified rules nobody could preregister it: (A) is a conformance gap of EthLib's model, not a weakness of the EIPs. EIP-8205 was declined for Hegota at ACDC 190, per the description of the open consensus-specs#5869 (removal PR not merged). For (B) no preregistration helps, even a signed one, since nobody can sign for K; EIP-8530 (L88) relies on preregistrations against front-running of unsigned deposits. Repairs, not proved here: EthLib should check the preregistration signature that EIP-8205 and EIP-8530 require (A); a refused legacy deposit could be refunded to its own credentials instead of discarded (B).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Operations.lean",
+      "relationship": "Defines `applyPendingDeposit`, `topUpRefused` (whose comment names the theft vector, a deposit for the derived key, and cites the proposed EIP-8530 change) and `processDepositRequest`; imported, restated by rfl for case analysis, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Preregistrations.lean",
+      "relationship": "Defines the unsigned `processValidatorPreregistrationRequest` and `usePreregistration`, which reads a legacy deposit's key through `computeDepositPubkey`."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/343",
+      "relationship": "PowerVANO, merged: EIP-8205 preregistration safety (conditions, credential binding, single use). Vector (A) is the griefing side of the same binding for legacy keys, not stated there."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/349",
+      "relationship": "PowerVANO, merged: builder deposit prefix gating and legacy top-up address binding (a mismatched builder top-up leaves the state unchanged). Vector (B) is the validator-queue analogue with its attack and control runs."
+    },
+    {
+      "reference": "https://github.com/ethereum/consensus-specs/pull/5937",
+      "relationship": "Source of the refusal rule; its description acknowledges that an attacker can still make a legacy deposit unrefundable. (B) formalizes this documented trade-off over EthLib."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/26eb9245919439fad389fc6802a34f9589aa1929/EIPS/eip-8205.md",
+      "relationship": "EIP-8205 at the revision EthLib cites: the key holder signs the preregistration (L24), the signature is verified before the record is stored (L398-409) and is the sole authorization (L501). EthLib omits this check, which is what makes (A) possible."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+      "relationship": "EIP-8530 at the revision EthLib cites: preregistrations are signed with a reserved XMSS leaf (L26); legacy deposits use the derived key (Execution Requests); preregistrations guard unsigned deposits against front-running (L88), which cannot apply to K."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/pull/12817",
+      "relationship": "Proposed EIP-8530 update to top up with a legacy deposit only on matching credentials, otherwise discarded; open at the time of writing."
+    }
+  ],
+  "research_direction": "Conformance of EthLib's EIP-8205/8530 deposit and preregistration rules: how legacy deposits are voided from PQ.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/DepositPubkey.lean",
+        "title": "EthLib@pq deposit key derivation",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "`computeLegacyXmssPubkey`, `computeDepositPubkey` and `depositRegistryKey`, which make K the registry name of a legacy key from PQ.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b91 of the track policy, before this contribution."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530 (as cited by EthLib)",
+        "authors": [
+          "EIP-8530 authors"
+        ],
+        "relationship": "Specifies legacy deposits and their derived leanXMSS keys from PQ.",
+        "priority_evidence": "The EIP revision that EthLib@7e6e4b91 cites."
+      }
+    ],
+    "discovery_basis": "A gap search listed the PQ definitions of EthLib@7e6e4b91 with the number of proof files citing each, then read the low-coverage deposit, preregistration and refusal rules; the agent then checked the EIP and consensus-specs discussions for acknowledgement before writing this record."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-legacy-deposit-griefing.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5566-legacy-deposit-griefing.json --lean` or the hosted preflight on the PR with the pinned 8-library Policy v7 verifier; the selected theorem is `VeLegacyDepositGriefing.legacy_deposit_griefing_pq` (imports four EthLib proof modules, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent found the vectors by reading EthLib, checked the upstream discussions, wrote the Lean proof and this record. It reuses EthLib's lemmas `addValidatorToRegistry_exists_ok`, `applyPendingDeposit_new_valid`, `getValidator_eq_ok_iff`, `ofNatChecked_of_lt`, `addChecked_of_lt`, `isLegacyPubkey_append_iff` and `computeDepositPubkey_prefixed`; local restatements copy the bodies of `usePreregistration`, `processDepositRequest` and `applyPendingDeposit` for case analysis."
+  },
+  "limitations": "The theorems are about EthLib's consensus-layer state: the execution-layer deposit contract is not modelled, so that an unqueued or refused deposit is lost is an interpretation of the unchanged state, not a theorem. The attack needs ordering (the attacker's request or deposit is processed first) and, for (B), an attacker deposit of its own, which it can recover through its validator. (A) is a gap of EthLib's model: under the signed preregistrations that EIP-8205 and EIP-8530 require it would not arise; EIP-8205 was declined for Hegota at ACDC 190 (consensus-specs#5869, open). (B) is behaviour that the authors of the refusal rule document as accepted. The repairs named in the novelty are not proved. Nothing here is a statement about leanXMSS security."
+}
