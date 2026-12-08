@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 frameTransactionHash binds the whole frame transaction, up to a Keccak-256 collision at one of its four named hash calls",
+  "research_direction": "Upstream EthLib@pq (#5604 EL-A2): prove frameTransactionHash binds a frame transaction, up to a Keccak collision at a named call.",
+  "claim": "PROVED over pinned EthLib 7e6e4b91 (core + EthLib, no Mathlib), selected theorem `frameTransactionHash_binds`, with no bundle-defined name in its statement: from `frameTransactionHash tx1 = .ok d` and `frameTransactionHash tx2 = .ok d`, either `tx1 = tx2`, or `keccak256` takes one value on two distinct inputs of the same one of its four calls inside `frameTransactionHash`, the first input computed from tx1 and the second from tx2: (1) the outer call, on `typedBytes FRAME_TX_TYPE p` with `p` the RLP of `[sig_hash, witness_hash]`; (2) the signature hash, on `typedBytes FRAME_TX_TYPE q` with `q` the RLP of `tx.itemWith elidedFrameItem`; (3) the witness hash, on the joined digests of the proofs; (4) the digest of one proof, `f.data.extract PROOF_CLAIM_LENGTH f.data.size`, of the proof frames at one index i of both transactions. Each disjunct pins its inputs by their defining equations, so it fails for tx1 = tx2 (`not_frameHashCollision_self`). No validity hypothesis is used. Every field is bound, including the proof bytes that the signature hash elides: the elided item keeps the claim, the witness hash covers every proof, and claim ++ proof = data at every data length (`claim_append_proof`), so short proof frames need no rule. Also proved: `frameTransactionHash_binds_of_valid` (the same, under the `validateFrameTransaction` hypotheses of EL-A2), `frames_eq_or_proof_collision`, and the same statement through a named predicate `FrameHashCollision` (`frameTransactionHash_eq_or_collision`). Reused EthLib lemmas: `Rlp.encode_injective`, `Codec.toItem_injective`, `Frame.ofItem_toItem`, `FrameTransaction.ofItem_toItem`, `FrameMode.ofItem_scalar`. RELATION TO EL-A2: this does NOT match the enrolled statement hash 260cf7b8 and claims no milestone. It is the statement EL-A2 was meant to express. The enrolled form ends in `∃ a b : ByteArray, a ≠ b ∧ keccak256 a = keccak256 b`, which holds by pigeonhole for every pair, as our PR #358 documents. #358 and this record are two records by the same contributor on related content. They are separate because #358 is a diagnostic of the enrolled statement (it proves that statement and shows it is vacuous), while this is a new theorem with a different statement, proved through RLP injectivity and the codec round trips. Neither depends on the other.",
+  "novelty": "No binding or injectivity theorem for `frameTransactionHash` exists in EthLib at the pin 7e6e4b91 or at pq HEAD e8efc2a4 (git grep of EthLib proofs on 2026-12-08 UTC): only its existence (`frameTransactionHash_of_signatureHash`, Proofs/Rpc/Block.lean:225). In this track, open PRs #331 and #333 target the enrolled form, whose collision disjunct names no input; as of 2026-12-08 UTC both are open and unmerged, and their latest posted hosted preflights failed on proof errors (#331 at 47771a4c: application type mismatch; #333 at fbdb96ec: unknown constant `List.cons.injEq.mp`). No record in research/submissions at research@867d280 mentions frameTransactionHash. New here: the localised statement (four named call sites, proofs compared at one frame index), the observation that no validity rule is needed because claim ++ proof = data at every length, and the argument that the elided proof bytes are still bound through the witness hash. The methods (RLP and codec injectivity, codec round trips) are standard and reuse EthLib lemmas.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/Envelope.lean#L309-L345",
+      "relationship": "Pinned definitions of elidedFrameItem, frameSignatureHash, frameWitnessHash and frameTransactionHash; the theorem names their four Keccak inputs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#signature-hash",
+      "relationship": "EIP-8141 Signature Hash and Transaction Hash: the normative source of the four hash calls, cited in the Lean comments."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Serialization/Proofs/Rlp/RoundTrip.lean#L388",
+      "relationship": "Rlp.encode_injective, reused for the outer RLP and the elided transaction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Serialization/Proofs/Rlp/Codec.lean#L38",
+      "relationship": "Codec.toItem_injective, reused for the hash and claim items."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/FrameTransactions/Codec.lean#L86-L190",
+      "relationship": "FrameMode.ofItem_scalar, Frame.ofItem_toItem and FrameTransaction.ofItem_toItem, reused to recover frames and the transaction from their items."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/358",
+      "relationship": "Our own separate record (same contributor): shows the enrolled EL-A2 statement is vacuous. This record proves the non-vacuous statement it proposes; no shared proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/331",
+      "relationship": "Open PR on the enrolled EL-A2 form, whose collision disjunct is true by pigeonhole; latest posted preflight failed on a proof error."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/333",
+      "relationship": "Open PR on the enrolled EL-A2 form, whose collision disjunct is true by pigeonhole; latest posted preflight failed on a proof error."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/d1a411d488c353c6d56508380853547fb68abfa3/README.md",
+        "title": "pq-evm-blueprints README: EL-A2 enrolled statement",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Source of the EL-A2 goal (frameTransactionHash binding) that this theorem states with named collision inputs.",
+        "priority_evidence": "Enrolled milestone ethlib-el-a2-frame-tx-hash-injective, statement_hash 260cf7b8, in .open-math/open-policy.json."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/Envelope.lean#L309-L345",
+        "title": "EthLib Execution Transactions: Envelope (frame hashes)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned frameTransactionHash whose Keccak inputs the theorem names.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on the ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "After finding the enrolled EL-A2 statement vacuous (PR #358), stated the binding property with each collision tied to one Keccak call of frameTransactionHash, and proved it over the pinned EthLib. Checked EthLib at the pin and at pq e8efc2a4 for an existing binding theorem (none), and this track's PRs (#331, #333) and records at research@867d280 for prior results. Search limited to these sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5604-frame-tx-hash-binds.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5604-frame-tx-hash-binds.json` and `pnp preflight PR_NUMBER --wait`; selected theorem `EthLib5604_FrameTxHashBinding.frameTransactionHash_binds`. Locally, the assembled bundle compiled with Lean 4.36.0 against the pinned EthLib modules with no warnings; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB00a3a3D2B40F9aD70FA58cE7c1Fd5df701BA138",
+    "contributions": "Prepared by Claude sessions (AI agent sessions run by the contributor): stated the localised binding theorem, wrote the proof and compiled it against a local build of the pinned EthLib modules, and checked EthLib and this track for prior results."
+  },
+  "limitations": "Proved at the pin 7e6e4b91 only. EthLib pq HEAD e8efc2a4 has changed the frame encoding (`nonceKeys?` is optional, `proofCommit` is removed, and the elided proof item is `[claim, proof length]`), so the proof needs porting before an upstream PR on pq; the three hash definitions keep their shape there and the elided item still starts with the claim. Collision resistance of Keccak-256 is neither assumed nor proved: the theorem only localises any collision to one of four named calls, so it gives binding exactly as far as Keccak-256 resists collisions on those inputs. No colliding pair is computed; the case split is classical (Classical.choice appears among the axioms). The selected statement is long (the four disjuncts written out) because it uses no bundle-defined name; `FrameHashCollision` gives the short form. Locally the assembled bundle was compiled with Lean 4.36.0 against a hand-built olean closure of the 79 EthLib modules it needs; the six-checker run relies on the hosted preflight."
+}
