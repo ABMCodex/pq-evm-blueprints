@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8479 fixed-size blob fee parity through schedule changes in EthLib",
+  "claim": "Over the pinned EthLib Transaction, Fork and BlobSchedule types, replacing transaction representations preserves the entire blob-fee trace whenever each pair of corresponding transactions carries the same number of versioned hashes. The compared executions share the initial parent fee inputs and each block’s fork, active schedule and execution base fee. The proof preserves child excess, total blob gas, blob base fee, every transaction’s data fee and the block blob-gas limit decision. An independent local regression computes the BPO1 boundary with parent fees 32 and 33. At 33, reusing only Fusaka’s update fraction changes child excess from 6,393,216 to 5,868,928 and child blob base fee from 2 to 3.",
+  "novelty": "The draft states fixed-size fee compatibility. This contribution proves the statement for a finite sequence of blocks against EthLib’s actual transaction gas, excess gas and data-fee functions, including different active schedules in successive blocks. The kernel-checked boundary vectors distinguish the current child fraction from the stale parent fraction. Related Blueprints work proves RLP sizes for sparse blob cells, which does not establish fee or excess-state parity.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/frisitano/EIPs/blob/6884a13b7afebc2fab68d6354964f06df53b80f4/EIPS/eip-8479.md",
+      "relationship": "The pinned draft gives the fixed-size commitment accounting rule and the post-quantum PeerDAS setting."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-4844",
+      "relationship": "Defines blob gas accounting, per-blob gas and the integer exponential helper."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7892",
+      "relationship": "Connects blob target, maximum and update fraction to schedule activations."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7918",
+      "relationship": "Defines reserve pricing and the use of the current block’s schedule for both branches."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Fees/BlobBaseFee.lean",
+      "relationship": "The proof calls the actual pinned fee and excess computations with no replacement fee function."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/BlobGas.lean",
+      "relationship": "The proof calls the pinned transaction gas and data-fee functions for blob and frame transactions."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/51",
+      "relationship": "Earlier EIP-8479 RLP encoder refinement concerns sparse wire size rather than the inherited fee trace."
+    }
+  ],
+  "research_direction": "EIP-8479 and post-quantum PeerDAS fixed-size blob fee accounting in upstream EthLib",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/frisitano/EIPs/blob/6884a13b7afebc2fab68d6354964f06df53b80f4/EIPS/eip-8479.md",
+        "title": "EIP-8479 Post-Quantum PeerDAS",
+        "authors": [
+          "Francesco Risitano",
+          "Thomas Coratger",
+          "Tom Wambsgans",
+          "Benedikt Wagner"
+        ],
+        "relationship": "Supplies the fixed-size accounting requirement whose preservation is formalized.",
+        "priority_evidence": "The claim and authorship are in the pinned public draft."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/BlobGas.lean",
+        "title": "EthLib transaction blob gas and data fee",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The new proof composes these upstream functions with the upstream excess and price functions under each block’s schedule.",
+        "priority_evidence": "The implementations are prior source from the current public Policy v7 EthLib pin."
+      }
+    ],
+    "discovery_basis": "Checked open and closed PRs in Verified Ethereum and PQ EVM Blueprints for EIP-8479 and blob-fee terms on 8 December 2026. Compared with the pinned EthLib blob fee and block excess proofs. The scope is the fee-accounting layer and the checked search does not establish global priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8479-blob-fee-parity.json",
+    "reproduce": "Run pnp check --lean research/submissions/eip8479-blob-fee-parity.json with the pinned Policy v7 tools or run exact-head hosted preflight. The bundle exports blobFeeTrace_eq_of_blobCounts_eq. blobFeeStep_eq_of_blobCounts_eq proves the corresponding local transition. The companion local BlobFeeBoundary.lean checks the three BPO1 boundary pairs using upstream calcExcessBlobGas and getBaseFeePerBlobGas. Both Lean files were checked with the pinned EthLib modules at trust level zero."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xe764a3aaf18fc6fe4179e8230c5f2ff8dab53210",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "BitCtrl used Codex to model and cross-check the fee transition, formalize the preservation proof over the upstream EthLib functions, and verify the proof and boundary values locally. The model and proof credit the draft and the upstream library."
+  },
+  "limitations": "Assumes matching per-transaction blob counts and shared initial parent inputs, execution base fees and active schedules. It treats each schedule as the one supplied by the caller. It does not prove that the two histories satisfy transaction admission, EIP-8288 commitments, PeerDAS cryptography, variable-size accounting, or overflow behavior of a concrete client."
+}
