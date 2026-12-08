@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Repaired Hegota EIP-8141 contract proof-frame isolation: the enrolled milestone holds once the indexed frame is the frame run",
+  "claim": "The enrolled milestone ethlib-eip8141-contract-proof-frame-isolation (statement_hash 6db6245d...) is false as stated, because it never ties the frame run to the frame the transaction holds at index (playfaculty's #395 gives a counterexample). This bundle proves the repaired statement over ethereum/EthLib pq @ 7e6e4b9152: the enrolled theorem verbatim plus the single hypothesis env.tx.frames[index]? = some frame. That is the repair #395 suggested but did not prove. For any Hegota-or-later fork and a proof frame whose resolved target is a non-delegated contract (not a protocol verifier, not a precompile, non-empty code, access cost within the execution limit), whose verifier call ends in processMessage = ok ended: the verifier message runs in the pure context, is static, and carries key || msg || proof with a zero msg resolved to the signature hash. executeFrame then returns an outcome with refund 0, gas used equal to the whole execution limit with zero state gas, no logs, unchanged receipts and journal, and the same writes as before (only reads are kept). Its status is success exactly when the verifier call ends with no error. A helper lemma, proofMessage_pure_iff, characterises the pure flag exactly: from Hegota it is true iff the frame the transaction holds at index is a proof frame. So the added hypothesis is the minimal repair of the pure conjunct, and the frame argument of executeFrame plays no part in it.",
+  "novelty": "First kernel-checked proof of the corrected EIP-8141 contract proof-frame isolation theorem. The enrolled version was refuted (#395), and a hosted-checker probe (#397) restated only the first three conjuncts. This covers the full executeFrame path for deployed EVM contract verifiers: proof-frame charging, claim resolution, warm-set and state isolation, and status. That is the path the leanPCS and PQ privacy-pool contract verifiers use on Hegota. It adds the exact pure-context characterisation (proofMessage_pure_iff), which shows the repair is necessary and sufficient for the first conjunct.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/395 (playfaculty)",
+      "relationship": "Refutes the enrolled statement and suggests adding env.tx.frames[index]? = some frame, without proving it. This bundle proves the suggested repair and characterises the pure flag exactly. It does not import #395."
+    },
+    {
+      "reference": "EIP-8141 (Frame Transaction), ethereum/EIPs commit 75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0 #proof-frames",
+      "relationship": "Normative proof-frame rules formalised by EthLib's proveClaim, proofMessage and executeFrame. This proves properties of that formalisation."
+    },
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Execution/Transactions/FrameProcess.lean and Proofs/Transactions/ProofFrame.lean",
+      "relationship": "Definitions plus the upstream lemmas reused unchanged (executeFrame_of_proof, TransactionEnvironment.pure_of_proof, SameWrites.withReadsOf, SameWrites.recordAccountRead)."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints README milestone ethlib-eip8141-contract-proof-frame-isolation",
+      "relationship": "Source of the enrolled statement, reproduced verbatim apart from the one added hypothesis (statement_hash differs from 6db6245d...)."
+    }
+  ],
+  "research_direction": "Repair and proof of the Hegota EIP-8141 contract PROOF-frame isolation milestone",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "relationship": "Specification of proof frames whose EthLib formalisation is the subject of the theorem.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked proof of the repaired statement is claimed.",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "lightclient (@lightclient)",
+          "Felix Lange (@fjl)",
+          "Yoav Weiss (@yoavw)",
+          "Alex Forshtat (@forshtat)",
+          "Dror Tirosh (@drortirosh)",
+          "Derek Chiang (@derekchiang)",
+          "Toni Wahrstätter (@nerolation)"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/395",
+        "title": "Hegota EIP-8141 contract proof-frame milestone is false as enrolled",
+        "relationship": "Counterexample to the enrolled statement and the suggested repair that this bundle proves.",
+        "priority_evidence": "#395 (playfaculty) found the gap and named the repair; this bundle proves it.",
+        "authors": [
+          "playfaculty"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library of definitions and reused lemmas.",
+        "priority_evidence": "The upstream lemmas are credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Read the enrolled statement, #395 and #397, then EthLib's FrameProcess.lean and ProofFrame.lean. Searched open and merged pq-evm-blueprints PRs for a proof of the repaired statement and found none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-contract-proof-frame-isolation-repaired.json",
+    "reproduce": "pnp check research/submissions/eip8141-contract-proof-frame-isolation-repaired.json --lean (Policy v7 image sha256:ba418ed153df...)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "contributions": "Albert Castellana (acastellana) with an AI research agent wrote and kernel-checked the proof against the pinned v7 image. The repair hypothesis was suggested by playfaculty (#395), the upstream lemmas are by the ethereum/EthLib contributors, and the original statement is the pq-evm-blueprints maintainers'. Disclosure: Albert is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "This is the repaired statement, so its statement_hash differs from the enrolled 6db6245d... and it does not by itself close that milestone. It assumes the verifier call returns ok (processMessage never aborts on a state error) and covers only deployed, non-delegated contract verifiers. Protocol verifiers, precompile, empty-code and delegated targets, and the out-of-budget path are excluded. It does not prove that runFrames always calls executeFrame with frame = frames[index], though that holds by construction of the loop."
+}
