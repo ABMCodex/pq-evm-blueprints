@@ -1,0 +1,69 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "CL-B1 (IV-G, EthLib#5566): a full parent payload with any requests keeps what honest attestations read (committee form; validity outside the checked statement)",
+  "claim": "Shape B CL-B1 over EthLib@7e6e4b91. It meets three of CL-B1's four README obligations in the checked statement (definition, implication, parent-payload preservation) and, for the fourth, proves that every value honest-attestation validity reads is unchanged apart from the budget-type hypotheses (WithinBudget, ParticipationMatches, payment room, registry room), which validity takes on the post-payload state; validity itself is not in the bundle (export size, see limitations). Spec: AttestationReadsKeptCommittee config state input (Lean core and EthLib constants only): input.slot = state.slot and, for every epoch from getPreviousEpoch state to getCurrentEpoch state, getActiveValidatorIndices and getActiveValidatorIndicesChecked agree, every active validator keeps its effectiveBalance, and CommitteesKept holds. The selected theorem ParentRequestsKeepReads.result proves: (1) AttestationReadsKept config state input -> AttestationReadsKeptCommittee config state input; (2) on any state, processParentExecutionPayload config checks state gloas body = .ok after -> AttestationReadsKeptCommittee config state after, for a full parent with any requests (deposits, withdrawals, consolidations, builder deposits and exits, EIP-8483 registrations, EIP-8205 preregistrations, voluntary exits); (3) the README's composition: AttestationReadsKept config state input and the payload on input give AttestationReadsKeptCommittee config state after; (4) under the committee form plus equal fork versions and genesis validators root, honestAttestation on input equals honestAttestation on state for every recent committee; (5) end to end, after AttestationReadsKept and a full parent payload, every value that EthLib's foldlM_processAttestation_honestAttestation reads, apart from the budget-type hypotheses (WithinBudget, ParticipationMatches, payment room, registry room) that validity takes on the post-payload state, is the one of state: slot, current and previous epoch, block roots, both justified checkpoints, isAttestationSameSlot, getCommitteeCountPerSlot and getCommitteeCountPerSlotChecked of recent epochs, getBeaconCommittee of recent slots, honestAttestation of recent committees, and every registered pubkey; the proposer is the one of input, and the registry keeps at least its size (which makes registry room harder, not easier, to meet).",
+  "novelty": "First work on the README's IV-G Shape B target CL-B1; no PR has attempted it. EthLib's honest-block theorem assumes an empty parent payload (HonestBlockInput.parentRequests) because AttestationReadsKept demands input.validators = state.validators. Headline: what honest attestations read survives a full parent payload without that equality, conjuncts (4) and (5). (2) is a parent-payload-only composition of EthLib facts: processParentExecutionPayload_step_of (Invariants.lean L1941) with an own relation, public request lemmas, payloadInputs_processParentExecutionPayload (PayloadInputs.lean L357) and CommitteesKept.of_seed. EthLib proves analogues for a whole block (activeKept_processBlock, ActiveKept.lean L1059; committeesKept_processBlock, MixesKept.lean L180) and effective balances for the parent payload (effectiveKept_parentPayload, EffectiveKept.lean L554); its parent-only activity lemma (ActiveKept.lean L571) is private, so the three request cases are re-derived. The budget clause of AttestationReadsKept is left out on purpose: deposit requests append pending deposits (WithinBudget.funded, Totality/Bound.lean L347-352). Remark: the README lists processDepositRequests among steps that mutate validator records; a deposit request only appends to pendingDeposits.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+      "relationship": "Track README, Shape B CL-B1 (EthLib5566_ParentRequestsKeepReads): the specification this bundle implements."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBlockInput.lean",
+      "relationship": "AttestationReadsKept and the parentRequests restriction of HonestBlock; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBlock.lean",
+      "relationship": "honestAttestation_eq_of_kept (L41) and the attestation step of processBlock_honestBlock, which conjunct (4) and the HonestVotes transfer mirror without validators equality."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Invariants.lean",
+      "relationship": "processParentExecutionPayload_step_of (L1941) and frame_processParentExecutionPayload, used for conjunct (2) and the end-to-end form."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ActiveKept.lean",
+      "relationship": "activeKept_processBlock (L1059, whole block) and the private parent-only blockKeeps lemma (L571); the request cases are re-derived here from public lemmas."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EffectiveKept.lean",
+      "relationship": "effectiveKept_parentPayload (L554): effective balances across the parent payload, an EthLib analogue of the BalancesKept part of (2)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestAttestationList.lean",
+      "relationship": "foldlM_processAttestation_honestAttestation, the validity lemma whose reads conjunct (5) fixes; its export (5.47 M lines) is why validity is not in the bundle."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/339",
+      "relationship": "PowerVANO, credited: EIP-8483 registration soundness and non-interference on this track; adjacent, not used."
+    }
+  ],
+  "research_direction": "IV-G EthLib#5566 Shape B CL-B1: honest attestations after a full parent payload with execution requests, in committee form",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBlockInput.lean",
+        "title": "EthLib honest block input (AttestationReadsKept)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The predicate relaxed here and the model restriction CL-B1 removes.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b91 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 (08:47-09:16 UTC) the contributor's agent read the README's CL-B1, listed all pull requests of pq-evm-blueprints (none on CL-B1, parentRequests or AttestationReadsKept), and mapped EthLib's honest-block, activity, committee and payload lemmas. A feasibility check showed that the budget clause of AttestationReadsKept is not preserved under deposit requests, so the committee form leaves it out. Export sizes were measured with the pinned verifier image before choosing what goes into the statement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/clb1-parent-requests-keep-reads.json",
+    "reproduce": "Run the pinned pnp check research/submissions/clb1-parent-requests-keep-reads.json --lean, or the hosted pnp preflight PR_NUMBER --wait. The pinned pipeline (protocol 943d19bb, scripts/verify_open.py with the pinned ghcr image open-math-full-lean-v7@sha256:ba418ed1) passed on this exact artifact in 119 s wall under amd64 emulation, six checkers, rendered statement 16,287 bytes, axioms propext, Classical.choice and Quot.sound, and no declaration outside the bundle namespace."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Own and new: AttestationReadsKeptCommittee, BalancesKept, Keeps and every theorem of the bundle. Used from EthLib (CC0-1.0), not copied: processParentExecutionPayload_step_of, frame_processParentExecutionPayload, payloadInputs_processParentExecutionPayload, getBeaconProposerIndex_processParentExecutionPayload, the request case lemmas, activeStep_* lemmas, CommitteesKept.of_seed, frame lemmas of the payload. honestAttestation_eq_of_keptCommittee follows EthLib's honestAttestation_eq_of_kept. An AI agent session (Claude Code) did the work for the contributor, who set the goal and the review rules."
+  },
+  "limitations": "Honest-attestation validity (the fourth README obligation) is not in the bundle. The selected statement fixes every value that EthLib's foldlM_processAttestation_honestAttestation reads apart from its budget-type hypotheses, so validity after the payload follows by rewriting that lemma, under its own hypotheses on the post-payload state: budget (WithinBudget), participation sizes, payment room and registry room; registry room is harder to meet as the registry grows. It is left out because the export of that lemma is 5.47 M lines (processAttestation_honestAttestation 5.39 M, of which honestAttestation_spec with the BLS path 3.76 M), past the memory of the nanoda checker (an earlier version with validity in the statement was rejected by nanoda), and a fork-specific restatement of that proof does not fit the 30,000-byte source cap. The budget cannot be carried: deposit requests add pending deposits. This does not redo EthLib's processBlock_honestBlock for non-empty parent requests. Model as in EthLib; not a security reduction."
+}
