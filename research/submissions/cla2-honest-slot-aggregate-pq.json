@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "CL-A2 (IV-G, EthLib#5566): from PQ the honest aggregate of a slot is built whenever its committees have values and one has an honest member",
+  "claim": "Closes the enrolled milestone `ethlib-cl-a2-honest-slot-aggregate-pq` (statement_hash `f652cceb597c5938201f715091b6764b6efba86371a49f9da50232aad730e7f7`, self_defs = 0) with the policy's verbatim statement `honestSlotAggregate_exists_ok_pq`, over ethereum/EthLib@7e6e4b91 (`EthLib.Consensus.Proofs.HonestSlotAggregate`). For every preset, fork at or after PQ (and so after Electra and Gloas), configuration with valid committee counts and positive per-slot committee maximum, honest set, keys, leanXMSS prover, keys and leaves, and attestation data: if the committees of the data's slot have values and some committee has an honest member, then `honestSlotAggregate electra config state honest key prover xmssKey xmssLeaf data` returns an attestation. The proof selects the committees with an honest member by position, shows that each honest attestation is built from its members' single leanXMSS attestations (the domain and signing root always have values, every single attestation names a committee member, and from PQ neither the Gloas bit limit nor BLS aggregation applies), that each names exactly its committee, and that the on-chain join of these aggregates, ordered by committee, returns an attestation. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-08): merged `research/submissions` and all open and closed pull requests of MuncleUscles/pq-evm-blueprints were read; the only other CL-A2 attempt, PR 337 (zuoji-dev), was closed by its author because the external checker nanoda rejected its serialized proof, and it is not used here (its proof was not read). EthLib itself proves only the before-PQ `honestSlotAggregate_exists_ok`, which needs BLS aggregation facts and the Gloas bit limit. This bundle states and proves the PQ case with PQ-specific lemmas only: `honestAttestation_exists_ok_pq` and `named_of_honestAttestation` replace EthLib's `honestAttestation_exists_ok`/`_spec`, whose dependency closures carry the BLS signature proofs (about 5.0M and 3.8M export lines); the candidate's closure is about 1.5M lines and every one of the six checkers, nanoda included, accepts it. `coa` restates `computeOnChainAggregate` with local matches, equal by `rfl`, so its case analysis creates no declaration outside the bundle namespace.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestSlotAggregate.lean",
+      "relationship": "Defines `honestSlotAggregate` and `honestCommittees` and proves the before-PQ `honestSlotAggregate_exists_ok`; its private selection and on-chain join lemmas are adapted here to PQ with attribution (CC0-1.0)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestAttestations.lean",
+      "relationship": "Defines `honestAttestation` and proves `honestAttestation_of_pectra_le`, used; its private single-attestation lemmas are adapted to PQ."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestAggregation.lean",
+      "relationship": "Provides `exists_constructAggregateOfSingleAttestations_eq_error_iff` and `getCommitteeIndices_constructAggregateOfSingleAttestations`; imported and applied."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/HonestProposer.lean",
+      "relationship": "Defines `computeOnChainAggregate`, restated locally as `coa` (equal by `rfl`)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/337",
+      "relationship": "Closed attempt at CL-A2 by another contributor, withdrawn after nanoda rejected its proof; same statement, independent proof, not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/.open-math/open-policy.json",
+      "relationship": "Policy v7 milestone `ethlib-cl-a2-honest-slot-aggregate-pq` (IV-G, CL-A2), whose signature and statement_hash this bundle matches exactly."
+    }
+  ],
+  "research_direction": "IV-G EthLib#5566 post-quantum consensus: target CL-A2, the honest slot aggregate from PQ over EthLib@pq.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestSlotAggregate.lean",
+        "title": "EthLib honest slot aggregate and its before-PQ existence proof",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The definitions the statement is about and the before-PQ proof whose lemmas are adapted.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b91 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 the agent surveyed the enrolled milestones of the five tracks, found CL-A2 without an open claim (PR 337 closed), measured that EthLib's before-PQ proof dependencies are what makes the closure too large for nanoda, and proved the PQ statement with PQ-only lemmas. The search did not cover the wider literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cla2-honest-slot-aggregate-pq.json",
+    "reproduce": "Run `pnp check research/submissions/cla2-honest-slot-aggregate-pq.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; the selected theorem is `EthLib5566_HonestSlotAggregatePq.honestSlotAggregate_exists_ok_pq`, whose statement_hash must equal the milestone's f652cceb…ad730e7f7."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent chose the target, wrote the PQ proofs, adapted EthLib's private lemmas with attribution and wrote this record. Upstream EthLib (CC0-1.0) definitions and lemmas are imported or adapted, as stated."
+  },
+  "limitations": "This is CL-A2 only: existence of the honest slot aggregate from PQ. It does not prove that the aggregate is accepted by block processing or carries a valid proof (EthLib's `processAttestation_honestSlotAggregate` and `honestSlotProofs_spec` cover that separately), and it assumes, as the statement does, that the committees of the slot have values and that one has an honest member. Some lemmas are adaptations of EthLib's private lemmas rather than new results."
+}
