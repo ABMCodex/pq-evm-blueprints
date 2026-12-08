@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "CL-A4 (EthLib#5566): from PQ the bid of an external builder passes and keeps attestation reads",
+  "claim": "Solves top-priority upstream `EthLib@pq` consensus-layer target `CL-A4` (`EthLib5566_ExternalBuilderBidPq`) directly over imported `EthLib` modules (`ethereum/EthLib@7e6e4b91`, `EthLib.Consensus.Proofs.HonestBlockInput` and `EthLib.Consensus.Proofs.HonestBuilder`) with zero custom wrapper structs. Proves `processExecutionPayloadBid_external_pq_exists_ok`: for every fork at or after Gloas and PQ, configuration, signature checks, state and signed bid of a builder other than the reserved self-build index, if the bid names that builder, is active and of the payload builder version, is covered by its balance, is signed by that builder's leanXMSS key at the leaf given, is bounded in blobs, is for the slot of the state after genesis, builds on the latest block hash and the block root of the previous slot, differs from its parent hash and carries the RANDAO mix of the current epoch, then the bid step passes and the state after it keeps what the attestations of a block read (`AttestationReadsKept`). The library proves the bid step only for a self-built bid, whose value is zero and whose signature is empty; the external builder case needs the leanXMSS signature check and a payment of weight zero, which keeps every pending payment from gaining weight.",
+  "novelty": "The search log: on 2026-12-08 the merged `research/submissions` of MuncleUscles/pq-evm-blueprints and its open pull requests against `research` were read. No record states `CL-A4`, `processExecutionPayloadBid_external_pq_exists_ok`, or any bid of an external builder from PQ. The open EthLib#5604 pull requests cover other targets (`EL-A1` secp256k1 protocol verifier, `EL-A2` frame transaction hash injectivity). The library's `processExecutionPayloadBid_honest` handles only a self-built bid inside the honest-block proof, where the payment is skipped and the signature is empty; the PQ external-builder statement, with a value owed to the proposer and `AttestationReadsKept` for the state after the bid alone, is not stated or proved there. The statement is the policy's own `CL-A4` target over `EthLib.SignedExecutionPayloadBid`, `XMSSProver`, `Builder` and `AttestationReadsKept`, with no custom types.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBlockInput.lean",
+      "relationship": "Pinned `EthLib@pq` module defining `AttestationReadsKept`, the bid step of an honest block and the before-PQ/Q self-built bid proof; imported, no proof copied into the final statement."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBuilder.lean",
+      "relationship": "Pinned `EthLib@pq` module with the public `verifyExecutionPayloadBidSignature_of_xmssSign`, applied by the proof; imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/.open-math/open-policy.json",
+      "relationship": "Policy v7 objective, priority #1 (`IV-G`): consensus-layer target `CL-A4` (`EthLib5566_ExternalBuilderBidPq`) over `ethereum/EthLib@pq`."
+    }
+  ],
+  "research_direction": "Upstream EthLib@pq #5566 CL-A4: from PQ an external builder bid passes and keeps attestation reads.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBlockInput.lean",
+        "title": "EthLib@pq consensus proofs, block input and bid step",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "The pinned upstream library whose self-built bid statement and `AttestationReadsKept` this bundle extends to an external builder from PQ.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b91 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 the agent read the Policy v7 objective and took the unclaimed priority #1 target `CL-A4`, whose statement the objective lists verbatim. The library's `processExecutionPayloadBid_honest` shows the shape of the checks for a self-built bid; from PQ an external builder signs with its leanXMSS key and its payment has weight zero, so the checks and the kept reads follow for a bid with a value as well. The search did not cover the wider literature."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-external-payload-bid-pq.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5566-external-payload-bid-pq.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5566_ExternalBuilderBidPq.processExecutionPayloadBid_external_pq_exists_ok`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xbbf25562944D25040a21DBa7EA2448867412b48f",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent read the Policy v7 priority #1 targets, chose the unclaimed `CL-A4` statement, wrote the Lean proof and drafted this record."
+  },
+  "limitations": "This proves the one-step acceptance of an external builder bid from PQ. It does not model the network, the builder's balance over time or the settlement of the recorded payment, and it assumes the checks of the target's hypotheses, including the builder's key pair at the leaf used and the fork schedule of the bid's slot."
+}
