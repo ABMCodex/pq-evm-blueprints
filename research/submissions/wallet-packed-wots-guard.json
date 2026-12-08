@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Evaluate the radix-4 wallet WOTS+C guard with a packed byte reduction",
+  "claim": "For the three radix-4 WOTS+C layers in the EthLib-style wallet mode, a packed guard produces exactly the scalar sum of the 64 two-bit digits in the high half of every digest. Four fixed masks gather the digit planes into sixteen byte totals, and a sixteen-iteration reduction obtains their sum. Every lane sum is at most 12, so no carry crosses byte boundaries. The checked guard preserves the original verdict, endpoint order and cursor. It preserves the 64 accepting chain hashes and does zero chain work on rejection.",
+  "novelty": "Credited PR 286 moves the sum-128 guard before chain processing but uses a second 64-step scalar digit scan on accepting inputs. This proves a different executable guard using word-wide SHR, AND, and ADD plus a 16-step byte reduction. The proof reuses the original schedule-equivalence result, certifies carry isolation for arbitrary digests, and bridges the low-to-high lane reduction to the original high-to-low Yul digit extraction.",
+  "research_direction": "Evaluate the radix-4 wallet WOTS+C guard with a packed byte reduction",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/286",
+      "relationship": "Provides the credited scalar extractor and the verified guard-hoisting theorem used in the proof body."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul#L359-L399",
+      "relationship": "Gives the EthLib-style radix-4 parameters and the actual digest extraction, sum check and endpoint recovery order."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/286",
+        "title": "Hoisting the radix-4 wallet WOTS+C guard",
+        "authors": [
+          "halihalibt"
+        ],
+        "relationship": "Provides the credited scalar extractor and the verified guard-hoisting theorem used in the proof body.",
+        "priority_evidence": "Merged research PR 286 and its credited immutable evidence bundle."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/f119668374212f8d956129e9148fc190a769e507/baselines/evm-leansphincs-wallet/src/wallet.yul#L359-L399",
+        "title": "Pinned wallet verifier and WOTS+C loop",
+        "authors": [
+          "Upstream wallet contributors"
+        ],
+        "relationship": "Gives the EthLib-style radix-4 parameters and the actual digest extraction, sum check and endpoint recovery order.",
+        "priority_evidence": "Immutable original Yul source revision."
+      }
+    ],
+    "discovery_basis": "Inspected the pinned wallet loop and the credited scalar guard, then verified an executable parallel digit reduction under exact bitwise semantics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-packed-wots-guard.json",
+    "reproduce": "Check the v2 bundle in Lean 4.36.0 with the credited PR 286 dependency and select WalletPackedWotsGuard.result."
+  },
+  "dependencies": [
+    {
+      "id": "pr-286-bcec081d08bb-e03b9c3c0bc0",
+      "use": "The selected theorem applies the compiled guard_hoist_exact theorem and uses the actual credited scalar digit extraction.",
+      "importance": "This connects the new packed guard to the original Yul endpoint and cursor behavior rather than checking only a standalone digit identity."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x7b1EB8533B6a8a2FaE101a782C13984BD9cE4d75",
+    "contributions": "Designed and proved the packed guard with Codex assistance."
+  },
+  "limitations": "The result concerns the radix-4 guard and its modeled chain calls. The radix-8 C13 mode is outside scope. The patch can be lowered to the indicated Yul operations; this submission does not alter the deployed wallet or measure compiled gas."
+}
