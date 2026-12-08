@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EL-B2: two Hegota EIP-8483 predeploys (types 0x05, 0x06) give EthLib's execution layer the request types its consensus layer lists, in ascending order",
+  "claim": "Over the pinned EthLib (ethereum/EthLib@7e6e4b91, pq branch), `PqRegistrationPredeploys.eip8483_predeploys` proves the following. (1) The cross-layer gap, as pinned: every request list of `blockRequests depositContract env body logs` has type 0 to 4 (deposits, then the EIP-7002, EIP-7251 and EIP-8282 contracts), at every fork, while from Hegota EthLib's consensus layer lists the PQ registration types 5 and 6 in `requestTypes`. Empty request lists are left out (EIP-7685), so blocks stay valid; the consequence is that EIP-8483 registrations cannot originate on the execution layer. (2) The Shape B extension, written in core Lean: two `SystemContract` entries from Hegota with request types `0x05` and `0x06` appended to `SYSTEM_CONTRACTS`, and `readRequestsHegota` / `blockRequestsHegota`, the same request fold and block assembly over the extended contracts. Before Hegota `blockRequestsHegota` equals EthLib's `blockRequests`; at every fork the request lists of `blockRequestsHegota` come in strictly ascending type, each of type 0 to 6 (deposits first); from Hegota and before PQ the consensus layer's `requestTypes fork` is exactly the deposit type followed by the extended contract types; the two new types equal the consensus layer's constants; and the two new addresses are not protocol verifiers (0x81a1-0x81a3), not precompiles at any fork, none of EthLib's system contracts, and differ from each other. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-08, about 07:55-08:27 UTC): read the pq-evm-blueprints README (EL-B2 and the other IV-H/IV-G targets), every open and merged PR title of MuncleUscles/pq-evm-blueprints, EthLib@7e6e4b91's `SystemContracts.lean`, `Blocks/SystemCall.lean`, its proofs and the consensus `requestTypes`, and EIP-8483 at edba685d. No PR addresses EL-B2, the execution-layer system contracts or EIP-8483 predeploys; PR 339 (PowerVANO, credited) proves consensus-side EIP-8483 processing. Part (1) only records the cross-layer gap: it is a corollary of EthLib's own `foldlM_requests`, `mem_requestList` and `blockRequests_eq_ok` (with `requestContracts_of_pectra` giving the same contract list), set beside the consensus-side `requestTypes`. The contribution is the Shape B extension: the two predeploys, the extended request fold and block assembly, block-level backward compatibility, strictly ascending EIP-7685 request types 0 to 6 in every block, cross-layer agreement of the request types from Hegota to before PQ, and address disjointness.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/SystemContracts.lean",
+      "relationship": "Defines `SYSTEM_CONTRACTS`, `systemContracts`, `SystemContract` and the request types 1 to 4; imported, not modified. The extension appends two entries to the same list."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/SystemCall.lean",
+      "relationship": "Proves `foldlM_requests` (line 389: the type bytes a request fold adds are a sublist of its contracts' types), `mem_requestList`, `requestContracts_of_pectra` (line 431) and `blockRequests_eq_ok`. Part (1) is their corollary, and the extension's ascending-type theorem applies `foldlM_requests` to the extended contract list. `requestContracts`, `readRequest`, `readRequests` and `blockRequests` are defined in EthLib/Execution/Blocks/SystemCall.lean and Transition.lean, imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/HonestProposer.lean",
+      "relationship": "Defines the consensus layer's `requestTypes`, which lists 0x05 and 0x06 from Heze and 0x07 to 0x09 from PQ; imported, not modified. The cross-layer statement compares the extension with it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Constants.lean",
+      "relationship": "Fixes `VALIDATOR_PQ_REGISTRATION_REQUEST_TYPE = 0x05` and `BUILDER_PQ_REGISTRATION_REQUEST_TYPE = 0x06` for Heze, noting that EIP-8483 proposes 0x06 and 0x07 provisionally. The extension uses EthLib's values."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md",
+      "relationship": "Specifies the two request contracts, their requests and the system call at the end of each block. It leaves both predeploy addresses TBD and its request types provisional; the addresses used here are the provisional ones stated in the track README's EL-B2 target."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/339",
+      "relationship": "Credited (PowerVANO): consensus-side EIP-8483 PQ registration soundness, non-interference and key binding. Complementary: it concerns how the consensus layer processes registration requests, this bundle the execution-layer contracts that would return them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+      "relationship": "States target EL-B2. Its text lists the request types as [0x00, 0x01, 0x02, 0x05, 0x06] and names `activeContracts`; at the pinned EthLib the EIP-8282 types 0x03 and 0x04 sit in between and the function is `systemContracts`, so this bundle follows EthLib."
+    }
+  ],
+  "research_direction": "IV-H EthLib#5689: target EL-B2, the EIP-8483 PQ registration predeploys on the execution layer over EthLib@pq.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md",
+        "title": "EIP-8483: Execution layer triggered PQ registration",
+        "authors": [
+          "EIP-8483 authors"
+        ],
+        "relationship": "Specifies the two request contracts that the extension adds.",
+        "priority_evidence": "Version cited by EthLib at 7e6e4b91."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/SystemContracts.lean",
+        "title": "EthLib@pq execution-layer system contracts",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "The pinned definitions the gap statement is about and the extension builds on.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b91 before this contribution."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 the agent compared EthLib's consensus-layer `requestTypes` with the execution layer's `SYSTEM_CONTRACTS`, found that the EIP-8483 types have no execution-layer contract at the pin, and took the README's EL-B2 target to add them. The search did not cover upstream EthLib work after 7e6e4b91."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5689-eip8483-predeploys.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5689-eip8483-predeploys.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; the selected theorem is `PqRegistrationPredeploys.eip8483_predeploys`, with axioms propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent chose the target, wrote the extension and its proofs and this record. Upstream EthLib (CC0-1.0) definitions are imported, not modified."
+  },
+  "limitations": "Part (1) is a statement about EthLib at 7e6e4b91 only: it says the pinned execution layer has no EIP-8483 contract, a missing feature rather than an inconsistency, and nothing about other clients or later EthLib commits. The extension models only the presence, order and addresses of the two contracts and the requests a block reads from them: it does not model their bytecode, queues, fees or the 2516-byte add-request calldata of EIP-8483, and it adds no execution-layer contract for the PQ preregistration types 0x07 and 0x08 or the voluntary exit type 0x09 that EthLib's consensus layer lists from PQ, which is why the cross-layer agreement is stated only from Hegota to before PQ. The predeploy addresses are provisional (EIP-8483 leaves them TBD) and the request types follow EthLib's consensus constants, not EIP-8483's provisional 0x06 and 0x07. From Hegota the extension's request fold needs deployed code at both predeploy addresses (EthLib rejects empty request contracts)."
+}
