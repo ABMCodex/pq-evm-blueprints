@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G: at the PQ fork slot, the last Heze bid of an unregistered builder is dropped by EIP-8530's quorum rule and its child step queues nothing",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91, the selected theorem `VeLastHezeBidUnpaid.last_heze_bid_unpaid` follows the payment of the latest Heze bid across the upgrade to PQ, with an attack run and two control runs. Hypotheses: a preset with a positive payment quorum (`PaymentQuorumPositive`, which mainnet and minimal satisfy); a Heze state `heze` satisfying EthLib's builder debt invariant `BuilderDebtCovered`; its slot step `advanceSlot` to `adv` and `upgradeToPq adv = .ok post`, the two steps that `advanceSlotAcross` runs at the fork slot; a parent payment position of `adv` whose payment has a positive amount; and the builder of the latest bid. Then (a) that payment is the withdrawal of the latest bid and has weight 0, so it is not settled at the upgrade (`settlesAtPq` is false, the quorum being at least 1), and the parent position is unchanged by the upgrade. (attack) If the builder has no eligible PQ registration, the upgrade clears the payment, and the parent-payment step `settleParentPayment` on `post` (a first PQ block at the fork slot, while the parent payment is still in the window) succeeds and queues no withdrawal, so the withdrawal to the bid's fee recipient (the proposer's) is not queued; and the builder keeps its balance and is withdrawable at the current epoch at the latest; with at least two slots per epoch, `post` also violates `BuilderDebtCovered` (its `exitedClear` part). (control 1) For a registered builder, `settleParentPayment post` queues the withdrawal of the bid. (control 2) Without the upgrade, `settleParentPayment adv` queues the withdrawal of the bid. When the first PQ block follows while the parent payment is in the window, the withdrawal to the last Heze bid's fee recipient is therefore not queued, and an unregistered builder keeps the bid value. The pinned isolated Policy v7 verifier accepts the bundle locally (axioms propext, Classical.choice, Quot.sound).",
+  "novelty": "EIP-8530 (94433ac7, L52), the consensus-specs `pq` fork (fork.md L46-53, L261-305 at 780d3d1f) and EthLib agree: an unregistered builder is withdrawable at the fork, and its unsettled payments are settled if they reached the quorum and dropped otherwise. From Gloas a bid is normally paid by the child block whatever its weight (`apply_parent_execution_payload`, gloas/beacon-chain.md L1785-1805; EthLib `settleParentPayment`); the quorum is the fallback. At the fork, that child is the first PQ block. Each step is an EthLib lemma (`parentFresh` via `BuilderDebtCovered.advanceSlot`, `upgradeToPq_builderPendingWithdrawals`/`Payments`, `settleBuilderPayment_spec`); the contribution is their composition across `upgradeToPq` and its consequence for the last bid: its payment is weightless, so for an unregistered builder it is always dropped and the fork-slot child queues nothing, with two controls. Registering in the last payload does not help (EIPs#12818, open; consensus-specs#5938, closed). EthLib notes that the PQ upgrade may break its builder invariant (BuilderDebtBlock.lean:419-421); the `exitedClear` failure is a concrete instance (see limitations). It follows from the quorum-only rule as specified, not an EthLib error; consensus-specs#5935 (open) leaves the parent-payment path unchanged. Repairs, not proved: settle the latest block's pending payment at the upgrade, or keep unregistered builders' payments until their child or release and defer withdrawability. Checked 2026-12-08: no EthLib theorem, track PR or upstream discussion covers this.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+      "relationship": "EIP-8530 at the revision EthLib cites, Key Migration (L52): unregistered builders are immediately withdrawable; their pending payments are settled if they reached the quorum and dropped otherwise. The theorem derives the consequence for the last Heze bid."
+    },
+    {
+      "reference": "https://github.com/ethereum/consensus-specs/blob/780d3d1f6f2d70e54adf277ae124a53b95011bc2/specs/_features/pq/fork.md",
+      "relationship": "consensus-specs `pq` branch at 780d3d1f: the same rule in prose (L46-53) and code (`compute_builder_pending_withdrawals` L261-279, `compute_builder_pending_payments` L287-305), matching EthLib's `computeBuilderPendingWithdrawals` and `computeBuilderPendingPayments` (UpgradePq.lean:132, :147)."
+    },
+    {
+      "reference": "https://github.com/ethereum/consensus-specs/blob/780d3d1f6f2d70e54adf277ae124a53b95011bc2/specs/gloas/beacon-chain.md",
+      "relationship": "`apply_parent_execution_payload` (L1785-1805) settles the parent's builder payment whatever its weight, through `settle_builder_payment` (L1539); EthLib's `settleParentPayment` (ParentPayload.lean:149) mirrors it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BuilderDebt.lean",
+      "relationship": "`ParentPaymentFresh` (L98) and `BuilderDebtCovered` (L135, with `exitedClear` L148 and `parentFresh` L160), used as the hypothesis and through `BuilderDebtCovered.advanceSlot` (BuilderDebtSlots.lean:232)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BuilderDebtBlock.lean",
+      "relationship": "`ForkedBuilderDebtCovered` (L416) and its run lemmas, stated only for slots and blocks that do not cross into PQ (L466, L490), with EthLib's caveat that the PQ upgrade makes unregistered builders withdrawable and may queue their payments (L419-421); the `exitedClear` failure is a concrete instance."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq/BuilderPayments.lean",
+      "relationship": "`upgradeToPq_builderPendingWithdrawals` (L177) and `upgradeToPq_builderPendingPayments` (L198), the shape of the payment step; the theorem builds on them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/pull/12818",
+      "relationship": "Open EIP-8530 update: registrations in the last pre-fork payload are dropped because the first PQ block carries them after the upgrade. Same last-payload cut-off, for registrations (the closed consensus-specs#5938 proposed documenting it in the spec); neither discusses builder payments."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/353",
+      "relationship": "Open (zuoji-dev): the first PQ block passes the parent-payload step of a pre-fork parent (totality and the requests root); it does not concern the builder payment."
+    }
+  ],
+  "research_direction": "Consequences of EIP-8530's builder key migration in EthLib: payment of the last Heze bid across the upgrade to PQ.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BuilderDebt.lean",
+        "title": "EthLib@pq builder debt invariant",
+        "authors": [
+          "ethereum"
+        ],
+        "relationship": "`BuilderDebtCovered` and `ParentPaymentFresh`, which give the weight 0 of the parent payment.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b91 of the track policy, before this contribution."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530 (as cited by EthLib)",
+        "authors": [
+          "EIP-8530 authors"
+        ],
+        "relationship": "Specifies the settle-or-drop rule for unregistered builders' pending payments (L52).",
+        "priority_evidence": "The EIP revision that EthLib@7e6e4b91 cites."
+      }
+    ],
+    "discovery_basis": "While checking a narrower restatement of EthLib's upgrade lemmas (not submitted), the agent traced how a Gloas bid is normally paid (by the child block) and where that child sits at the fork; it then confirmed the rule in EIP-8530 and the consensus-specs `pq` branch, swept EthLib, the track PRs and upstream discussions, and wrote the proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-last-heze-bid-unpaid.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5566-last-heze-bid-unpaid.json --lean` or the hosted preflight on the PR with the pinned 8-library Policy v7 verifier; the selected theorem is `VeLastHezeBidUnpaid.last_heze_bid_unpaid` (imports four EthLib proof modules, no dependencies)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "contributions": "Produced by an AI coding agent, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agent found the consequence, checked the specifications and wrote the Lean proof and this record. It reuses EthLib's `BuilderDebtCovered.advanceSlot`, `getBuilderPaymentQuorumThreshold_pos`, `Preset.PaymentQuorumPositive.slotsPerEpoch_bounds`, `slotPaymentPosition_map_toNat`, `paymentAt_of_lt`, `settleBuilderPayment_spec`, `upgradeToPq_ok_iff`, `upgradeToPq_builderPendingWithdrawals`, `upgradeToPq_builderPendingPayments`, `upgradeToPq_builders`, `getBuilder_eq_ok_iff` and `getCurrentEpoch_toNat`, and copies the proof of EthLib's private `findRev?_getBuilderPqRegistrations` (Apache-2.0)."
+  },
+  "limitations": "The theorem is about EthLib's consensus-layer model and follows EIP-8530 as specified: it shows a consequence of the rule, not a deviation from it. It covers a first PQ block at the fork slot, while the parent payment is in the window: it states the two steps of `advanceSlotAcross` there and the child's `settleParentPayment` on `post`, not the whole first PQ block. If the first PQ block comes later, after the parent payment has left the window, `settleParentPayment` takes its late path (ParentPayload.lean:155-163; gloas/beacon-chain.md L1806-1815) and queues the latest bid's value to its fee recipient directly, since `upgradeToPq` keeps the latest bid. That is the value EthLib's invariant reserves (`lateBidValue`), and why `exitedClear` fails: the late path may still owe the bid after the withdrawable builder has been swept. Whether the builder then covers it is not proved here. The theorem assumes EthLib's builder debt invariant at the last Heze state, which EthLib proves is kept by every slot and block from the Gloas upgrade, rather than deriving it from a run. The parent payment position exists when the last Heze block is in the last Heze epoch; the payment has a positive amount when its bid had a value and its proposer was not slashed. Payment of the proposer outside the protocol is not modelled. The repairs named in the novelty are not proved. Nothing here is a statement about leanXMSS security."
+}
