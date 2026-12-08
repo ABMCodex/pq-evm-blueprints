@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "counterexample",
+  "title": "Hegota EIP-8141 contract proof-frame milestone is false as enrolled: omitting env.tx.frames[index]? = some frame makes txEnv.pure false",
+  "claim": "Proves the negation of the verbatim proposition of the enrolled milestone `ethlib-eip8141-contract-proof-frame-isolation` (statement_hash `6db6245d7e3d92c89f84086ec57004ea86d8f555b51a5405d129b2f811a38ba2`, theorem `executeFrame_contract_proofFrame_isolation`), quoted verbatim inside `¬ (...)` in `executeFrame_contract_proofFrame_isolation_false`, over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c with zero custom definitions. The enrolled statement quantifies independently over `env : FrameTxEnv`, `index : Nat`, and `frame : Frame` with `frame.mode = .proof`, without requiring `env.tx.frames[index]? = some frame`. In EthLib, `proofMessage` sets `txEnv.frame := some ⟨env, index, run.receipts⟩`, `FrameView.frame?` evaluates `view.env.tx.frames[view.index]?`, and `TransactionEnvironment.pure` checks `fork ≥ .hegota && txEnv.frame.any fun view => view.frame?.any (·.mode = .proof)`. Taking `fork := .hegota`, `index := 0`, `env.tx.frames := []`, `frame` with `mode := .proof`, `target := some addr` (where `addr := toAddressMasked (BitVec.ofNat 256 0x123456)` is neither a protocol verifier nor a precompile), `limits := ⟨100000, 0⟩`, `precompiles := fun _ ↦ none`, and a state mapping `addr` to a non-empty `codeHash` whose code is single-byte `STOP` (`#[0x00]`) satisfies all nine hypotheses—including `processMessage (Meter := FrameGasMeter) .hegota ... = .ok ended`, verified directly by unfolding `processMessageWith` and two `runFrameWith` steps on `STOP`—while `(proofMessage ...).txEnv.pure` simplifies to `false`, turning the first conjunct into `false = true`. Hence no proof can match the enrolled statement_hash. The minimal repair is to add the single hypothesis `env.tx.frames[index]? = some frame`, matching `TransactionEnvironment.pure_of_proof` in `EthLib/Execution/Proofs/Transactions/ProofFrame.lean`, under which the full conclusion follows from `TransactionEnvironment.pure_of_proof`, `proofMessage_fields`, `executeFrame_of_proof`, `SameWrites.withReadsOf`, and `SameWrites.recordAccountRead` (suggested repair, not proved in this artifact). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-08): merged `research/submissions` and all open and closed pull requests of MuncleUscles/pq-evm-blueprints were checked after the enrollment of `ethlib-eip8141-contract-proof-frame-isolation`; none proves or refutes `executeFrame_contract_proofFrame_isolation`, and none identifies the missing `env.tx.frames[index]? = some frame` hypothesis. This is a machine-checked refutation over ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c with zero custom definitions: it exhibits an explicit Hegota contract proof-frame counterexample with `env.tx.frames = []` and single-byte `STOP` code, establishes `processMessage = .ok ended` directly through `processMessageWith` and `runFrameWith`, and derives `false = true` from the `(proofMessage ...).txEnv.pure = true` conjunct.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/.open-math/open-policy.json",
+      "relationship": "Policy v7 milestone `ethlib-eip8141-contract-proof-frame-isolation` (`statement_hash` `6db6245d7e3d92c89f84086ec57004ea86d8f555b51a5405d129b2f811a38ba2`), whose theorem statement is quoted verbatim inside the negation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+      "relationship": "Documents `executeFrame_contract_proofFrame_isolation` and its scope for deployed Hegota contract proof frames."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "Provides `TransactionEnvironment.pure_of_proof` (which requires `env.tx.frames[index]? = some frame`), `proofMessage_fields`, and `executeFrame_of_proof`; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Defines `proofMessage`, `proofSubstate`, `proveClaim`, and `executeFrame`; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Environment.lean",
+      "relationship": "Defines `TransactionEnvironment.pure`, which inspects `FrameView.frame?` on `env.tx.frames[index]?`; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/FrameContext.lean",
+      "relationship": "Defines `FrameView` and `FrameView.frame?`; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call/MessageCall.lean",
+      "relationship": "Defines `processMessage` and `processMessageWith`, unfolded on the single-byte `STOP` proof message; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Interpreter.lean",
+      "relationship": "Defines `step` and `runFrameWith`, evaluated directly on single-byte `STOP` code; imported, not modified."
+    }
+  ],
+  "research_direction": "Hegota EIP-8141 contract proof-frame isolation over EthLib@7e6e4b91: soundness of the enrolled milestone and its missing frame-lookup hypothesis.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+        "title": "EthLib proof-frame execution lemmas (`TransactionEnvironment.pure_of_proof`, `proofMessage_fields`, `executeFrame_of_proof`)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Establishes the exact `env.tx.frames[index]? = some frame` hypothesis required for `(proofMessage ...).txEnv.pure = true`.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c before this contribution."
+      }
+    ],
+    "discovery_basis": "Inspecting `TransactionEnvironment.pure`, `FrameView.frame?`, and `TransactionEnvironment.pure_of_proof` against the enrolled `executeFrame_contract_proofFrame_isolation` statement showed that `env.tx.frames[index]? = some frame` is omitted from the enrolled hypotheses, allowing a concrete `env.tx.frames = []` Hegota `STOP` witness to satisfy all nine hypotheses while making `(proofMessage ...).txEnv.pure = false`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip8141-contract-proof-frame-refutation.json",
+    "reproduce": "Verify `research/submissions/ethlib-eip8141-contract-proof-frame-refutation.json` and `research/artifacts/ethlib-eip8141-contract-proof-frame-refutation.json` under the pinned Policy v7 6-checker Lean 4.36.0 verifier over `EthLib.Execution.Proofs.Transactions.ProofFrame`; the selected theorem is `executeFrame_contract_proofFrame_isolation_false`, which proves `¬` applied to the verbatim enrolled `executeFrame_contract_proofFrame_isolation` proposition with zero custom definitions and axioms `{propext, Classical.choice, Quot.sound}`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xd5994dab72861d3258b98449a9444f35d5aefebe",
+    "contributions": "The contributor of record identified the omitted `env.tx.frames[index]? = some frame` hypothesis in the enrolled `executeFrame_contract_proofFrame_isolation` statement, constructed the concrete Hegota `STOP` counterexample and Lean 4.36.0 refutation proof, and authored this submission record. Upstream EthLib (CC0-1.0) definitions and lemmas are imported, not modified. Proof exploration, Lean formalization, and verification were carried out with AI assistance under contributor review and responsibility.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "This refutes `executeFrame_contract_proofFrame_isolation` as enrolled (`statement_hash` `6db6245d7e3d92c89f84086ec57004ea86d8f555b51a5405d129b2f811a38ba2`) only; it does not undermine EIP-8141 contract proof-frame isolation itself, which holds once the missing `env.tx.frames[index]? = some frame` hypothesis is restored. The counterexample uses `fork := .hegota`, `index := 0`, `env.tx.frames := []`, and single-byte `STOP` bytecode, falsifying the `(proofMessage ...).txEnv.pure = true` conjunct."
+}
