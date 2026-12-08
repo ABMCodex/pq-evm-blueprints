@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EthLib#5566): EIP-8282 / EIP-8205 / EIP-8530 PQ builder deposit gating, preregistration binding, and legacy top-up address protection",
+  "research_direction": "Upstream EthLib@pq (#5566 IV-G): prove EIP-8282, EIP-8205, and EIP-8530 post-quantum builder deposit security invariants directly over EthLib.",
+  "claim": "Proves `ethlib5566_eip8282_eip8530_builder_deposit_security` directly over imported `EthLib.Consensus.Transition.BuilderRequests` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper structs (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. For every consensus `preset`, `fork`, `cfg`, `chk`, `s : BeaconState preset fork`, and `pq : .pq <= fork`, establishes three core PQ builder deposit security invariants complementing `EthLib.Consensus.Proofs.Transition.BuilderRequests` (which only proves frame-equality and pre-PQ no-op lemmas): (1) any state-changing `processBuilderDepositRequest` enforces the EIP-8282 builder withdrawal credential prefix and, whenever a builder preregistration exists for the deposit key, enforces exact EIP-8205 withdrawal-credential binding; (2) any `useBuilderPreregistration` matching a preregistered key enforces exact withdrawal-credential binding and removes all preregistrations for that key; (3) at PQ, any legacy top-up (`applyBuilderDeposit` on an existing builder) whose credential address differs from the builder execution address is rejected as a no-op (EIP-8530 / `ethereum/EIPs#12817`).",
+  "novelty": "First machine-checked proof of EIP-8282 builder-prefix gating, EIP-8205 builder preregistration anti-front-running and single-use consumption, and EIP-8530 (`ethereum/EIPs#12817`) legacy top-up execution-address protection directly against pinned `ethereum/EthLib@7e6e4b91` (`EthLib.Consensus.Transition.BuilderRequests`) with zero custom wrapper types and full `ethlibLint` compliance. Complements upstream `EthLib/Consensus/Proofs/Transition/BuilderRequests.lean`. Checked against all open and merged PRs on 2026-12-08: zero overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/BuilderRequests.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `useBuilderPreregistration`, `applyBuilderDeposit`, and `processBuilderDepositRequest`, directly imported here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BuilderRequests.lean",
+      "relationship": "Pinned upstream `EthLib@pq` proof module establishing frame-equality and pre-PQ no-op lemmas, complemented here with EIP-8282, EIP-8205, and EIP-8530 PQ security invariants."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8282#consensus-layer-processing",
+      "relationship": "Normative EIP-8282 specification of consensus-layer builder deposit request processing."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/BuilderRequests.lean",
+        "title": "EthLib Consensus Transition: BuilderRequests",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream EIP-8282 / EIP-8205 / EIP-8530 builder deposit transition module proved here.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited `EthLib/Consensus/Transition/BuilderRequests.lean` and `EthLib/Consensus/Proofs/Transition/BuilderRequests.lean` at pinned commit `7e6e4b91`, verified zero open/merged PR overlap on 2026-12-08, and proved the PQ builder deposit security invariants directly over imported `EthLib.Consensus.Transition.BuilderRequests`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-builder-deposit-security.json",
+    "reproduce": "Run `open-agent.mjs check research/submissions/ethlib5566-builder-deposit-security.json` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5566_BuilderDepositSecurity.ethlib5566_eip8282_eip8530_builder_deposit_security`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "contributions": "Proved `ethlib5566_eip8282_eip8530_builder_deposit_security` (EIP-8282 builder-prefix gating, EIP-8205 builder preregistration credential binding and single-use consumption, and EIP-8530 legacy top-up execution-address protection) directly over imported `EthLib@7e6e4b91` (`EthLib.Consensus.Transition.BuilderRequests`) with zero custom wrapper types and full `ethlibLint` compliance."
+  },
+  "limitations": "Proves single-request builder deposit gating, preregistration binding/consumption, and legacy top-up address protection at PQ forks (`.pq <= fork`). Does not cover `processBuilderExitRequest`, new-builder registry insertion/exit arithmetic, or execution-layer deposit contract emission."
+}
