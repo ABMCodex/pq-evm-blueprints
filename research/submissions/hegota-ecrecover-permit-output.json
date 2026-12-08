@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8151 signer-output safety for ERC-2612-style recovery with the Hegotá frame gas meter",
+  "claim": "Given a zero-value enabled call to 0x01 at Hegotá or later, a successful raw signer recovery, readable signer code, and sufficient execution gas for both charges, the message returns without a frame error. Ordinary nonempty signer code yields empty bytes, no decoded signer, and an output distinct from the padded address. Empty code or a valid delegation indicator preserves the recovered signer.",
+  "novelty": "Formalization of the exact approved statement using the concrete FrameGasMeter instance. The proof follows the gas charge for the precompile and the subsequent signer access, uses the account-read projection rules, then carries the resulting frame through processMessage and checks the observable bytes and decoded address.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/e2fad38cfe2d441614fbb3c7eaedce2f661b1886/EIPS/eip-8151.md#modified-ecrecover-behavior",
+      "relationship": "EIP-8151 defines the code check on the recovered signer and which accounts keep their recovered address."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call/MessageCall.lean",
+      "relationship": "The proof follows the pinned processMessage, runPrecompile, signer-code read and rollback-on-error definitions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Machine/FrameGas.lean",
+      "relationship": "The proof uses the concrete meter instance for both the ECRECOVER price and the warm or cold signer access."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/416",
+      "relationship": "The same GitHub account that authors this submission enrolled the target in PR #416. The enrollment reported a verified target before this contribution. This is a separate implementation of the published theorem and makes no first-proof claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/386",
+      "relationship": "Earlier public work treats empty output for a migrated signer and preserved output for the allowed account classes with an abstract meter. The submitted proof is independently derived from the upstream execution functions and addresses the enrolled concrete frame-meter statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/414",
+      "relationship": "Earlier PR #414 proves a stronger isolation property with exact output bytes and unchanged writes under its gas-meter assumptions. This contribution specializes to the concrete frame gas meter and states both decode outcomes and padded-address inequality as the enrolled ERC-2612 target requires."
+    }
+  ],
+  "research_direction": "Hegotá EIP-8151 safety, enrolled milestone ethlib-eip8151-erc2612-ecrecover-brick on EthLib@pq.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/e2fad38cfe2d441614fbb3c7eaedce2f661b1886/EIPS/eip-8151.md#modified-ecrecover-behavior",
+        "title": "Modified ECRECOVER behavior",
+        "relationship": "EIP-8151 defines the code check on the recovered signer and which accounts keep their recovered address.",
+        "authors": [
+          "EIP-8151 authors"
+        ],
+        "priority_evidence": "Previously public specification, upstream source or research PR at the cited reference."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call/MessageCall.lean",
+        "title": "Hegotá message execution",
+        "relationship": "The proof follows the pinned processMessage, runPrecompile, signer-code read and rollback-on-error definitions.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Previously public specification, upstream source or research PR at the cited reference."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/416",
+        "title": "Enrolled ERC-2612 signer-output statement",
+        "relationship": "The same GitHub account that authors this submission enrolled the target in PR #416. The enrollment reported a verified target before this contribution. This is a separate implementation of the published theorem and makes no first-proof claim.",
+        "authors": [
+          "pq-evm-blueprints maintainers"
+        ],
+        "priority_evidence": "Previously public specification, upstream source or research PR at the cited reference."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/386",
+        "title": "General ECRECOVER opt-in isolation",
+        "relationship": "Earlier public work treats empty output for a migrated signer and preserved output for the allowed account classes with an abstract meter. The submitted proof is independently derived from the upstream execution functions and addresses the enrolled concrete frame-meter statement.",
+        "authors": [
+          "PR 386 contributors"
+        ],
+        "priority_evidence": "Previously public specification, upstream source or research PR at the cited reference."
+      }
+    ],
+    "discovery_basis": "The milestone statement and EIP rule are public. The proof body was derived independently from the pinned EthLib definitions. An open proposal for the related opt-in isolation theorem was identified during the prior-art search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hegota-ecrecover-permit-output.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/hegota-ecrecover-permit-output.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars selected the Hegotá track. Codex constructed and checked the Lean proof. The milestone authors supplied the statement and EthLib contributors supplied the executable protocol semantics."
+  },
+  "limitations": "The theorem concerns the return value of the ECRECOVER message under the listed assumptions. It takes successful raw recovery and a sufficient gas budget as premises. It does not execute a token permit function or establish nonce handling, deadlines, ERC-1271 fallback behavior, or a full wallet authorization policy."
+}
