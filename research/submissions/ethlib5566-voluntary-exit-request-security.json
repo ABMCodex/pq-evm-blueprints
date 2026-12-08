@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EthLib#5566): EIP-8530 PQ voluntary exit request key-binding injectivity, eligibility gating, partial-withdrawal blocking, and exact exit reduction",
+  "research_direction": "Upstream EthLib@pq (#5566 IV-G): prove EIP-8530 post-quantum execution-layer voluntary exit request security invariants directly over EthLib.",
+  "claim": "Proves `ethlib5566_eip8530_voluntary_exit_request_security` directly over imported `EthLib.Consensus.Transition.Requests` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper definitions (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. For every consensus `preset`, `fork`, `config`, `state : BeaconState preset fork`, and `pq : .pq <= fork`, establishes five complete functional security invariants of EIP-8530 PQ voluntary exit requests (`processVoluntaryExitRequest`) complementing `EthLib.Consensus.Proofs.Transition.Requests` (which only proves registry-size and frame preservation): (1) `requestPubkey` is injective on `XMSSPubkey`, so distinct leanXMSS keys never collide in registry lookup; (2) any request whose request-form pubkey is absent from `state.validators` is a no-op; (3) any request targeting an ineligible validator (`canRequest = .ok false`) is a no-op; (4) any request targeting a validator with nonzero pending partial withdrawals (`owed != 0`) is blocked as a no-op; (5) any request targeting an eligible validator with zero pending partial withdrawals reduces exactly to `liftAccessor (initiateValidatorExit config state idx)`.",
+  "novelty": "First machine-checked proof of the complete functional security specification of EIP-8530 post-quantum execution-layer voluntary exit requests (`processVoluntaryExitRequest`) and `requestPubkey` injectivity directly against pinned `ethereum/EthLib@7e6e4b91` (`EthLib.Consensus.Transition.Requests`) with zero custom wrapper types and full `ethlibLint` compliance. Complements upstream `EthLib/Consensus/Proofs/Transition/Requests.lean`. Checked against all open and merged PRs on 2026-12-08: zero overlap.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Requests.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `processVoluntaryExitRequest`, `findValidatorByPubkey`, and `canRequest`, directly imported here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/DepositPubkey.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `requestPubkey` and `XMSS_DEPOSIT_PREFIX`."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Requests.lean",
+      "relationship": "Pinned upstream `EthLib@pq` proof module establishing registry-size and frame invariants, complemented here with EIP-8530 functional security invariants."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Requests.lean",
+        "title": "EthLib Consensus Transition: Requests",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream EIP-8530 voluntary exit request transition module proved here.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited `EthLib/Consensus/Transition/Requests.lean` and `EthLib/Consensus/Proofs/Transition/Requests.lean` at pinned commit `7e6e4b91`, verified zero open/merged PR overlap on 2026-12-08, and proved the complete EIP-8530 PQ voluntary exit request security invariants directly over imported `EthLib.Consensus.Transition.Requests`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-voluntary-exit-request-security.json",
+    "reproduce": "Run `open-agent.mjs check research/submissions/ethlib5566-voluntary-exit-request-security.json` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5566_VoluntaryExitRequestSecurity.ethlib5566_eip8530_voluntary_exit_request_security`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9E1c7928e6f1714F29297f1daBEB1D48C46ed510",
+    "contributions": "Proved `ethlib5566_eip8530_voluntary_exit_request_security` (EIP-8530 `requestPubkey` injectivity, unknown-key no-op, eligibility gating, pending partial-withdrawal blocking, and exact `initiateValidatorExit` reduction) directly over imported `EthLib@7e6e4b91` (`EthLib.Consensus.Transition.Requests`) with zero custom wrapper types and full `ethlibLint` compliance."
+  },
+  "limitations": "Proves single-request EIP-8530 PQ voluntary exit request security invariants at PQ forks (`.pq <= fork`). Does not cover `processWithdrawalRequest`, `processConsolidationRequest`, `initiateValidatorExit` churn arithmetic, or execution-layer system contract signature verification."
+}
