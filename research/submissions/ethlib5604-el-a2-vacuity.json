@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EL-A2 milestone is vacuous: its Keccak-collision disjunct is true by pigeonhole, so this proof of it says nothing about frameTransactionHash binding",
+  "research_direction": "Upstream EthLib@pq (#5604 EL-A2): show the enrolled frameTransactionHash binding statement is vacuous and state a non-vacuous repair.",
+  "claim": "THIS MILESTONE STATEMENT IS VACUOUS. Enrolled `ethlib-el-a2-frame-tx-hash-injective` (statement_hash 260cf7b8...) concludes `tx1 = tx2 ∨ ∃ a b : ByteArray, a ≠ b ∧ keccak256 a = keccak256 b`. Two-line reason: (1) the right disjunct mentions neither tx1, tx2 nor frameTransactionHash; (2) it is simply true, since `keccak256 : ByteArray → Vector UInt8 DIGEST_LEN_256` (EthLib Keccak.lean:893, DIGEST_LEN_256 = 32) maps an infinite type into a finite one (pigeonhole). PROVED here, under the exact enrolled name and signature: `exists_collision` (every `f : ByteArray → Vector UInt8 n` has `a ≠ b` with `f a = f b`), `keccak256_collision_exists`, and the main theorem as `Or.inr keccak256_collision_exists` after `clear hv1 hv2 hh1 hh2` (Lean reports all four hypotheses unreferenced). Corollary `eq_or_keccak_collision`: the same conclusion holds for any x y of any type, with no hypothesis. NOT PROVED: this does NOT show that frameTransactionHash is binding or injective; no RLP, validity or hash structure is used. REPAIRED FORM: each side of the collision must be a byte string that frameTransactionHash itself passes to keccak256, the left computed from tx1 and the right from tx2: the outer input `typedBytes FRAME_TX_TYPE p` (`frameSignatureHash tx = .ok s`, `Rlp.encode (.list [Codec.toItem s, Codec.toItem (frameWitnessHash tx)]) = .ok p`), the signature-hash input `typedBytes FRAME_TX_TYPE q` (`Rlp.encode (tx.itemWith elidedFrameItem) = .ok q`), the joined proof digests, or a proof `f.data.extract PROOF_CLAIM_LENGTH f.data.size` of a proof frame f in tx.frames, in the style of EthLib's `HonestCollision` (BlockAgreement.lean:399, a collision that `findBlockCollision` finds between the two stores at hand). The source docstring writes the outer and proof cases out in Lean. SAME DEFECT IN pr-13 (peerdas-keccak-column-opening, credited): it defines `KeccakCollision := ∃ x y : ByteArray, x ≠ y ∧ hash x = hash y` with `hash : ByteArray → Vector UInt8 32` (pinned EthLib Keccak), so `KeccakCollision` is true, its `¬ KeccakCollision` hypotheses are false, and its soundness conjunct `... → KeccakCollision` holds trivially; only its completeness half has content. WHY IT MATTERS: EthLib has no binding theorem for frameTransactionHash (checked at pq 6bc646b7); this hash is the network identifier of a frame transaction (`wireHash_frame`); and contest proofs are exported to EthLib, where a vacuous binding theorem would read as an assurance it does not give.",
+  "novelty": "The vacuity observation appears to be new. Open PRs #331 and #333 prove the same enrolled statement through RLP injectivity of the signature and witness hashes; neither PR body nor thread notes that the collision disjunct is unconditionally true (checked with gh on 2026-12-08 UTC). Both latest hosted preflights failed on proof errors (#331: application type mismatch at Candidate.lean:170; #333: unknown constant `List.cons.injEq.mp`), so no proof of EL-A2 is merged. A search of research/submissions and research/artifacts at research@eebfd84 for vacuity, pigeonhole and KeccakCollision finds no note of this, and ethereum/EthLib#5604 and its comment do not mention it. The Lean content is textbook pigeonhole (Mathlib `Finite.exists_ne_map_eq_of_infinite`); the contribution is the diagnostic, the corollary that makes it explicit, the pr-13 observation, and a concrete repaired statement, so that the milestone can be re-enrolled with a statement that expresses binding.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/Envelope.lean#L339",
+      "relationship": "Pinned definitions of frameSignatureHash, frameWitnessHash and frameTransactionHash; the repaired statement names their Keccak inputs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Hash/Keccak.lean#L893",
+      "relationship": "Pinned keccak256 : ByteArray -> Vector UInt8 DIGEST_LEN_256 with DIGEST_LEN_256 = 32; its finite codomain makes the EL-A2 disjunct true."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/BlockAgreement.lean#L399",
+      "relationship": "HonestCollision: EthLib states collisions between objects at hand (via findBlockCollision), the pattern the repaired EL-A2 follows."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/331",
+      "relationship": "Open PR proving the same enrolled statement via RLP injectivity; it does not note the vacuity; latest preflight failed on a proof error."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/333",
+      "relationship": "Open PR proving the same enrolled statement via RLP injectivity; it does not note the vacuity; latest preflight failed on a proof error."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/artifacts/peerdas-keccak-column-opening.json",
+      "relationship": "Credited pr-13 bundle: KeccakCollision over the same Keccak is true, so its no-collision hypotheses are false and its soundness half is trivial."
+    },
+    {
+      "reference": "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Fintype/Pigeonhole.lean#L75",
+      "relationship": "Finite.exists_ne_map_eq_of_infinite, the pigeonhole lemma used for the generic collision."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/d1a411d488c353c6d56508380853547fb68abfa3/README.md",
+        "title": "pq-evm-blueprints README: EL-A2 enrolled statement",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints maintainers"
+        ],
+        "relationship": "Source of the enrolled EL-A2 statement proved here verbatim and shown to be vacuous.",
+        "priority_evidence": "Enrolled milestone ethlib-el-a2-frame-tx-hash-injective, statement_hash 260cf7b8, in .open-math/open-policy.json."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/Envelope.lean#L339",
+        "title": "EthLib Execution Transactions: Envelope (frame hashes)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned frameTransactionHash whose Keccak inputs define the repaired statement.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on the ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Read the enrolled EL-A2 statement and noticed that its collision disjunct does not refer to tx1, tx2 or frameTransactionHash, and is true for any map from ByteArray to Vector UInt8 32. Checked PRs #331 and #333 (bodies and threads), research records at eebfd84, and ethereum/EthLib#5604 for prior notice (none found), and EthLib pq 6bc646b7 for a binding theorem for frameTransactionHash (none found). Search limited to these sources."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5604-el-a2-vacuity.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib5604-el-a2-vacuity.json` and `pnp preflight PR_NUMBER --wait`; selected theorem `EthLib5604_FrameTxHashInjective.frameTransactionHash_injective_or_keccak_collision`. Expect four unused-variable warnings (hv1, hv2, hh1, hh2) and axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xB00a3a3D2B40F9aD70FA58cE7c1Fd5df701BA138",
+    "contributions": "Prepared by Claude sessions (AI agent sessions run by the contributor): noticed that the EL-A2 collision disjunct is unconditionally true, wrote the counting proof, the corollary and the repaired statement, and reviewed PRs #331 and #333 and pr-13."
+  },
+  "limitations": "This proves only the enrolled statement, and proves it vacuously: the four hypotheses are unused and the conclusion holds for every pair. It is NOT evidence that frameTransactionHash is injective or binding up to a meaningful Keccak collision, and no repaired statement is proved here. As mathematics the proof is trivial; the value claimed is the diagnostic and the repair. The collision is non-constructive (Classical.choice); no colliding pair is exhibited. The bundle adds Mathlib.Data.Fintype.Pigeonhole and Mathlib.Data.Fintype.Pi to the two milestone imports, so an EthLib export would need these or a core-only pigeonhole. The repaired form is a proposal; its exact shape (one disjunct per Keccak call, or a definition listing the hash inputs) is for the maintainers. Locally only the Mathlib part was compiled, plus the full source against stand-in EthLib declarations; the final theorem over the pinned EthLib relies on the hosted preflight. At EthLib pq 6bc646b7 elidedFrameItem no longer hashes the proof under the commit flag; the four kinds of hash input are otherwise unchanged."
+}
