@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#2060/#5566: Post-PQ Fast-Confirmation Quorum Drift Bound (quorumDriftWithin_pq)",
+  "claim": "Proves the enrolled Policy v7 theorem quorumDriftWithin_pq (statement_hash 149be55ffdafa495bd184a34186e7a585aa916b0313c7601d4781d4fc6c60687) directly over pinned ethereum/EthLib@pq (7e6e4b91) with zero custom statement definitions (self_defs = 0): for any honestForkChoice execution with .bls signature checks initialized at an anchor store (getForkchoiceStore config anchorState anchorBlock = .ok anchor, ∀ w ∈ J, e.start w = anchor, anchorBlock.slot = anchorState.slot) whose anchorState is reachable via Run config .bls from Genesis at fork >= .pq (hence fork = .pq, where applySignedBlock .bls with signature verification enabled returns error so post-anchor states advance only via processSlots), given 0 < config.SLOT_DURATION_MS, 0 < preset.SLOTS_PER_EPOCH.toNat, AnchorRegistryRoom preset anchorState horizon, forkWindow (∀ next ∈ config.nextFork fork, horizon.toNat < next.2.toNat), HonestStoreEpochsBounded (e := e) horizon limit, 1 <= preset.MAX_SEED_LOOKAHEAD.toNat, preset.IncrementWithinUpwardBand, 1 <= config.MIN_VALIDATOR_WITHDRAWABILITY_DELAY.toNat, CapOrder preset, and ActivationWithinMaxEffective preset, QuorumDriftWithin (e := e) horizon limit holds without upstream's early : fork < .pq premise.",
+  "novelty": "Closes the post-PQ gap of upstream Execution.quorumDriftWithin in ethereum/EthLib@pq (QuorumDrift.lean L782-827), which required early : fork < .pq. Composes credited prerequisite bundles pr-369-4a819e171d40-44d5cd1ab033 (delay-free post-PQ pending-consolidation invariant, discharging the pending-consolidation obligation without assuming MIN_VALIDATOR_WITHDRAWABILITY_DELAY <= UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY) and pr-377-4c43be7e5da1-2e93646b145a (post-PQ pending-deposit churn bound under depositRegistryKey/topUpRefused) with a post-PQ quorum-drift proof across the single epoch-crossing boundary in the block-free .bls-at-.pq regime, including: (1) fork-equal-.pq block impossibility under .bls signature verification (noBlk / eqAnc), (2) same-epoch validator/balance/inactivity/consolidation/deposit-carry preservation (sameEp) and processSlots-reachability ordering (slotLe), (3) a direct effective-balance cap preservation lemma across .bls runs from Genesis through .pq (runCapped), (4) a per-pass pending-consolidation credit and recipient-count decomposition (passCons), and (5) downward fall bound on unslashed voters plus upward rise bound and quorumReserve assembly establishing QuorumDriftWithin.",
+  "limitations": "Proves QuorumDriftWithin specifically for .bls honestForkChoice executions at .pq <= fork (hence fork = .pq, where applySignedBlock .bls with signature verification enabled returns error so honest post-anchor runs advance only via processSlots), matching the exact enrolled EthLib#2060/#5566 signature. Does not address non-.bls signature schemes (e.g. XMSS block execution), other EthLib consensus milestones (CL-A1/A2/A4), or EVM execution milestones.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/QuorumDrift.lean",
+      "relationship": "Upstream Execution.quorumDriftWithin (L782-827) proves QuorumDriftWithin under early : fork < .pq; this bundle lifts the bound to .pq <= fork via quorumDriftWithin_pq."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/369",
+      "relationship": "Credited prerequisite dependency (pr-369-4a819e171d40-44d5cd1ab033) proving the delay-free post-PQ pending-consolidation invariant; directly invoked in the proof body of quorumDriftWithin_pq."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/377",
+      "relationship": "Credited prerequisite dependency (pr-377-4c43be7e5da1-2e93646b145a) proving the post-PQ pending-deposit recipient-count and churn bound; directly invoked in the proof body of quorumDriftWithin_pq."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EffectiveRise.lean",
+      "relationship": "Upstream pre-PQ effective-rise and consolidation-queue module extended to post-PQ by credited prerequisite dependencies pr-369 and pr-377."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/.open-math/open-policy.json",
+      "relationship": "Enrolls milestone ethlib-cl-2060-quorum-drift-pq with statement_hash 149be55ffdafa495bd184a34186e7a585aa916b0313c7601d4781d4fc6c60687, matched identically by this bundle."
+    }
+  ],
+  "research_direction": "Enrolled Policy v7 milestone ethlib-cl-2060-quorum-drift-pq over EthLib.Consensus.Proofs.ForkChoice.FastConfirmation.QuorumDrift.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/369",
+        "title": "EthLib#2060: Post-PQ pending consolidation invariant and same-epoch QueueFrom preservation without the unregistered withdrawability delay assumption",
+        "authors": [
+          "tf7846"
+        ],
+        "relationship": "Credited dependency pr-369-4a819e171d40-44d5cd1ab033 imported and invoked directly in quorumDriftWithin_pq for the post-PQ pending-consolidation queue invariant.",
+        "priority_evidence": "Merged into MuncleUscles/pq-evm-blueprints research on 2026-12-08 (head 4a819e171d40dc255020c17a5e7730d9993f4fa8)."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/377",
+        "title": "EthLib#2060: Post-PQ pending-deposit churn bound and delay-free epoch-boundary rise decomposition",
+        "authors": [
+          "tf7846"
+        ],
+        "relationship": "Credited dependency pr-377-4c43be7e5da1-2e93646b145a imported and invoked directly in quorumDriftWithin_pq for the post-PQ pending-deposit churn and recipient-count bound.",
+        "priority_evidence": "Merged into MuncleUscles/pq-evm-blueprints research on 2026-12-08 (head 4c43be7e5da14d91c3af65fb85ed305a8e32c27b)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/QuorumDrift.lean",
+        "title": "ethereum/EthLib@pq QuorumDrift.lean at 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned upstream consensus specification and pre-PQ Execution.quorumDriftWithin theorem extended here to .pq <= fork.",
+        "priority_evidence": "Pinned by MuncleUscles/pq-evm-blueprints Policy v7 open-policy.json at EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      }
+    ],
+    "discovery_basis": "Direct extension of upstream EthLib@pq QuorumDrift.lean and credited prerequisite bundles pr-369 and pr-377 to close the enrolled EthLib#2060/#5566 post-PQ quorum-drift milestone quorumDriftWithin_pq."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-cl-2060-quorum-drift-pq.json",
+    "reproduce": "Run pinned pnp check research/submissions/ethlib-cl-2060-quorum-drift-pq.json --lean (or PR check Open-Mathematics-Check) under Policy v7 against EthLib@7e6e4b91 with credited dependencies pr-369-4a819e171d40-44d5cd1ab033 and pr-377-4c43be7e5da1-2e93646b145a."
+  },
+  "dependencies": [
+    {
+      "id": "pr-369-4a819e171d40-44d5cd1ab033",
+      "use": "Invoked directly in quorumDriftWithin_pq (Clause 1) on the reachable pre-epoch state P to obtain the delay-free post-PQ pending-consolidation queue invariant without assuming MIN_VALIDATOR_WITHDRAWABILITY_DELAY <= UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY.",
+      "importance": "Essential structural dependency: discharges both the non-lowering balance condition for active voters during pending consolidations (downward fall bound) and the withdrawable-epoch bound for due consolidation sources (upward rise bound)."
+    },
+    {
+      "id": "pr-377-4c43be7e5da1-2e93646b145a",
+      "use": "Invoked directly in quorumDriftWithin_pq (Clause 1) on the epoch-boundary processPendingDeposits step dO to obtain the recipient-count bound, per-validator deposit credit map, and total churn bound on active validators.",
+      "importance": "Essential structural dependency: bridges post-PQ depositRegistryKey and topUpRefused semantics in processPendingDeposits to bound both the number of credited validators and the aggregate deposit credit sum in quorumReserve."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xd5994dab72861D3258B98449a9444f35D5aEFEbE",
+    "contributions": "Formulated and proved the post-PQ quorum-drift theorem quorumDriftWithin_pq directly over EthLib@7e6e4b91 by composing credited dependencies pr-369 and pr-377 with a direct effective-balance cap invariant across .bls runs through .pq, per-pass consolidation bound, same-epoch preservation, and upward/downward quorumReserve assembly. Proof exploration, Lean formalization, and verification were carried out with AI assistance under contributor review and responsibility.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
