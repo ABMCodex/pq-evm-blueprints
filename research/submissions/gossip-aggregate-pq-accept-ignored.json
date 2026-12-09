@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From PQ, exactly when gossip accepts or ignores an aggregate: aggregation committee, leanXMSS aggregator signature and EIP-8530 aggregate proof",
+  "research_direction": "IV-G EthLib#5566 consensus layer: post-quantum gossip validation of attestation aggregates",
+  "claim": "Over ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, theorem Contribution.validateAggregateInCommittee_accept_ignored_pq characterizes the outcome of validateAggregateInCommittee (the beacon_aggregate_and_proof checks once the committee is known) for every fork with .pq <= fork. Given its computed inputs (data root, target-epoch block state, clock outcome, attester shuffle, beacon committee, participants, aggregation committee, aggregator record, leanXMSS signature outcome, attestation statements and ancestry outcome), (1) the aggregate is accepted iff its bits are not covered by a seen aggregate of the same data and committee, its aggregator has no seen aggregate for the target epoch, the voted block and its state are in the store, the committee index is in range, the clock accepts, the target epoch is the epoch of the slot, the bits match the committee size, there is a participant, the aggregation committee of the committee (getAggregationCommittee) holds the aggregator, its leanXMSS signature over the message verifies under DOMAIN_AGGREGATE_AND_PROOF (isValidForkSignatureAtEpoch with the xmss key), checks.xmss.verifyAggregates accepts the EIP-8530 STARK proof for the statements of attestationStatementsOf, and the ancestry checks accept; (2) it is ignored (for some reason) iff one of the five ignore cases holds with every check before it passing. Every predicate in the statement is an upstream EthLib name (self_defs = 0); reasons appear only existentially. One bundle, imports EthLib.Consensus.Proofs.Gossip.Attestation only, dependencies [].",
+  "novelty": "Upstream EthLib characterizes aggregate gossip acceptance only before PQ: validateAggregateInCommittee_eq_accessors, _eq, _eq_accept and _ignored in Proofs/Gossip/Attestation.lean all assume (before : fork < .pq) and speak of the BLS selection proof, beacon-committee membership and BLS aggregate signature. From PQ the code takes a different branch (aggregateSignaturesOutcome, EIP-8530): no selection proof and no beacon-committee membership check, but aggregation-committee membership, a leanXMSS aggregator signature and a STARK proof of the attesters' signatures. This adds the exact PQ condition for both accept and ignore. Upstream only has the completeness direction for honestly built aggregates (aggregateSignaturesOutcome_constructAggregateOfSingleAttestations); this gives the full iff, so it also states what a PQ node rejects.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/Gossip/Attestation.lean and Consensus/Proofs/Gossip/Attestation.lean",
+      "relationship": "Definitions characterized here, and the pre-PQ theorems whose proof structure this mirrors on the PQ branch. Upstream lemmas reused unchanged: getAttestingIndices_of_attesterShuffle and the ValidationResult simp lemmas."
+    },
+    {
+      "reference": "EIP-8530, https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#attestation-proofs",
+      "relationship": "Normative PQ attestation-proof rules that EthLib's aggregateSignaturesOutcome formalizes; this proves properties of that formalization."
+    },
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/Proofs/HonestAggregateSignatures.lean aggregateSignaturesOutcome_constructAggregateOfSingleAttestations",
+      "relationship": "Upstream completeness for honest aggregates at PQ (signature checks pass). This bundle proves the converse direction too, as an exact iff over the whole validation chain."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#attestation-proofs",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "relationship": "Specification of the PQ aggregate checks whose EthLib formalization is characterized by the theorem.",
+        "priority_evidence": "The EIP and the EthLib definitions predate this work; only the machine-checked PQ characterization is claimed.",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library of definitions, the pre-PQ proof chain mirrored here, and reused lemmas.",
+        "priority_evidence": "The definitions and upstream lemmas are credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Listed EthLib@pq theorems taking a top-level (before : fork < .pq) hypothesis with no PQ counterpart; the four validateAggregateInCommittee theorems in Proofs/Gossip/Attestation.lean had none. Searched pq-evm-blueprints and verified-ethereum PR titles and bodies and open ethereum/EthLib PRs for this result and found none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gossip-aggregate-pq-accept-ignored.json",
+    "reproduce": "pnp check research/submissions/gossip-aggregate-pq-accept-ignored.json --lean with TRUSTED_LEAN_IMAGE set to the Policy v7 image ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b (EthLib@7e6e4b91)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x278A3c5bBe08A2b1CBd37dF53Ad2EF7CbE2D1203",
+    "contributions": "DaveDave-infosec with an AI research agent (Claude Code) wrote and kernel-checked the proof against the pinned v7 image. The definitions and the pre-PQ proof chain it mirrors are by the ethereum/EthLib contributors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The theorem assumes the inputs are computed (the root, block state, clock, shuffle, committees, participants, aggregator record, signature, statements and ancestry reads return ok); error paths of those reads are not characterized. checks.xmss is EthLib's abstract signature-check interface, so cryptographic soundness of leanXMSS and of the STARK verifier is out of scope. The reject case is the complement of the two characterized outcomes and is not stated separately."
+}
