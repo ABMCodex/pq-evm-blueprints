@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From PQ, the EIP-8530 RANDAO reveal binds the proposer: two accepted reveals carry one secret, or name a Keccak-256 collision (EthLib@7e6e4b91)",
+  "claim": "After the PQ fork, a proposer cannot choose between two RANDAO reveals that EthLib's block check accepts, short of a Keccak-256 collision on inputs read off the two reveals. Lean, over ethereum/EthLib@7e6e4b91 (the track pin), no new definitions.\n\nPqVrfRevealBinding.randaoRevealValid_binding, for every preset, fork with .pq <= fork, config, signature checks, state and proposer. Assume randaoRevealValid config checks state bodyK proposer = ok true for two block bodies body1, body2, and cut each reveal into its secret and its branch: (bodyK.vrfReveal pq).toList = sK :: pathK. Then one of:\n(a) s1 = s2. The mix depends on the reveal only through its secret (EthLib's mixReveal_of_pq_le: the SHA-256 of the mix, entry 0 of the reveal and DOMAIN_RANDAO), so both blocks write the same RANDAO mix;\n(b) s1 != s2 and computeVrfLeaf s1 slot = computeVrfLeaf s2 slot, at slot = state.slot: two different secrets give one leaf, Keccak-256 of VRF_LEAF || secret || LE8(slot);\n(c) there are a level k and pairs x != y with x the k-th entry of climbPairs of the first reveal (its leaf climbed along path1 from position (0, slot), with hashVrfChildren as the node hash), y the k-th entry of that of the second, and hashVrfChildren x.1 x.2 = hashVrfChildren y.1 y.2: the two climbs hash two different pairs of children into one node at level k + 1.\n\nEvery alternative is about named inputs: the two secrets, or the pair each reveal's own climb hashes at level k. None is true for free, unlike a disjunct that some collision exists. Since secrets and children are 32 bytes, (b) and (c) are collisions of Keccak-256 on two different 48-byte or 64-byte messages (said in words, not formalized).\n\nProof: EthLib's randaoRevealValid_of_pq_le turns acceptance into isValidVrfProof under proposer.vrfRoot; each climb then ends at that root over 31 siblings; upstream's position binding climb_binding gives one leaf with one branch, or a successful collision search, whose level and pairs findCollision_valid and climbPairs_getElem? name. Equal leaves with different secrets is (b).",
+  "novelty": "New: the binding of EIP-8530's reveal in EthLib's beacon-chain check. At the pin, EthLib proves that an honest reveal passes (HonestVrf.lean isValidVrfProof_computeVrfProof; HonestValidator.lean L202 randaoRevealValid_computeVrfProof) and Merkle position binding in general (Binding/Collision.lean L146 climb_binding), but no theorem reads two accepted reveals: isValidVrfProof is used only by the check and the honest proofs. Before PQ the reveal is a BLS signature, unique per key and epoch; from PQ uniqueness is a hash-binding property, and nothing states it for randaoRevealValid. Honest history: EthLib had this binding for its earlier hash VRF (Cryptography/Proofs/Vrf/Verify.lean findHashCollision_valid, and random-oracle and permutation bounds in Uniqueness*.lean); #5466 (4 Dec 2026) removed that VRF and its proofs, and EIP-8530's tree came in on 5-7 Dec without them, with other domains, a leaf bound to the slot and a consensus check around it. The mathematics is upstream's climb_binding; our part is to carry it through randaoRevealValid at a state and proposer, cut the reveal vector into secret and branch, and state the result in the check's own terms, with each collision on inputs from the two reveals. On the track: #91 and #271 are VRF uniqueness for a custom rollup slot-table model, another object; no record reads randaoRevealValid or vrfReveal (index and open PRs, 9 Dec 2026).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Merkle/Binding/Collision.lean#L146",
+      "relationship": "climb_binding: two climbs from one position with equally many siblings that reach one root are the same climb, or findCollision succeeds; findCollision_valid (L94) and climbPairs_getElem? (L202) name the level and the pairs. The core of the proof, applied as is; we did not re-prove it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Block.lean#L238",
+      "relationship": "randaoRevealValid_of_pq_le: from PQ the check is isValidVrfProof under the proposer's VRF root at the state's slot (used); mixReveal_of_pq_le (L249) shows the mix reads only entry 0 of the reveal, which gives the meaning of alternative (a) (not used in the proof)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestValidator.lean#L202",
+      "relationship": "randaoRevealValid_computeVrfProof, and isValidVrfProof_computeVrfProof (HonestVrf.lean L51): an honest reveal is accepted. Completeness, the other half; not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/8e0e4effd9bbf33c1ddc4e30af1801e460a6f65b/EthLib/Cryptography/Proofs/Vrf/Verify.lean#L154",
+      "relationship": "findHashCollision_valid and Uniqueness.lean (same commit): binding of EthLib's earlier hash VRF, two openings with different outputs give a Keccak-256 collision, with random-oracle and permutation bounds. Removed by EthLib #5466 before the pin; a different VRF (other domains, an output hash) and not the beacon-chain check. This record restores the deterministic half for EIP-8530's reveal."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#randao-reveals",
+      "relationship": "EIP-8530 RANDAO reveals: the secret of the slot's leaf and its Merkle branch under the validator's VRF root, which EthLib's isValidVrfProof models."
+    },
+    {
+      "reference": "pq-evm-blueprints #91 and #271 (W3D.StatelessPqVrfEvm), merged",
+      "relationship": "Uniqueness of a Merkle-committed slot-table VRF in a custom rollup model, with an explicit hash collision, and its EVM gas rungs. Another object, not EthLib's randaoRevealValid; not used. #358 and #481 show why our alternatives name their inputs."
+    }
+  ],
+  "research_direction": "IV-G (EthLib#5566): post-PQ RANDAO, the binding half of 'a proposer can only withhold' for EIP-8530 reveals",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib, pq branch at 7e6e4b91",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines randaoRevealValid, isValidVrfProof, computeVrfLeaf, hashVrfChildren, climb and climbPairs, and proves randaoRevealValid_of_pq_le and the Merkle position binding climb_binding with its collision search, which carry the proof.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work; so does the binding of EthLib's earlier VRF, removed in #5466. Only the statement for randaoRevealValid from PQ is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ],
+        "relationship": "Specifies the Merkle VRF whose reveals replace the BLS RANDAO reveals at the PQ fork; EthLib's Vrf module models it.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked binding in EthLib's check is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/issues/5566",
+        "title": "pq: meta: consensus: track PQ Gasper on the pq branch",
+        "authors": [
+          "fradamt-agent"
+        ],
+        "relationship": "The tracking issue for PQ Gasper on EthLib's pq branch, the direction this record belongs to.",
+        "priority_evidence": "The issue sets the direction; it does not list this statement."
+      },
+      {
+        "reference": "https://eprint.iacr.org/2011/495",
+        "title": "Vector Commitments and their Applications",
+        "authors": [
+          "Dario Catalano",
+          "Dario Fiore"
+        ],
+        "relationship": "Position binding (section 3, definition 4), the property EthLib's climb_binding proves for Merkle climbs and that this record applies to the reveal.",
+        "priority_evidence": "The definition is theirs; nothing about it is claimed here."
+      }
+    ],
+    "discovery_basis": "Found by reading EthLib's RANDAO step at the PQ pin: the honest reveal is proved valid, Merkle binding is proved in general, and EthLib's earlier VRF had its binding until #5466, but no theorem says two accepted EIP-8530 reveals agree. We stated it in the check's own terms and proved it from upstream's binding."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-vrf-reveal-binding.json",
+    "reproduce": "pnp check research/submissions/pq-vrf-reveal-binding.json --lean (Policy v7 image sha256:ba418ed153df..., EthLib@7e6e4b91). Six kernels pass; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. Claude wrote the Lean proof and this record and ran the six-kernel check at the track pins (protocol bbc8ea8, Policy v7). The binding argument is upstream's: climb_binding, findCollision_valid and climbPairs_getElem? (EthLib's Merkle proofs, by the ethereum/EthLib contributors) do the work, and this record only applies them; randaoRevealValid, isValidVrfProof, computeVrfLeaf, hashVrfChildren and randaoRevealValid_of_pq_le are by the ethereum/EthLib contributors, as was the binding of EthLib's earlier VRF removed in #5466; EIP-8530 is by Justin Traglia, Mikhail Kalinin, Kevaundray Wedderburn and Potuz; position binding is Catalano and Fiore's. Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Binding only, deterministic: Keccak-256 is not assumed collision resistant, the collision is an alternative, and no probability bound is given (no random-oracle or permutation model, unlike the removed proofs of EthLib's earlier VRF). That (b) and (c) are collisions on different byte messages (fixed-width 32-byte secrets and children) is said in words, not formalized. One state and one proposer: nothing about how the VRF root is registered or bound to the validator, about two different proposers or slots, or about withholding a reveal, the proposer's remaining freedom. Alternative (a) speaks of the secrets; that the mixes are then equal is upstream's mixReveal_of_pq_le, not restated, and the branches are not concluded equal. Forks before PQ, where the reveal is a BLS signature, are not stated. Most of the content is upstream's climb_binding; the record is its application to the beacon-chain check."
+}
