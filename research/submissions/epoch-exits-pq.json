@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From PQ, one epoch keeps the exit-queue ceiling raised by the cost owed, though new legacy keys now exit at once",
+  "research_direction": "IV-G EthLib#5566 consensus layer: post-quantum epoch processing and the exit queue",
+  "claim": "Over ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, theorem Contribution.processEpoch_exits_of_pq holds for every preset, configuration, signature checks and fork with .pq <= fork, under exactly the hypotheses of the upstream processEpoch_exits_of_electra except that (early : fork < .pq) is replaced by (pq : .pq <= fork). If processEpoch config checks state = ok after, the registry is within its limit, the effective balances sum below 2^64, EFFECTIVE_BALANCE_INCREMENT is positive and at most both MIN_PER_EPOCH_CHURN_LIMIT_ELECTRA and MAX_PER_EPOCH_ACTIVATION_EXIT_CHURN_LIMIT, getCurrentEpoch state + 1 + MAX_SEED_LOOKAHEAD <= ceiling, ExitsAtMost ceiling state (the end of the exit queue and every set exit epoch are at most ceiling), ceiling + exitCost preset state + MIN_VALIDATOR_WITHDRAWABILITY_DELAY < 2^64 - 1, and the carried exit churn plus three exit churn ceilings fits in 64 bits, then ExitsAtMost (ceiling + exitCost preset state) after, and the exit balance to consume after the epoch is at most the larger of the one before and exitChurnCeiling config state. Shape A, self_defs = 0, standard axioms only.",
+  "novelty": "Upstream proves this one-epoch exit-queue ceiling only before PQ: processEpoch_exits_of_electra in Proofs/Transition/Totality/EpochExits.lean assumes (early : fork < .pq), which its proof uses in exactly one place, the private ExitEpochsKept.of_applyPendingDeposit: a validator that a pending deposit adds has no exit epoch (depositExtras_of_lt_pq). From PQ that is false: EIP-8530 makes a new legacy BLS key exit at once, so depositExtras sets its exit epoch to the current epoch, and the epoch also runs the PQ steps (aggregation-committee window, preregistration expiry). This bundle shows the ceiling survives: every exit epoch the steps after the registry updates set is one set before or the current epoch, which the hypothesis on the first activation epoch puts below the ceiling. It is the PQ counterpart needed to iterate the exit-queue bound across epochs from PQ. No PR on any ethpq track or open EthLib PR states it (searched processEpoch, ExitsAtMost, exitCost, exit queue, earliestExitEpoch, exitChurnCeiling).",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/Proofs/Transition/Totality/EpochExits.lean",
+      "relationship": "The pre-PQ processEpoch_exits_of_electra whose statement this mirrors from PQ and whose proof structure it follows; the private updateEffectiveBalance step is re-proved unchanged, and the pending-deposit step is replaced by a PQ one that allows the current epoch."
+    },
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Proofs/Transition/EpochDecomposition.lean, RegistryLifecycle.lean, Totality/RegistryElectra.lean, Operations.lean",
+      "relationship": "Upstream lemmas used: processEpoch_registryCut, EpochTrace.transport, EpochStage.Edge.exitQueue / validators_eq / slot_eq, processRegistryUpdates_total_of_electra, processPendingDeposits_applied, applyPendingDeposit_cases, addValidatorToRegistry_validators_eq_push and _slot, processEffectiveBalanceUpdates_induction."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#489 (attester slashing of k voters from PQ)",
+      "relationship": "Carries an exit-queue potential through the slashings of one block from PQ; this bundle carries the ceiling through one epoch transition. Not used."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#475 (ours, Beacon API status of a new legacy validator from PQ)",
+      "relationship": "Studies the API status of the validator a new legacy deposit adds; this bundle is about the exit queue across an epoch, where that validator's immediate exit is the only PQ difference. Not used."
+    },
+    {
+      "reference": "EIP-8530, https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#execution-requests",
+      "relationship": "Normative PQ rule that a new legacy key exits at once, which EthLib's depositExtras formalizes."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#execution-requests",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "relationship": "Specification of the PQ deposit handling (immediate exit of new legacy keys) whose EthLib formalization the theorem reasons about.",
+        "priority_evidence": "The EIP and the EthLib definitions predate this work; only the machine-checked PQ results are claimed.",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library of definitions, the pre-PQ exit-queue theorem mirrored here, and reused lemmas.",
+        "priority_evidence": "The definitions and upstream lemmas are credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Listed EthLib@pq theorems taking a top-level (early : fork < .pq) hypothesis with no PQ counterpart; processEpoch_exits_of_electra had none, and its proof uses the hypothesis only for deposits. Searched PR titles and bodies on all five ethpq tracks and open ethereum/EthLib pq PRs and found no such result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/epoch-exits-pq.json",
+    "reproduce": "pnp check research/submissions/epoch-exits-pq.json --lean with TRUSTED_LEAN_IMAGE set to the Policy v7 image ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b (EthLib@7e6e4b91)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x278A3c5bBe08A2b1CBd37dF53Ad2EF7CbE2D1203",
+    "contributions": "DaveDave-infosec with an AI research agent (Claude Code) wrote and kernel-checked the proof against the pinned v7 image. The definitions and the pre-PQ proof it mirrors are by the ethereum/EthLib contributors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The hypotheses are those of the upstream pre-PQ theorem, including that the epoch succeeds; totality of the PQ epoch is not claimed. The ceiling is a sufficient bound, not least. Only the exit queue, set exit epochs and carried exit churn are bounded; withdrawable epochs are not."
+}
