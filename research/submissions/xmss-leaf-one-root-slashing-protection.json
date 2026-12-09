@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EthLib#5566): from PQ, EIP-3076 slashing protection and one leanXMSS signer run make each leaf sign one vote or block",
+  "claim": "Theorem `XmssLeafSlashingProtection.xmssLeaf_signs_one_root_of_slashingProtection` (self_defs = 0, dependencies [], ethlibLint clean) over ethereum/EthLib@7e6e4b91 (pq). Take a PQ validator that draws the leanXMSS leaves of its duties from one `XmssSignerRun` (`(duties.map leafOf).Sublist released`). Each vote gets the leaf of `XmssDuty.attestation target` and each block the leaf of `XmssDuty.proposal slot`. It passes its votes through EthLib's EIP-3076 signer `signAttestations` and its block headers through `signBlocks`. Each record holds the root that its key signs: the `computeSigningRoot` under the attester or proposer domain. Then (1) two votes signed by `getAttestationXmssSignature` at one leaf have one target epoch, one recorded signing root and one signature, `prover.sign key leaf root`. (2) Two blocks signed by `getBlockXmssSignature` at one leaf have one slot and one signature. (3) No vote and block share a leaf. So no leaf signs two different messages for these duties, the property that the EIP-8530 leaf-reuse section asks of a validator. EthLib's `XmssLeaves.lean` leaves it open: \"A leaf then signs one message only if the validator signs one message per duty, not proved here.\" The theorem discharges that premise for votes and blocks with EthLib's own slashing protection.",
+  "novelty": "EthLib proves two halves separately. `XmssDuty.leaf_ne` gives distinct duties distinct leaves. `signingRoot_eq_of_signAttestations` / `signingRoot_eq_of_signBlocks` give one root per double-vote pair and per slot. EthLib leaves the composition open, in the words quoted in the claim. No accepted record or open PR on pq-evm-blueprints uses `signAttestations`, `signBlocks` or `XmssSignerRun` (checked against all 190 artifacts on research@6d618c5f and the open PR list on 2026-12-09). Upstream ethereum/EthLib has no PR on it either: #5805 binds VRF leaves to reveals, not slashing protection. CL-A3 (#325) separates the signing domains of duties of different kinds. This result covers two messages of the same kind.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/XmssLeaves.lean",
+      "relationship": "Source of XmssDuty, XmssDuty.leaf_ne and the *_signsAt lemmas used directly. Its docstrings name the missing step (one message per duty) that this theorem supplies for votes and blocks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/SlashingProtection.lean",
+      "relationship": "Source of signAttestations, signBlocks, signingRoot_eq_of_signAttestations and signingRoot_eq_of_signBlocks, the EIP-3076 signer model that this theorem composes with the leaf run."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#leaf-reuse",
+      "relationship": "Normative statement of the leanXMSS leaf-reuse risk; the theorem shows an EIP-3076-protected validator with one signer run never reuses a leaf for a vote or a block."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/46976b2a9bf99f727fb87dc8c809e3a3cdc6b445/EIPS/eip-3076.md",
+      "relationship": "Slashing protection conditions that EthLib's signAttestations / signBlocks implement and that supply one signing root per target epoch and per slot."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#325 (CL-A3, xmssDuty_signingData_domain_ne_of_ctorIdx_ne)",
+      "relationship": "Complementary: CL-A3 separates the domains of two duties of different kinds; this result handles two messages of one kind at one leaf. No code is shared."
+    }
+  ],
+  "research_direction": "IV-G / EthLib#5566: leanXMSS one-time leaf safety of honest PQ validators under EIP-3076 slashing protection.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the open premise in EthLib XmssLeaves.lean at 7e6e4b91, then searched SlashingProtection.lean for a guarantee of one message per duty. Searched every artifact on research@6d618c5f for signAttestations / signBlocks / XmssSignerRun / leaf_ne and found none. Searched the titles of all pq-evm-blueprints PRs (open and closed) and ethereum/EthLib PRs for leaf and slashing protection and found no overlap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/xmss-leaf-one-root-slashing-protection.json",
+    "reproduce": "pnp check research/submissions/xmss-leaf-one-root-slashing-protection.json --lean (Policy v7 image, six checkers). Standalone: lake env lean --trust=0 on the source with the two imports, inside ethereum/EthLib@7e6e4b91 with leanVM@b813e679."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent located the open premise in EthLib, chose the statement and its hypotheses, and wrote and machine-checked the proof. All definitions and supporting lemmas come from ethereum/EthLib@7e6e4b91 (CC0-1.0) and are used unchanged."
+  },
+  "limitations": "(1) Covers votes and blocks, the two duties under EIP-3076. Aggregates, payload attestations, preferences and envelopes have no slashing protection in EthLib, so one message per duty stays a hypothesis for them. (2) Hypotheses state that each record holds the root its leanXMSS key signs, and that each block maps to a recorded header of its slot. EthLib has no combined client signer that proves this binding. (3) Votes and blocks are checked by two signer histories, as EthLib models them; imported interchange files (importAndSign*) are not covered. (4) All states are at one fork, as in XmssDuty.signsAt_ne."
+}
