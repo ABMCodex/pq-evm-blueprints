@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Across the PQ upgrade pending consolidations stay in exit and withdrawal order and none can withdraw at the current epoch (EthLib@7e6e4b91)",
+  "claim": "EthLib proves that along a run from genesis the pending consolidation queue is ordered (Run.pendingConsolidationsOrdered: sources in exit order, each exiting by the earliest consolidation epoch, an unslashed one withdrawing at most the minimum delay after its exit, none withdrawable at the current epoch), but only for a run that ends before PQ (early : x.fork < .pq). Its docstring (L2026-2030) says why: the upgrade lowers each unregistered source's exit to the fork epoch, and its withdrawable epoch can then exceed that exit plus the minimum delay. This record proves what holds instead at every fork and formalizes that remark as part 2. Lean, over ethereum/EthLib@7e6e4b91 (the track pin), no new definitions in the statement.\n\nPqConsolidationQueue.consolidationQueueOrdered_across_pq:\n(1) for every Run from a state with Genesis, at Electra or later, with 0 < MIN_VALIDATOR_WITHDRAWABILITY_DELAY and from PQ MIN <= UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY (upstream's own hypotheses for Run.pendingConsolidation_invariant): the queue is pairwise ordered, a source exiting no later than every source behind it and, if unslashed, withdrawing no later; every source v has v.exitEpoch <= earliestConsolidationEpoch, getCurrentEpoch < v.withdrawableEpoch, and if unslashed either withdrawable <= exit + MIN, or the state is at PQ, v.exitEpoch = PQ_FORK_EPOCH and withdrawable <= PQ_FORK_EPOCH + UNREGISTERED;\n(2) if upgradeToPq config pre = .ok post, c is pending in pre, its source v is unslashed, has no entry in getValidatorPqRegistrations pre, exits after getCurrentEpoch pre with withdrawable = exit + MIN, and MIN < UNREGISTERED (mainnet 2^8 < 2^14), then PendingConsolidationsOrdered fails for post at its current epoch.\n\nSo at PQ no pending source can withdraw yet and the queue order survives, while the delay fact becomes the disjunction; part 2 shows the upgrade produces its second case from such a source. Proof: one invariant carried by every step (slot, epoch, block, every upgrade): the order, the source bounds above, and that no validator PQ registration names a pending source. A queued consolidation removes its source's registration, a registration request needs an unassigned exit, and a pending source has one; so at the upgrade every source is unregistered and the upgrade maps exits by min(exit, fork epoch) and unslashed withdrawals by min(w, fork epoch + UNREGISTERED), monotone maps that keep the order. The epoch's pass drops a prefix that ends at a source not withdrawable at the next epoch, which bounds the rest. The step lemmas follow upstream's private PendingConsolidationsOrdered and QueueKept proofs, with the withdrawal order in place of the delay fact.",
+  "novelty": "New: the order of the pending consolidation queue, and that no pending source can withdraw at the current epoch, along runs that cross the PQ upgrade. At the pin, Run.pendingConsolidationsOrdered (PendingConsolidations.lean L2031) takes early : x.fork < .pq, and so does every use of it (the DirectSafety and FastConfirmation proofs); the module docstring says 'Before PQ the queue is in the order of its sources' exits, so no pending source can withdraw yet' (L23). Upstream's every-fork fact, Run.pendingConsolidation_invariant (L2144), gives distinct activated sources with exit + MIN <= withdrawable, no order and no current-epoch bound. Upstream's docstrings name the obstacle (L2026-2030, L1874-1876); part 2 is that remark as a theorem. What is new is part 1: the withdrawal order between sources and the registration clause that make the order survive the upgrade. On the track, #369 (credited) gives the post-PQ pending-consolidation invariant without the delay assumption, a different property (no order, no current-epoch bound); #488 (credited) that a queued consolidation removes its source's PQ registration, one step fact here (proved again from upstream's queueConsolidation_steps). #383, #476, #489, #490, #493 and the builder-debt, lookahead and activation/exit records are about builders, slashing, RANDAO, proposers, EIP-8151 and the registry order. Index and open PRs (9 Dec 2026): no other record states the queue order at PQ.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/PendingConsolidations.lean#L2031",
+      "relationship": "Run.pendingConsolidationsOrdered: the order from genesis for runs ending before PQ. Its docstring (L2026-2030) says the PQ upgrade lowers unregistered sources' exits and can push withdrawal past exit + MIN; part 2 formalizes that remark, part 1 is the order that survives. Part 2 negates its predicate PendingConsolidationsOrdered (L1272)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/PendingConsolidations.lean#L423",
+      "relationship": "The private lemmas upgradeNext_pending, QueueKept.parentPayload_of (L300) and PendingConsolidationsOrdered.advance (L1830), earliestLaws (L1067) and EpochStage.Edge.consolidationEarliest (L1094) (CC0): the structure the proof follows, re-proved for this invariant. The registration clause, the withdrawal order and the PQ upgrade case are new."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/PendingConsolidations.lean#L2144",
+      "relationship": "Run.pendingConsolidation_invariant: upstream's every-fork facts on pending sources, with the same hypotheses on the delays. Not used; part 1 adds the order and the current-epoch bound."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq.lean#L313",
+      "relationship": "upgradeToPq_exit_of_unregistered, upgradeToPq_validator, PqMigrated.kept, upgradeToPq_ok_iff: what the upgrade does to each source. Used for the upgrade case and part 2."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean#L40",
+      "relationship": "processValidatorPqRegistrationRequest: a registration needs exitEpoch = FAR_FUTURE_EPOCH. Read by the registration case, with processValidatorPqRegistrationRequest_eq and processParentPqRegistrations."
+    },
+    {
+      "reference": "pq-evm-blueprints #369, #488, credited",
+      "relationship": "#369: the post-PQ pending-consolidation invariant without the delay assumption; #488: a queued consolidation removes the source's PQ registration. Different statements; not used in the proof."
+    }
+  ],
+  "research_direction": "IV-G (EthLib#5566): queue invariants across the EIP-8530 key migration at the PQ upgrade",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib, pq branch at 7e6e4b91",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the chain (Run, Genesis, every step), the consolidation queue, the PQ registrations and upgradeToPq, proves the queue order before PQ and gives the step lemmas the proof uses.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the order across PQ is claimed; part 2 formalizes upstream's own docstring remark (L2026-2030)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ],
+        "relationship": "Specifies the PQ registrations and the key migration at the PQ fork, which exits validators without a registration; EthLib's upgradeToPq models it.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked statement in EthLib is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/issues/5566",
+        "title": "pq: meta: consensus: track PQ Gasper on the pq branch",
+        "authors": [
+          "fradamt-agent"
+        ],
+        "relationship": "The tracking issue for PQ Gasper on EthLib's pq branch, the direction this record belongs to.",
+        "priority_evidence": "The issue sets the direction; it does not list this statement."
+      }
+    ],
+    "discovery_basis": "Found by listing EthLib's run theorems stated only before PQ. Run.pendingConsolidationsOrdered's docstring says the upgrade breaks its delay fact; we asked what survives, found that the registration rules keep every pending source unregistered, stated the order that survives and proved it along every step."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-consolidation-queue-ordered-across-pq.json",
+    "reproduce": "pnp check research/submissions/pq-consolidation-queue-ordered-across-pq.json --lean (Policy v7 image sha256:ba418ed153df..., EthLib@7e6e4b91). Six kernels pass; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. Claude wrote the Lean proof and this record and ran the six-kernel check at the track pins (protocol 18e5ad97, Policy v7). The ethereum/EthLib contributors wrote Run, Genesis and the chain, Run.pendingConsolidationsOrdered and the private lemmas the proof follows, the PQ registrations, upgradeToPq, upgradeToPq_exit_of_unregistered, queueConsolidation_steps, processPendingConsolidations_pass, EpochFrameLaws, RegistryKept, processUpgrades_induction_due and the other step lemmas used. EIP-8530 is by Justin Traglia, Mikhail Kalinin, Kevaundray Wedderburn and Potuz. #369's and #488's authors gave the related post-PQ queue facts. Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Needs a positive minimum delay and, from PQ, the unregistered delay at least the minimum (upstream's own hypotheses for its every-fork invariant); with MIN = 0 a queued source could exit at FAR_FUTURE_EPOCH. The run must start at genesis (Phase 0), as upstream's does. Part 2 takes the source unregistered as a hypothesis and holds for any Heze state with such a source; that one is reached along a run from genesis is not proved. Part 1's proof shows every pending source is unregistered along a run, but that is not stated as its own conclusion. Whether the spec should keep the minimum delay for a lowered source is left to EIP-8530's authors. Nothing here is about leanXMSS security."
+}
