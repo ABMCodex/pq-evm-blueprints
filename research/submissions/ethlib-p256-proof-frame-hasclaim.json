@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "P-256 (EthLib#5604): EIP-8141 PROOF frame hasClaim at 0x81a2 and defaultVerifyCode refusal",
+  "research_direction": "Upstream EthLib@pq (#5604 EL-A4 analogue): prove EIP-8141 P-256 PROOF frame hasClaim and defaultVerifyCode refusal directly over EthLib.",
+  "claim": "Proves the P-256 analogue of the credited secp256k1 EL-A4 result (PR #332) directly over imported `EthLib.Execution.Proofs.Transactions.ProofFrame` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper structs (`self_defs = 0`) and full `ethlibLint: true` compliance. Proves `hasClaim_of_p256_proofFrame_and_defaultVerifyCode_refuses`: whenever `proofFrame` is a `.proof` frame in `view.env.tx.frames` whose resolved target is `P256_VERIFIER`, whose key word `claimWord proofFrame.data 0` equals `(view.env.tx.resolveTarget verifyFrame).toU256`, and whose message word `claimWord proofFrame.data 32` is either `0` (canonical signature hash shorthand) or `U256.fromBeBytes view.env.signatureHash`, then (1) `view.env.hasClaim P256_VERIFIER.toU256 (view.env.tx.resolveTarget verifyFrame).toU256 (U256.fromBeBytes view.env.signatureHash) = true`, and (2) for any `verifyFrame` with non-empty approval scope (`verifyFrame.flags.toNat % 4 != 0`) and empty data (`verifyFrame.data.size = 0`), when no secp256k1 `PROOF` frame proves the same claim (`hasClaim SECP256K1_VERIFIER.toU256 ... = false`), `defaultVerifyCode fork state view pool st verifyFrame = .refused`.",
+  "novelty": "First complete, upstream-ready machine-checked proof of P-256 `PROOF`-frame `hasClaim` directly against `ethereum/EthLib@7e6e4b91` with zero custom wrapper types and full `ethlibLint` compliance. It also pins down the asymmetry with the secp256k1 EL-A4 result: EthLib's `defaultVerifyCode` tests the secp256k1 verifier only, so a P-256 proof frame alone does not delegate a default-code `VERIFY` frame to `attemptApproval`. Checked against all open and merged PRs on 2026-12-10: zero overlap (the P-256 verifier iff is in flight as PR #482, scheme separation as PR #517, neither proves this).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "Pinned upstream `EthLib@pq` proof module for EIP-8141 proof frames, directly imported here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `defaultVerifyCode` and `attemptApproval`; its `defaultVerifyCode` tests the secp256k1 verifier only."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/FrameContext.lean",
+      "relationship": "Pinned upstream `EthLib@pq` module defining `FrameTxEnv.hasClaim`, which is verifier-generic."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#default-code",
+      "relationship": "Normative EIP-8141 specification of `HASCLAIM` and default verification code for empty-code EOA `VERIFY` frames."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/332",
+      "relationship": "Credited secp256k1 EL-A4 result (`hasClaim_and_defaultVerifyCode_of_secp256k1_proofFrame`, 300 pts) whose proof shape this result adapts to P-256."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/382",
+      "relationship": "Credited P-256 protocol verifier result (`proveWithProtocolVerifier_p256_of_sign`, 225 pts): signature acceptance at the verifier, a different layer from the proof-frame `hasClaim` proved here."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+        "title": "EthLib Execution Proofs: ProofFrame",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream EIP-8141 proof-frame module extended with the P-256 `hasClaim` result.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib Execution Transactions: FrameProcess",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines `defaultVerifyCode`; audited to establish that it tests the secp256k1 verifier only.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Audited Policy v7 EL-A4 (`EthLib5604_ProofFrameDefaultVerify`), `FrameTxEnv.hasClaim`, `Frame.resolveClaim`, and `FrameProcess.defaultVerifyCode` at pinned commit `7e6e4b91`, and verified zero open/merged PR overlap on 2026-12-10. The audit showed `hasClaim` is verifier-generic while `defaultVerifyCode` hard-codes `SECP256K1_VERIFIER`, so the exact EL-A4 rename is false for P-256 and the true analogue is `hasClaim` plus refusal; proved that statement directly over imported `EthLib.Execution.Proofs.Transactions.ProofFrame`."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-p256-proof-frame-hasclaim.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib-p256-proof-frame-hasclaim.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5604_P256ProofFrameHasClaim.hasClaim_of_p256_proofFrame_and_defaultVerifyCode_refuses`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x180720fE8616BE9cB61153a8e58FcCEDD039156f",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved `hasClaim_of_p256_proofFrame_and_defaultVerifyCode_refuses` directly over imported `EthLib@7e6e4b91` (`EthLib.Execution.Proofs.Transactions.ProofFrame`) with zero custom wrapper types and full `ethlibLint` compliance."
+  },
+  "limitations": "Proves that a matching P-256 `PROOF` frame satisfies `hasClaim`, and that `defaultVerifyCode` on a non-empty-scope empty-data `VERIFY` frame refuses when no secp256k1 `PROOF` frame proves the same claim. Does not cover cryptographic verification of the underlying P-256 signature (PR #382 proves the sign direction at the verifier) or full frame-loop execution. Unlike the secp256k1 EL-A4 result, a P-256 proof frame alone does not cause `defaultVerifyCode` to delegate to `attemptApproval`, because EthLib's `defaultVerifyCode` tests the secp256k1 verifier only."
+}
