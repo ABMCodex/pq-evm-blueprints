@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The upgrade to PQ keeps every builder's debt and reserve covered; an exiting builder owes nothing unless the upgrade made it withdrawable (EthLib@7e6e4b91)",
+  "claim": "EthLib proves that each builder's balance covers its debt (BuilderDebtCovered: covered, exitedClear, parentFresh, laterEmpty) from the upgrade to Gloas on, across every fork upgrade but PQ: its upgrade step ForkedBuilderDebtCovered.upgradeNext is stated only for a fork before PQ, because EIP-8530's upgradeToPq makes each unregistered builder withdrawable, clears its pending payments and queues those that reached the quorum. This record states and proves what the upgrade to PQ keeps. Lean, over ethereum/EthLib@7e6e4b91 (the track pin), no new definitions in the statement.\n\nPqBuilderDebt.builderDebt_upgradeToPq: for every preset with a positive payment quorum (PaymentQuorumPositive, which mainnet and minimal meet), every Heze state pre with BuilderDebtCovered and upgradeToPq config pre = .ok post:\n(1) every builder's balance covers its debt plus late-path reserve at PQ: pendingBuilderTotal post i + lateBidValue post i <= builderBalance post i;\n(2) the upgrade never raises debt plus reserve: their sum at PQ is at most that at Heze (the reserve alone can grow, by the value of a cleared parent payment the debt loses), and every balance is unchanged;\n(3) ParentPaymentFresh and LaterPaymentsEmpty hold at PQ;\n(4) a builder that is exiting at PQ owes nothing (debt plus reserve 0), unless it was not exiting at Heze and its key is not among getBuilderPqRegistrations pre; such a builder, one the upgrade made withdrawable, has no pending payment left and its debt is exactly its Heze queued withdrawals plus its pending payments whose weight reached the quorum (getBuilderPaymentQuorumThreshold pre).\n\nSo of the four parts only exitedClear can fail at PQ, only for builders the key migration exits, and what their debt is all in the builder withdrawal queue (their late reserve is bounded only by parts 1-2). Proof: upstream's upgradeToPq_builderPendingPayments and upgradeToPq_builderPendingWithdrawals give the new payments (each unregistered builder's cleared) and the new queue (the Heze queue, then each cleared payment that reached the quorum); from them each payment's amount is counted once, pushed, kept or dropped, per builder. With a positive quorum the parent payment (weight 0 by parentFresh) is never pushed: when its clearing opens the late reserve, the dropped amount is exactly the reserved bid value.",
+  "novelty": "New: builder solvency across the upgrade to PQ. At the pin, ForkedBuilderDebtCovered.upgradeNext (BuilderDebtBlock.lean L422, private) takes early : post.fork < .pq, with the docstring 'The upgrade to PQ makes each unregistered builder withdrawable, and may queue its payments.'; the slot and block lemmas after it (L443-528) need PqUncrossed, and no upstream theorem mentions BuilderDebtCovered with upgradeToPq (grep of the tree). Upstream has the Gloas start (builderDebtCovered_upgradeToGloas) and the Heze copy (BuilderDebtCovered.upgradeToHeze); this is the third upgrade, the one that changes the builder fields. Upstream does state how the PQ upgrade rewrites those fields (upgradeToPq_builderPendingPayments, upgradeToPq_builderPendingWithdrawals, upgradeToPq_builders in Proofs/Transition/UpgradePq/), as list and record shapes with no debt, balance or reserve fact; we use the first two. On the track, #383 (credited) shows that at the fork slot the last Heze bid of an unregistered builder is dropped and that the post-upgrade state then violates exitedClear; its limitations leave open whether the builder then covers what it owes. Here: at the upgrade every builder does (parts 1-2), exitedClear fails only for builders the upgrade makes withdrawable, and their debt is characterized exactly (part 4). #383's exitedClear failure is an instance of part 4's exception, which it shows is not vacuous; this record does not restate its bid drop or child step. Index and open PRs (9 Dec 2026): no other record names builder debt at PQ.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BuilderDebtBlock.lean#L422",
+      "relationship": "ForkedBuilderDebtCovered.upgradeNext (private): BuilderDebtCovered across an upgrade, only to a fork before PQ. Its docstring names the obstacle this record bounds. Not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BuilderDebt.lean#L135",
+      "relationship": "BuilderDebtCovered and its parts (covered, exitedClear, parentFresh, laterEmpty), pendingBuilderTotal, lateBidValue, builderBalance: the invariant whose PQ form is stated. Used as the hypothesis at Heze and as the statement's vocabulary."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BuilderDebtBlock.lean#L67",
+      "relationship": "BuilderDebtCovered.upgradeToHeze and builderDebtCovered_upgradeToGloas (L58): the upgrades before PQ, which copy or empty the builder fields. Not used; the PQ step here has to account for the cleared and queued payments."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq/BuilderPayments.lean#L177",
+      "relationship": "upgradeToPq_builderPendingWithdrawals, upgradeToPq_builderPendingPayments (L198) and settlesAtPq (L35): the new builder queue and payments at the PQ upgrade, as list shapes. Used for both; the debt, reserve and balance accounting on top of them is this record's."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq/Builders.lean#L90",
+      "relationship": "upgradeToPq_builders: each builder keeps its balance, and an unregistered one becomes withdrawable. Not imported; the proof reads computeBuilders (Transition/UpgradePq.lean L113) by unfolding, the same fact, with upgradeToPq_ok_iff (Proofs/Transition/UpgradePq.lean L132)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Builders.lean#L239",
+      "relationship": "getBuilderPaymentQuorumThreshold_pos: a positive quorum under PaymentQuorumPositive. Used so that the weightless parent payment is never pushed; getBuilder_eq_ok_iff (L152) and owedBy_append (L500) are used too."
+    },
+    {
+      "reference": "pq-evm-blueprints #383, credited",
+      "relationship": "At the PQ fork slot the last Heze bid of an unregistered builder is dropped and its child step queues nothing; the post-upgrade state violates exitedClear. Its exitedClear failure is an instance of part 4's exception; not used in the proof."
+    }
+  ],
+  "research_direction": "IV-G (EthLib#5566): builder solvency across the EIP-8530 key migration at the PQ upgrade",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib, pq branch at 7e6e4b91",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the builders, their payments and withdrawals, BuilderDebtCovered and upgradeToPq, and proves the invariant from Gloas up to PQ, the shapes of the builder fields at the PQ upgrade and the quorum bound the proof uses.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the PQ upgrade step is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ],
+        "relationship": "Specifies the key migration at the PQ fork: an unregistered builder becomes withdrawable and its unsettled payments are settled if they reached the quorum and dropped otherwise; EthLib's upgradeToPq models it.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked statement in EthLib is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/issues/5566",
+        "title": "pq: meta: consensus: track PQ Gasper on the pq branch",
+        "authors": [
+          "fradamt-agent"
+        ],
+        "relationship": "The tracking issue for PQ Gasper on EthLib's pq branch, the direction this record belongs to.",
+        "priority_evidence": "The issue sets the direction; it does not list this statement."
+      }
+    ],
+    "discovery_basis": "Found by listing EthLib's theorems stated only before PQ and reading why. ForkedBuilderDebtCovered's upgrade step says the PQ upgrade makes unregistered builders withdrawable and may queue their payments; reading upgradeToPq showed which payments move where, so we stated what still holds and proved it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-builder-debt-at-upgrade.json",
+    "reproduce": "pnp check research/submissions/pq-builder-debt-at-upgrade.json --lean (Policy v7 image sha256:ba418ed153df..., EthLib@7e6e4b91). Six kernels pass; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. Claude wrote the Lean proof and this record and ran the six-kernel check at the track pins (protocol 18e5ad97, Policy v7). BuilderDebtCovered, its parts and the builder accounting, upgradeToPq and its builder migration, upgradeToPq_ok_iff, upgradeToPq_builderPendingPayments, upgradeToPq_builderPendingWithdrawals, upgradeToPq_builders, getBuilderPaymentQuorumThreshold_pos, getBuilder_eq_ok_iff and owedBy_append are by the ethereum/EthLib contributors. EIP-8530 is by Justin Traglia, Mikhail Kalinin, Kevaundray Wedderburn and Potuz. #383's author showed the exitedClear failure at the fork slot. Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "One step, the upgrade itself: it assumes BuilderDebtCovered at the last Heze state (which upstream proves from Gloas on) and does not carry a weakened invariant through PQ blocks, so it says nothing about the first PQ block's sweep or late path. Part 4 gives the debt of a newly withdrawable builder but not its late reserve, which can be the latest bid's value (the #383 case); parts 1-2 bound both together. The preset needs a positive payment quorum, as upstream's slot and block lemmas do; with a zero quorum a weightless parent payment would be queued and reserved at once. Nothing here is about leanXMSS security."
+}
