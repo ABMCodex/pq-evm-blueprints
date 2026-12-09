@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-C (EIP-7594 x EIP-8479): a mainnet PeerDAS node's custody columns determine every LeanDA-encoded matrix iff it custodies at least 64 groups",
+  "claim": "Theorem `LeanDaCustodyReconstruction.leanDa_rows_determined_by_custody_columns_iff` (self_defs = 0, dependencies [], ethlibLint clean) over ethereum/EthLib@7e6e4b91 (pq) and leanEthereum/leanVM@b813e679 (Statement.LeanDa). Take any node ID, any fuel and any custody group count `count` for which EthLib's `getCustodyColumns Config.mainnet Preset.mainnet nodeId count fuel` returns `.ok columns` (EIP-7594 custody). Then the following are equivalent: (a) for every row count r and every two LeanDA messages `message message' : Fin r -> LeanDa.Payload`, if `LeanDa.encodeMatrix message` and `LeanDa.encodeMatrix message'` have the same cell at `cellPosition i j` for every row i and every column j with `UInt64.ofNat j` in `columns`, then message = message'; (b) 64 <= count.toNat. So the cells that a node custodies fix the whole LeanDA data (every row's payload and so every cell of every column) exactly when it custodies half of the 128 columns, whatever its node ID. The direction (b) -> (a) is the erasure-code reconstruction guarantee for LeanDA's rate-1/2 additive Reed-Solomon code: 64 columns give 64 * 128 = 2^13 distinct evaluation points, and two interpolants of degree below 2^13 agreeing there are equal, so their systematic payloads are equal. The direction (a) -> (b) is sharp: with at most 63 columns (8,064 points), the product of (X - x) over the held points is a nonzero polynomial of degree below 2^13; its values on the first 2^13 points form a nonzero payload whose codeword vanishes on every custodied cell, so it and the zero payload (one row) agree on every custodied cell. On the EthLib side, the proof shows that a mainnet node custodies exactly count distinct columns, all below 128, from `getCustodyColumns_length`, `getCustodyColumns_nodup` and `mem_computeColumnsForCustodyGroup`. By the iff at count = 8 (not stated separately), the 8 columns that a default mainnet node samples never determine a LeanDA row, while a node with all 128 groups always does.",
+  "novelty": "leanVM's lean_da proves that LeanDA's row code has dimension 2^13, is self-dual and systematic (ReedSolomon.lean: finrank_rsCode, orthogonal_rsCode, encodeRow_firstHalf). Its end statements in Statement.LeanDa are completeness, position binding and membership soundness. None of them states the erasure threshold, that any 2^13 symbols (64 cells per row) determine a row and that fewer never do, and lean_da is not an importable library under Policy v7. EthLib proves the PeerDAS custody and sampling column sets (lengths, distinctness, the subset relation, mainnet 8 columns) and KZG matrix recovery, but nothing ties those column sets to the post-quantum LeanDA code. On this track, #308 (open) states the 64-of-128 threshold as Nat arithmetic over named constants (omega), with no code, no encoding and no EthLib custody. #409 (bitmap dedup) and #473 (EIP-8136 KZG partial columns) are about other objects. Our #521 binds openings to a commitment (Keccak collision extraction) and says nothing about recovery. This is the first machine-checked statement that EthLib's custody function and LeanDA's encoding meet exactly at 64 groups, in both directions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DataAvailability/Custody.lean",
+      "relationship": "Source of getCustodyColumns_length, getCustodyColumns_nodup, getCustodyColumns_groups, mem_getCustodyColumns and mem_computeColumnsForCustodyGroup, used unchanged to count the custodied columns."
+    },
+    {
+      "reference": "leanEthereum/leanVM@b813e6792f81be77b6b6bef8baae539a0426fe48 formal/Statement/LeanDa.lean",
+      "relationship": "Source of the LeanDA code (encodeRow, interpolate, encodeMatrix, cellPosition, rowCell), used unchanged. The theorem is about these definitions."
+    },
+    {
+      "reference": "leanEthereum/leanVM@b813e6792f81be77b6b6bef8baae539a0426fe48 formal/lean_da/LeanDa/ReedSolomon.lean",
+      "relationship": "Proves the code's dimension, self-duality and ofBits_inj. Not importable under Policy v7; the 5-line injectivity argument for the domain points is re-proved here. The erasure threshold is new."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/46976b2a9bf99f727fb87dc8c809e3a3cdc6b445/EIPS/eip-7594.md#specification",
+      "relationship": "Normative source of custody groups and columns (the pin EthLib cites). The theorem fixes the threshold at which a node's custody can recover the data for the LeanDA code."
+    },
+    {
+      "reference": "ethereum/EIPs#12604 (EIP-8479, LeanDA)",
+      "relationship": "The post-quantum DA proposal whose 128-column, rate-1/2 code is encoded by Statement.LeanDa."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#308 (open)",
+      "relationship": "States 64 <= avail <-> 128 - avail <= 64 and similar facts over Nat constants. This result proves the threshold for the actual code and the actual custody function. No code shared."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#521 (open, same contributor)",
+      "relationship": "Binding of accepted EVM cell openings to one commitment. Disjoint question (binding vs recovery), no shared lemma, no dependency."
+    }
+  ],
+  "research_direction": "IV-C: LeanDA (EIP-8479) erasure recovery against EthLib's PeerDAS custody columns (EIP-7594).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EthLib's DataAvailability custody and sampling proofs at 7e6e4b91 and leanVM's Statement.LeanDa and lean_da at b813e679. Found no statement of the LeanDA reconstruction threshold, and nothing relating LeanDA to EthLib custody. Searched open and merged pq-evm-blueprints PRs for PeerDAS, LeanDA, custody, sampling, Reed-Solomon and reconstruction (closest: #308, arithmetic only)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanda-rows-from-custody-columns-iff-half.json",
+    "reproduce": "pnp check research/submissions/leanda-rows-from-custody-columns-iff-half.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 on the artifact source with its two imports (Statement.LeanDa, EthLib.Consensus.Proofs.DataAvailability.Custody), inside ethereum/EthLib@7e6e4b91 with leanVM@b813e679."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement, proved both directions (polynomial identity on 2^13 points, vanishing-product counterexample) and the custody column count, and machine-checked it. Definitions come unchanged from ethereum/EthLib@7e6e4b91 (CC0-1.0) and leanEthereum/leanVM@b813e679 (MIT/Apache-2.0). The domain-point injectivity proof follows leanVM's ofBits_inj."
+  },
+  "limitations": "(1) Information-theoretic only: the theorem says the custodied cells fix the data, not that a node runs a recovery algorithm or how fast. (2) Mainnet configuration and preset (128 columns, 128 custody groups, one column per group); other presets are not covered. (3) Cells are compared as LeanDA codeword cells of the encoded matrix. The theorem does not authenticate them against a commitment (that is position binding / #521) and does not show that received cells are codewords (membership soundness). (4) KZG cells of EthLib's own matrix are not covered; EthLib already proves recoverMatrix for those."
+}
