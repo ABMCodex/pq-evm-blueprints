@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "After the PQ fork, a lone validator's double vote under two verifying leanXMSS aggregate proofs is slashed; so is a leanXMSS double proposal (EthLib@7e6e4b91)",
+  "claim": "After the PQ fork, EthLib's block step still slashes a lone double voter. If the two indexed attestations of an attester slashing each name the same single validator, slashable at the current epoch, their data are a double or surround vote, and checks.xmss.verifyAggregates accepts each attestation's EIP-8530 proof for the one statement {that validator's leanXMSS key alone; the signing root of the data under DOMAIN_BEACON_ATTESTER at the fork version of its target epoch}, then processAttesterSlashing does exactly what slashValidator does on that validator, and with room it succeeds and sets the slashed flag. That check replaces BLS FastAggregateVerify. Upstream proves the equation only before PQ: processAttesterSlashing_eq_slashValidator_of_single (AttesterSlashingAccepted.lean L91) carries `before : fork < .pq`. A leanXMSS double proposal is slashed the same way. Lean, over ethereum/EthLib@7e6e4b91 (the track pin), in EthLib's names only.\n\nPqSlashing.processAttesterSlashing_eq_slashValidator_of_single_pq is the conjunction of (1) and (2), each for every preset, config, signature checks and state, at every fork with .pq <= fork.\n\n(1) Double vote. Assume both attestingIndices lists are [index]; isSlashableAttestationData on the two data; getValidator state index = ok validator; isSlashableValidator validator at the current epoch; for K = 1, 2 the attester domain domainK and signing root rootK are computed, and checks.xmss.verifyAggregates #[{pubkeys := #[validator.xmssPubkey], message := rootK}] <attestationK.proof bytes> = true; and 1 <= maxAttesters preset fork. Then processAttesterSlashing config checks state slashing = liftAccessor (slashValidator config state index): the same state, or the same error. With EthLib's SlashRoom there is `after` with processAttesterSlashing ... = ok after and slashedFlag after index = ok true.\n\n(2) Double proposal. Assume two signed headers with one slot and one proposer, and different; the proposer is found and slashable at the current epoch; for K = 1, 2 the proposer domain at the epoch of the header's slot and the signing root rootK are computed, and checks.xmss.verify validator.xmssPubkey rootK (signedHeaderK.xmssSignature) = true. Then processProposerSlashing config checks state slashing = liftAccessor (slashValidator config state proposerIndex), and with SlashRoom it returns ok with the proposer's slashed flag true.\n\nOne voter only: see limitations for what k voters would need.",
+  "novelty": "New: the PQ case of the single-voter slashing equation, which upstream states only under `before : fork < .pq` (AttesterSlashingAccepted.lean L91 and L94; its helper isValidIndexedAttestation_single, L52, is private and BLS-only). Upstream's PQ reduction processAttesterSlashing_of_pq_le (AttesterSlashingEpoch.lean L209) rewrites the call as its chain of checks and stops there: the statement of keys is still a filterMap over the registry, the fold over the slashed indices is not run, and nothing is concluded about a slashing. This record supplies the rest: one index gives the one-key statement #[validator.xmssPubkey], the shape and range side conditions hold, the fold is the single slashValidator step, and SlashRoom gives success and the slashed flag. The proposer half is also new: upstream proves what an accepted proposer slashing did (processProposerSlashing_steps and processProposerSlashing_slashed, Proofs/Transition/Block.lean L508 and L526), not that two verifying leanXMSS signatures get one accepted. Census, 9 Dec 2026 09:48Z: PR searches on pq-evm-blueprints for slashing, slashable, double vote, proposer slashing, processAttesterSlashing, processProposerSlashing and double proposal return no record; on verified-ethereum only #287 and #320, about signer-side leaf reuse. Merged pq-evm-blueprints #354 (PowerVANO, EIP-8530 voluntary exit requests) shares only EthLib's liftAccessor helper with this statement; it is about exits, not slashing. The proof is short (about 150 lines) because the reduction is upstream; the value is the missing statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/AttesterSlashingAccepted.lean#L91",
+      "relationship": "The pre-PQ theorem this record lifts to PQ. It carries `before : fork < .pq` (L94) and reads the BLS signature; its docstring says it holds before PQ."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/AttesterSlashingEpoch.lean#L209",
+      "relationship": "processAttesterSlashing_of_pq_le, the upstream PQ reduction to the chain of checks. Used as the first step of the proof; it stops before the fold."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Block.lean#L526",
+      "relationship": "processProposerSlashing_slashed: an accepted proposer slashing slashes its proposer, at every fork. The converse direction of conjunct (2); not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Totality/SlashValidator.lean#L52",
+      "relationship": "slashValidator_total_of_room and SlashRoom (L31), used with slashValidator_slashedFlag (Proofs/Mutators.lean L820) for the success half of both conjuncts."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#attestation-proofs",
+      "relationship": "EIP-8530 attestation proofs and leanXMSS header signatures, which replace BLS from PQ and which EthLib's isValidIndexedAttestation and verifyAt model."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/470 (DaveDave-infosec, merged)",
+      "relationship": "From PQ, when gossip accepts or ignores an aggregate. A different function (gossip validation, not the block's slashing step); not used."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/287 (Captain9440) and /pull/320 (banse)",
+      "relationship": "leanXMSS leaf reuse against the signer's slashing-protection database. A different object from processAttesterSlashing; not used."
+    },
+    {
+      "reference": "pq-evm-blueprints #411, #415 and #469, this account",
+      "relationship": "Same author, different subject (EIP-8141 proof frames and the 0x81a1 verifier). Disclosed; not a dependency."
+    }
+  ],
+  "research_direction": "IV-G (EthLib#5566, PQ Gasper): accountable safety after the PQ fork; slashing of leanXMSS double votes",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib, pq branch at 7e6e4b91",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines processAttesterSlashing, processProposerSlashing, slashValidator and SlashRoom, and proves the pre-PQ theorem, the PQ reduction processAttesterSlashing_of_pq_le and slashValidator_total_of_room, which the proof uses.",
+        "priority_evidence": "The pre-PQ theorem and the PQ reduction are upstream's and predate this work; only the PQ single-voter equation and the proposer acceptance are claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ],
+        "relationship": "Specifies the leanXMSS signatures and the STARK attestation proofs that replace BLS at the PQ fork; EthLib's checks model them.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked consequence for slashing is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/issues/5566",
+        "title": "pq: meta: consensus: track PQ Gasper on the pq branch",
+        "authors": [
+          "fradamt-agent"
+        ],
+        "relationship": "The tracking issue for PQ Gasper on EthLib's pq branch, the direction this record belongs to.",
+        "priority_evidence": "The issue sets the direction; it does not list this statement."
+      },
+      {
+        "reference": "https://arxiv.org/abs/1710.09437v4",
+        "title": "Casper the Friendly Finality Gadget",
+        "authors": [
+          "Vitalik Buterin",
+          "Virgil Griffith"
+        ],
+        "relationship": "The two slashing conditions (double vote, surround vote) that isSlashableAttestationData checks and that accountable safety rests on.",
+        "priority_evidence": "The slashing conditions are theirs; nothing about them is claimed here."
+      }
+    ],
+    "discovery_basis": "Found by reading EthLib's slashing proofs at the PQ pin: the docstring of processAttesterSlashing_eq_slashValidator_of_single says it holds before PQ, and the PQ reduction stops at the chain of checks. We closed the single-voter case and added the proposer side."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-lone-double-vote-slashable.json",
+    "reproduce": "pnp check research/submissions/pq-lone-double-vote-slashable.json --lean (Policy v7 image sha256:ba418ed153df..., EthLib@7e6e4b91). Six kernels pass; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Fable 5.2. Claude wrote the Lean proof and this record and ran the six-kernel check at the track pins (protocol bbc8ea8, Policy v7). processAttesterSlashing, processProposerSlashing, slashValidator, SlashRoom, the pre-PQ theorem and the PQ reduction processAttesterSlashing_of_pq_le are by the ethereum/EthLib contributors; EIP-8530 is by Justin Traglia, Mikhail Kalinin, Kevaundray Wedderburn and Potuz; the slashing conditions are Buterin and Griffith's. Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "One voter only: both index lists are exactly [index]. An attester slashing of k > 1 voters is not covered. For k voters the call is a fold of slashIfSlashable over the sorted common indices, and the same conclusion would need (a) the statement of all k leanXMSS keys in index order, and (b) slash room at every intermediate state of the fold: each slashValidator moves balances, the exit queue and the slashings vector, so SlashRoom for the j-th validator must be shown after j - 1 slashings. That invariant is not proved here. The checks are abstract: checks.xmss.verifyAggregates and checks.xmss.verify are the transition's parameters, as everywhere in EthLib, so a verifying proof is a hypothesis; no STARK soundness and no leanXMSS unforgeability is claimed, and nothing says the validator signed. SlashRoom is EthLib's sufficient room, not the least. The converse (a failing proof is rejected) is not stated. This is the block step only, not gossip, fork choice or the signer."
+}
