@@ -1,0 +1,77 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "The credited M5-v2 leanSPHINCS runtime is unsound as an EIP-8141 contract proof verifier: from Hegota its proof frame succeeds on every 7,740-byte proof",
+  "claim": "Selected theorem `LeanSphincsProofFrame.leanSphincs_m5v2_runtime_contractProofFrame_accepts_every_proof` (self_defs = 0, ethlibLint clean), over EthLib@7e6e4b91 executeFrame / proofMessage / processMessage with the EIP-8141 frame meter. Part 1, from the enrolled M5-v2 statement alone (#433) and the contract proof-frame theorem (#411): for the runtime that M5-v2 certifies, deployed at a contract verifier (Hegota or later; the frame is the proof frame at index; target no protocol verifier, no precompile, holding the code; the frame pays the cold access plus G), the verifier call returns the word 1 exactly when the claim key || msg || proof carries a valid leanSPHINCS signature (Sphincs.verify), and the proof frame succeeds exactly when that call ends with no error. Part 2, for the 4,234-byte runtime that witnesses M5-v2 (G = 169,661): under the same hypotheses the proof frame succeeds exactly when the frame data has 64 + 7,740 bytes. Signature validity plays no part. The runtime rejects an invalid signature with RETURN of the word 0 (#433 trace theorem), and EthLib proveClaim counts any call that ends without error as a proven claim (its own comment: \"What it returns does not matter\"). So a frame transaction that uses this runtime as a contract verifier proves HASCLAIM for any key and message with arbitrary 7,740 bytes: any VERIFY code that trusts that claim can be forged. The 0x81a3 protocol verifier under leanVM checks has no such gap (EthLib proveWithProtocolVerifier_leanVM_leanSphincs).",
+  "novelty": "No accepted record or open PR connects a deployed EVM signature verifier to EIP-8141 proof-frame acceptance. #411 characterizes contract proof frames for arbitrary code; #433 proves the runtime computes the right word under processMessage. Composed, they say nothing on soundness, because M5-v2 lets a rejection be either REVERT or RETURN 0. This bundle decides that case for the credited runtime using its internal trace theorem (IvTop.traceMerit), and turns it into a frame-level iff: success <-> 7,804-byte claim. It is a machine-checked safety counterexample for reusing ERC-1271 / ERC-4337 style verifiers, which return a verdict, as EIP-8141 contract proof verifiers, which must revert to reject. Part 1 isolates what the M5-v2 statement does guarantee inside a proof frame (the verdict word), showing the gap is in the frame semantics, not in the verifier.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "proveClaim, proofMessage and executeFrame: a contract verifier claim holds when the call ends without error, whatever it returns. The theorem is stated over these definitions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#proof-frames",
+      "relationship": "EIP-8141 proof frames: the normative rule that EthLib formalizes, and that makes a RETURN-0 verdict count as a proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/ProtocolVerifiers.lean",
+      "relationship": "proveWithProtocolVerifier_leanVM_leanSphincs: the 0x81a3 protocol verifier with leanVM checks holds only when Sphincs.verify accepts; the contrast case, cited, not reproved."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#433 (pr-433-41f06cd96858-f5f882d64218, M5-v2)",
+      "relationship": "The runtime, its trace theorem and the M5-v2 statement. This bundle applies them inside a proof frame; it does not change the runtime."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#411 (pr-411-918ef1f87960-aa09de6d7b58)",
+      "relationship": "Repaired contract proof-frame isolation: frame success iff the verifier call has no error, and the claim call data. Used verbatim for both parts."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#395",
+      "relationship": "Counterexample to the enrolled contract proof-frame milestone (missing frames[index] hypothesis); this statement carries that hypothesis, as #411 does."
+    }
+  ],
+  "research_direction": "IV-H / IV-I: EIP-8141 contract proof-frame soundness of deployed EVM signature verifiers (leanSPHINCS M5-v2 runtime).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EthLib proveClaim (claim holds iff the call has no error) against the #433 PR description and source, whose trace theorem returns wordBytes (if evmAccepts then 1 else 0) with no error on every 7,804-byte input. Searched open and merged PRs on this track (titles, and #411, #417, #426, #469, #477, #499 contents) for proof-frame soundness of contract verifiers or for the M5-v2 runtime in a proof frame; found none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-m5v2-contract-proof-frame-accepts-every-proof.json",
+    "reproduce": "pnp check research/submissions/leansphincs-m5v2-contract-proof-frame-accepts-every-proof.json --lean (Policy v7, 6 checkers), or pnp preflight PR_NUMBER --wait. The root compiles as a modular stage module over the #411 and #433 stage modules."
+  },
+  "dependencies": [
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "runtime_proofFrame destructures the selected theorem SpxU.result to obtain the KECCAK256 lead that the #433 trace theorem takes as the KecuLead instance.",
+      "importance": "Without it the trace theorem of the runtime cannot be applied, so Part 2 has no run of the bytecode."
+    },
+    {
+      "id": "pr-411-918ef1f87960-aa09de6d7b58",
+      "use": "Both parts apply the selected theorem Contribution.executeFrame_contract_proofFrame_isolation_of_frame to the proof frame of the contract verifier: executeFrame succeeds, and its status is success iff the verifier call ended with no error.",
+      "importance": "It is the frame-level semantics: the step from the verifier call to the proof frame, and the reason a RETURN 0 verdict counts as success."
+    },
+    {
+      "id": "pr-431-75923eceb33b-2085d79c1cb6",
+      "use": "Part 2 applies the selected theorem MessageLift.processMessage_honest_meter_of_fusaka_run to lift the Fusaka Nat trace of the runtime to processMessage with FrameGasMeter at the Hegota fork; honest_laws_frameGas supplies the meter laws for both parts.",
+      "importance": "It carries the error of the trace (none on 7,804 bytes, revert otherwise) to the call that the proof frame makes."
+    },
+    {
+      "id": "pr-433-41f06cd96858-f5f882d64218",
+      "use": "Part 1 instantiates the selected theorem M5.leanSphincs_evm_processMessage_honest_meter_iff_verify at the proof-frame message with FrameGasMeter. Part 2 uses its runtime IvFront.rtN, IvTop.traceMerit, M5.pgR_cwalk, M5.first0 and M5.msgF.",
+      "importance": "It is the verifier under study: the bytecode, its verdict word, and its RETURN 0 rejection that the proof frame accepts."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the soundness gap, wrote the statement and the Lean proof (helper lemmas on the proof-frame message, warm sets, delegation check, and the composition) and ran the Policy v7 6-checker locally. The runtime, its trace theorem, the honest-meter lift, the KECCAK256 executor and the frame theorem are the credited work of the dependency authors."
+  },
+  "limitations": "(1) The two parts are separate existentials: Part 1 is about the runtime M5-v2 certifies and Part 2 about the #433 witness; #433 uses the same runtime for both, but the statement does not identify them. (2) The theorem is about a contract verifier that runs this runtime. Nothing is claimed about the 0x81a3 protocol verifier, which checks Sphincs.verify natively. (3) The hypotheses frame.data.size < 2^256 and precompiles target = none are taken as given. (4) No concrete invalid signature is exhibited: the frame succeeds on every 7,740-byte proof, which includes every proof that Sphincs.verify rejects. (5) A fix is a runtime that reverts on rejection; that variant is not built or proved here. (6) Disclosure: the runtime is a research artifact, not a known deployment."
+}
