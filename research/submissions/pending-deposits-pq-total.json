@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From PQ, exactly when a pending deposit fails, and the epoch's pending deposits and consolidations succeed (legacy withdrawable-epoch fit)",
+  "research_direction": "IV-G EthLib#5566 consensus layer: post-quantum epoch processing of pending deposits",
+  "claim": "Over ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, theorem Contribution.pendingDeposits_total_pq holds for every preset, configuration, signature checks and fork with .pq <= fork, as a conjunction of three parts. (1) For every state whose registry has room (BalancesMatch, ParticipationMatches, InactivityScoresMatch, validator count below VALIDATOR_REGISTRY_LIMIT, balanceSum plus the amount below 2^64), applyPendingDeposit returns an error exactly when depositRegistryKey fork deposit.pubkey is not in validatorKeys state, the withdrawal credentials do not start with BLS_WITHDRAWAL_PREFIX, isLegacyPubkey holds for the key, and getCurrentEpoch state plus MIN_VALIDATOR_WITHDRAWABILITY_DELAY is at least 2^64. (2) processPendingDeposits succeeds under the hypotheses of the pre-PQ processPendingDeposits_total plus one PQ fit, getCurrentEpoch state + MIN_VALIDATOR_WITHDRAWABILITY_DELAY < 2^64, and its result keeps every bound of that theorem: registry load, one balance per validator, balances plus queue not growing, registry not shrinking, consolidations and current epoch kept, flags and scores sized, carried churn at most the old one plus depositChurnCap, and effective balances within withdrawalMaxEffectiveBalance. (3) processPendingBalances (deposits then consolidations) succeeds with the bounds of the pre-PQ processPendingBalances_total under the same added fit. Part (1) shows the fit is necessary for a new legacy deposit. Shape A, self_defs = 0, standard axioms only.",
+  "novelty": "Upstream EthLib proves pending-deposit totality only before PQ: applyPendingDeposit_exists_ok, processPendingDeposits_total and processPendingBalances_total in Proofs/Transition/Totality/PendingDeposits.lean all assume (early : fork < .pq), and their docstrings note that from PQ a legacy deposit also needs its withdrawable epoch to fit. From PQ the code takes a different branch (EIP-8530 execution requests): no deposit signature check, a legacy top-up refused on other credentials, and a new legacy validator that exits at once and checks currentEpoch + MIN_VALIDATOR_WITHDRAWABILITY_DELAY with checkDepositExtras. This adds the PQ results: the exact failure condition of one deposit, and totality of the epoch's pending-deposit and pending-balance steps with all upstream bounds under that one added fit. No PR on any ethpq track or open EthLib PR states them.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/Proofs/Transition/Totality/PendingDeposits.lean",
+      "relationship": "The pre-PQ theorems applyPendingDeposit_exists_ok, processPendingDeposits_total and processPendingBalances_total whose statements and proof structure this mirrors on the PQ branch; the private helpers getValidatorFromDeposit_capped and applyPendingDeposit_capped are copied unchanged."
+    },
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/Transition/Operations.lean and Consensus/Transition/EpochPending.lean",
+      "relationship": "Definitions characterized here: applyPendingDeposit, depositSignatureAccepted, topUpRefused, checkDepositExtras, passPendingDeposits, processPendingDeposits."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#377 (EthLib#2060 post-PQ pending-deposit churn bound)",
+      "relationship": "Bounds the recipients and churn of processPendingDeposits through PQ given that it succeeds; it does not show that it succeeds. This bundle supplies the PQ success condition."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#379 (legacy deposit voided from PQ)",
+      "relationship": "Attack runs on legacy deposits from PQ (unsigned preregistration, refused top-up). Different question: which deposits are voided, not when the deposit steps fail."
+    },
+    {
+      "reference": "EIP-8530, https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#execution-requests",
+      "relationship": "Normative PQ deposit rules that EthLib's applyPendingDeposit formalizes; this proves properties of that formalization."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#execution-requests",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "relationship": "Specification of the PQ deposit handling whose EthLib formalization is characterized by the theorem.",
+        "priority_evidence": "The EIP and the EthLib definitions predate this work; only the machine-checked PQ results are claimed.",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library of definitions, the pre-PQ proof chain mirrored here, and reused lemmas.",
+        "priority_evidence": "The definitions and upstream lemmas are credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Listed EthLib@pq theorems taking a top-level (early : fork < .pq) hypothesis with no PQ counterpart; the three pending-deposit totality theorems in Proofs/Transition/Totality/PendingDeposits.lean had none. Searched all four ethpq tracks' PR titles and bodies and open ethereum/EthLib PRs and found no such result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pending-deposits-pq-total.json",
+    "reproduce": "pnp check research/submissions/pending-deposits-pq-total.json --lean with TRUSTED_LEAN_IMAGE set to the Policy v7 image ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b (EthLib@7e6e4b91)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x278A3c5bBe08A2b1CBd37dF53Ad2EF7CbE2D1203",
+    "contributions": "DaveDave-infosec with an AI research agent (Claude Code) wrote and kernel-checked the proof against the pinned v7 image. The definitions and the pre-PQ proof chain it mirrors are by the ethereum/EthLib contributors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "The fit currentEpoch + MIN_VALIDATOR_WITHDRAWABILITY_DELAY < 2^64 is assumed for the whole queue in parts (2) and (3), though only new legacy deposits read it; part (1) shows it is necessary for each such deposit. The other hypotheses are those of the pre-PQ theorems (registry room, 64-bit sums, churn quotient non-zero, finalized slot fits). checks is EthLib's abstract signature interface and is not read from PQ. Error paths of the pre-PQ hypotheses are not characterized."
+}
