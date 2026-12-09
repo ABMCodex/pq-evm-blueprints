@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From PQ, the exact Beacon API statuses of a validator a new legacy-key deposit adds, and where validatorStatus stops being unique",
+  "research_direction": "IV-G EthLib#5566 consensus layer: post-quantum Beacon API validator status",
+  "claim": "Over ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, theorem Contribution.legacyValidatorStatus_pq holds for every preset, configuration, signature checks and fork with .pq <= fork. Take a state whose registry has room (BalancesMatch, ParticipationMatches, InactivityScoresMatch, validator count below VALIDATOR_REGISTRY_LIMIT) and a pending deposit whose key in registry form (depositRegistryKey) is new, whose withdrawal credentials do not start with BLS_WITHDRAWAL_PREFIX, whose key is a legacy BLS key (isLegacyPubkey), and with e = getCurrentEpoch state and e + MIN_VALIDATOR_WITHDRAWABILITY_DELAY < 2^64. Then applyPendingDeposit returns some state whose registry holds a validator v with that key, activationEpoch = FAR_FUTURE_EPOCH, exitEpoch = e and withdrawableEpoch = e + MIN_VALIDATOR_WITHDRAWABILITY_DELAY, and for every balance and epoch, each of the nine Beacon API conditions ValidatorStatus.Holds is characterized exactly: pending_initialized iff epoch < FAR_FUTURE_EPOCH; pending_queued, active_ongoing, active_exiting, active_slashed and exited_slashed never; exited_unslashed iff e <= epoch < e + delay; withdrawal_possible iff e + delay <= epoch and balance != 0; withdrawal_done iff e + delay <= epoch and balance = 0. EthLib's validatorStatus answers pending_initialized at every epoch below FAR_FUTURE_EPOCH. Finally, when MIN_VALIDATOR_WITHDRAWABILITY_DELAY > 0, the uniqueness statement of validatorStatus_unique fails for v at epoch e for every balance: two statuses hold there. Shape A, self_defs = 0, standard axioms only.",
+  "novelty": "Upstream EthLib proves that each validator has exactly one Beacon API status only before PQ: validatorStatus_unique_of_run and stateValidators_status_unique_of_run in Proofs/BeaconApi/ValidatorsReachable.lean assume (early : x.fork < .pq), through Run.activationExitOrder, whose docstring-level invariant activationEpoch <= exitEpoch is proved only for runs before PQ. From PQ, EIP-8530 makes a new legacy BLS key exit at once at registration (depositExtras), so the added validator has exitEpoch = currentEpoch below activationEpoch = FAR_FUTURE_EPOCH. This bundle is the PQ counterpart: the exact set of Beacon API statuses whose source conditions that validator meets at every epoch and balance, what EthLib's validatorStatus reports for it (pending_initialized, though it has exited), and the failure of uniqueness at its exit epoch. No PR on any ethpq track or open EthLib PR mentions validatorStatus, ValidatorStatus or the Beacon API statuses.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/Proofs/BeaconApi/ValidatorsReachable.lean and Consensus/Proofs/BeaconApi/Validators.lean",
+      "relationship": "The pre-PQ theorems validatorStatus_unique_of_run and validatorStatus_unique (with the counterexamples validatorStatus_order_needed and validatorStatus_exit_order_needed on abstract validators) whose PQ counterpart this is; here the order hypothesis is shown to fail on a validator the PQ transition actually produces."
+    },
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/BeaconApi/Validators.lean and Consensus/Transition/Operations.lean",
+      "relationship": "Definitions characterized here: ValidatorStatus.Holds, validatorStatus, applyPendingDeposit, depositExtras, checkDepositExtras, getValidatorFromDeposit. Upstream lemmas reused: applyPendingDeposit_new_valid, addValidatorToRegistry_exists_ok, toNat_add_of_lt."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#474 (our own, PQ pending-deposit failure and totality)",
+      "relationship": "Characterizes when applyPendingDeposit fails from PQ and that the epoch's deposit steps succeed. Different question: this bundle studies the validator a successful new legacy deposit adds and its Beacon API status, which #474 does not mention."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#379 (legacy deposit voided from PQ)",
+      "relationship": "Attack runs on which legacy deposits are voided from PQ; does not consider the status the API reports for the validator."
+    },
+    {
+      "reference": "EIP-8530, https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#execution-requests",
+      "relationship": "Normative PQ rule that a new legacy key exits at once, which EthLib's depositExtras formalizes."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#execution-requests",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "relationship": "Specification of the PQ deposit handling whose EthLib formalization produces the validator studied.",
+        "priority_evidence": "The EIP and the EthLib definitions predate this work; only the machine-checked PQ results are claimed.",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library of definitions, the pre-PQ status theorems this complements, and reused lemmas.",
+        "priority_evidence": "The definitions and upstream lemmas are credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Listed EthLib@pq theorems taking a top-level (early : fork < .pq) hypothesis with no PQ counterpart; validatorStatus_unique_of_run in Proofs/BeaconApi/ValidatorsReachable.lean had none. Searched PR titles and bodies on all five ethpq tracks and open ethereum/EthLib pq PRs for validatorStatus, ValidatorStatus, Beacon API, pending_initialized and exited_unslashed and found nothing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/legacy-validator-status-pq.json",
+    "reproduce": "pnp check research/submissions/legacy-validator-status-pq.json --lean with TRUSTED_LEAN_IMAGE set to the Policy v7 image ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b (EthLib@7e6e4b91)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x278A3c5bBe08A2b1CBd37dF53Ad2EF7CbE2D1203",
+    "contributions": "DaveDave-infosec with an AI research agent (Claude Code) wrote and kernel-checked the proof against the pinned v7 image. The definitions and the pre-PQ status theorems it complements are by the ethereum/EthLib contributors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Only validators added by a new legacy-key deposit with non-BLS credentials are covered; other PQ sources of an exit before activation (for example the PQ upgrade's exit of unregistered validators) are not. The status is characterized for the validator as added; later epochs may change its fields (e.g. slashing). ValidatorStatus.Holds is EthLib's formalization of the Beacon API status document, not the API server itself. Registry room and the 64-bit fit of the withdrawable epoch are assumed; #474 shows the fit is necessary for the deposit to succeed."
+}
