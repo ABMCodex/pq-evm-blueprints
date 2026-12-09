@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141: exact rollback, skipped receipts, and resumption after a failed atomic batch",
+  "claim": "In the pinned EthLib execution after the validation prefix, an ordinary frame that executes and fails inside an open atomic batch triggers rollback to the batch checkpoint. Every remaining frame through the batch-closing frame is skipped. Execution of the unchanged suffix resumes at its original index with one skipped receipt for each skipped frame and the batch cleared. The equality holds for the full Except result, including errors in the resumed suffix.",
+  "novelty": "Links the actual executeFrame result, refund-adjusted receipts, checkpoint rollback and recursive resumption in the imported runFrames implementation. The compiled proof identifies the exact resumed loop and separates the reverted, already-executed receipts from the receipts added for the skipped frames. This is an execution result beyond structural frame validity and the upstream local skip and invariant-preservation theorems.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/334",
+      "relationship": "The credited structural validity proof covers atomic-batch isolation. This result concerns the failure and resumption path of the executor."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/423",
+      "relationship": "The credited result isolates proof witness bytes in transaction-level hashing. This work stays on the separate execution path for ordinary frames after validation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameNoninterference.lean",
+      "relationship": "LoopAgrees.skip and runFrames_agrees preserve an agreement relation. The new equality gives the exact resumed state and receipt sequence for a complete failed batch."
+    }
+  ],
+  "research_direction": "EthLib execution-layer formalization of EIP-8141 frame transactions and atomic batch failure semantics.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "Pinned EthLib execution of frame transactions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Imported normative execution definition for the theorem.",
+        "priority_evidence": "EthLib published the referenced definitions at the Blueprint Policy 7 pinned revision."
+      }
+    ],
+    "discovery_basis": "Compared credited Blueprints frame validity and witness binding with the pinned FrameSteps, FrameNoninterference, and runFrames implementation; the new theorem connects the actual failure transition to an arbitrary skipped interval and the exact resumed execution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-failed-batch-resumption.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/eip8141-failed-batch-resumption.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex, directed by contributor of record zuotu295, wrote and compiled the Lean proof and prepared the formal evidence bundle."
+  },
+  "limitations": "Starts with an open batch after the validation prefix, a successful executeFrame call yielding a failed ordinary frame, and a closing frame. It does not cover exceptional execution errors, failure in proof, VERIFY or ASSERT frames, or batches with no closing frame."
+}
