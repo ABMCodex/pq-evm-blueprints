@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8250 Keyed Nonces: exact validation & BAL reads, first-use accounting, consumption isolation, and unconditional immediate replay prevention",
+  "claim": "Proves `Eip8250KeyedNoncesSpec.keyed_nonces_spec` directly over `EthLib.Execution.FrameTransactions.KeyedNonces` and `EthLib.Execution.Proofs.State.Tracker` (ethereum/EthLib@7e6e4b91) with zero custom definitions (`reachableDefinitions: []`, `ethlibLint: true`). Establishes the complete EIP-8250 / EIP-8141 keyed-nonce specification: (1) **Exact `checkNonceSet` characterization & EIP-7928 BAL tracking**: succeeds iff either `tx.nonceKeys = []` and `(state.getAccount tx.sender).nonce = tx.nonceSeq.toNat` (recording `tx.sender ∈ after.accountReads`), or `tx.nonceKeys != []` and every key holds `0` (for `MAX_NONCE_SEQ`) or `tx.nonceSeq.toNat` (sequential), recording `nonceSlot tx.sender k` in `after.storageReads.getD NONCE_MANAGER empty` while preserving `parent`, `accountWrites`, and `storageWrites`; (2) **Exact `countFirstUses` state-gas accounting**: bounded by `tx.nonceKeys.length`, and on any validated keyed transaction equals `tx.nonceKeys.length` iff `tx.nonceSeq.toNat = MAX_NONCE_SEQ` or `0`, else `0`; (3) **Account-nonce mode replay prevention**: `checkNonceSet` then `consumeNonceSet` increments the sender nonce to `tx.nonceSeq.toNat + 1` and causes immediate replay to fail with `.tooLow (tx.nonceSeq.toNat + 1) tx.nonceSeq.toNat`; (4) **Keyed-nonce mode consumption, isolation, and replay prevention**: succeeds iff `NONCE_MANAGER` exists in `state` (failing with `.noAccount NONCE_MANAGER` otherwise), writes `MAX_NONCE_SEQ` or `tx.nonceSeq.toNat + 1` without 256-bit wraparound to every selected slot, preserves all accounts and unrelated storage slots, and unconditionally rejects immediate replay with `.keyUsed MAX_NONCE_SEQ` (single-use) or `.tooLow (tx.nonceSeq.toNat + 1) tx.nonceSeq.toNat` (sequential). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-09): audited all merged `research/submissions` and open pull requests in `MuncleUscles/pq-evm-blueprints`. Zero merged or open PRs import `EthLib.Execution.FrameTransactions.KeyedNonces` or prove `checkNonceSet`, `countFirstUses`, `recordNonceReads`, or `consumeNonceSet` validation, BAL read recording, storage isolation, or immediate replay prevention over `EthLib@7e6e4b91`.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/FrameTransactions/KeyedNonces.lean",
+      "relationship": "Defines `nonceSlot`, `currentNonceSeq`, `recordNonceReads`, `checkSequence`, `checkNonceSet`, `countFirstUses`, and `consumeNonceSet`; imported directly without modification."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/State/Tracker.lean",
+      "relationship": "Provides `setStorage`, `incrementNonce`, `recordAccountRead`, and `recordStorageRead` state-transition lemmas; imported and applied."
+    }
+  ],
+  "research_direction": "EIP-8250 / EIP-8141 Keyed Nonces over EthLib@pq: exact validation, BAL reads, first-use counting, storage isolation, and replay prevention.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/247fb3ff622b0f7b652bdfcb8d58d20170b51e89/EIPS/eip-8250.md",
+        "title": "EIP-8250: Keyed Nonces for Frame Transactions",
+        "authors": [
+          "Ethereum EIP authors"
+        ],
+        "relationship": "Normative EIP-8250 specification formalized in EthLib@7e6e4b91.",
+        "priority_evidence": "Implemented in pinned EthLib@7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Audited EthLib@7e6e4b91 FrameTransactions.KeyedNonces and Proofs.State.Tracker on 2026-12-09 and proved the full validation, BAL read, first-use accounting, storage isolation, and replay-prevention theorem directly over EthLib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8250-keyed-nonces-spec.json",
+    "reproduce": "Run `pnp check research/submissions/eip8250-keyed-nonces-spec.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned Policy v7 verifier; headline theorem `Eip8250KeyedNoncesSpec.keyed_nonces_spec`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xBA802D56beAA5C51a18f5e78b032ee33EB439f7D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI agent (Antigravity / Gemini) run by the PR author (contributor of record and credit recipient). Upstream EthLib definitions are imported directly without copying."
+  },
+  "limitations": "Proves the standalone EIP-8250 nonce-set check, BAL read recording, first-use count, consumption, storage isolation, and immediate replay prevention directly over EthLib's KeyedNonces functions; does not prove Keccak-256 collision-freeness of `nonceSlot` across distinct `(sender, key)` pairs or end-to-end multi-frame `processFrameTransaction` execution."
+}
