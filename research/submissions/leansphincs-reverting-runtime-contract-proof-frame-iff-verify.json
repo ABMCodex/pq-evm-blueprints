@@ -1,0 +1,65 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A leanSPHINCS runtime that reverts on rejection is a sound EIP-8141 contract proof verifier: from Hegota its proof frame succeeds iff Sphincs.verify accepts",
+  "claim": "Selected theorem `LeanSphincsRevertingVerifier.leanSphincs_reverting_runtime_contractProofFrame_iff_verify` (self_defs = 0, ethlibLint clean), over EthLib@7e6e4b91 executeFrame / proofMessage / processMessage. There is a 4,245-byte runtime (first byte not 0xef) and G = 169,680 such that: Part 1, deployed at a contract verifier from Hegota (the frame is the proof frame at index; target no protocol verifier, no precompile, holding the code; the frame pays the cold access plus G), executeFrame returns an outcome whose status is success exactly when the claim key || msg || proof splits as pk || msg || sig with Sphincs.verify pk msg sig = true. Part 2, at every fork from Dencun and every gas meter with the honest start and charge laws (value 0, no protocol verifier, no precompile, G gas), processMessage ends without error exactly on valid pk || msg || sig call data and then returns the word 1, and on every other call data reverts with empty output; it writes no state and no log. This is the constructive counterpart of PR #514, which proves that the credited M5-v2 runtime (#433) accepts every 7,740-byte proof as a contract proof verifier because it rejects with RETURN 0 and EthLib proveClaim counts any error-free call as proven. The runtime here is #433's runtime with pcs 4210-4222 rewritten and 11 bytes appended: the verdict word feeds JUMPI; a nonzero verdict jumps to a new block that stores 1 and returns 32 bytes, a zero verdict and the layer-failure entry (pc 4218) jump to #433's existing REVERT at 0x1085. So the remedy for M5-v2-style verifiers in proof frames is a 35-byte tail change, and Part 2 shows that the stricter interface (reject = revert) is satisfiable at G only 19 gas above M5-v2.",
+  "novelty": "First machine-checked EIP-8141 contract proof verifier whose frame-level acceptance equals signature validity. #514 shows the M5-v2 runtime is unsound in this role; #411 characterizes proof frames for arbitrary code; #433 certifies only the verdict word, which proof frames ignore. Here the symbolic trace of #433 is re-checked on patched bytes (every srun segment, jump-destination walk and subset-opcode certificate is decided again for the new program), the new tail is proved (finalOk, finalRej, failX, revX), and the result is lifted to processMessage (#431) and to executeFrame (#411). Part 2 is a strengthened M5-v2 statement (every rejection reverts) that a future enrolled verifier milestone can target verbatim, closing the REVERT-or-RETURN-0 latitude that #514 exploits.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#514 (open, lane lbp2)",
+      "relationship": "The negative result this bundle answers: the M5-v2 runtime as a contract proof verifier accepts every 7,740-byte proof. Its proof-frame message lemmas (target_not_mem_proofFrameWarm .. proofMessage_gas) are restated here because #514 is not merged."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#433 (pr-433-41f06cd96858-f5f882d64218, M5-v2)",
+      "relationship": "Transcribed, not imported: KecuLead, IvBridge, IvGlue, IvTerm, IvAdr, IvFr, IvS3 and M5.msgF/cat_size/decomp verbatim; IvFront, IvChain, S3L, S3C, IvFors, IvTop with pgR replaced by the patched pgX. Importing #433 is not possible without using its selected theorem (the proof-reference audit would not terminate within budget), and its selected theorem is about the unpatched code."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "proveClaim, proofMessage, executeFrame: a contract verifier claim holds when the call ends without error. The theorem is stated over these definitions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#proof-frames",
+      "relationship": "EIP-8141 proof frames: a contract verifier proves a claim by not reverting, so a sound verifier must revert to reject. The patched runtime implements exactly that."
+    }
+  ],
+  "research_direction": "IV-H / IV-I: sound EIP-8141 contract proof verifiers; strengthened M5 statement (reject = revert).",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Follow-up to #514: designed the smallest byte patch of the #433 runtime that turns its zero verdict into REVERT (reusing its 0x1085 REVERT block and jump table), checked the new tail with #198/#214's symbolic executor, re-checked #433's trace on the patched program, and composed with #431 and #411. Searched open and merged PRs on this track for a sound contract proof verifier or a reject-by-revert verifier statement; found none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leansphincs-reverting-runtime-contract-proof-frame-iff-verify.json",
+    "reproduce": "pnp check research/submissions/leansphincs-reverting-runtime-contract-proof-frame-iff-verify.json --lean (Policy v7, 6 checkers), or pnp preflight PR_NUMBER --wait. Root compiles as a modular stage module over the #367, #381, #411 and #431 stage modules."
+  },
+  "dependencies": [
+    {
+      "id": "pr-367-cf09ebd86f06-e4fea6142a63",
+      "use": "XM5.accepts_iff applies the selected theorem SphEvm.verify_eq_evmAccepts to turn the runtime's acceptance test evmAccepts on 7,804 bytes into Sphincs.verify on the split claim, in both directions.",
+      "importance": "It is the cryptographic meaning of the verdict: without it the frame iff is about evmAccepts, not Sphincs.verify."
+    },
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "XM5.closeX destructures the selected theorem SpxU.result for the KECCAK256 lead (KecuLead) that the re-checked trace takes; revX and badE use its revL REVERT step.",
+      "importance": "Every keccak segment of the re-checked trace goes through this lead."
+    },
+    {
+      "id": "pr-411-918ef1f87960-aa09de6d7b58",
+      "use": "frameGen applies the selected theorem Contribution.executeFrame_contract_proofFrame_isolation_of_frame: executeFrame succeeds and its status is success iff the verifier call ends with no error.",
+      "importance": "It is the step from the verifier call to the proof frame, which with Part 2 gives success iff Sphincs.verify."
+    },
+    {
+      "id": "pr-431-75923eceb33b-2085d79c1cb6",
+      "use": "XM5.closeGen applies the selected theorem MessageLift.processMessage_honest_meter_of_fusaka_run (with the subset-opcode certificate cwalk of the 4,245-byte code) to lift the Fusaka Nat trace to processMessage at any fork from Dencun with any honest meter; honest_laws_frameGas gives the frame meter laws.",
+      "importance": "It carries the error (none or revert) and the output of the trace to the call that the proof frame makes."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent designed the byte patch, proved the new tail (sOk/sRej/sFailX, finalOk, finalRej, failX, revX), the whole-program and EthLib-level traces of the patched code (goodX, traceX), the closer and frame composition, and ran the Policy v7 6-checker locally. The symbolic executor (#198/#214), the M5-v2 trace proof transcribed from #433, the KECCAK256 executor (#381), the honest-meter lift (#431), the SPHINCS refinement (#367) and the frame theorem (#411) are the credited work of their authors."
+  },
+  "limitations": "(1) About 85% of the source (210 of 246 kB) is transcribed from #433 (stated in the header); its program-specific lemmas are re-checked on the patched bytes rather than reused, so #433 gets no proof-body credit from this bundle although it is the main source. (2) The patched runtime is a research artifact, not a deployment; it keeps M5-v2's 7,804-byte calling convention and its revert on other lengths. (3) Part 1 hypotheses frame.data.size < 2^256 and precompiles target = none are taken as given, as in #514. (4) Part 1 states the iff over the proofMessage call data (key || msg || proof as the frame resolves it), not over raw frame data. (5) Source is 246 kB, close to the 250 kB cap."
+}
