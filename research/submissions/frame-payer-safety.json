@@ -1,0 +1,98 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 end-to-end payer balance safety under ASSERT rollback and failing frames over EthLib@7e6e4b91",
+  "claim": "Proves `FramePayerSafety.frame_payer_safety` directly over imported `EthLib.Execution.Proofs.Blocks.Transition`, `FrameSupply`, and `FrameGasBound` (`ethereum/EthLib@7e6e4b91`) with zero bundle-defined symbols in the theorem statement (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. Covers both the transaction layer (`processFrameTransaction`) from `Fork.hegota` onwards and the block layer (`applyFrameTransaction`): (1) **Unconditional approved-payer origin**: every accepted frame transaction produces `out.payer = tx.resolveTarget f` from a frame index `i < tx.frames.length` with `f.mode ≠ .proof`, `f.mode ≠ .assert`, and `f.flags.approvePayment = true`, and `applyFrameTransaction` emits the matching `Receipt.frame` carrying `out.payer`; (2) **Payer balance safety under pre-payment revert or failing execution frames**: when `maxCost < 2^256` and `d.burned ≤ maxCost`, whenever either an `ASSERT` frame reverts after a `PROOF`/`VERIFY` validation prefix in which all remaining frames have `approvePayment = false` (rolling back post-prefix mutations), or every non-`PROOF`/non-`VERIFY` frame fails (`status ≠ .success`), `maxCost` is covered by the pre-transaction balance of `out.payer`, total supply decreases strictly by `d.burned`, and for every address `addr` on both `out.state` and the post-tx block state `TransactionState.ofBlock after.body.block`: `(state'.getAccount addr).balance.toNat + (if out.payer = addr then d.burned + d.priorityFee else 0) = (state.getAccount addr).balance.toNat + (if coinbase = addr then d.priorityFee else 0)`. Thus gas fees are charged exclusively to the approved payer and non-payer balances are preserved across multi-frame execution, rollback, and failing bodies.",
+  "novelty": "Bridges the gap between single-step approval/locality lemmas (merged #357, #587; open #512), static validity/fee-accounting bundles (merged #363, #461, #498, #532, #582), post-runFrames settlement-only accounting (merged #541), and open payer-field origin (open #549) by proving full pre-transaction-to-post-transaction and pre-block-to-post-block per-account balance conservation across the entire `executeFrame` / `runFrames` / `processFrameTransaction` / `checkFrameInclusion` / `applyFrameTransaction` pipeline. Specifically, merged #541 proves per-address credits relative only to the intermediate state immediately after `runFrames`, and open #549 proves only that `out.payer` comes from a payment-flagged frame without tracking account balances, `maxCost` solvency, `VERIFY`-frame fee lockouts, `ASSERT` checkpoint rollbacks, or `applyFrameTransaction`. This bundle proves three coupled loop invariants (`LoopPayerInv`, `LoopAssertInv`, `LoopFailInv`) over arbitrary atomic batches, rollbacks (`FrameRun.rollback`), skipped suffixes, and `VERIFY` / reverted execution frames, establishing that every non-payer account's balance in `out.state` and `after.body.block` equals its pre-transaction balance in `state` and `before.block` (with `out.payer` paying strictly `d.burned + d.priorityFee` and `coinbase` receiving strictly `d.priorityFee`) under both pre-payment `ASSERT` rollback and all-failing non-validation bodies.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Pinned definitions of `executeFrame`, `runFrames`, `processFrameTransaction`, `FrameRun.rollback`, and `settleFrameGas` whose behavior this bundle proves."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameSupply.lean",
+      "relationship": "Upstream `processFrameTransaction_supply` (aggregate ETH supply delta `-d.burned`); this bundle lifts supply accounting to per-account balances relative to `initState` and `before.block` and identifies approved-payer origin."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Blocks/FrameTransactions.lean",
+      "relationship": "Pinned `checkFrameInclusion` and `checkNonceSet` definitions bridged to unmodified `TransactionState.getAccountOptional` and `.supply`."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/541",
+      "relationship": "Merged bundle (`eip8141-account-fee-settlement`) proving post-`runFrames` settlement credits (`run.state` to `after.body.block`); does not analyze `runFrames`, `executeFrame`, `VERIFY` debits, `ASSERT` rollbacks, or pre-transaction `before.block` balances."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/587",
+      "relationship": "Merged bundle (`approve-authorization-locality`) proving single-step `approveStep` dispatch locality and atomic-batch revert; explicitly does not trace `runFrames`, multi-frame execution, or fee/balance accounting."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/549",
+      "relationship": "Open PR proving `out.payer` originates from a payment-flagged frame on `processFrameTransaction`; does not prove per-account pre-tx-to-post-tx balance conservation, `ASSERT` rollback preservation, failing-body preservation, `maxCost` coverage, or `applyFrameTransaction`."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/495",
+      "relationship": "Open single-step lemma on `runFrames` `ASSERT` checkpoint restoration without EIP-8141 payer origin, `processFrameTransaction` settlement, or `applyFrameTransaction` balance composition."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8141",
+      "relationship": "Normative EIP-8141 specification of payer approval, single-payer finality, rollback preservation, and gas settlement."
+    }
+  ],
+  "research_direction": "Formal verification of EIP-8141 account abstraction payer safety (`S1.6`) over EthLib's full transaction and block execution semantics.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib FrameProcess: runFrames and processFrameTransaction",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported execution transition semantics formalized against payer safety.",
+        "priority_evidence": "Pinned commit 7e6e4b91 in EthLib."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Transition.lean",
+        "title": "EthLib Blocks Transition: applyFrameTransaction",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported block-level frame transaction transition lemma.",
+        "priority_evidence": "Pinned commit 7e6e4b91 in EthLib."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8141",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "lightclient (@lightclient)",
+          "Felix Lange (@fjl)",
+          "Yoav Weiss (@yoavw)",
+          "Alex Forshtat (@forshtat)",
+          "Dror Tirosh (@drortirosh)",
+          "Derek Chiang (@derekchiang)",
+          "Toni Wahrstätter (@nerolation)"
+        ],
+        "relationship": "Normative protocol specification defining frame payment approval and rollback semantics.",
+        "priority_evidence": "EIP-8141 predates this formalization; this contribution machine-checks the EthLib semantics."
+      }
+    ],
+    "discovery_basis": "Audited merged records and open PRs on `MuncleUscles/pq-evm-blueprints` (`research`, up to commit `9bd19082c` / PR #598 on 2026-12-10) alongside `EthLib@7e6e4b91` (`FrameProcess.lean`, `FrameSupply.lean`, `Blocks/Transition.lean`) and confirmed that end-to-end pre-transaction-to-block per-account balance safety across `runFrames` rollback and failing frames (`S1.6`) remained unproved."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-payer-safety.json",
+    "reproduce": "Run `pnp check research/submissions/frame-payer-safety.json --lean` or `pnp preflight PR_NUMBER --wait` using Policy v7 (`EthLib@7e6e4b91`); selected theorem `FramePayerSafety.frame_payer_safety` uses only standard axioms `[propext, Classical.choice, Quot.sound]`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xEaDd802ce0593ed6Fbf93d8aE8c45e758D9ACA89",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity"
+    },
+    "contributions": "Authored the Lean 4 formalization `FramePayerSafety` (`LoopPayerInv`, `LoopAssertInv`, `LoopFailInv`, single-frame `executeFrame` preservation, inclusion state equality, and top-level `frame_payer_safety`) over pinned `EthLib@7e6e4b91` and compiled the Policy v7 bundle."
+  },
+  "limitations": "(1) Applies to `Fork.hegota` and later (`hfork : .hegota ≤ fork`). (2) The approved-payer origin conclusion holds for every accepted frame transaction; exact per-account balance equality holds unconditionally when either an `ASSERT` frame reverts after a `PROOF`/`VERIFY` validation prefix whose trailing frames all have `approvePayment = false`, or every non-`PROOF`/non-`VERIFY` frame fails to succeed (`status ≠ .success`). Once a `DEFAULT` or `SENDER` execution frame succeeds, EVM execution inside that frame may intentionally transfer ether or modify non-payer accounts according to EVM rules, so per-account equality to `initState` is restricted to the failing/rolled-back regimes. (3) `processFrameTransaction` hypotheses assume `maxCost < 2^256` and `burned ≤ maxCost`; `applyFrameTransaction` discharges both automatically from `checkFrameInclusion` and `validateFrameTransaction`."
+}
