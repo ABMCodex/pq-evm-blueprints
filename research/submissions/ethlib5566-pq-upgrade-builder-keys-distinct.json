@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EIP-8483/8530): across the PQ upgrade builder keys stay distinct iff their BLS keys are and no two unregistered builders share a legacy key",
+  "claim": "Theorem `PqBuilderKeys.upgradeToPq_builderKeys_nodup_iff` (self_defs = 0, dependencies [], axioms propext/Classical.choice/Quot.sound) over ethereum/EthLib@7e6e4b91 (pq). For every Heze state `pre` with `PqRegistrationsDistinct pre heze` (EthLib's Heze invariant, which `Run.pqRegistrationsDistinct` gives on every state reachable from genesis) and every successful `upgradeToPq config pre = .ok post`: (1) the 48-byte keys of the PQ builders are pairwise distinct exactly when their leanXMSS keys are; (2) those leanXMSS keys are pairwise distinct exactly when (a) the BLS keys of the Heze builders are pairwise distinct and (b) any two Heze builders with different BLS keys, neither named by a registration that `getBuilderPqRegistrations` counts, derive different legacy keys `computeLegacyXmssPubkey` (Keccak-256 of the key and the byte 0x00). The proof reads `computeBuilders` directly: a registered builder takes the data of the last counted registration of its key, and EIP-8483 data that is the legacy key of some builder is never counted. So two registered builders with different keys hold the data of two different registrations, which Heze keeps distinct; a registered and an unregistered builder never collide; and two unregistered builders collide only by a Keccak-256 collision of their keys. Both directions are proved, so the condition is exact, not sufficient only.",
+  "novelty": "EthLib proves key distinctness only for validators: `upgradeToPq_pubkeysDistinct` and `Run.pubkeysDistinct_or_legacyKeyCollision` (Consensus/Proofs/Transition/ValidatorKeysPq.lean), as a one-way disjunction. For builders it proves only the per-position shape of the upgrade (`upgradeToPq_builders`) and that each key has request form (`upgradeToPq_builderKeysOfFork`), not that two builders never share a key. Builders differ from validators here: their EIP-8483 registrations are keyed by the BLS key, not the index, so two builders with one BLS key would take one registration and one key, and the distinctness of the Heze BLS keys is part of the exact condition. The result is an iff, so it also shows that a Keccak collision of two unregistered builders' keys is the only way the upgrade can merge two builders. Searched all pq-evm-blueprints PRs (open, closed, merged) for computeBuilders, getBuilderPqRegistrations, upgradeToPq_builders, builder key(s), builders distinct, PubkeysDistinct and upgradeToPq: the upgrade PRs (#494, #506, #507, #511, #516, #518, #519, #520, #383) treat debt, activation, consolidations, deposits, partial withdrawals, supply and RegistryKept; the EIP-8483 PRs (#339, #374, #483, #484, #488, #505) treat registration requests and payloads at Heze. None states key distinctness of builders across the upgrade.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/UpgradePq.lean",
+      "relationship": "Source of upgradeToPq, computeBuilders and getBuilderPqRegistrations (EIP-8530 key migration), used unchanged; upgradeToPq_ok_iff locates the stored builders."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+      "relationship": "Source of processBuilderPqRegistrationRequest (EIP-8483), which keeps builder registration data distinct."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/PqRegistrations.lean",
+      "relationship": "Source of PqRegistrationsDistinct, the hypothesis of the theorem; its builder-data conjunct is used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ValidatorKeysPq.lean",
+      "relationship": "The validator counterpart (upgradeToPq_pubkeysDistinct, Run.pqRegistrationsDistinct, a one-way disjunction). The builder statement here is new and is an exact iff."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq/Builders.lean",
+      "relationship": "Per-position builder shape after the upgrade (upgradeToPq_builders); no distinctness statement."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DepositPubkey.lean",
+      "relationship": "requestPubkey_injective, used for part (1)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md#consensus-layer",
+      "relationship": "Builder PQ registration requests at Heze."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#key-migration",
+      "relationship": "Builder key migration at the PQ fork: registered data or the legacy key."
+    }
+  ],
+  "research_direction": "IV-G / EthLib#5566: registry key uniqueness across the EIP-8530 upgrade to PQ, for the builders that register PQ keys by EIP-8483.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Noticed that EthLib's builder registry has no key-distinctness statement while its validator registry has one across the PQ upgrade, and that builder PQ registrations are keyed by BLS key, not index. Read UpgradePq.lean, PqRegistrations.lean, Proofs/Transition/{PqRegistrations,ValidatorKeysPq,UpgradePq/Builders}.lean at EthLib@7e6e4b91 and EIP-8483/8530 at the pinned commits; searched pq-evm-blueprints PR titles and bodies for overlap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib5566-pq-upgrade-builder-keys-distinct.json",
+    "reproduce": "pnp check research/submissions/ethlib5566-pq-upgrade-builder-keys-distinct.json --lean (Policy v7 image ba418ed1, six checkers). Locally: scripts/verify_open.py at tools 18e5ad97, empty dependency manifest: pass, production_verified, statement_hash 9c9afd580732167a7df87d0e25f972821c7599709cece4ab7ac6da271d473a67. Standalone: lake env lean --trust=0 on the source with its one import in EthLib@7e6e4b91."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the missing builder counterpart of EthLib's key-distinctness results, chose the exact statement, and wrote and machine-checked the proof. Definitions come from ethereum/EthLib@7e6e4b91 (CC0-1.0), used unchanged."
+  },
+  "limitations": "(1) One step: the upgrade to PQ. EthLib has no theorem that the builders' BLS keys are distinct along a run before PQ, so condition (a) is not discharged from genesis here; the iff states exactly what is needed. (2) Condition (b) is a statement about Keccak-256 on 48-byte inputs; it is not proved, and it fails only on a collision. (3) Validators and builders are separate registries: a validator and a builder may hold one leanXMSS key after the upgrade (same BLS key, or registrations of the same 32 bytes, which Heze checks only within each registry); that is outside this statement. (4) The registration hypothesis uses only the data conjunct of PqRegistrationsDistinct."
+}
