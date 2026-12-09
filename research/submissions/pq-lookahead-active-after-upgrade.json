@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From PQ, each lookahead proposer is active in its epoch except in the epochs the upgrade carries over: EthLib's Run.lookaheadActive at PQ (EthLib@7e6e4b91)",
+  "claim": "EthLib proves that along a run from genesis every proposer of the beacon state's proposer lookahead is active in its epoch (Run.lookaheadActive), but only for a run that ends before PQ: the upgrade to PQ copies the Heze lookahead while EIP-8530's key migration exits every unregistered validator at the fork epoch. This record states and proves what holds from PQ on. Lean, over ethereum/EthLib@7e6e4b91 (the track pin), no new definitions in the statement.\n\nPqLookaheadActive.lookaheadActive_across_pq, for every preset with MIN_SEED_LOOKAHEAD + 1 <= MAX_SEED_LOOKAHEAD (upstream's own hypothesis), config and signature checks, and every Run from a Genesis state g to a state x at any fork, PQ included:\n(1) for each lookahead position k and its epoch e = current epoch + k / SLOTS_PER_EPOCH, either the entry is active in e (isActiveAt x.state e entry = true), or x is at PQ and e <= PQ_FORK_EPOCH + MIN_SEED_LOOKAHEAD, an epoch whose proposers the upgrade carried over from Heze;\n(2) once the current epoch is past PQ_FORK_EPOCH + MIN_SEED_LOOKAHEAD, EthLib's LookaheadActive x.state holds in full, so LookaheadActive.proposer_active gives an active proposer at every later PQ slot;\n(3) the window is needed: at upgradeToPq, an entry that no PQ registration names (getValidatorPqRegistrations) is not active in its epoch after the upgrade.\n\nProof: a weaker invariant (active, or at PQ inside the window) is kept by every step: a block keeps the lookahead and the activity of the epochs it covers; a slot inside an epoch likewise; at an epoch boundary the lookahead shifts by one epoch, keeping each entry's epoch, and the new last epoch is drawn from the validators active in it. Before PQ it is upstream's Run.lookaheadActive. The slot that crosses into PQ ends in the PQ fork epoch (upstream's upgradeNext_epoch_of_pq), so every carried entry is inside the window; from PQ no upgrade follows. Part (3) is upstream's upgradeToPq_isActiveAt read at a lookahead entry.",
+  "novelty": "New: proposer-lookahead activity along a run that reaches PQ. At the pin, Run.lookaheadActive (LookaheadActive.lean L204) takes early : x.fork < .pq, with the docstring 'The run must end before PQ, whose upgrade exits each unregistered validator'; its upgrade step (private, L154) and activeKept_upgradeNext (ActiveKept.lean L1256) need the fork after to be before PQ. upgradeToPq's docstring (Transition/UpgradePq.lean L227) says the carried duties of unregistered validators are missed, and upgradeToPq_isActiveAt (Proofs/Transition/UpgradePq.lean L341) gives activity just after the upgrade, position by position; we use it for part (3), which is therefore upstream's lemma read at the lookahead, not new. What is not upstream is the run-level statement: where the invariant fails after PQ (only in the carried window) and that it holds again after it. Upstream's own consumer, the fast-confirmation proof (PinDriftBound/CreditBudgets.lean L3482, an exited validator is not the proposer), calls Run.lookaheadActive with early and so stops at PQ; part (2) is the statement such a use needs from PQ on. On the track no record names the proposer lookahead (index and open PRs, 9 Dec 2026); the PQ records nearest are #335 (a processed PQ block carries its proposer's leanXMSS signature), #389 (quorum drift after PQ) and #383 (the last Heze bid of an unregistered builder), none about which proposers are active.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/LookaheadActive.lean#L204",
+      "relationship": "Run.lookaheadActive: the invariant along a run from genesis, before PQ only. Used as is for the states before PQ; this record carries it across PQ. LookaheadActive.proposer_active (L223) turns it into an active proposer read."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq.lean#L341",
+      "relationship": "upgradeToPq_isActiveAt: activity after the upgrade to PQ, position by position (active before, and the epoch before the fork epoch or a PQ registration names the position). Part (3) is this lemma at a lookahead entry; we did not re-prove it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/UpgradePq.lean#L227",
+      "relationship": "upgradeToPq: copies the proposer lookahead and lowers an unregistered validator's exit to the fork epoch (computeValidators, L54); its docstring says the carried duties of those validators are missed. The obstacle this record bounds."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Chain.lean#L147",
+      "relationship": "upgradeNext_epoch_of_pq: a due upgrade into PQ happens in PQ_FORK_EPOCH. Used for the crossing slot."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ActiveKept.lean#L1248",
+      "relationship": "activeKept_advanceSlot and activeKept_processBlock (L1059), with processEpoch_lookahead_cut (SyncCommitteeProvenance.lean L1222) and processProposerLookahead_spec (Proposers.lean L234): the per-step facts at every fork that the step proofs use. The step proofs follow the shape of upstream's private ones, restated for the weaker invariant."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/PinDriftBound/CreditBudgets.lean#L3471",
+      "relationship": "exited_not_proposer: upstream's use of Run.lookaheadActive (an exited validator is not the proposer), stated before PQ. Not used; part (2) is what such a use needs at PQ."
+    },
+    {
+      "reference": "pq-evm-blueprints #335, #389 and #383, credited",
+      "relationship": "PQ consensus records nearest in topic: a PQ block carries its proposer's leanXMSS signature, quorum drift after PQ, the last Heze bid of an unregistered builder at the fork slot. None states which lookahead proposers are active; not used."
+    }
+  ],
+  "research_direction": "IV-G (EthLib#5566): post-PQ proposer liveness, the lookahead invariant across the EIP-8530 key migration",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib, pq branch at 7e6e4b91",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the proposer lookahead, LookaheadActive, upgradeToPq and the run, and proves Run.lookaheadActive before PQ, upgradeToPq_isActiveAt, upgradeNext_epoch_of_pq and the per-step activity facts the proof uses.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the run-level statement from PQ on is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ],
+        "relationship": "Specifies the key migration at the PQ fork, under which a validator without a PQ registration exits at the fork epoch; EthLib's upgradeToPq models it.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked statement in EthLib is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/issues/5566",
+        "title": "pq: meta: consensus: track PQ Gasper on the pq branch",
+        "authors": [
+          "fradamt-agent"
+        ],
+        "relationship": "The tracking issue for PQ Gasper on EthLib's pq branch, the direction this record belongs to.",
+        "priority_evidence": "The issue sets the direction; it does not list this statement."
+      }
+    ],
+    "discovery_basis": "Found by listing EthLib's public theorems stated only before PQ and reading why. Run.lookaheadActive says the PQ upgrade breaks it; reading upgradeToPq showed the lookahead is copied while unregistered validators exit at the fork epoch, so the break is confined to the carried epochs. We stated that bound and proved it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-lookahead-active-after-upgrade.json",
+    "reproduce": "pnp check research/submissions/pq-lookahead-active-after-upgrade.json --lean (Policy v7 image sha256:ba418ed153df..., EthLib@7e6e4b91). Six kernels pass; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. Claude wrote the Lean proof and this record and ran the six-kernel check at the track pins (protocol bbc8ea8, Policy v7). Run.lookaheadActive, LookaheadActive, upgradeToPq, upgradeToPq_isActiveAt, upgradeNext_epoch_of_pq and the per-step activity and lookahead lemmas are by the ethereum/EthLib contributors; the step proofs here follow the shape of their private ones for a weaker invariant. EIP-8530 is by Justin Traglia, Mikhail Kalinin, Kevaundray Wedderburn and Potuz. Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Activity of lookahead entries only: it does not say an active PQ proposer is honest, registered with its own keys, or that its block passes. The window bound PQ_FORK_EPOCH + MIN_SEED_LOOKAHEAD is the epochs the upgrade carries; inside it the record only says the failing entries are there, and part (3) names the unregistered ones at the upgrade, but it does not count missed slots. The preset hypothesis MIN_SEED_LOOKAHEAD + 1 <= MAX_SEED_LOOKAHEAD is upstream's; mainnet and minimal meet it. Runs start from a Genesis state built from deposits, as upstream's do. Part (3) is upstream's upgradeToPq_isActiveAt applied, and the step proofs mirror upstream's private ones; the new content is the run-level statement at PQ."
+}
