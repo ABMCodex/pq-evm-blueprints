@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From PQ, honest attestations pass after a full parent payload with any execution requests, budget carried (IV-G CL-B1 validity, EthLib#5566)",
+  "claim": "Completes the README's Shape B CL-B1 (EthLib5566_ParentRequestsKeepReads) over EthLib@7e6e4b91. Our credited CL-B1 bundle #380 (the dependency) left out the fourth obligation, honest-attestation validity, and named the obstacle: the budget-type hypotheses are not carried verbatim across a parent payload with requests. The selected theorem ParentRequestsHonestAttestations.result (altair, pq) has two conjuncts. (1) Budget carried (asserted under the selected theorem's PQ hypothesis; the named theorem budget_carried proves it from Gloas): if processParentExecutionPayload config checks state gloas body = .ok parented (any execution requests), then WithinBudget budget scoreBound state and ParticipationMatches state give WithinBudget (budget + D) scoreBound parented, with D the sum of the amounts of the parent's deposit requests, ParticipationMatches parented, the same registry size, and no pending builder payment gaining weight; hypotheses: MIN_ACTIVATION_BALANCE <= MAX_EFFECTIVE_BALANCE_ELECTRA, MIN_PER_EPOCH_CHURN_LIMIT_ELECTRA <= budget, EFFECTIVE_BALANCE_INCREMENT <= budget, budget + D < 2^64. (2) End to end, from PQ: after a full parent payload with any requests and any later steps that keep what the attestations read (AttestationReadsKept config parented input, EthLib's interface for the steps before the operations), the honest attestations built on the state before the payload (EthLib's honestAttestation) pass the attestation steps (foldlM processAttestation) on input and, for each vote whose target root is the block root of the state at its target epoch, give every honest member of its committee the target flag (TargetFlagAt). Besides the payload step (= .ok) and AttestationReadsKept, the hypotheses are on the state before the payload: the vote conditions of EthLib's processBlock_honestBlock in their PQ form (gathered in votesOk), WithinBudget, ParticipationMatches, payment room and registry room with the budget raised by D; only the proposer is read on input, inside the registry of that state. The proof composes #380's committee form (implication, preservation by the payload, equality of honest attestations, taken from its selected theorem) with conjunct (1) and with honestAttestations_of_keptCommittee, the bundle's validity lemma under the committee form, which the named theorem validity_pq states as the fourth obligation itself: honest attestations pass on any input with AttestationReadsKeptCommittee config state input, the same fork data, block roots and justified checkpoints, and the budget-type facts on input. The attestation step and its fold are re-proved for PQ forks without EthLib's honestAttestation_spec, whose BLS signing path makes EthLib's list theorem export 5.47M lines; from PQ its hypotheses early, deadline, sum, registered and bounded are not needed.",
+  "novelty": "First proof of CL-B1's validity obligation and of the budget carry that #380 named as the obstacle. EthLib at the pin and at its current pq head (18c82718) restricts HonestBlock to a parent payload without requests (HonestBlockInput.parentRequests: 'A full parent with requests is not covered'); its attestation step after the parent payload needs AttestationReadsKept, which asks for the same registry and every budget of the state before. New here: (a) one public WithinBudget lemma for the parent payload with any requests (budget_carried): deposit requests add at most their amounts to the pending deposits; exits and partial withdrawals leave at most the larger of the old exit churn and one exit churn, which the budget bounds; a switch to compounding moves the excess of a 0x01 validator, whose effective balance is at most the activation balance, from the stake to a pending deposit with no net change; consolidations, builder requests, preregistrations and the settlement of the builder payment leave the stake alone. EthLib's totality proofs have related parent-payload steps over other measures, private (SupplyBlock.rise_parentPayload on balances plus pending deposits, flags_parentPayload, ShapeBlock.kept_parentPayload, ExitsBlock.moves_parentPayload) or public (PotentialSteps.potentialRise_parentPayload on the supply potential; processBlock_exitBalanceToConsume_le for a whole block), but none states WithinBudget, whose stake sum takes the larger of balance and effective balance; the carry is proved independently. (b) A PQ attestation step and list fold that avoid the BLS export barrier that kept validity out of #380 (1.10M export lines instead of 5.47M). (c) Validity under the committee form (validity_pq) and end to end (result). No other PR on the track addresses CL-B1; no EthLib PR lifts the restriction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+      "relationship": "Track README, Shape B CL-B1: the specification; this bundle proves its fourth obligation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/380",
+      "relationship": "Our credited CL-B1 bundle (dependency): committee form, implication, preservation by the parent payload, equality of honest attestations."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestAttestationList.lean",
+      "relationship": "foldlM_processAttestation_honestAttestation and its private helpers (Shaped, shaped_raise, the target-flag fold): the PQ fold follows them and restates the helpers."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestAttestations.lean",
+      "relationship": "processAttestation_honestAttestation: the PQ step follows its Electra branch without honestAttestation_spec."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBlockInput.lean",
+      "relationship": "HonestBlock.parentRequests and AttestationReadsKept; settleParentPayment_weight_le (private) is restated."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Totality",
+      "relationship": "EthLib's totality proofs: parent-payload step lemmas over their own measures, private (SupplyBlock.rise_parentPayload, flags_parentPayload, ShapeBlock.kept_parentPayload and listed_parentPayload, ExitsBlock.moves_parentPayload, SlashedBlock.same_parentPayload) and public (PotentialSteps.potentialRise_parentPayload; ExitsBlock.processBlock_exitBalanceToConsume_le for a whole block, the same larger-of-old-churn-and-one-churn shape). The WithinBudget carry here states such facts for the stake sum of WithinBudget and is proved independently of them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/356",
+      "relationship": "Our credited CL-A2 bundle: its copy of EthLib's private filter_singles_eq is reused."
+    }
+  ],
+  "research_direction": "IV-G EthLib#5566 Shape B CL-B1: honest attestations after a full parent payload with execution requests, PQ",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/380",
+        "title": "CL-B1: a full parent payload with any requests keeps what honest attestations read (committee form)",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "The result this bundle completes; used as a dependency.",
+        "priority_evidence": "Merged and credited as pr-380-c88d3d0344c1-2203bd43021e."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib at 7e6e4b91 (pq)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned semantics and proof library (CC0): processAttestation_exists_ok, foldlM_processAttestation_withinBudget, processParentExecutionPayload_ok, the request case lemmas, churnQueue_spend.",
+        "priority_evidence": "Pinned by this track's Policy v7."
+      }
+    ],
+    "discovery_basis": "On 2026-12-09 the contributor's agent re-read #380's limitations and the README's CL-B1, listed which hypotheses of EthLib's attestation theorem read the registry, measured export sizes with the pinned image (honestAttestation_spec 3.76M, processAttestation_exists_ok 0.58M), checked open PR titles on the track and EthLib's pq head (restriction still present), then proved the carry request by request."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/clb1-honest-attestations-parent-requests-pq.json",
+    "reproduce": "Run pnp check research/submissions/clb1-honest-attestations-parent-requests-pq.json --lean (dependency pr-380-c88d3d0344c1-2203bd43021e, bundle 6d469543), or the hosted pnp preflight PR_NUMBER --wait. The pinned pipeline (scripts/verify_open.py at protocol bbc8ea8a, image open-math-full-lean-v7@sha256:ba418ed1, amd64 emulation, local dependency manifest with #380's artifact) passed this exact artifact (sha256 a8133eae) with all six checkers in 181 s wall: statement hash 57bf2cdc7e3b7d32051173055e54e5f0aa14cadfdb183f959631fc376ae17531, rendered statement 28,795 bytes, axioms propext, Classical.choice and Quot.sound, proof body uses pr-380, no declaration outside the bundle namespace. The selected theorem's closure exports 1,587,581 lines (cap 3,750,000); the source compiles with -DwarningAsError=true."
+  },
+  "dependencies": [
+    {
+      "id": "pr-380-c88d3d0344c1-2203bd43021e",
+      "use": "result destructures #380's selected theorem ParentRequestsKeepReads.result and passes its implication (keptCommittee_of_kept), its preservation by the parent payload (processParentExecutionPayload_keptCommittee) and its equality of honest attestations (honestAttestation_eq_of_keptCommittee) to after_pq, which chains them with keptCommittee_trans; validity_pq is stated over its AttestationReadsKeptCommittee and uses the same equality and epochs_of_slot.",
+      "importance": "It supplies the committee form that replaces EthLib's same-registry condition and the transfer of honest attestations under it; this bundle adds validity and the budget carry on top."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Own and new: the budget carry across the parent payload (Carried, carried_* lemmas, exitChurnLimit_le, budget_carried), honestAttestations_of_keptCommittee, validity_pq, after_pq and result. Adapted from EthLib (CC0) with attribution: the PQ attestation step follows the Electra branch of processAttestation_honestAttestation without honestAttestation_spec, and the PQ fold (foldlM_honest_from) follows foldlM_processAttestation_honestAttestation; Shaped, shaped_raise, foldlM_targetFlag, filter_singles_eq (as in our CL-A2 #356) and settle_weight_le restate EthLib private lemmas. AI agents (Claude Code) wrote the Lean source and this record for the contributor, who set the goal and the review rules."
+  },
+  "limitations": "Validity (conjunct 2 and validity_pq) is from PQ only: before PQ EthLib's attestation step goes through BLS signatures, whose proofs exceed the export budget; the carry holds from Gloas in the named theorem budget_carried (the selected statement asserts it under its PQ hypothesis). From PQ the attestation step checks no signature: the signatures are checked by the block's proof (processStark), which is not covered. The steps between the parent payload and the operations are taken through EthLib's AttestationReadsKept; this bundle does not re-prove that the header, withdrawal, bid and RANDAO steps pass and keep the reads after a payload with requests, nor the proof check, deposits or the rest of processBlock, so EthLib's processBlock_honestBlock is not restated without parentRequests. That the payload with its requests passes is a hypothesis (= .ok). Extra hypotheses: MIN_ACTIVATION_BALANCE <= MAX_EFFECTIVE_BALANCE_ELECTRA, the least exit churn and one increment within the budget, the raised budget below 2^64 (mainnet values meet them). Remark: at the pin the README's note that processPqValidatorRegistrations rewrites validator records does not apply: PQ registrations run only at Heze and write their own list, and from PQ no parent request writes a validator key. Model as in EthLib; not a security reduction."
+}
