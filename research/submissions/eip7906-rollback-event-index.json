@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove EIP-7906 event index stability across rollback and replay",
+  "claim": "For the actual EthLib rollback and transactionDiff, the TXTRACE event count after replay is the sum of the checkpoint and replay log counts. EVENTDATACOPY's input selector keeps all checkpoint event indices, shifts new event indices by the checkpoint event count, and never observes the unrolled receipt logs. The theorem gives the exact slice or rejection for every event index, offset and length.",
+  "novelty": "Atomic batch rollback preserves receipt positions but removes their logs. An event lookup is indexed over a separate flattened list, so its replay offset is the count of checkpoint logs rather than the frame or receipt index. The theorem connects the execution checkpoint, TXTRACE's count and the EVENTDATACOPY selector, including old events, new events and out-of-bounds ranges.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/478",
+      "relationship": "Credited rollback and exact frame resumption. It characterizes execution and receipt positions, not the subsequent indexed event projection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/467",
+      "relationship": "Credited frame introspection. Its TXPARAM and FRAMEPARAM properties do not cover the independent EIP-7906 event namespace."
+    }
+  ],
+  "research_direction": "Prove EIP-7906 event index stability across rollback and replay",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/TransactionDiff.lean",
+        "title": "Pinned upstream Ethereum implementation",
+        "authors": [
+          "Upstream contributors"
+        ],
+        "relationship": "Defines the operations under proof.",
+        "priority_evidence": "Fixed Policy v7 library revision."
+      }
+    ],
+    "discovery_basis": "Compared the actual imported code path with credited same-track proofs and searched existing PR titles for the exact subject."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7906-rollback-event-index.json",
+    "reproduce": "Run pnp check research/submissions/eip7906-rollback-event-index.json --lean or hosted pnp preflight PR_NUMBER --wait."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex, directed by zuotu295, wrote and checked the proof against the pinned library."
+  },
+  "limitations": "The theorem starts at an actual FrameRun rollback and assumes a supplied sequence of later receipts. It covers the selectors consumed by EIP-7906 instructions; stack, memory, gas payment, and receipt production by replayed frames are separate."
+}
