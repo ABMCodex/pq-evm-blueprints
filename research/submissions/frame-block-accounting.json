@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 frame transactions: blob-version validity, the block-reservation identity, and escrow coverage over EthLib@7e6e4b91",
+  "research_direction": "IV-H (EthLib#5604): EIP-8141 block-level accounting: blob validity, the fee-anchor/reservation identity, and escrow coverage.",
+  "claim": "Proves `frame_block_accounting` directly over imported `EthLib.Execution.Transactions.FrameValidity`, `FrameInclusion` and `FrameFees` (`ethereum/EthLib@7e6e4b91`), with no bundle-defined definitions in the statement (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. For every `fork`, `chainId`, block environment `env`, used `BlockGas`, state, frame transaction `tx`, validation `v` with `validateFrameTransaction fork tx = .ok v`, inclusion `included` with `checkFrameInclusion chainId env used state tx = .ok included`, and `used.blob ≤ maxBlobGasPerBlock env`, establishes: (1) **blob-version validity**: every `h ∈ tx.blobVersionedHashes` has `h.bytes[0] = VERSIONED_HASH_VERSION_KZG` (0x01); (2) **blob bound**: `frameBlobGas tx ≤ GAS_PER_BLOB * MAX_BLOBS_PER_TRANSACTION` (786,432 gas); (3) **EIP-7825 cap on the reservation**: `(frameReservations v tx).1 ≤ TX_MAX_GAS_LIMIT`; (4) **anchor identity**: the fee-budget anchor `v.maxGas` equals the sum of the two block reservations, `(frameReservations v tx).1 + (frameReservations v tx).2`; (5) **cap plus state**: `v.maxGas ≤ TX_MAX_GAS_LIMIT + stateLimits tx`; (6) **block blob reservation**: `frameBlobGas tx ≤ maxBlobGasPerBlock env - used.blob`; (7) **additive blob reservation**: `used.blob + frameBlobGas tx ≤ maxBlobGasPerBlock env`; (8) **escrow coverage**: `((frameReservations v tx).1 + (frameReservations v tx).2) * baseFeeOf env + frameBlobGas tx * blobGasPriceOf env ≤ included.fees.maxCost`, so the payer's escrow covers the reserved block gas at the block base fee plus the blob fee. Each conjunct is also a named theorem (`validateFrameTransaction_blob_versions`, `frameBlobGas_le`, `frameReservations_execution_le_cap`, `maxGas_eq_frameReservations_sum`, `maxGas_le_cap_add_state`, `checkFrameInclusion_blob_gas`, `blob_reservation_additive`, `escrow_covers_reservation`).",
+  "novelty": "EthLib@7e6e4b91 proves the numeric and count bounds of `validateFrameTransaction` (`validateFrameTransaction_ok`) and the gas-capacity bounds of `checkFrameInclusion` (`checkFrameInclusion_ok`), but it proves neither the per-hash blob-version rule for frame transactions (its regular transactions prove the analogue in `checkContents_eq_ok_iff`), nor any identity relating the fee-budget anchor `FrameValidation.maxGas` to the block reservations `frameReservations`, nor that the escrow reached through `checkFrameInclusion` covers the reserved gas and blob fee. The blob dimension of EIP-8141 frame transactions is unmentioned in all 205 records on `research` as of 2026-12-09: no record names `blobVersionedHashes`, `checkBlobVersions`, `frameReservations`, or `maxBlobGasPerBlock` in this role, and the open PRs checked on 2026-12-09 (notably #446, the exact `checkFrameInclusion` outcomes) do not state these facts. The credited frame-fee bundle proves the internal accounting of `frameFees`/`frameDisbursement` at an abstract `maxGas`; this bundle supplies the validated anchor and the inclusion-side escrow that instantiate it. The anchor identity is not definitional: `frameReservations` reads `validation.intrinsic`, so equality with `maxGas` needs the validated intrinsic and both gas-limit sums, and the proof derives it from the upstream validity facts with `omega`. The blob-version rule is derived by induction on EthLib's own `checkBlobVersions`, not assumed.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameValidity.lean",
+      "relationship": "Upstream `validateFrameTransaction_ok`: the numeric bounds, frame and nonce counts, blob count, and the two gas anchors. This bundle uses those facts and adds the per-hash blob-version rule that the theorem leaves out."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameInclusion.lean",
+      "relationship": "Upstream `checkFrameInclusion_ok`: the static-rule consequence and the three capacity bounds, including the blob dimension. This bundle restates the blob bound as `frameBlobGas` and makes it additive within the block."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameInclusion.lean",
+      "relationship": "Pinned definitions `frameReservations` and `checkFrameInclusion`; the reservation pair is read directly, and the anchor identity is proved about it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/Validity.lean",
+      "relationship": "`checkContents_eq_ok_iff` proves the KZG version byte for regular blob transactions; this bundle supplies the frame-transaction analogue that the pinned proofs do not state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#fee-budget",
+      "relationship": "Normative EIP-8141 fee budget and block-level gas accounting: the reservation of both dimensions and the escrow at the base fees plus the blob fee."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7825",
+      "relationship": "Normative EIP-7825 transaction gas-limit cap, which the pinned `validateFrameTransaction` applies to the execution dimension only; the state dimension is exempt."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-4844",
+      "relationship": "Normative EIP-4844 versioned-hash rule: the first byte of every blob versioned hash is the KZG version `0x01`, and each blob reserves `GAS_PER_BLOB`."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameInclusion.lean",
+        "title": "EthLib Execution Transactions: FrameInclusion",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported pinned module defining `frameReservations` and `checkFrameInclusion`, proved here together with the fee anchor and blob validity.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on the ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "lightclient (@lightclient)",
+          "Felix Lange (@fjl)",
+          "Yoav Weiss (@yoavw)",
+          "Alex Forshtat (@forshtat)",
+          "Dror Tirosh (@drortirosh)",
+          "Derek Chiang (@derekchiang)",
+          "Toni Wahrstätter (@nerolation)"
+        ],
+        "relationship": "Normative specification of the frame-transaction fee budget, block-level gas accounting, and blob reservation that the pinned functions implement.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked proof over the pinned EthLib is claimed."
+      }
+    ],
+    "discovery_basis": "Audited the pinned EthLib frame-transaction modules (`FrameValidity`, `FrameInclusion`, `FrameFees`) and their proof modules, compared with the 205 records on `research` and the open PRs on 2026-12-09, and found the blob-version rule, the anchor/reservation identity, and the escrow-coverage composition unproved and unclaimed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-block-accounting.json",
+    "reproduce": "Run `pnp check research/submissions/frame-block-accounting.json` and the hosted Policy v7 preflight; the selected theorem is `EthLib5604_FrameBlockAccounting.frame_block_accounting`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABFa891aA655d031dE040EE3CCE2a8b67185f02D",
+    "contributions": "Proved `frame_block_accounting`, the blob-version rule for EIP-8141 frame transactions, the fee-anchor/reservation identity, the EIP-7825 cap on the execution reservation, and that the inclusion-side escrow covers the reserved block gas and blob fee, directly over imported `EthLib@7e6e4b91` with zero custom wrapper types.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Covers the static validity, block-inclusion, and fee-anchor layer only. It does not execute frames, so it does not derive `gasUsed ≤ (frameReservations v tx).1 + (frameReservations v tx).2` or the disbursement identity; upstream `processFrameTransaction_supply` and the credited frame-fee bundle cover those separately. `checkFrameInclusion` is taken as a hypothesis and read through `checkFrameInclusion_ok`; the exact rejection values are separate (PR #446). Blob validation concerns the KZG version byte alone: it proves no cryptographic binding of a commitment to its versioned hash, no Reed-Solomon or cell validity, and no EIP-7594 cryptography. The additive blob bound assumes `used.blob ≤ maxBlobGasPerBlock env`, which upstream `applyTransactions_blob_le` establishes for a running block body. EIP-7825 caps only the execution reservation; state gas is exempt by the pinned definition. No claim about clients, later fork schedules, or signature security."
+}
