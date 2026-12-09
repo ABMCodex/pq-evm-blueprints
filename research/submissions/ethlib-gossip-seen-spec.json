@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal (Consensus Gossip): isNonStrictSuperset bitfield domination order, future-slot mutual exclusion, and PQ fork-signature dispatch",
+  "claim": "Machine-checked specification directly over `EthLib.Consensus.Gossip.Seen` (`ethereum/EthLib@7e6e4b91`, zero custom definitions in the headline statement, `ethlibLint: true`): (1) **Exact `isNonStrictSuperset` bitfield-domination order**: proves the full existential characterization (matching length plus bitwise implication), reflexivity, seen-set monotonicity, single-entry transitivity, and wrong-length non-suppression (ensuring malformed bitfields are never silently dropped as duplicates); (2) **Strict gossip clock-window mutual exclusion & error propagation**: whenever `store.isFutureSlot config slot now = .ok true`, `isWithinSlotRange`, `isCurrentSlot`, and `isPastSlot` all unconditionally return `.ok false` without overflowing arithmetic, and propagate any `ForkChoiceError` from `isFutureSlot`; proves the exact disjunction `b1 || b2` for `isCurrentOrPreviousEpoch`; (3) **PQ fork-signature dispatch**: proves `isValidForkSignatureAtEpoch` delegates cleanly to `signingRootAtEpoch` and `SignatureChecks.verifyAt` (BLS pre-PQ, leanXMSS post-PQ). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-09): audited all merged `research/submissions`, `research/artifacts`, and open pull requests in `MuncleUscles/pq-evm-blueprints` as well as upstream `ethereum/EthLib@7e6e4b91` (`EthLib/Consensus/Gossip/Seen.lean` has no upstream `Proofs/` module). Zero merged or open PRs prove `isNonStrictSuperset` domination order, future-slot clock-window mutual exclusion, or `isValidForkSignatureAtEpoch` dispatch.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Gossip/Seen.lean",
+      "relationship": "Defines `Seen`, `Store.isFutureSlot`, `Store.isWithinSlotRange`, `Store.isCurrentSlot`, `Store.isPastSlot`, `Store.isCurrentOrPreviousEpoch`, `isValidForkSignatureAtEpoch`, and `isNonStrictSuperset`; imported directly without modification."
+    }
+  ],
+  "research_direction": "Formalizing Ethereum Consensus gossip superset bitfield domination, clock-window mutual exclusion, and PQ signature dispatch over EthLib@pq.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Gossip/Seen.lean",
+        "title": "EthLib Consensus Gossip Seen and Clock Validation",
+        "authors": [
+          "Ethereum EthLib authors"
+        ],
+        "relationship": "Pinned EthLib@7e6e4b91 consensus gossip validation module formalized in this contribution.",
+        "priority_evidence": "Implemented in pinned EthLib@7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Audited EthLib@7e6e4b91 Consensus/Gossip/Seen.lean (no upstream Proofs module) on 2026-12-09 and proved bitfield superset order, future-slot mutual exclusion, and PQ fork-signature dispatch directly over EthLib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gossip-seen-spec.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib-gossip-seen-spec.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned Policy v7 verifier; headline theorem `EthLibGossipSeenSpec.gossip_seen_spec`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xBA802D56beAA5C51a18f5e78b032ee33EB439f7D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI agent (Antigravity / Gemini) run by the PR author (contributor of record and credit recipient). Upstream EthLib definitions are imported directly without copying."
+  },
+  "limitations": "Proves the bitfield superset domination order, clock-window mutual exclusion, epoch disjunction, and PQ fork-signature dispatch directly over `EthLib.Consensus.Gossip.Seen`; does not formalize topic-specific gossip validation handlers or fork-choice head updates."
+}
