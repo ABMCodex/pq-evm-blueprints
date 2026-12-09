@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib runFrame refinement of the deployed leanPCS GF(2^128) coset-8 fold contract (pq-ratchets PR 69): 20,166 gas, full output, reverts, foldRow",
+  "claim": "EthLib.Execution.Evm runFrame refinement of the deployed leanPCS GF(2^128) coset-8 fold contract of pq-ratchets PR 69 (objective item 3): exact gas, the full 64-byte output, both revert paths, and the returned word identified with leanVM's WHIR foldRow. Selected theorem `C69.pr69` (no dependencies; axioms propext, Classical.choice, Quot.sound; statement renders 21,873 B). For a fresh Fusaka frame of PR 69's 979-byte runtime (`Evm .fusaka Nat`, code `NatCode.ofNat rt69 979`, pc 0, empty stack and memory, running, message data d with d.size < 2^256) and any gas bound for EthLib's `runFrame`: (i) if d has at least 388 bytes, selector 0xebfa1a74 and its twelve argument words (eight coset values, three challenges, the sumcheck claim) below 2^128, and the frame has at least 20,166 gas, then runFrame returns `.ok ef` with ef.error unchanged and ef.gas + 20166 = e.gas, and ef.output = wordBytes w ++ wordBytes (OKw d) for a word w below 2^128, where OKw d is the EVM word eq(c0 ^ ... ^ c7, claim); and for every x : K and all FoldRound r0, r1, r2 whose combiners alpha + beta * ofK x equal decW of the three challenge words (decW w = E.ofLimbs (K.ofBits w) (K.ofBits (w >>> 64))), decW w = foldRow (List.ofFn fun i => decW (coset word i)) x [r0, r1, r2]; (ii) call data shorter than 388 bytes reverts with empty output and ef.gas + 27 = e.gas; (iii) a wrong selector or a nonzero top-128 bit in any argument word reverts with empty output and ef.gas + 171 = e.gas. Two layers, one bundle: the bytecode runs symbolically in 37 kernel-checked segments (an extension of acastellana's symbolic executor, PR 198/PR 214), each mulpk call ending in MF.mulpk and each pcl call in MF.pcl, and outW_fold8 identifies the returned word with MF.fold8, PR 69's fold body over EthLib's instruction functions; MF.fold8_refines_foldRow proves that word equal to foldRow through the carry-less multiplier, the two-lane reduction and Karatsuba over BF64. Named lemmas: xstep_sound, xrun_sound, ret_runFrame, rev_runFrame, mulpk_bc, run69, ok_frame, short_frame, bad_frame, outW_fold8, pcl_twoLane, red2_pack, mulpk_enc, fold8_eq, fold8_refines_foldRow.",
+  "novelty": "A refinement of a deployed WHIR fold contract down to its bytecode, run in EthLib's interpreter, over the binary tower; the merged fold refinements on this track (pr-215 foldButterfly, pr-292 foldCoset4 memory) are over KoalaBear F_p^5. Arithmetic: (1) each of the 64 SIGNEXTEND masks has garbage low bits that must only meet zero bits of the shifted operand, so the mask block is CompPoly's carry-less product on both 128-bit lanes (pcl_twoLane); (2) lane products stay apart (degree at most 126) and PR 69's reduce(lo ^ hi)-then-XOR trick is correct because reduce is linear, through CompPoly's injective ring bridge (red2_pack); (3) Karatsuba's middle term holds in characteristic 2, and E's product needs X^2 = 1 + g*X (mulpk_enc); (4) the three rounds match foldRow's pairing. Bytecode: (5) the executor covers 21 opcodes; a 12-constructor symbolic word type adds XOR, SIGNEXTEND, LT and PUSH0, with CALLDATASIZE symbolic and frames keeping their error; NOT, applied only to constants, is a one-step lemma; (6) the symbolic words double at every round, so the 6,205-step run is cut into 37 segments re-abstracted at each call boundary; (7) solc's strict-assembly transform swaps operands of commutative opcodes in mulpk, bridged to the transcription by red2b_eq and mulpk_bc with the partial products opaque; (8) exact gas, the two-word RETURN, both reverts, path conditions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/69",
+      "relationship": "instasamer's credited, MIT-licensed rung for target leanpcs-gf128-mulfield-coset8-evm, and the object of this proof: its 979-byte runtime is embedded as data (rt69) and run in EthLib's interpreter, and its Yul fold body is transcribed as MF.fold8. It was accepted on pq-ratchets by the target's evm-equivalence-v1 checker (symbolic execution with z3) against the reference bytecode, outside Lean."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/198",
+      "relationship": "acastellana's credited symbolic EVM step semantics: its program and memory model and EthLib-level step lemmas (binL, unL, pushL, dupL, swapL, jumpL, jumpi0L, jumpi1L, mstL, mstX, cdsL, cdlL) are included with attribution (section Spx; 23 of 284 code lines changed for Lean 4.36 (deprecated lemma names, an unused hypothesis, a simp_all fallback)); push0L and retN adapt pushL and retL."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/214",
+      "relationship": "acastellana's credited symbolic run soundness: RW, adv, adv_of, runE and runE_frame are included with attribution, and xstep_sound and xrun_sound adapt its sstep_sound and srun_sound case for case to the extended symbolic word type."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Verifier/Whir.lean",
+      "relationship": "The specification: FoldRound, foldLanes (P = G + (alpha + beta*X)*F) and foldRow, used unchanged in the selected theorem; Statement/Field.lean supplies K, E, E.ofLimbs, K.ofBits and ofK, used by decW."
+    },
+    {
+      "reference": "https://github.com/Verified-zkEVM/CompPoly/blob/afb9b1363984a70f10e24bd597f6ff40ebc8afbb/CompPoly/Fields/Binary/BF64/Impl.lean",
+      "relationship": "BF64's product (carryLessMul then reduce) and the injective ring bridge toQuot into the quotient ring, through which the mask block, the reduction and its linearity are proved."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/fast_fields/FastFields/QuadExt.lean",
+      "relationship": "Ext.mul_eq_mulQuad expresses E's product through mulQuad; with X^2 reduced to 1 + g*X it gives the limb formula MF.mul_limbs that PR 69's Karatsuba is proved against."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/215",
+      "relationship": "A merged refinement of a deployed WHIR fold step (the 5-MUL Kronecker foldButterfly) over KoalaBear F_p^5: the same objective item, a prime-field fold, stated at the word level."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/292",
+      "relationship": "A merged in-place memory refinement of the WHIR foldCoset4 loop over KoalaBear F_p^5: the same objective item, a prime-field fold, at the memory level."
+    }
+  ],
+  "research_direction": "Objective (3): EthLib runFrame refinement of the deployed leanPCS GF(2^128) WHIR coset-fold bytecode against leanVM's foldRow, with exact gas and reverts.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/69",
+        "title": "GF(2^128) coset-8 MULFIELD fold in 20,166 gas: challenge-bit SIGNEXTEND masks over two packed 128-bit lanes",
+        "authors": [
+          "instasamer"
+        ],
+        "relationship": "The deployed runtime whose execution is formalized: its bytecode runs in EthLib's interpreter in the selected theorem.",
+        "priority_evidence": "Merged on 2026-12-07 and credited on pq-ratchets for target leanpcs-gf128-mulfield-coset8-evm; MIT licensed."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/214",
+        "title": "Symbolic EVM run soundness",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "The credited executor (with PR 198) that this bundle extends; its run plumbing and PR 198's step lemmas are included with attribution.",
+        "priority_evidence": "Merged and credited on pq-evm-blueprints (ledger id pr-214-20e57052bed2-8cef7b3043cb)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Interpreter.lean",
+        "title": "EthLib EVM interpreter (pq branch)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The semantics: step, runFrame and the opcode instructions the selected theorem is stated in.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91, the EthLib commit of this track's Policy v7."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/Verifier/Whir.lean",
+        "title": "leanVM statement: WHIR fold (foldLanes, foldRow)",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "The specification the returned word is proved equal to (MF.fold8_refines_foldRow).",
+        "priority_evidence": "Pinned leanVM@b813e679, one of the reviewed Policy v7 libraries of this track."
+      }
+    ],
+    "discovery_basis": "On 2026-12-08 searched open and merged pq-evm-blueprints PRs and research records for GF(2^128), MULFIELD, binary tower, BF64, carry-less and foldRow: none matches, and the merged WHIR fold refinements (pr-215, pr-292) are over KoalaBear F_p^5. PR 69 was checked on pq-ratchets by symbolic execution with z3 against the reference bytecode, not in Lean. The executor extension, the segment generator, the bridge lemmas and the frame theorems and the arithmetic proofs were written for this bundle; acastellana's step lemmas and run plumbing are included and adapted with attribution, as stated in prior_art."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pr69-gf128-coset8-fold-runframe.json",
+    "reproduce": "pnp check research/submissions/pr69-gf128-coset8-fold-runframe.json --lean, or pnp preflight PR_NUMBER --wait, on the pinned Policy v7 verifier (image ba418ed1); no dependencies. Selected theorem C69.pr69 (type of pr69_foldRow); axioms propext, Classical.choice, Quot.sound; the closure exports 3,144,469 lines; a local real run of the pipeline passes in about 310 s."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by AI coding agents, Claude Code, run by the PR author, who is the contributor of record and credit recipient. The agents wrote the executor extension, the segment generator and the 37 generated segments, the operand-order bridge, the frame theorems, the Lean transcription of PR 69's fold with its proofs, and this record. acastellana's PR 198 and PR 214 step lemmas and run plumbing are included and adapted with attribution (included rather than imported: as the only dependency, they would be recompiled under this bundle's Mathlib-based imports, where PR 198's proof no longer compiles); xstep_sound and xrun_sound adapt PR 214's proofs case for case, and the REVERT lemmas adapt our PR 381. PR 69's runtime (instasamer, MIT) is the object of the proof. The included section (63 declarations, about 19 KB, 11.5 % of the source; 261 of its 284 code lines verbatim, 23 changed for Lean 4.36) is acastellana's code under the repository's Apache-2.0 license and stays under Apache-2.0 with its attribution; this record's CC0-1.0 OR MIT OR Apache-2.0 grant covers the rest of the bundle."
+  },
+  "limitations": "(1) runFrame level: the theorem is stated for EthLib's runFrame on a Fusaka frame with Nat gas, not for processMessage under every honest gas meter and fork. The honest-meter lift on this track (PR 431 (bundle L), used by the leanSPHINCS closer) covers a 22-opcode subset without XOR, SIGNEXTEND, LT, NOT and PUSH0, and its closure together with foldRow's already exports about 3.58M lines, against the 3.75M node cap of the audit, before any executor or trace. (2) Fresh-frame hypotheses: the code, pc 0, empty stack and memory, a running frame, and call data below 2^256 bytes are assumed. (3) The challenge words are hypotheses (decW h_i = alpha_i + beta_i * x), not derived from a transcript. (4) The second output word is stated as the EVM word eq(c0 ^ ... ^ c7, claim); its meaning as a sum in E is not stated. (5) Fixed contract: PR 69's 979-byte runtime; PR 116's later 18,510-gas rung, whose last round uses a radix-16 multiplier, is not covered. (6) Revert payloads are empty (REVERT of the empty range); only success and revert are distinguished, and out-of-gas frames are excluded by the gas hypotheses."
+}
