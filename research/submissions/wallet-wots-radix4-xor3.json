@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: Radix-4 WOTS+C xor-3 step complement and 128-bit base-4 digest reconstruction for wallet.yul",
+  "claim": "PROVED IN THIS SUBMISSION (WalletWotsRadix4Xor3.result): Proves for baselines/evm-leansphincs-wallet/src/wallet.yul radix-4 WOTS+C verification that (1) the branchless complement d ^^^ 3 equals 3 - d for all 2-bit digits d < 4, and (2) extracting n 2-bit digits ((w >>> (2*i)) &&& 3) reconstructs w % 4^n exactly, yielding full 128-bit digest fidelity at n = 64.",
+  "novelty": "Complements PR #400 (packed WOTS guard) by proving exact bit-level xor(d, 3) = 3 - d step-count equivalence and full 64-digit base-4 reconstruction of the 128-bit digest.",
+  "prior_art": [],
+  "research_direction": "EVM bytecode refinement of radix-4 WOTS+C in baselines/evm-leansphincs-wallet/src/wallet.yul.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "baselines/evm-leansphincs-wallet/src/wallet.yul WOTS+C radix-4 chain loop",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Refines deployed EVM/Yul or PeerDAS verification logic.",
+        "priority_evidence": "Pinned baseline in baselines/."
+      }
+    ],
+    "discovery_basis": "Formalized WalletWotsRadix4Xor3.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/wallet-wots-radix4-xor3.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for WalletWotsRadix4Xor3.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models 2-bit digit extraction and base-4 reconstruction over Nat."
+}
