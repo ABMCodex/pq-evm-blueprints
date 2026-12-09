@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EthLib#5566): from PQ the leanXMSS gossip size limits admit every bounded aggregate, attester slashing and bid, and the decoder reads it back",
+  "claim": "Theorem `PqGossipSizeLimits.pqGossipSizeLimits_admit_bounded_messages` (self_defs = 0, dependencies [], ethlibLint clean) over ethereum/EthLib@7e6e4b91 (pq). From Gloas, EIP-7688 makes attestation bits, attesting indices and blob commitments progressive, so `Desc.maxSize` of `SignedAggregateAndProof`, `AttesterSlashing` and `SignedExecutionPayloadBid` is `none` at PQ: their types bound no size. The only bound left is the gossip size limit that EthLib sets from PQ for leanXMSS signatures and STARK attestation proofs (`MAX_SIGNED_AGGREGATE_AND_PROOF_SIZE_PQ`, `MAX_ATTESTER_SLASHING_SIZE_PQ`, `MAX_SIGNED_EXECUTION_PAYLOAD_BID_SIZE_PQ`). For the mainnet and minimal presets, at every fork from PQ, with a payload cap within the Snappy limit that holds the slashing limit, the theorem proves: (1) a signed aggregate whose aggregation bits number at most `maxAttesters preset fork` encodes within the aggregate limit; (2) an attester slashing whose two attesting-index lists each hold at most `maxAttesters` encodes within the slashing limit; (3) a signed bid with at most `MAX_BLOB_COMMITMENTS_PER_BLOCK` commitments encodes within the bid limit. In each case the payload, Snappy-compressed, passes `Networking.Gossip.decodePayload` at the `topicBound` of its topic and `SszType.deserialize` returns the same message. The proof reads exact sizes from EthLib's structural size witness `Representable` (field by field, offsets included) and gets the bounds 1708 + ceil(C/8) + floor(A/8) + 1 + P, 2(140 + 8A + P) and 1784 + 48B, which for mainnet (A = 32768, C = 16, P = 2^20, B = 4096) are exactly 1,054,383, 2,621,720 and 198,392, the three constants. So an honest PQ message whose bits, indices and commitments respect the limits their lists had before Gloas is never dropped by gossip for its size. The bound formulas evaluate to exactly the three constants on mainnet (hand arithmetic, not part of the theorem), so the limits leave no margin over such messages.",
+  "novelty": "EthLib proves the gossip bounds only up to PQ: `topicBound_eq_pectra` (Proofs/Gossip/Bounds.lean) holds for `fork < .pq`, with the remark that PQ topics differ, and its generic lemmas only bound payloads by a limit or a type size. Nothing in EthLib relates the three PQ constants to the PQ message types, which have no largest size after EIP-7688. No accepted record on pq-evm-blueprints mentions `topicBound`, `sizeLimit`, `MAX_PAYLOAD_SIZE` or any `*_SIZE_PQ` constant (grep of all 190 artifacts and submissions on research@6d618c5f). The gossip PRs #470 (aggregate accept/ignore conditions) and open #513 (bitfield order, seen caches) do not touch sizes. ethereum/EthLib has no PR on the PQ size limits (gh search SIZE_PQ). The result is the first machine-checked link between EIP-8530's leanXMSS/STARK message sizes and the gossip decoder.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Gossip/Bounds.lean",
+      "relationship": "Source of `decodePayload_message`, `sizeLimit_*_of_pq` and `topicBound_eq_pectra`, used directly. The Electra theorem stops before PQ; this result covers the PQ limits."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Serialization/Proofs/Ssz/Codec/Size.lean",
+      "relationship": "Source of the `Representable` size witness and `representable_of_serialize`, from which the exact field-by-field sizes are read."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#attestation-proofs",
+      "relationship": "Normative source of the 1556-byte leanXMSS signatures and STARK attestation proofs that set the sizes of the PQ messages."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/875fcf6d084c096195fec170310514444f537133/EIPS/eip-7688.md#specification",
+      "relationship": "Makes the lists and containers progressive from Gloas, which removes the type size bound and leaves the gossip limit as the only bound."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#470 (gossip aggregate PQ accept/ignore)",
+      "relationship": "Complementary: #470 decides which aggregates gossip accepts by committee and signature; this result shows the size limit never rejects a bounded one. No code shared."
+    }
+  ],
+  "research_direction": "IV-G / EthLib#5566: consensus-side PQ message sizes (leanXMSS, STARK proofs) against the gossip size limits.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EthLib Consensus/Gossip/Bounds.lean and its proofs at 7e6e4b91 and found the PQ limits unproved against the PQ types. Evaluated `Desc.maxSize` at PQ (none for all three) and derived the field sizes by hand, matching the constants. Searched all research artifacts (research@6d618c5f), open and merged pq-evm-blueprints PRs, and ethereum/EthLib PRs for size-limit work and found none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-gossip-size-limits-admit-bounded-messages.json",
+    "reproduce": "pnp check research/submissions/pq-gossip-size-limits-admit-bounded-messages.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 on the artifact source with its three imports, inside ethereum/EthLib@7e6e4b91 with leanVM@b813e679."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the unproved PQ limits, chose the statement and its hypotheses, and wrote and machine-checked the proof. All definitions and supporting lemmas come from ethereum/EthLib@7e6e4b91 (CC0-1.0), used unchanged."
+  },
+  "limitations": "(1) Upper bounds only: the derived bounds equal the constants on mainnet (and on minimal for the aggregate and slashing), but no message of exactly the limit size is constructed. (2) The bits, index and commitment counts are hypotheses at their pre-Gloas list limits; the theorem does not derive them from gossip validation or the state transition. (3) Named presets only (mainnet, minimal), and the payload cap is a hypothesis (the mainnet 10 MiB cap meets it). (4) Covers the three topics with PQ size limits; blocks and other topics are not covered."
+}
