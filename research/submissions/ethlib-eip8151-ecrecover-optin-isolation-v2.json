@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8151 ECRECOVER opt-in isolation over processMessage: milestone ethlib-eip8151-ecrecover-optin-isolation-v2",
+  "claim": "A Lean 4.36.0 proof over ethereum/EthLib@7e6e4b91 of the enrolled milestone ethlib-eip8151-ecrecover-optin-isolation-v2 (statement_hash 408220d3393964c835fe885053d0c949e1844ce270310a0dbb3e25733744fbeb, policy sha256 85fc7bd3): the theorem processMessage_ecrecover_eip8151_optin_isolation_of_recover, stated exactly as enrolled.\n\nSetting: any fork at Hegota or later and any gas meter type with LawfulGasMeter whose start and charge behave as the two meter hypotheses say. A message with value 0, not a protocol verifier call, addressed to precompile 0x01 with precompiles enabled, whose data ECRECOVER maps to an output carrying `signer`; the signer's code is read from the state as signerCode; the gas covers GAS_ECRECOVER plus the external account access cost.\n\nConclusion, first conjunct (recovery calldata completeness): for every hash, r, s and parity, if Ecdsa.recover returns the point (qx, qy), ECRECOVER on callData hash (27 or 28 by parity) r s carries the address of (qx, qy). Second conjunct: processMessage returns ok with no error; the state has the same writes as before (SameWrites) and the same logs; the signer is in the accessed addresses; if signerCode is empty or a valid EIP-7702 delegation, the output is ECRECOVER's own output and equals the signer's address left-padded to 32 bytes; if it is neither, the output is empty. This is EIP-8151's opt-in rule for ECRECOVER: accounts without code and delegated accounts keep their ECDSA result, any other account's is silenced.\n\nIts second conjunct is the processMessage conjunct of the earlier milestone ethlib-eip8151-ecrecover-optin-isolation (statement_hash 66666ab5...), under the same hypotheses; its first conjunct restates that milestone's Ecdsa.sign conjunct over Ecdsa.recover, as the maintainer did for EL-A1-v2 (#419). The bundle has no dependencies and no definitions of its own; the selected theorem's export has 1,875,290 nodes in 12,730 declarations (verifier bound 6,000,000) and carries none of EthLib's curve-arithmetic theorems. Official verify_open.py at protocol 18e5ad97: pass, six kernels, axioms propext, Classical.choice, Quot.sound.",
+  "novelty": "A proof of the enrolled statement_hash 408220d3... of ethlib-eip8151-ecrecover-optin-isolation-v2. The earlier milestone ethlib-eip8151-ecrecover-optin-isolation could not be closed at these pins: #406 (acastellana) proves it in full, but its export has 4,775,458 nodes against the 3,750,000-node bound in force before protocol 18e5ad97, and the statement together with Mathlib's curve group law already exports 3,849,390 (measured in our node-bound note); #459 (monomo99) and #462 (think0988) are other attempts or diagnoses on that statement. This proof is cut from #406's proof of the same conjunct and changed in three places so that its closure never reaches the secp256k1 lemmas: (1) the output-equals-padded-signer step no longer uses Precompiles.Ecrecover.output_verify; a new lemma output_eq_of_outputSigner gets it from the definition of the output by cases on v, on Ecdsa.recover's result and on the point; (2) the match inside processMessage_unfold is rewritten with a lemma about EthLib's own matcher (match_run_ok) instead of the split tactic; (3) the precompile dispatch facts are proved by show and rfl instead of simp. With these the export is 1,875,290 nodes. The first conjunct is proved by a new lemma outputSigner_compute_callData_of_recover (written with Claude Opus 5.5): by cases on the parity, from EthLib's compute_callData, output_of_recover and outputSigner_ofAddress, with r and s below 2^256 from recover_range.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/406 (acastellana)",
+      "relationship": "Our complete proof of the earlier milestone ethlib-eip8151-ecrecover-optin-isolation, written by Grok (xAI). It is over the node bound then in force (4,775,458 of 3,750,000 nodes), so it could not be credited. The present proof's second conjunct is its processMessage conjunct, with the three steps named in the novelty field changed."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/459 (monomo99)",
+      "relationship": "Diagnostic note on the earlier milestone: the library route to its sign-to-recover conjunct fails in the nanoda kernel. It proves no part of the statement. Nothing of it is used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/462 (think0988)",
+      "relationship": "Pull request that targets the earlier milestone ethlib-eip8151-ecrecover-optin-isolation in full, with the sign conjunct, a different statement from this one. Nothing of it is used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pnp.fun/blob/18e5ad97b9a5085442fc4f6fd7dc2630a5edb32d/lean/full_lean/export.py (V7_MAX_NODES; the node-bound finding)",
+      "relationship": "The verifier's bound of 6,000,000 export nodes. Our measurements against it (acastellana, 2026-12-09, our node-bound note): the earlier statement alone exports 1,744,560 nodes and 3,849,390 with Mathlib's curve group law. They are why the proof here avoids every lemma that carries the group law."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/issues/472 (instasamer)",
+      "relationship": "The issue that asked the maintainers for a v2 of the milestone without the sign conjunct, and says its author holds a proof of the second conjunct. That proof was not seen; this one is independent of it."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8151",
+      "relationship": "The EIP whose ECRECOVER opt-in rule the milestone states over EthLib."
+    }
+  ],
+  "research_direction": "EIP-8151 ECRECOVER opt-in isolation over EthLib processMessage (enrolled milestone)",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/371118df7e9ddf6c6e94d774aba322105e682636/.open-math/open-policy.json",
+        "title": "pq-evm-blueprints open policy: milestone ethlib-eip8151-ecrecover-optin-isolation-v2",
+        "relationship": "Enrolls the statement proved here (statement_hash 408220d3...); the theorem's text is the one the track's README gives for the milestone.",
+        "priority_evidence": "The statement is the maintainers'; only the proof is claimed.",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints maintainers"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library: processMessage and processMessage_unfold, runPrecompile, the ECRECOVER precompile with output_of_recover, output_of_bad_v, output_of_recover_error, outputSigner_ofAddress and ecrecover_ok, SameWrites, and the gas meter classes.",
+        "priority_evidence": "Upstream definitions and lemmas, credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-8151",
+        "title": "EIP-8151",
+        "relationship": "The rule formalized by the EthLib definitions the statement uses.",
+        "priority_evidence": "The EIP predates this work.",
+        "authors": [
+          "EIP-8151 authors"
+        ]
+      }
+    ],
+    "discovery_basis": "Cut from our own proof of the earlier milestone (#406) on 2026-12-09, after its export measured 4,775,458 nodes against the 6,000,000-node bound: we kept the processMessage conjunct and replaced the three steps that pulled the secp256k1 lemmas or out-of-namespace helper declarations into the closure, then checked the result with the six kernels and verify_open.py."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip8151-ecrecover-optin-isolation-v2.json",
+    "reproduce": "scripts/verify_open.py --bundle research/artifacts/ethlib-eip8151-ecrecover-optin-isolation-v2.json at pnp.fun 18e5ad97 with the Policy v7 image (EthLib@7e6e4b91, Lean 4.36.0) and an empty dependency manifest: result pass, production_verified, statement_hash 408220d3393964c835fe885053d0c949e1844ce270310a0dbb3e25733744fbeb. Bundle sha256 03de13728d9b47c55fee3f380c6276bfd0255fc70aba57b195647fa4781fcb87, selected theorem Contribution.processMessage_ecrecover_eip8151_optin_isolation_of_recover."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Fable 5.2. Claude Fable 5.2 cut the proof from #406, wrote the lemmas output_eq_of_outputSigner and match_run_ok, fitted it to the enrolled statement and ran the checks. Grok (xAI) wrote the proof of the earlier milestone in #406 for acastellana, from which the processMessage argument is taken. The statement is by the pq-evm-blueprints maintainers; instasamer asked for the v2 in issue #472. processMessage, the ECRECOVER precompile and its output lemmas, SameWrites and the gas meter classes are by the ethereum/EthLib contributors. Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "It proves the enrolled ethlib-eip8151-ecrecover-optin-isolation-v2 statement and nothing about signing: that a signature made by Ecdsa.sign is recovered to the signer's address (the first conjunct of ethlib-eip8151-ecrecover-optin-isolation) is not shown here, and at these pins its proof through EthLib's lemmas did not fit the 3,750,000-node bound in force before this enrollment. In the second conjunct the signer is given by the hypothesis that ECRECOVER's output on the call data carries it; the first conjunct says which call data do so for a key that Ecdsa.recover returns, and nothing about Ecdsa.sign. It covers one message call to 0x01 with value 0, precompiles enabled and enough gas; out-of-gas calls, calls with value, nested calls and the transaction around the call are out of scope. The gas meter is abstract: the two meter hypotheses (start and charge) are assumed, not proved for a concrete meter. The result holds for the EthLib model at 7e6e4b91; it says nothing about a client implementation. The node and declaration counts hold for these pins only."
+}
