@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Hegota ECDSA retirement is permanent over every EthLib chain: EIP-3607, EIP-7702, EIP-8141 default-code and EIP-8151 gates stay closed, SETCODEFROM included",
+  "claim": "Theorem ecdsaRetired_of_reaches, stated over EthLib@7e6e4b91's own interpreter, transactions and block transition, with no definition of its own in the statement. Take any rule `allowed` on (chain, fork, block) that admits only blocks at Hegota or later and for which EthLib's own IndicatorsApartIn chain block holds. Take a chain whose state stores each code under its Keccak-256 hash, and an account whose code (TransactionState.getCode of its code hash in .ofBlock <chain.state, {}, {}, {}, {}>) is neither empty nor an EIP-7702 delegation indicator: exactly the accounts that EthLib's code-based ECDSA gates refuse (EIP-3607 sender check, EIP-7702 authority check, EIP-8151 ECRECOVER check), none of which has the empty code hash that the EIP-8141 default code needs. Then in every chain' that chain reaches through BlockChain.Reaches allowed (each step a successful stateTransition, with or without the seal check): (1) the account still holds a code that is neither empty nor an indicator; (2) its code hash is not EMPTY_CODE_HASH, the only case in which EthLib runs the EIP-8141 default code (approval from a secp256k1 claim) for a VERIFY frame aimed at it; (3) authorityAccepts refuses every EIP-7702 authorization for it (.ok false); (4) checkSender (EIP-3607) passes no transaction that it signs, at every fork. The gates are stated between blocks; inside a block, kept_processTransaction, Good.processFrameTransaction, Good.systemCall and Good.applyBody keep retirement after every transaction and system call. No hypothesis restricts what the account's own code does: it may write storage, call and create, revert, self-destruct, APPROVE, and run SETCODEFROM, which can move it only to another regular code. The proof is a chain of named theorems in the bundle: stepRules_good (every write of every step, incl. EIP-8298 setPendingCode, whose source code has a hash other than the empty one and does not start with 0xef); processMessage_good and processCreateMessage_good (every call and creation, through EthLib's processMessage_rel_byKind: nested calls, rollbacks, deposits that obey EIP-3541, and a creation never targets the account, by EIP-684 deployability); Good.processMessageCall (first frame with the EIP-7702 authorization list, which the account refuses, and the end-of-frame pending-code write); kept_processTransaction (legacy to EIP-7702 transactions, incl. buyGas, settleGas and deleteAccounts); Good.processFrameTransaction (EIP-8141 frame transactions through EthLib's FrameSteps: checks, proof-frame claims, APPROVE with keyed nonces, frame calls, batch and ASSERT rollbacks, fee credits); Good.systemCall, Good.applyBody, Good.stateTransition. Retired.checkSignerCode adds the EIP-8151 gate: in any frame whose state has the account retired, checkSignerCode empties ECRECOVER's output for it. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "The permanence of ECDSA retirement is the safety property that ethpq names for EIP-8298 retirement and that objective (2) asks for (EIP-8151/8298 ECDSA retirement); it was known only as prose, abstract models, or one message on an older pin. #141 proves it for one processMessage over EthLib 212d502f, which has no SETCODEFROM, and lists as out of scope processTransaction, the authorization list, deleteAccounts, withdrawals and system calls. #92 and #267 prove it over abstract EIP-8298 frame algebras that are not EthLib execution. #332 shows that the EIP-8141 default code approves an empty-code account from a secp256k1 claim; this bundle shows that a retired account never reaches it. New here: the first proof over the pinned EthLib's whole execution at Hegota, with EIP-8298 SETCODEFROM and its deferred pending-code commit, EIP-7702 authorization lists, EIP-8141 frame transactions (APPROVE, proof frames, batch rollbacks), system calls (EIP-4788, EIP-2935, the EIP-7002, EIP-7251 and EIP-8282 request contracts, and the EIP-8253 nonces), withdrawals and the block transition, lifted to every chain of such blocks. EthLib itself has no such theorem at 7e6e4b91; on its later pq head, where EIP-7851 SETSELFDELEGATE replaced SETCODEFROM, EcdsaDisabledKept.lean proves step lemmas and states that the statement over a whole transaction or block is not proved yet. Only hypotheses: hash-consistent codes (true of every real state) and EthLib's IndicatorsApartIn, an explicit-collision assumption that EthLib already uses for EIP-8298 with EIP-7702; no collision disjunct appears in the conclusion.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/141",
+      "relationship": "dharmanan: regular-code retirement kept by one processMessage over EthLib 212d502f, no SETCODEFROM. Same invariant idea; this bundle is independent, on 7e6e4b91, and covers what its limitations exclude (transactions, authorizations, deletions, system calls, blocks, SETCODEFROM)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/92",
+      "relationship": "JspIIV: ecdsa_retirement_irreversible over a one-account abstract EIP-8298 model. Complementary; not EthLib execution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/267",
+      "relationship": "rizqhika29: SETCODEFROM pending code-hash frame algebra and retirement predicates. Abstract model, not a refinement of the interpreter."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/332",
+      "relationship": "PowerVANO (EL-A4): a secp256k1 proof frame lets the EIP-8141 default code approve an account with no code. Complementary: conjunct (2) here shows that a retired account never runs that code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/23",
+      "relationship": "anotherplnt: a pending code hash is not retirement before the frame commits. Consistent: this bundle only preserves retirement; a pending hash at a retired account names a regular code."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Call/NonceOrCode.lean",
+      "relationship": "EthLib's invariant over messages (StepRules, processMessage_rel_byKind); its plan, with StorageInvariant.lean, FrameStorageInvariant.lean, Blocks/StorageInvariant.lean and Blocks/CodeRules.lean, is followed for messages, transactions, frame transactions and blocks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/18c82718ac4b9b131b7528b1794de321fad39c86/EthLib/Execution/Proofs/Transactions/EcdsaDisabledKept.lean",
+      "relationship": "Later EthLib pq head (EIP-7851): step lemmas only, 'The statement over a whole transaction or block is not proved yet.'"
+    }
+  ],
+  "research_direction": "IV-H: EIP-8298/8151 ECDSA retirement proved over EthLib's whole Hegota execution, from messages to blocks and chains",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/141",
+        "title": "Regular-code retirement is preserved by every successful EthLib processMessage and processCreateMessage",
+        "authors": [
+          "dharmanan"
+        ],
+        "relationship": "Message-level statement of the same invariant on an older pin; this bundle extends the scope to whole blocks on the pinned EthLib, with its own proof.",
+        "priority_evidence": "Merged into research and credited on pq-evm-blueprints."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib at 7e6e4b91 (pq)",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Pinned semantics and proof infrastructure: processMessage_rel_byKind, StepRules, FrameSteps, applyBody_eq_ok, IndicatorsApartIn, BlockChain.Reaches.invariant; used as a library, CC0.",
+        "priority_evidence": "Pinned by this track's Policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/06f4e92ed06a8a123e39df4e437119583b621e86/EIPS/eip-8298.md#setcodefrom",
+        "title": "EIP-8298: SETCODEFROM",
+        "authors": [
+          "Liyi Guo",
+          "Ben Adams",
+          "Carlos Perez",
+          "Nicolas Consigny"
+        ],
+        "relationship": "The opcode whose pending code hash the invariant tracks, in EthLib's bogota-devnet-3 version.",
+        "priority_evidence": "Pinned in EthLib's SetCodeFrom.lean."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/e2fad38cfe2d441614fbb3c7eaedce2f661b1886/EIPS/eip-8151.md#modified-ecrecover-behavior",
+        "title": "EIP-8151: Account Code Restricted ecRecover",
+        "authors": [
+          "Liyi Guo",
+          "Nicolas Consigny"
+        ],
+        "relationship": "Third ECDSA gate; Retired.checkSignerCode.",
+        "priority_evidence": "Pinned in EthLib's MessageCall.lean."
+      }
+    ],
+    "discovery_basis": "Searched the pinned EthLib and its later pq head for 'not proved' lines in the EIP-8141/8151/8298/8483 and PQ-consensus files; EcdsaDisabledKept.lean on the pq head names the whole-transaction/block statement as not proved. Read the merged research records #141, #92, #267, #23 (titles, claims, limitations) and the titles of open pq-evm-blueprints PRs; #316 has a related title (abstract EIPAA node) and was not opened."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-hegota-ecdsa-retirement-permanent.json",
+    "reproduce": "pnp check research/submissions/ethlib-hegota-ecdsa-retirement-permanent.json --lean, or pnp preflight PR_NUMBER --wait, on the pinned Policy v7 verifier (image ba418ed1); no dependencies. Selected theorem ecdsaRetired_of_reaches; axioms propext, Classical.choice, Quot.sound; compiles with -DwarningAsError=true and generates no declaration outside the bundle namespace; the selected theorem's closure exports 2,626,769 lines (cap 3,750,000). A local run of the real pipeline (scripts/verify_open.py at protocol bbc8ea8a, image ba418ed1, amd64 emulation) passes all six kernels in 277 s; statement hash 8e6493756887fc0e1ebbd2a9eb09c6957d4cca0498315fd3856190d5f361f603."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by AI coding agents (Claude Code) run by the PR author, who is the contributor of record and credit recipient. The agents wrote the Lean source and this record. The proof follows the plan of EthLib's own invariant proofs at 7e6e4b91 (cited above) and uses their induction principles and step lemmas as a pinned CC0 library; no proof code is copied from other bundles or open PRs."
+  },
+  "limitations": "The statement is about EthLib's model of Hegota at 7e6e4b91, with EIP-8298 SETCODEFROM in its bogota-devnet-3 version; EthLib's later pq head replaced SETCODEFROM by EIP-7851 SETSELFDELEGATE, so a port would restate the SETCODEFROM step for that opcode; on that head the EIP-3607, EIP-7702 and EIP-8151 gates still test the same condition (empty code or an EIP-7702 indicator). Blocks before Hegota are excluded by the rule `allowed`; only successful transitions are covered. Hypotheses: the start state stores each code under its hash, and IndicatorsApartIn: no EIP-7702 indicator that a transaction lists collides under Keccak-256 with another code it finds (an explicit collision; EthLib states the same assumption). The result preserves retirement; it does not prove that a SETCODEFROM migration makes an account retired, only that every pending code hash at a retired account names a regular code. Retirement removes protocol-level ECDSA authority (sending a signed transaction, EIP-7702 authorizations, the EIP-8141 default code, ECRECOVER at 0x01 by EIP-8151); the selected theorem states these gates at block boundaries, and their persistence inside a block rests on the bundle's named transaction-level theorems; it does not stop the account's own code from checking ECDSA signatures in software or through the EIP-8141 secp256k1 protocol verifier, which is the account's choice. No claim about clients, signature security or quantum hardness."
+}
