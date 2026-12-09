@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483: prove permutation invariance for authorized validator key refreshes",
+  "claim": "In pinned EthLib at Heze, take a batch of authorized validator PQ-registration requests targeting distinct occupied positions. Assume their first-32-byte keys are distinct and initially absent from the registration array. Every permutation of the validator batch succeeds, installs every requested entry at its specific position, and produces exactly the same BeaconState. Substituting any such permutation into an execution payload preserves the exact result of processParentPqRegistrations with its builder requests held fixed.",
+  "novelty": "Both requests in a swap consult and modify the same validator registry, and each checks freshness across the entire registry. Independent array writes alone do not justify the swap. The proof establishes that a replacement preserves the index lookup of every pending request and that its newly installed key cannot invalidate any pending freshness check. This stability holds through the batch and lifts adjacent swaps to arbitrary permutations. A separate pointwise postcondition proves that every requested write actually takes effect at a fixed position.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/484",
+      "relationship": "Credited payload provenance traces which named requests can explain an installed registration. The new theorem gives sufficient conditions under which every requested change takes effect and the resulting state is independent of the order of requests."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/PqRegistrations.lean",
+      "relationship": "Upstream single-request write frames and payload distinctness preserve structural invariants. This proof uses the underlying transition to prove stability of other requests' selection and freshness within the same registry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/483",
+      "relationship": "Related submission treats interchange between validator and builder batches using disjoint registration lists. The theorem here reorders requests within the validator batch and handles its shared key-freshness check."
+    }
+  ],
+  "research_direction": "EthLib IV-H / EIP-8483 conformance for processing execution-layer requests in the consensus transition.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+        "title": "Pinned EthLib validator PQ registration request",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the authorization and global key-freshness guards, lookup, and indexed replacement.",
+        "priority_evidence": "Fixed EthLib revision in the active Policy v7 checker."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/ParentPayload.lean",
+        "title": "Pinned EthLib parent-payload registration processing",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the validator fold and subsequent builder fold compared by the theorem.",
+        "priority_evidence": "Fixed EthLib revision in the active Policy v7 checker."
+      }
+    ],
+    "discovery_basis": "After reviewing credited payload provenance and related validator/builder interchange, looked for a deterministic same-registry update guarantee that needs an invariant over global key admission."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8483-validator-refresh-permutation.json",
+    "reproduce": "Run pnp check research/submissions/eip8483-validator-refresh-permutation.json --lean or hosted pnp preflight PR_NUMBER --wait."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex, directed by zuotu295, developed and checked the formal proof over the pinned EthLib transition."
+  },
+  "limitations": "Covers replacements of occupied registration positions with mutually distinct, initially unused keys. Requests that append, compete for the same position, or reuse an initially registered key fall outside the theorem. The parent-payload equality compares the registration subtransition with a fixed builder batch; it does not assert equality of serialized payloads or execution request commitments."
+}
