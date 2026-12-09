@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EthLib#5604): from Hegota, EIP-8151 makes ECRECOVER run out of gas on every valid signature when the caller passes 3000 gas, EOAs included",
+  "claim": "Theorem `Eip8151SignerGasBudget.processMessage_ecrecover_eip8151_signer_gas_budget` (self_defs = 0, dependencies [], ethlibLint clean) over ethereum/EthLib@7e6e4b91 (pq), on `processMessage` for a value-free message to the ECRECOVER precompile 0x01 (not a protocol verifier, precompiles enabled) with message.gas >= GAS_ECRECOVER = 3000. It holds for any lawful gas meter that starts with the gas of the message and whose charge succeeds, by exactly the amount, iff it holds enough (true of FrameGasMeter, the meter of every frame-transaction call). (1) Before Hegota, and from Hegota when `outputSigner (compute message.data) = none`, the run succeeds (error = none) with output `compute message.data` and gas left exactly message.gas - 3000. (2) From Hegota, when recovery names a signer: (a) if the account code of the signer is readable and message.gas >= 3000 + externalBaseCost fork (signer cold), the run succeeds, the signer is warm afterwards, and the gas left is exactly message.gas - 3000 - externalBaseCost; (b) if message.gas < 3000 + externalBaseCost fork (signer cold), the run ends with error = some outOfGas, empty output, 0 gas left, the writes undone (SameWrites with the starting state) and the substate unchanged, so the signer stays cold. Case (b) needs no hypothesis on the code of the signer: it covers EOAs that never migrated and EIP-7702 delegated accounts. (3) From Hegota, externalBaseCost is 3100 for a cold signer and 200 for a warm one. So from Hegota, ECRECOVER needs 6100 gas for a cold signer and 3200 for a warm one. A call that passes exactly 3000 gas, which was always enough before, now fails on every signature that recovers an address and succeeds on every one that recovers none. A caller that reads a failed call or an empty output as a bad signature rejects the valid one.",
+  "novelty": "The merged EIP-8151 results all assume enough gas. The enrolled ecrecover-optin-isolation-v2 (#493) has the hypothesis `hgas : GAS_ECRECOVER + externalBaseCost ... <= message.gas` and says nothing below that bound or about the gas left. The same holds for the paymaster divergence (#426), the ERC-2612 brick (#424), multisig v2 (#429) and the ECDSA retirement result (#448). Open #443 (runPrecompile_ecrecover_meter) also assumes the full budget. None proves the out-of-gas branch of `checkSignerCode`, the exact gas used, or the Hegota prices 3100/200. Checked on 2026-12-09 against the titles of all pq-evm-blueprints PRs, a gh search of PR bodies for ECRECOVER gas, 3000 and checkSignerCode, and the merged artifacts of #493, #426 and #429. The proof uses none of them.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call/MessageCall.lean",
+      "relationship": "Defines runPrecompile, checkSignerCode, processMessage, startFrame and rollbackOnError, used unchanged. The theorem unfolds runPrecompile at 0x01 and both branches of the chargeGas in checkSignerCode."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Call/MessageCall.lean",
+      "relationship": "Source of processMessage_unfold and sameWrites_restoreTxState, used directly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/e2fad38cfe2d441614fbb3c7eaedce2f661b1886/EIPS/eip-8151.md#modified-ecrecover-behavior",
+      "relationship": "Normative ECRECOVER change that EthLib formalizes: the extra account access and code read after a successful recovery."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#493 (merged, acastellana), #426, #429, #424 (merged), #443 (open)",
+      "relationship": "Success-path EIP-8151 results under a sufficient-gas hypothesis. Complementary: this result covers the insufficient-gas path and exact gas, and shares no lemma with them. The match_run_some device follows the one #493 uses to avoid split helper declarations."
+    }
+  ],
+  "research_direction": "IV-H / EthLib#5604: EIP-8151 ECRECOVER backward compatibility under fixed gas stipends.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EthLib@7e6e4b91 runPrecompile and checkSignerCode. Saw that the signer-code check charges after the 3000 base price and halts the frame when the charge fails, and that every merged EIP-8151 theorem assumes the full budget. Evaluated externalBaseCost at Hegota (3100 cold, 200 warm) and proved the three gas regimes."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8151-ecrecover-signer-gas-budget.json",
+    "reproduce": "pnp check research/submissions/eip8151-ecrecover-signer-gas-budget.json --lean (Policy v7 image, six checkers). Standalone: lean --trust=0 on the source with its one import, inside ethereum/EthLib@7e6e4b91 with leanVM@b813e679."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement, wrote and machine-checked the proof and its helper lemmas. All definitions and the lemmas it applies come from ethereum/EthLib@7e6e4b91 (CC0-1.0) and are used unchanged."
+  },
+  "limitations": "(1) The gas meter is generic, with three hypotheses (start, exact charge, charge failure below the amount), as in #493. FrameGasMeter meets them; the theorem does not name a meter. (2) It concerns the message to 0x01 only: the CALL or STATICCALL in the caller, its 63/64 rule and how much gas a given contract passes are not modelled, so it does not say which deployed contracts break. (3) Case (2a) assumes the code of the signer is readable from the state. (4) No fact about ECDSA itself is used: the signer is whatever `outputSigner (compute data)` returns."
+}
