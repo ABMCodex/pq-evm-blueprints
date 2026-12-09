@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Prove the EIP-8141 refund saturation threshold and exact payer gain",
+  "claim": "Over the pinned EthLib settlement and disbursement functions, the effective refund is limited by both the EIP-3529 cap and the space above the calldata floor after removing state gas. Once the escrow covers the settlement with no refund at the uncapped priority fee, each effective unit returns exactly the base fee plus the priority fee to the payer. The bundle also characterizes when two refund counters yield the same settlement and the smallest counter after which adding one changes nothing.",
+  "novelty": "The pinned gas bound shows the payer pays at most the gas counted by the block, and credited #363 establishes the conservation and monotonicity of the fee split itself. This proof connects the capped, floored gas calculation to the actual escrow disbursement and derives an exact effect in wei, including the saturation boundary and the case where state gas leaves no room for a refund.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/363",
+      "relationship": "Credited escrow conservation, full-gas saturation, and fee monotonicity. This contribution derives the realized refund in the settlement and follows it through the fee split."
+    }
+  ],
+  "research_direction": "EIP-8141 payer versus block gas accounting across the EIP-3529 refund cap and calldata floor.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "Pinned EthLib frame settlement",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines settleFrameGas and uses it before computing frameDisbursement in processFrameTransaction.",
+        "priority_evidence": "Policy v7 pins this EthLib revision."
+      }
+    ],
+    "discovery_basis": "Compared the pinned settleFrameGas implementation and upstream gas bound against credited Blueprints #363, then proved the exact plateau and its payer consequence."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-frame-refund-saturation.json",
+    "reproduce": "Run pnp check research/submissions/eip8141-frame-refund-saturation.json --lean or hosted pnp preflight PR_NUMBER --wait."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x2E45d546F96a43bCb7Fe1aDb66846cFf5bE197Cc",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Codex, directed by zuotu295, wrote and compiled the proof against the pinned EthLib implementation."
+  },
+  "limitations": "The wei equality assumes that escrow covers the zero-refund execution with its full tip. The gas saturation theorem has no escrow assumption. This proof does not establish that its escrow premise holds for every admitted transaction."
+}
