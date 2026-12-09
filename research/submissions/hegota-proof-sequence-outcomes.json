@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 proof-frame sequences: exact rejection index, state isolation and ordered receipts",
+  "claim": "For every nonempty proof-mode suffix entered with skipping disabled, a successful run preserves its journal, clears outstanding refills and retains its approval context. Its transaction state differs from the transient-cleared initial state only by accumulated reads. Its receipts consist exactly of the incoming receipts with their pending refills applied, followed by one successful, log-free receipt per proof frame charged its full execution limit and zero state gas. The loop returns a transaction invalidity iff the list splits at a false native claim, the preceding frames actually succeed from that same loop, and the reported reason is claimFailed at the corresponding absolute index.",
+  "research_direction": "Hegotá EIP-8141 proof-frame invariants over EthLib@pq, priority IV-H. This is supplementary research beyond the settled single-frame milestones.",
+  "novelty": "The selected theorem combines persistent-state and receipt isolation across arbitrary-length proof sequences with a two-direction characterization of rejection. The witness to the first failed claim includes an actual native run of the preceding prefix. The proof permits arbitrary incoming batch and validation-prefix checkpoints and arbitrary pending refunds.",
+  "limitations": "The input list consists only of PROOF frames, is nonempty, and starts with loop.skip = false. The theorem characterizes successful runs and transaction-invalidity results. The native claim execution may also abort. Transaction admission, validity of any signature scheme, purity of an arbitrarily indexed contract verifier and the behavior of a later mixed-mode suffix are outside the claim.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8141.md#proof-frames",
+      "relationship": "The frame status and execution gas rules come from this specification."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean#L333-L389",
+      "relationship": "The theorem analyzes runFrames itself, including transient storage resets, refunds on previous receipts, batches and transaction invalidity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "The derivation uses executeFrame_of_proof and runFrames_claimFailed for a single claim."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameSteps.lean",
+      "relationship": "The success proof composes proveClaim_readsMore over an arbitrary number of successful frames."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/411",
+      "relationship": "Prior work establishes the semantics of one deployed contract verifier, including the transaction-index premise needed for purity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/pull/5823",
+      "relationship": "The upstream single-frame result covers purity, static execution and its local effects. We make no new purity claim."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean#L333-L389",
+        "title": "Pinned frame loop",
+        "relationship": "The theorem analyzes runFrames itself, including transient storage resets, refunds on previous receipts, batches and transaction invalidity.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public upstream source or prior research pull request."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+        "title": "Single-frame proof and rejection rules",
+        "relationship": "The derivation uses executeFrame_of_proof and runFrames_claimFailed for a single claim.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public upstream source or prior research pull request."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameSteps.lean",
+        "title": "Read preservation for a claim",
+        "relationship": "The success proof composes proveClaim_readsMore over an arbitrary number of successful frames.",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "priority_evidence": "Public upstream source or prior research pull request."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/411",
+        "title": "Corrected contract proof-frame isolation",
+        "relationship": "Prior work establishes the semantics of one deployed contract verifier, including the transaction-index premise needed for purity.",
+        "authors": [
+          "acastellana"
+        ],
+        "priority_evidence": "Public upstream source or prior research pull request."
+      }
+    ],
+    "discovery_basis": "The proof was derived from the pinned native loop, the single-frame execution rules, and the upstream read-preservation lemma. It makes no first-proof or enrolled-milestone bonus claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hegota-proof-sequence-outcomes.json",
+    "reproduce": "Run pnp check research/submissions/hegota-proof-sequence-outcomes.json --lean with the pinned Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars directed the research. Codex constructed the sequence theorem. The upstream authors supplied the executable semantics and single-frame lemmas."
+  }
+}
