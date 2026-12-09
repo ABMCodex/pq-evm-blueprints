@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 uncommitted witness substitution preserves EthLib frame transaction admission and frame observations",
+  "claim": "Over EthLib@7e6e4b91, apply a function of the original frame value to the data of each uncommitted PROOF frame, preserving its byte length and its first up-to-64 bytes. Equal frame values therefore receive the same replacement, and a short payload is fixed in full. For the same chain ID, block environment, used block gas and original state, the complete Except results of checkFrameTransaction and checkFrameInclusion agree for the original and transformed transactions. This covers the exact error and its arguments, or the signature hash, intrinsic gas and calldata floor, gas anchors, escrow and gas price, legacy nonce and state with the inclusion reads. The inclusion equality covers every fork, including unsupported-fork rejection. Corresponding frame environments with the same other fields, including the supplied signature hash, give equal results for every HASCLAIM query. At a matched frame index, receipts, frame state and state-gas pool, every TXPARAM, FRAMEPARAM and frameData result agrees, including undefined or hidden results. frameData supplies FRAMEDATALOAD and FRAMEDATACOPY. The equalities cover both rejected and admitted inputs independently of cryptographic verification and collision resistance.",
+  "novelty": "The new result is equality of the complete ordered static and stateful admission outcomes. The proof carries the replacement through the per-frame validator with its accumulating flags and indexed neighbors, then the capacity, fee and nonce checks, including the returned read-tracked state. #423 supplies the validation-independent helper FrameElision.signature_hash_preserved for aligned transactions whose proof frames are all uncommitted. Its selected theorem also covers resolved claims and identifying-hash binding under successful validations. #373 proves proof-tail token invariance and intrinsic gas bounds. #461 derives reservation and escrow bounds from successful static validation and inclusion. #467 supplies the complete frameData and HASCLAIM lookup rules, the hasClaim_congr helper, and the FRAMEPARAM data-length formula. The all-selector introspection equality is a combined corollary under the same replacement at matched contexts. #477 characterizes post-admission proof-frame execution.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/423",
+      "relationship": "FrameElision.signature_hash_preserved proves full signature-hash Except equality without successful validation for aligned transactions whose proof frames are all uncommitted. The selected theorem covers resolved claims and identifying-hash binding under successful validations. The admission equality here also allows committed proof frames outside the replacement domain."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/373",
+      "relationship": "Proof-tail token invariance and intrinsic gas bounds. This theorem carries the change through static validation, capacity, fees and nonce checks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/461",
+      "relationship": "Uses successful validateFrameTransaction and checkFrameInclusion results to derive blob, reservation and escrow bounds for one transaction. The new relation compares the complete outcomes for two related inputs, including exact rejections and the successful read-tracked state."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/467",
+      "relationship": "The complete frameData and HASCLAIM lookup rules, hasClaim_congr, and the FRAMEPARAM data-length rule already cover behavior used by the matched-context corollary. The witness map here gives one joint equality for every selector."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/477",
+      "relationship": "Characterizes the proof execution loop. This result compares the admission checks and observations supplied with equal contexts."
+    }
+  ],
+  "research_direction": "IV-H: prove EIP-8141 admission and introspection invariance under equal-length uncommitted proof substitution in EthLib.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib at the pinned PQ revision",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Provides all transaction admission, fee, nonce and introspection functions referenced by the theorem. Used as a library under CC0-1.0.",
+        "priority_evidence": "Pinned by the track Policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141 Frame Transaction",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "The normative frame transaction specification referenced by the pinned EthLib FrameValidity and FrameContext modules.",
+        "priority_evidence": "Linked as the specification in the corresponding EthLib modules."
+      }
+    ],
+    "discovery_basis": "Searched pinned EthLib execution modules and later EthLib PQ declarations, inspected the credited work in #373, #423, #461, #467 and #477, and screened open PR titles. The independent reviewer checked the credited theorem sources. The builder derived the Lean proof independently from the pinned function definitions."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-frame-inclusion-uncommitted-witness-substitution.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-frame-inclusion-uncommitted-witness-substitution.json --lean on the pinned Policy v7 verifier. Selected declaration checkFrameInclusion_and_introspection_of_uncommittedWitnessReplacement. The isolated verifier at protocol 18e5ad97 on pinned image ba418ed1 passed all six checkers in 86 seconds. The canonical statement is 6,650 bytes with hash 37f0056eeb1cecc7e5c39be642e516517c38884a54cad8ab78e95c1b39059bca. The axioms are propext, Classical.choice and Quot.sound. The credited dependency list is empty."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "The contributor directed the target selection and research workflow. A GPT-6.2 Sol coding agent in Codex derived the proof, checked it against pinned EthLib and drafted the record. No competitor proof code or credited bundle code was used."
+  },
+  "limitations": "The theorem compares the pre-execution admission result and the results of introspection functions at matched contexts. Exact execution of EVM instructions, proof verification, runFrames, settlement, and equality of identifying transaction hashes are outside the statement. Replaced witnesses may produce different verifier decisions and execution traces. The introspection equality assumes equal index, receipts, frame state, state-gas pool and unchanged environment fields. The transformation maps a function of each frame value over the frame list, so structurally identical frames receive the same replacement. The claimed protocol is the pinned EthLib model, whose later PQ revisions change the committed-proof flag and TXPARAM fork gates."
+}
