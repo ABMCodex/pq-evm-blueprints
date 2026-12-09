@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EthLib#5604): from Hegota, a leanSPHINCS proof frame adds 499,931 gas to the EIP-7976 floor, so a valid frame transaction carries at most 33",
+  "claim": "Theorem `LeanSphincsFloorCapacity.leanSphincs_proofFrames_floor_capacity` (self_defs = 0, dependencies [], ethlibLint clean) over ethereum/EthLib@7e6e4b91 (pq). For every fork >= Hegota and every frame transaction tx with `validateFrameTransaction fork tx = .ok v`, let k be the number of frames of tx with at least PROOF_CLAIM_LENGTH + LEANSPHINCS_SIGNATURE_LENGTH = 64 + 7740 = 7804 data bytes. (1) FRAME_TX_PER_FRAME_COST + TX_DATA_TOKEN_STANDARD * (gasSchedule fork).TX_DATA_TOKEN_FLOOR * 7804 = 499931: from Glamsterdam the floor counts 4 tokens per byte at 16 gas (EIP-7976), 64 gas per byte. (2) Every proof frame whose claim the leanSPHINCS protocol verifier 0x81a3 proves, that is `proveClaim ... = .ok (true, st)` with `env.tx.resolveTarget frame = LEANSPHINCS_VERIFIER`, has exactly 7804 data bytes, so it is counted in k. (3) v.intrinsic.calldataFloor >= FRAME_TX_INTRINSIC_COST + 499931 * k. (4) k <= 33: the static rules keep the floor within TX_MAX_GAS_LIMIT = 2^24 (EIP-7825). (5) 12000 + 499931 * 33 = 16,509,723 <= 2^24 < 12000 + 499931 * 34, so 33 is the largest count that the floor bound admits. (6) Whenever `processFrameTransaction fork blockEnv v env ... = .ok out`, out.settlement.gasUsed >= 12000 + 499931 * k: the payer pays at least the floor, after any refund. Why it matters: on L1 the only native post-quantum authorization of EIP-8141 is the leanSPHINCS verifier. Its price is 13,200 gas, but a frame carrying its signature costs at least 499,931 gas of floor, about 38 times the verifier price and 4 times its own intrinsic data price (16 gas per proof byte). So a leanSPHINCS-authorized frame transaction pays at least 511,931 gas, and one transaction can hold at most 33 such proofs (k-of-n PQ multisig, batched PQ approvals, PQ paymaster plus sender). The cap of EIP-7825 binds before MAX_FRAMES = 64, which does not happen for the 129-byte secp256k1 or 192-byte P-256 proof frames. Wallets and bundlers must budget the floor, not the verifier price.",
+  "novelty": "No PR proves a count or a payer cost for PQ proof frames. #373 (merged, PowerVANO) proves generic sandwiches between frameIntrinsicGas execution and floor, with no cap, no count and no tie to a verifier. #417 (open, acastellana) proves the execution-limit floor (warm access + verifier price) of a protocol-verifier proof frame, a different budget of about 13,300 gas. #461 (escrow), #363 and #498 (fees, refunds) and #526 (open, additivity of intrinsic gas) do not use the cap or the floor price of Glamsterdam. EthLib proves validateFrameTransaction_ok (the cap) and processFrameTransaction_gasUsed_le (an upper bound), not the lower bound used here. Checked on 2026-12-09 against the titles of all open and merged pq-evm-blueprints PRs and a gh search of PR bodies for TX_MAX_GAS_LIMIT, calldataFloor, calldata floor, EIP-7825 and EIP-7976. The proof uses none of those PRs.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameGas.lean",
+      "relationship": "Defines frameIntrinsicGas, frameBaseGas and the floor tokens, used unchanged. The theorem evaluates the floor from Glamsterdam and bounds it below per frame."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameValidity.lean",
+      "relationship": "Source of validateFrameTransaction_ok, used directly for the intrinsic gas of the validation and the cap of EIP-7825."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "Source of proveClaim_of_isProtocolVerifier, used directly to reduce an accepted 0x81a3 claim to leanSphincsVerifier and its 7740-byte length check."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-7976.md#specification",
+      "relationship": "Normative floor price of 16 gas per token, 64 gas per calldata byte, that EthLib formalizes as TX_DATA_TOKEN_FLOOR from Glamsterdam."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-7825.md#gas-cap",
+      "relationship": "Normative cap of 2^24 gas per transaction that bounds the count."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#373 (merged), #417 (open), #461, #498 (merged), #526 (open)",
+      "relationship": "Frame gas results on other quantities (generic floor/execution sandwich, execution-limit floor of a proof frame, escrow, refunds, additivity). Complementary: this result is the floor cost and capacity of PQ proof frames, and shares no lemma with them."
+    }
+  ],
+  "research_direction": "IV-H / EthLib#5604: EIP-8141 gas accounting of post-quantum (leanSPHINCS) authorization.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EthLib@7e6e4b91 FrameGas, FrameValidity, FrameProcess and ProtocolVerifiers. Saw that the floor prices proof bytes at 64 gas from Glamsterdam while the leanSPHINCS verifier costs 13,200, and that validateFrameTransaction caps the floor at 2^24. Searched the track PRs (titles, bodies) for a count or cost bound on proof frames; found none. Proved the bound, the payer charge and the link to an accepted 0x81a3 claim."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-leansphincs-floor-capacity.json",
+    "reproduce": "pnp check research/submissions/eip8141-leansphincs-floor-capacity.json --lean (Policy v7 image, six checkers). Standalone: lean --trust=0 on the source with its two imports, inside ethereum/EthLib@7e6e4b91 with leanVM@b813e679."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement, wrote and machine-checked the proof and its helper lemmas. All definitions and the lemmas it applies come from ethereum/EthLib@7e6e4b91 (CC0-1.0) and are used unchanged."
+  },
+  "limitations": "(1) k counts frames by data size: it also counts any frame with 7804 or more data bytes (for example a contract verifier taking a leanSPHINCS signature), which only strengthens the bound; frames that prove an accepted 0x81a3 claim are a subset. (2) The count 33 is shown sharp only for the floor bound (part 5); no valid transaction with 33 such frames is constructed, since that needs frameSignatureHash over about 258 KB. (3) Nonce fields and frames without leanSPHINCS data only add to the floor; the bound drops them. (4) The secp256k1 and P-256 comparison in the claim is arithmetic on the same formula, not part of the theorem. (5) The block gas limit and blob gas are not modelled here."
+}
