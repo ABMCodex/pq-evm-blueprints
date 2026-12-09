@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8479 LeanDA: the 953-byte EVM cell-opening verifier binds row count, cell and path, or exposes a Keccak-256 collision at a named hash call",
+  "claim": "Selected theorem `LDB.leanDa_evm_cell_opening_binding` (no bundle definitions in the statement; statement renders 17,963 B), over EthLib@7e6e4b91 processMessage and leanVM@b813e679 climb / cellBytes / countDigest / keccak256, with EthLib keccak256 for the collision. For the 953-byte runtime of PR 438, under every honest gas meter from Dencun: take two calls (no value, no protocol verifier, no precompile, call data below 2^256 bytes, gas at least 6000 + |data|) whose call data are single-cell openings commitment || rows || p || p + 1 || cell || path of one commitment at one position p, with rows <= 32, and which both end with no error and output the word 1. Then the two openings have one row count, one cell and one path; or the two cells have different bytes and one EthLib Keccak-256 digest (EthLib.Cryptography.Hash.Keccak.keccak256, the KECCAK256 function); or at some level i <= 12 of the climb the two 64-byte hash inputs differ and have one EthLib Keccak-256 digest. Each input is written in the statement from the opening: the node n that climb reaches after the first i siblings of path ++ [countDigest rows], beside sibling s = entry i of that list, ordered by bit i of p. Level 12 hashes the tree root with the row count, so this also covers two row counts at one commitment. The colliding pair is fixed by the two accepted call data, so the conclusion is not the pigeonhole collision that every 32-byte hash has.",
+  "novelty": "PR 438 proves the verifier computes verifyCellWith and lists \"Binding to blob data relies on Keccak-256 collision resistance, not formalized\" as a limitation; this bundle closes it at the processMessage level. leanVM@b813e679 proves LeanDA position binding only in the random-permutation model, as a probability bound, at one fixed row count; it has no deterministic extraction for the deployed Keccak-f[1600] and nothing about the row count. PR 481 tried row-count binding over verifyCellWith alone and was rejected because its collision conclusion did not mention the openings (pigeonhole); PR 435 was out of scope as leanVM-only. Here the statement is over the deployed EVM code, and the collision is pinned to the two cells or to one named level of the two climbs. Open PR 305 treats the same node in a self-contained Merkle model with no EVM and no leanVM definitions. The proof is a level-by-level extraction down the 13-step climb (injective 32-byte digest and 2,048-byte cell encodings, 64-bit count word), composed with the PR 438 single-cell clause.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#438 (pr-438-c08dbb39e688-90b10df2eddb, using-system)",
+      "relationship": "The 953-byte LeanDA slice/cell verifier and its processMessage theorem. Used as the only direct dependency: its single-cell clause turns each returned word 1 into an accepted verifyCellWith opening."
+    },
+    {
+      "reference": "leanEthereum/leanVM@b813e6792f81be77b6b6bef8baae539a0426fe48 formal/Statement/LeanDa.lean (LeanDaPositionBinding)",
+      "relationship": "Position binding in the random-permutation model at a fixed row count, (Q+1)^2 2^-256. This bundle gives the deterministic, collision-extracting counterpart over the deployed permutation and adds the row count."
+    },
+    {
+      "reference": "ethereum/EIPs#12604 (EIP-8479, LeanDA variable-size blobs)",
+      "relationship": "Variable blob sizes share one 128-column layout, so a commitment must fix its row count: the level-12 case of the theorem."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#481 (closed) and #435 (closed)",
+      "relationship": "Rejected attempts on the same LeanDA verifier: #481 for a pigeonhole-vacuous collision conclusion, #435 as leanVM-only. This statement avoids both defects."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#305 (open, meitipro1)",
+      "relationship": "Spec-level Merkle collision extraction in a self-defined model of DAS.RollupPointOpeningBridge, without the deployed verifier or leanVM definitions. Not used."
+    }
+  ],
+  "research_direction": "IV-C: EIP-8479 LeanDA L1 blob-opening verifier (DAS.RollupPointOpeningBridge), binding of the deployed EVM verifier.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the PR 438 limitations and the merit verdicts of PRs 481 and 435 (evidence branch reports), then leanVM Statement/LeanDa.lean (verifyCellWith appends countDigest to the path) and Statement/Verifier/Transcript.lean (climb). Searched open and merged PRs on this track for LeanDA binding of the deployed verifier; found none."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanda-evm-cell-opening-binding.json",
+    "reproduce": "pnp check research/submissions/leanda-evm-cell-opening-binding.json --lean (Policy v7, 6 checkers), or pnp preflight PR_NUMBER --wait. Direct dependencies PR 350 and PR 438 (disjoint, so the root compiles as a modular stage module); 6-bundle closure (198, 214, 350, 381, 431, 438)."
+  },
+  "dependencies": [
+    {
+      "id": "pr-350-33ebb243f7e1-ecc43d5010fc",
+      "use": "ethKeccak_eq applies the first conjunct of the selected theorem LeanSphincsEvm_M2_HmsgDigestExtraction.leanSphincs_hmsg_and_digest_extraction ((EthLib keccak256 data).toList = digestBytes (leanVM keccak256 data)) to both colliding inputs, turning the leanVM Keccak-256 collision found in the climb into an EthLib one.",
+      "importance": "It states the collision for the hash EthLib and the EVM KECCAK256 opcode compute, rather than for leanVM's separate definition over Keccak-f[1600]."
+    },
+    {
+      "id": "pr-438-c08dbb39e688-90b10df2eddb",
+      "use": "The proof destructures the selected theorem LD.leanDa_evm_processMessage_slice_iff_verifyCell: its code is the witness, and its single-cell clause turns each of the two returned words 1 into an accepted verifyCellWith opening, which the bundle then binds level by level.",
+      "importance": "It is the EVM verifier whose binding is proved; without it the statement would be leanVM-only, which this track treats as out of scope."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the gap, wrote the statement and the Lean proof (encoding injectivity, the climb extraction, the verifyCellWith binding and the EVM composition) and ran the Policy v7 6-checker locally. The runtime and its processMessage theorem are the credited work of PR 438 and its dependencies. The byte-injectivity lemmas follow leanVM proofs (MIT/Apache-2.0)."
+  },
+  "limitations": "(1) Single-cell openings only (call data [p, p + 1)); slice openings with several cells are not covered. (2) Row counts at most 32 are hypotheses; the runtime rejects any other call data (PR 438), but the statement does not restate that. (3) The binding is up to an explicit Keccak-256 collision; nothing is claimed about how hard it is to find one. (4) Honest meter laws, Dencun or later, no value, no protocol verifier, no precompile, call data below 2^256 bytes and at least 6000 + |data| gas are hypotheses, as in PR 438. (5) Binding to blob payloads through the Reed-Solomon code and the membership test is not addressed."
+}
