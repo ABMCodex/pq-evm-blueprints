@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#2060: the post-PQ effective-balance rise bound at Fork.pq (effectiveRise_le_pq)",
+  "claim": "Formal Lean 4.36.0 proof directly over pinned ethereum/EthLib@pq (7e6e4b91) with zero custom wrapper definitions (self_defs = 0), built on the two credited #2060 steps. EthLib2060_PqEffectiveRise.effectiveRise_le_pq states, for arbitrary preset, config and signature checks: take a genesis state g with its Genesis hypothesis, a run R from g, a tail P from R and a further run y from R, the preset's IncrementWithinUpwardBand property, a positive MIN_VALIDATOR_WITHDRAWABILITY_DELAY, MAX_SEED_LOOKAHEAD >= 1, the hysteresis and registry-within-limit hypotheses on R.state, Fork.pq <= P.fork, the same current epoch for P and R, and the next-epoch condition on y; then the total rise of the effective balances of the validators that are active in the next epoch is at most the minimum of the remaining headroom and the bound (crossing + (recipients + debited) * upwardBand + debited * creditMax + transfers + depositGain), where credit, transfers, depositGain, crossing and headroom are the PQ reward, proposer, whistleblower, deposit, consolidation and headroom quantities of the pinned EthLib semantics, debited is the withdrawal-plus-consolidation request budget and the two balance hypotheses say that a validator outside the debited keys gains no balance beyond its slash-back, sync and credit terms, and that its withdrawal cap is unchanged. Axioms are exactly propext, Classical.choice and Quot.sound.",
+  "novelty": "Upstream EthLib@pq (7e6e4b91) has no effective-rise bound at Fork.pq: its rise_pendingDeposits (EffectiveRise.lean) is private and restricted to f < .pq, because after the PQ migration applyPendingDeposit keys validators by depositRegistryKey, refuses top-ups and meets mid-pass legacy exits, and its rise_epoch/rise_edge are private and coupled to PendingConsolidationInvariant, whose upstream PQ proof requires MIN_VALIDATOR_WITHDRAWABILITY_DELAY <= UNREGISTERED_VALIDATOR_WITHDRAWABILITY_DELAY, a hypothesis EthLib#2060 does not carry. The two credited #2060 steps on this track state explicitly that assembling effectiveRise_le at .pq is left as a follow-up: pr-369-4a819e171d40-44d5cd1ab033 proves the delay-free post-PQ pending-consolidation invariant and QueueFrom preservation, and pr-377-4c43be7e5da1-2e93646b145a proves the post-PQ pending-deposit churn bound and the invariant-free rise-edge decomposition, but neither assembles the effective-rise bound at .pq. This submission is that assembly, and it is the first proof on the track to combine both credited steps into the effective-rise statement. Audited on 2026-12-09 against the site's credits registry (677 credited bricks on all tracks, matched by statement hash) and against every open pull request on MuncleUscles/pq-evm-blueprints, post-quantum-signatures, verified-ethereum and keccak-proving: no credited brick and no open pull request states this theorem.",
+  "limitations": "The bound is for one epoch-crossing run and does not aggregate over a sequence of epochs. It covers only the validators that are active in the next epoch; it does not bound the fall side (effectiveFall_le) and does not discharge EthLib#2060's quorumDriftWithin_pq. It assumes the run's genesis, cap, increment-within-upward-band, hysteresis and registry-within-limit hypotheses, a positive MIN_VALIDATOR_WITHDRAWABILITY_DELAY, and that the debited validator keys are exactly the keys the run debits, which the statement takes as a hypothesis rather than deriving. The reward, proposer, whistleblower and deposit terms are the pinned EthLib quantities; the statement bounds their sum rather than each term separately.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EffectiveRise.lean",
+      "relationship": "Upstream private rise_pendingDeposits (f < .pq) and private rise_epoch/rise_edge; the upstream statements this one assembles at Fork.pq."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EpochPending.lean",
+      "relationship": "Provides processPendingDeposits_pass, depositTargetStatus_of_ok and the pending-deposit helpers used for the deposit and transfer terms."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/369",
+      "relationship": "Credited companion #2060 step (pr-369-4a819e171d40-44d5cd1ab033): the delay-free post-PQ pending-consolidation invariant and QueueFrom preservation, used here as a dependency."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/377",
+      "relationship": "Credited companion #2060 step (pr-377-4c43be7e5da1-2e93646b145a): the post-PQ pending-deposit churn bound and the PendingConsolidationInvariant-free rise-edge decomposition, used here as a dependency."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/FastConfirmation/QuorumDrift.lean",
+      "relationship": "The downstream EthLib#2060 target (quorumDriftWithin_pq) whose post-PQ effective-rise input this theorem supplies."
+    }
+  ],
+  "research_direction": "EthLib #2060 post-PQ effective-balance rise bound at Fork.pq",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EffectiveRise.lean",
+        "title": "ethereum/EthLib@pq EffectiveRise.lean at 7e6e4b91",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Upstream private rise lemmas and the effective-rise definitions this statement uses.",
+        "priority_evidence": "Committed upstream at 7e6e4b91; audited 2026-12-09."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/377",
+        "title": "Credited #2060 deposit and rise-edge decomposition",
+        "authors": [
+          "ethpq"
+        ],
+        "relationship": "The credited step this proof builds on for the deposit and rise-edge halves.",
+        "priority_evidence": "Merged on the research branch; bundle hash dabe5ddf2391c03ff7b97ff6355bae51b7a316c2cc223068b921a68faf20cd95."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/369",
+        "title": "Credited #2060 pending-consolidation invariant",
+        "authors": [
+          "ethpq"
+        ],
+        "relationship": "The credited step this proof builds on for the consolidation and queue-growth halves.",
+        "priority_evidence": "Merged on the research branch; bundle hash bffaf6f3a11b1d42de557380200f368b4f952bbc1c9d65f88518c31f8584c6f3."
+      }
+    ],
+    "discovery_basis": "The open-problem directory IV-G, Remaining post-quantum Gasper proofs in EthLib (#2060)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib2060-pq-effective-rise.json",
+    "reproduce": "Run pnp check research/submissions/ethlib2060-pq-effective-rise.json --lean (Policy v7, EthLib@7e6e4b91). Locally, assemble the artifact the way the platform does: 'import Init', one import line per entry of the artifact's imports list, then the source of pr-369-4a819e171d40-44d5cd1ab033 inside 'namespace B_bffaf6f3a11b1d42de557380200f368b4f952bbc1c9d65f88518c31f8584c6f3', then the source of pr-377-4c43be7e5da1-2e93646b145a inside 'namespace B_dabe5ddf2391c03ff7b97ff6355bae51b7a316c2cc223068b921a68faf20cd95', then the artifact's source inside 'namespace B_35137c389cc0a45e26a9298405755d3f8ac5e69c5d9bb66086947fbe4aefef3e', and compile with lean --trust=0; the axioms of B_35137c389cc0a45e26a9298405755d3f8ac5e69c5d9bb66086947fbe4aefef3e.EthLib2060_PqEffectiveRise.effectiveRise_le_pq are exactly propext, Classical.choice and Quot.sound."
+  },
+  "dependencies": [
+    {
+      "id": "pr-369-4a819e171d40-44d5cd1ab033",
+      "use": "The delay-free post-PQ pending-consolidation invariant and the QueueFrom preservation it proves: B_bffaf6f3a11b1d42de557380200f368b4f952bbc1c9d65f88518c31f8584c6f3.EthLib2060_PqPendingConsolidations.pq_pending_consolidations_invariant_and_queue supplies the invariant that the deposit and consolidation parts of the effective-rise bound are stated against, and the same-epoch queue-growth step that the run induction uses.",
+      "importance": "The consolidation half of the rise bound: it is what lets the pending-consolidation sources be bounded by the credited delay-free invariant instead of by upstream PendingConsolidationInvariant."
+    },
+    {
+      "id": "pr-377-4c43be7e5da1-2e93646b145a",
+      "use": "The post-PQ pending-deposit churn bound and the PendingConsolidationInvariant-free rise-edge decomposition: B_dabe5ddf2391c03ff7b97ff6355bae51b7a316c2cc223068b921a68faf20cd95.EthLib2060_PqDepositsAndRiseEdge.pq_deposits_and_rise_edge supplies the deposit credit map, the epoch-crossing step decomposition with the preserved state facts, and the per-validator upward-band bound that this theorem assembles into the total rise bound at Fork.pq.",
+      "importance": "The deposit and epoch-crossing halves of the rise bound; the credited step itself states that assembling effectiveRise_le at .pq is left as a follow-up, which is what this submission proves."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x85D50fC135BD04B4e2a1b7521B22854fbfc792B0",
+    "contributions": "The statement of the post-PQ effective-balance rise bound, its decomposition over the epoch-crossing run, the per-validator and aggregate rise arguments in Lean 4.36.0 over EthLib@7e6e4b91, the use of the two credited #2060 steps as dependencies, and the submission.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  }
+}
