@@ -1,0 +1,80 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7918 reserve bound from a valid EIP-1559 base-fee history",
+  "claim": "For any sequence of post-Dencun EthLib headers linked by validateHeader, the execution base fee after k blocks is at least the value obtained by repeatedly applying the maximum EIP-1559 downward move f - floor(f/8) to the starting fee. If the EIP-7918 reserve condition already holds at that certified floor, it also holds at the actual fee. The next excess blob gas is then bounded by one reserve-branch evaluation at the floor and the parent-usage cap, excluding the fee-zero branch. From a one-gwei start, the checked 12-block floor is 201,417,240 wei; for a 15-blob parent under the Fusaka schedule this gives 655,360 excess rather than the 1,179,648 arbitrary-input endpoint.",
+  "novelty": "Credited PR #434 proves a sharp two-fee endpoint envelope for arbitrary natural-number inputs and explicitly leaves valid block-history reachability open. Credited PR #436 determines the direction of the reserve switch but likewise leaves block histories open. This proof closes that shared limitation against the actual pinned Header and validateHeader definitions: it propagates the upstream one-step EIP-1559 fall bound through a fork-monotone valid history, lifts reserve activation from the derived floor to the actual fee, and removes the non-reserve endpoint when the floor is high enough. The 12-block regression demonstrates a 44% tighter bound in the cap-reduction example.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+      "relationship": "Defines the execution base-fee update whose maximum downward move is iterated by the proof."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7918",
+      "relationship": "Defines reserve blob pricing and its comparison with the execution base fee."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Fees/BaseFee.lean",
+      "relationship": "Provides the pinned one-step fall bound and base-fee monotonicity used to propagate the history floor."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Validate.lean",
+      "relationship": "Connects each successful validateHeader call to the actual EIP-1559 base-fee update."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/434",
+      "relationship": "Proves the arbitrary-input two-endpoint excess envelope and identifies valid-history reachability as a limitation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/436",
+      "relationship": "Proves reserve-switch direction at fixed inputs and identifies block-history validity as a limitation."
+    }
+  ],
+  "research_direction": "Tight EIP-7918 excess bounds over reachable EthLib header histories",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib execution fee and header-validation proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The contribution composes the pinned BaseFee, BlobBaseFee, and validateHeader theorems into a multiblock reserve certificate.",
+        "priority_evidence": "The exact pinned sources expose the one-step fall bound but no theorem connecting its iteration to EIP-7918 reserve reachability."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/434",
+        "title": "Sharp excess blob gas bound across a schedule change",
+        "authors": [
+          "BitCtrl"
+        ],
+        "relationship": "The new theorem replaces its fee-zero endpoint when a valid history certifies reserve activation.",
+        "priority_evidence": "Its accepted submission explicitly states that valid-history attainability is outside scope."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/436",
+        "title": "EIP-7918 reserve switch direction",
+        "authors": [
+          "BitCtrl"
+        ],
+        "relationship": "The new theorem turns the local reserve-switch comparison into a reachable-history bound.",
+        "priority_evidence": "Its accepted submission explicitly leaves block-history validity unproved."
+      }
+    ],
+    "discovery_basis": "Searched current pq-evm-blueprints research artifacts and open PRs for calcExcessBlobGas, EIP-7918, base-fee histories, reserve switches, and validateHeader. Compared the claim with the pinned EthLib BaseFee, BlobBaseFee, and Blocks.Validate proof modules and with credited PRs #434 and #436."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7918-valid-history-floor.json",
+    "reproduce": "Run pnp check --lean research/submissions/eip7918-valid-history-floor.json with the reviewed Policy v7 verifier, or run exact-head hosted preflight. The selected theorem is calcExcessBlobGas_le_of_valid_history_floor; the bundle also checks the 12-block 655,360-excess regression."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9d5f347Cb0105739660A30DF167e93524E2EDb31",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "pixelcircuits used Codex to identify the reachability gap in PRs #434 and #436, derive the iterated EIP-1559 floor, integrate it with EthLib header validation and reserve pricing, formalize the Lean proof, and check the concrete 12-block bound."
+  },
+  "limitations": "The result assumes a supplied finite sequence of successful validateHeader calls and a separately checked reserve condition at the derived floor. It does not prove that an arbitrary schedule change is configured on mainnet, model client machine-integer overflow, or show that every iterated floor is attained by a valid chain. When the floor is too low to activate reserve, the earlier two-endpoint envelope remains necessary."
+}
