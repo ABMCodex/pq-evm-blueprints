@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EthLib#5566): from PQ, one signer run within 2^32 leaves meets leanXMSS's NoLeafIndexReused; past it, every leaf assignment repeats",
+  "claim": "Theorem `XmssLeafTranscript.pqDuty_leafIndices_noLeafIndexReused` (self_defs = 0, dependencies [], axioms propext/Classical.choice/Quot.sound) over ethereum/EthLib@7e6e4b91 (pq) and leanEthereum/leanVM@b813e679. It links EthLib's PQ duty signing to the leaf rule of leanVM's leanXMSS SUF-CMA game: `LeanXmssStronglyUnforgeable` counts a transcript that repeats a leaf index (`SigningTranscript.NoLeafIndexReused`) as a loss, and the key has `lifetime = 2^32` leaves, while EthLib signs at 64-bit leaves. (1) For every permutation, some `XMSSProver` returns leanVM's `KeyGenerationAndSigning.sign` output whenever that signer returns one, and writes the leaf into the signature's leaf-index field for every leaf below 2^32. leanVM's signer names the leaf it signs at. (2) Take `XmssDuty`s whose leaves one `XmssSignerRun` draws (crash, restart, persist allowed), whose last persisted counter is at most 2^32, signed (`XmssDuty.SignedAt`, any duty kind) by a prover that writes the leaf. Their signatures, read with EthLib's `XMSSSignature.toLeanVM`, carry pairwise different leanXMSS leaf indices. They also differ in their first 4 bytes, which the beacon chain carries. There are at most 2^32 duties. Every SUF-CMA signing log with these leaf indices satisfies `NoLeafIndexReused`. (3) From a fresh key (record 0), one EthLib signer run releases 2^32 + 1 leaves: `getNextXmssLeafIndex` fails only at 2^64. For every assignment `UInt64 -> LeanXmss.LeafIndex`, the released leaves collide. So the 2^32 cap in (2) cannot be dropped, whatever the prover.",
+  "novelty": "EthLib proves that one signer run gives distinct 64-bit leaves (`XmssSignerRun.leaf_ne`, `XmssDuty.signsAt_ne`), but its `XMSSProver.sign` is abstract. No EthLib theorem says that a signature carries the leanXMSS leaf of its draw, or ties duties to leanVM's security game. leanVM's game assumes `NoLeafIndexReused` but knows nothing of validators. This result joins the two. It checks the cap at the byte level of `XMSSSignature`. It also proves a pigeonhole over every prover and every leaf map, not one counter value. post-quantum-signatures#413 proves, in its own watermark model, that leaves below a final watermark of 2^32 are valid indices and that `getNextXmssLeafIndex` draws 2^32. It has no duty signatures, leanVM signer, signature bytes or SUF-CMA transcript, and no statement for every assignment. pq-evm-blueprints#515 (one root per leaf under EIP-3076) is a different property: one message per leaf, not one leaf per signature within the lifetime. Searched all pq-evm-blueprints, post-quantum-signatures and verified-ethereum PRs (open and closed) for NoLeafIndexReused, SigningTranscript, XmssSignerRun and leaf index. None states this.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/Leaves.lean",
+      "relationship": "Source of XmssSigner, XmssSignerStep, XmssSignerRun (sign_of_lt, nodup_append, nodup), used unchanged. The theorem adds the 2^32 cap and its necessity."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/XmssLeaves.lean",
+      "relationship": "Source of XmssDuty, XmssDuty.SignedAt and SignedAt.signs, the duty signatures whose leanXMSS leaf indices the theorem separates."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Xmss/LeanVM.lean",
+      "relationship": "Source of XMSSSignature.toLeanVM and XMSS_SIGNATURE_SIZE_toNat_eq_signatureByteCount, the bridge from EthLib signature bytes to leanVM's signature fields."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanXmss.lean",
+      "relationship": "Source of LeanXmss.lifetime, KeyGenerationAndSigning.sign, SigningOracleSpec, SigningTranscript.NoLeafIndexReused and LeanXmssStronglyUnforgeable, whose leaf rule the theorem discharges."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#413 (XmssWatermark.result, acastellana)",
+      "relationship": "Adjacent: a watermark model over EthLib's counter, showing leaves below a final watermark of 2^32 are valid indices and that the draw yields 2^32. This result works over EthLib's unchanged run, duty signatures, leanVM's signer and game, and proves the pigeonhole for every assignment."
+    },
+    {
+      "reference": "MuncleUscles/post-quantum-signatures#433 (LeanXmss.leanXmss_correct, acastellana)",
+      "relationship": "Its second conjunct (a returned signature names its leaf) is reproved here as a helper, sign_leafIndex, to keep dependencies [] for an upstream EthLib file. No code is shared."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#515 (XmssLeafSlashingProtection)",
+      "relationship": "Complementary: one root per leaf for votes and blocks under EIP-3076. This result is about leaves across signatures and the key lifetime. It does not use slashing protection."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#leaf-reuse",
+      "relationship": "Normative statement of the leanXMSS leaf-reuse risk for beacon chain keys, which the theorem bounds by the run and the 2^32 lifetime."
+    }
+  ],
+  "research_direction": "IV-G / EthLib#5566: leanXMSS one-time leaf safety of PQ validators against leanVM's SUF-CMA leaf rule and key lifetime.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Noticed that EthLib's XMSSProver.sign takes a 64-bit leaf and EthLib's counter fails only at 2^64, while leanVM's leanXMSS has 2^32 leaves and its SUF-CMA game requires NoLeafIndexReused. Read Xmss/Leaves.lean, XmssLeaves.lean, Xmss/LeanVM.lean (EthLib@7e6e4b91) and Statement/LeanXmss.lean (leanVM@b813e679). Searched PR titles and bodies of the three Lean tracks for overlap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-duty-leaf-indices-no-leaf-index-reused.json",
+    "reproduce": "pnp check research/submissions/pq-duty-leaf-indices-no-leaf-index-reused.json --lean (Policy v7 image ba418ed1, six checkers). Locally: scripts/verify_open.py at tools 18e5ad97, empty dependency manifest: pass, production_verified, statement_hash 94a18c68a496373be0f5a0542ae7a4836f99793afb8cac5800c944c091ba7f23. Standalone: lake env lean --trust=0 on the source with its two imports in EthLib@7e6e4b91 + leanVM@b813e679."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the gap between EthLib's 64-bit leaves and leanXMSS's 2^32-leaf game, chose the statement, and wrote and machine-checked the proof. Definitions come from ethereum/EthLib@7e6e4b91 (CC0-1.0) and leanEthereum/leanVM@b813e679, used unchanged."
+  },
+  "limitations": "(1) Part 2 assumes a prover that writes the leaf into the signature. Part 1 shows leanVM's signer does so whenever it returns a signature. When grinding finds no codeword, the witness prover writes the leaf into filler bytes, which need not verify. (2) The cap is on the last persisted counter of one run. Concurrent instances, restored old backups and imported keys are outside EthLib's run model (see EthLib's eq_of_shared_counter and post-quantum-signatures#413). (3) The SUF-CMA part is the transcript precondition only. The forgery bound is leanVM's LeanXmssStronglyUnforgeable, not reproved. (4) All duty states are at one fork, as in XmssDuty.signsAt_ne. PQ is the last fork in EthLib."
+}
