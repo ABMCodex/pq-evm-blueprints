@@ -1,0 +1,82 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 introspection over EthLib@7e6e4b91: proof-data secrecy, FRAMEPARAM liveness, the complete HASCLAIM set, and the TXPARAM values",
+  "research_direction": "IV-H (EthLib#5604): EIP-8141 frame introspection -- TXPARAM, FRAMEPARAM, HASCLAIM and the FRAMEDATALOAD/FRAMEDATACOPY data source.",
+  "claim": "Proves `frame_introspection_invariants` directly over imported `EthLib.Execution.Evm.FrameContext` and `EthLib.Base.Proofs.Address` (`ethereum/EthLib@7e6e4b91`), with no bundle-defined definitions in the statement (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. It gives the EIP-8141 introspection surface of the pinned EthLib its first complete specification. (1) FRAMEDATALOAD/FRAMEDATACOPY data source and secrecy in one iff: a read of frame `index` returns exactly the data of `tx.frames[index]` if and only if the running frame and the target frame are both non-proof frames, so no frame reads data inside a proof frame, no frame reads the data of a proof frame, and an out-of-bounds index returns none (an exceptional halt). (2) FRAMEPARAM: the resolved target (0x00), mode (0x02) and data length (0x04) are exact, so a proof frame's length is readable while its bytes are not; the receipt parameters (status 0x05, execution gas 0x0A, state gas 0x0B) halt for the current and later frames; status is below 3, the allowed scope below 4, and the atomic-batch flag below 2; and a later refill of a frame's state gas never raises the live 0x0B value that FRAMEPARAM reads. (3) TXPARAM: the undefined parameters 0x05 and 0x06 halt; TXPARAM_CURRENT_FRAME_INDEX and TXPARAM_SIG_HASH are exact; and while a frame runs its index is below the frame count that TXPARAM_FRAME_COUNT reports. (4) HASCLAIM: the complete iff -- true exactly when some proof frame resolves the verifier as its target and the key and message as its resolved claim (with the zero-message signature-hash substitution of `resolveClaim`); the verifier word of every holding claim is below 2^160, so a verifier with an upper byte set matches no claim; and the answer is invariant under replacing proof frames by frames with the same mode, target and two claim words, so order, multiplicity and the proof suffix do not matter. Each conjunct is also a named theorem in the same bundle.",
+  "novelty": "EthLib@7e6e4b91 defines `FrameTxEnv.txParam`, `frameParam`, `hasClaim` and `frameData`, but no theorem of the pinned library states the domain, an exact value, or an invariant of any of them. The only lemma whose statement mentions one is `MeterReach.txParam_pool`, which says that a parameter other than 0x0B does not read the state-gas pool; the instruction-level proofs use `frameData` and `hasClaim` without stating what they return. The credited EL-A4 bundle (pr-332, `hasClaim_and_defaultVerifyCode_of_secp256k1_proofFrame`) proves one sufficient instance for the secp256k1 verifier: a proof frame with the right key and message makes `hasClaim` true and makes `defaultVerifyCode` delegate. It is not a characterization and says nothing about the domain, the other verifiers, the bounds, the secrecy of the data source, the receipt liveness, or the refund monotonicity. None of the records on `research` as of 2026-12-09 states the halt rules of TXPARAM, the exact values of FRAMEPARAM, a `HASCLAIM` iff, the proof-data secrecy of `frameData`, or the state-gas monotonicity of a receipt. The statements here are not implied by the credited frame bundles, which cover block accounting, the proof-frame prefix, default-code delegation and noninterference rather than the introspection values; the frame-data observation bundle proves `loadWord` window and adaptive-read bounds over `MemoryData`, not the `frameData` accessor. The guarantee is the normative one: EIP-8141 section Introspection says the data of a proof frame cannot be read (only its verifier receives the proof) and that FRAMEPARAM exposes a proof frame's data length, and the same section gives the TXPARAM, FRAMEPARAM and HASCLAIM tables and notes; EIP-8250 adds the four parameters 0x0C to 0x0F. The proofs derive these rules from EthLib's own functions, not by assuming them.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/FrameContext.lean",
+      "relationship": "Pinned definitions of `txParam`, `frameParam`, `hasClaim`, `frameData`, `FrameView`, `FrameTxEnv` and `FrameTxState`; the bundle states and proves their domain, values and invariants and defines nothing of its own."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/FrameTransactions/Types.lean",
+      "relationship": "Pinned `Frame.resolveClaim`, `FrameTransaction.resolveTarget` and `claimWord`, the claim that the HASCLAIM characterization resolves."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Logic/MeterReach.lean",
+      "relationship": "Upstream `txParam_pool` proves only that a parameter other than 0x0B ignores the pool; this bundle proves the halt rules and the exact values of the defined parameters."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#introspection",
+      "relationship": "Normative Introspection section: `frame_data`, the TXPARAM, FRAMEPARAM and HASCLAIM tables, the halt rules for undefined parameters and for the status of the current or a later frame, the note that no frame can read the data of a proof frame while FRAMEPARAM exposes its length, the note that a verifier with an upper byte set matches no claim, and the note that the claim set does not depend on the order, multiplicity or proofs of the proof frames."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8250.md#transaction-introspection",
+      "relationship": "Normative TXPARAM parameters 0x0C to 0x0F between 0x0B and 16; the bundle does not characterise them."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib5604-proof-frame-default-verify.json",
+      "relationship": "Credited EL-A4: one sufficient HASCLAIM instance for the secp256k1 verifier and the default-code delegation it enables. This bundle proves the iff and the bounds, and does not repeat the delegation result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/frame-data-observation.json",
+      "relationship": "Credited frame-data observation bundle: it characterises `loadWord` windows, the adaptive word-read bound, and the guards of a `FRAMEDATALOAD`/`FRAMEDATACOPY` read over `MemoryData`. This bundle characterises the `FrameTxEnv.frameData` accessor of `FrameContext` and the `FRAMEPARAM`, `TXPARAM` and `HASCLAIM` instructions, and states nothing about word windows or adaptive transcripts."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/FrameContext.lean",
+        "title": "EthLib Execution Evm: FrameContext",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported pinned module whose four introspection functions are characterised; nothing is transcribed from its sources.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on the ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "lightclient (@lightclient)",
+          "Felix Lange (@fjl)",
+          "Yoav Weiss (@yoavw)",
+          "Alex Forshtat (@forshtat)",
+          "Dror Tirosh (@drortirosh)",
+          "Derek Chiang (@derekchiang)",
+          "Toni Wahrstaetter (@nerolation)"
+        ],
+        "relationship": "Normative specification of the four introspection instructions whose pinned implementation is characterised here.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked proof over the pinned EthLib is claimed."
+      }
+    ],
+    "discovery_basis": "Enumerated every theorem of EthLib@7e6e4b91 whose statement mentions the introspection functions and found only MeterReach.txParam_pool; compared the four functions against the normative EIP-8141 and EIP-8250 tables; checked every record on research and the credited EL-A4 bundle on 2026-12-09 and found no domain, exact-value, secrecy, liveness or monotonicity statement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-introspection-invariants.json",
+    "reproduce": "Run `pnp check research/submissions/frame-introspection-invariants.json` and the hosted Policy v7 preflight; the selected theorem is `EthLib5604_FrameIntrospection.frame_introspection_invariants`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABFa891aA655d031dE040EE3CCE2a8b67185f02D",
+    "contributions": "Proved the EIP-8141 introspection invariants over imported EthLib@7e6e4b91 FrameContext: the proof-data secrecy and exact data source of FRAMEDATALOAD/FRAMEDATACOPY, the FRAMEPARAM domain, exact values, receipt liveness and state-gas monotonicity, the TXPARAM domain and exact values, and the complete HASCLAIM claim set with its verifier bound and its independence from the proof suffix.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "States the introspection functions of `EthLib.Execution.Evm.FrameContext` only: it does not execute the instructions (`txparamStep`, `frameparamStep`, `hasclaimStep`, `framedataloadStep`, `framedatacopyStep`), so it proves no gas charge, no stack effect, and no halt of a running frame, and it does not relate the reads to the interpreter. The halt rule is proved for the undefined `TXPARAM` parameters 0x05 and 0x06 only, and not for the parameters from 0x0C up, so the bundle does not characterise the whole domain of `txParam`. The refund monotonicity assumes both subtracted state-gas values fit in 256 bits (`r.gasUsed.state < 2^256`) so the U256 encoding does not wrap. `HASCLAIM` is characterised as a lookup over the transaction's frames; the bundle proves nothing about verifier soundness, that a claim was accepted by its verifier, or the validity of a frame transaction. It takes `view.frame? = some cur` (the frame at the view's index) where the specification speaks of the running frame, and it reads receipts through `view.receipts[index.toNat]?` without proving that the list is as long as the index. No claim about clients, other forks, or Keccak."
+}
