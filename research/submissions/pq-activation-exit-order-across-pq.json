@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Across the PQ upgrade a validator activates no later than it exits, or has exited and is never active; the upgrade reaches that case (EthLib@7e6e4b91)",
+  "claim": "EthLib proves that every validator of a state reachable from genesis activates no later than it exits (Run.activationExitOrder), but only for a run that ends before PQ (early : last.fork < .pq). Its docstring (L1074-1078) says why: EIP-8530's upgradeToPq exits every validator without a PQ registration by the fork epoch, even one not yet activated. This record states and proves what holds instead, at every fork, and formalizes that remark as part 2. Lean, over ethereum/EthLib@7e6e4b91 (the track pin), no new definitions in the statement.\n\nPqActivationExit.activationExitOrder_across_pq:\n(1) for every preset, config and signature checks, and every Run from a state with Genesis, every validator v of the last state has v.activationEpoch <= v.exitEpoch, or the last state is at PQ or later (Fork.pq <= last.fork), v.exitEpoch <= getCurrentEpoch last.state and isActiveValidator v e = false for every epoch e;\n(2) the upgrade reaches that exception: if upgradeToPq config pre = .ok post, the validator at position p of pre has no entry in getValidatorPqRegistrations pre and getCurrentEpoch pre < its activation epoch, then the validator at p in post has exitEpoch < activationEpoch, exitEpoch <= getCurrentEpoch pre, and is active at no epoch.\n\nSo at PQ the order is this disjunction, and part 2 shows the second case cannot be dropped; at the upgrade it also contradicts the module docstring's 'An exit is only assigned to a validator whose activation epoch has passed' (L18). A validator without the order has already exited, before any activation, so it is active at no epoch. Proof: the invariant 'activation <= exit, or exit <= current epoch' is carried by every step of a run (slot, epoch, block, every upgrade) at every fork, with the current epoch never falling. The step lemmas follow upstream's private ActivationExitOrder.Kept, cut down to this invariant. Three cases are new. An activation goes only to a validator with activation FAR_FUTURE_EPOCH, which was either ordered, so its exit was FAR too, or already exited. A deposit's validator is either unexited or, from PQ, a legacy one exiting in the current epoch (depositExtras). The PQ upgrade keeps a registered validator's epochs and puts another's exit at most at the fork epoch, with the slot unchanged. The genesis case and the pre-PQ disjunct come from upstream's Run.activationExitOrder.",
+  "novelty": "New: the activation/exit order of the registry along runs that cross the PQ upgrade. At the pin, Run.activationExitOrder (ActivationExitOrder.lean L1079) takes early : last.fork < .pq, and so does every use of it (ValidatorsReachable.lean L37 for the Beacon API statuses). The step machinery is the private structure ActivationExitOrder.Kept (L122). No upstream theorem states ActivationExitOrder, or any weaker order, for a PQ state (grep of the tree). Upstream's docstrings name the obstacle (L117 on Kept, L1061 and L1074-1078: the upgrade exits each unregistered validator by the fork epoch, even one not yet activated); part 2 is that remark as a theorem, via upstream's upgradeToPq_exit_of_unregistered. What is new is part 1, the order that survives along whole runs. A second PQ path it covers: by depositExtras' definition (Operations.lean L504) a legacy-key deposit's validator exits in its deposit epoch, against the module docstring's 'A new validator has no exit epoch' (L16); the activation checks (Accessors.lean L222-237) do not read the exit, so reading the code such a validator can later be activated, against L20. That path is not proved reachable here. On the track, #475 (credited) gives the Beacon API status of a PQ legacy-key deposit's validator, a different object, not the registry order; this record does not restate it. #383, #476, #489, #490 and the builder-debt and lookahead records are about builders, slashing, RANDAO and proposers, #493 about EIP-8151. Index and open PRs (9 Dec 2026): no other record states the activation/exit order at PQ.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ActivationExitOrder.lean#L1079",
+      "relationship": "Run.activationExitOrder: the order from genesis for runs ending before PQ. Its docstring (L1074-1078, also L1061 and L117) says the PQ upgrade exits unregistered validators by the fork epoch, even unactivated ones; part 2 formalizes that remark. Used for the genesis state and to rule out the exception before PQ; the run-level PQ order is this record's."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ActivationExitOrder.lean#L122",
+      "relationship": "The private structure ActivationExitOrder.Kept and its step lemmas (CC0): the structure the proof follows, re-proved for the weaker invariant with the full-state and finalized parts dropped. The activation, deposit and upgrade cases are new."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Operations.lean#L504",
+      "relationship": "depositExtras: from PQ a legacy-key deposit's validator exits in the current epoch. Read by the deposit case; it contradicts the module docstring's 'A new validator has no exit epoch' (L16) at PQ."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq.lean#L295",
+      "relationship": "upgradeToPq_validator, PqMigrated (L37), upgradeToPq_exit_of_unregistered (L313), PqMigrated.activationEpoch, upgradeFrame_upgradeToPq: what the upgrade does to each validator. Used for the upgrade case and for part 2."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ForkBoundary.lean#L301",
+      "relationship": "processUpgrades_induction, applySignedBlock_steps, advanceSlot_steps, processOperations_folds_of, applyPendingDeposit_cases, exitQueue_lt_removed, activationLe_of_active and the other step lemmas named in the attribution: upstream's decomposition of a step. Used throughout."
+    },
+    {
+      "reference": "pq-evm-blueprints #475, credited",
+      "relationship": "The Beacon API status of the validator a PQ legacy-key deposit adds. A different object (the API status, not the registry order); not used in the proof."
+    }
+  ],
+  "research_direction": "IV-G (EthLib#5566): registry invariants across the EIP-8530 key migration at the PQ upgrade",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib, pq branch at 7e6e4b91",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines the chain (Run, Genesis, every step), the registry and upgradeToPq, proves the activation/exit order before PQ and gives the step lemmas the proof uses.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work. Only the order across PQ is claimed; part 2 formalizes upstream's own docstring remark (L1074-1078)."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ],
+        "relationship": "Specifies the key migration at the PQ fork, which exits validators without a PQ registration, and the legacy-key deposits after it; EthLib's upgradeToPq and depositExtras model them.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked statement in EthLib is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/issues/5566",
+        "title": "pq: meta: consensus: track PQ Gasper on the pq branch",
+        "authors": [
+          "fradamt-agent"
+        ],
+        "relationship": "The tracking issue for PQ Gasper on EthLib's pq branch, the direction this record belongs to.",
+        "priority_evidence": "The issue sets the direction; it does not list this statement."
+      }
+    ],
+    "discovery_basis": "Found by listing EthLib's run theorems stated only before PQ. Run.activationExitOrder's docstring says the PQ upgrade breaks it; a reading of depositExtras found a second path (legacy deposits). We stated the weaker order that survives both and proved it along every step."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-activation-exit-order-across-pq.json",
+    "reproduce": "pnp check research/submissions/pq-activation-exit-order-across-pq.json --lean (Policy v7 image sha256:ba418ed153df..., EthLib@7e6e4b91). Six kernels pass; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Opus 5.5. Claude wrote the Lean proof and this record and ran the six-kernel check at the track pins (protocol 18e5ad97, Policy v7). The ethereum/EthLib contributors wrote Run, Genesis and the chain, Run.activationExitOrder and the private Kept structure the proof follows, upgradeToPq, PqMigrated, upgradeToPq_validator, upgradeToPq_exit_of_unregistered, depositExtras, processUpgrades_induction, applySignedBlock_steps, advanceSlot_steps, processOperations_folds_of, applyPendingDeposit_cases, exitQueue_lt_removed, activationLe_of_active and the other step lemmas used. EIP-8530 is by Justin Traglia, Mikhail Kalinin, Kevaundray Wedderburn and Potuz. #475's author gave the API status of a legacy deposit. Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Part 2 shows the exception is reached through the upgrade; the legacy-deposit path (exit at the deposit epoch, activation assigned later) is covered by part 1 but not shown reachable in Lean. The run must start at genesis (Phase 0), as upstream's does. Part 1 does not carry upstream's other run facts (exit before withdrawal, the finalized-eligibility bound) across PQ. Whether the spec should reject the activation of an exited validator is left to EIP-8530's authors. Nothing here is about leanXMSS security."
+}
