@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483 payload provenance: the PQ registration fold installs only request data, and only at the validators and builders its requests name",
+  "research_direction": "IV-H EthLib#5689: EIP-8483 PQ registration requests at the parent payload (consensus layer)",
+  "claim": "Over ethereum/EthLib@7e6e4b91 (pq branch), `Contribution.pq_registration_payload_provenance` proves the payload-level provenance of the EIP-8483 PQ registration requests, i.e. of `processParentPqRegistrations`. For every `preset`, every `fork` with `heze : .hegota <= fork /\\ fork < .pq`, every `state`, every `requests : ExecutionRequests preset fork` and every `after` with `processParentPqRegistrations state requests = .ok after`, a conjunction of four clauses holds. (1) Every validator PQ registration of `after` is either present in `state`, or carries the `pqData` of a request of `requests.validatorPqRegistrations` whose `validatorPubkey` names its validator: `(findValidatorByPubkey state r.validatorPubkey).map Fin.val = some e.validatorIndex.toNat`. (2) Every registration of `state` either survives into `after` or its validator is named by such a request. (3) Every builder registration of `after` is either present in `state` or is exactly `{ builderPubkey := r.builderPubkey, pqData := r.pqData }` for a request of `requests.builderPqRegistrations`. (4) Every builder registration of `state` either survives or its `builderPubkey` is named by such a request. So the fold installs only the data of the payload's requests, and only at the validators and builders those requests name; no registration is added, replaced or dropped by any other route. The proof is a fold invariant over the validator phase, then one over the builder phase, the latter shown to leave validator registrations unchanged; two helper theorems (`step_all`, `builder_step_all`) characterise the push-or-replace write of a single request from the pinned transition functions, and the validator lookup is compared across the fold through `findValidatorByPubkey_val_of_keys`. Axioms: propext, Classical.choice, Quot.sound. The statement uses no declaration of the bundle (`reachableDefinitions: []`) and `ethlibLint` is clean.",
+  "novelty": "Upstream EthLib proves only per-request and preservation facts about these functions: `processValidatorPqRegistrationRequest_eq`, `_keys_nodup`, `_indices_nodup`, `processBuilderPqRegistrationRequest_eq`, `_data_nodup`, `_pubkeys_nodup`, and over the payload `processParentPqRegistrations_eq` and `processParentPqRegistrations_distinct` (Nodup preservation). The credited bundle `ethlib5566-pq-registration-security` proves the single-request security invariants of `processValidatorPqRegistrationRequest` (existence, exit guard, compounding credentials, source address, key uniqueness, and that the request's own entry lands). None of these characterises a payload: a single-request lemma says nothing about entries that other requests leave alone, and Nodup preservation does not locate changes. This bundle proves payload-level provenance and locality of the fold: every new or changed entry is request data naming its validator, and an entry changes only when some request names its validator (or builder key). Previous EIP-8483 work on this track is consensus-side single-request security (#339, credited) and the execution-layer predeploy extension EL-B2 (`ethlib5689-eip8483-predeploys`); neither states a property of `processParentPqRegistrations`. Of the 214 submission records on `research` at 90b7b57c8 (checked 2026-12-09), only the credited single-request record even names `processParentPqRegistrations`, and it proves one request's effect rather than the fold.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+      "relationship": "Defines `pqKey`, `processValidatorPqRegistrationRequest` and `processBuilderPqRegistrationRequest`, whose push-or-replace write this bundle characterises; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/ParentPayload.lean",
+      "relationship": "Defines `processParentPqRegistrations`, the two-phase fold whose payload-level provenance is proved; imported, not modified."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/PqRegistrations.lean",
+      "relationship": "Proves `processValidatorPqRegistrationRequest_eq`, `_keys_nodup`, `_indices_nodup`, `processBuilderPqRegistrationRequest_eq`, `_data_nodup`, `_pubkeys_nodup`, `processParentPqRegistrations_eq` and `processParentPqRegistrations_distinct` (Nodup preservation). This bundle keeps those invariants separately and adds what none of them states: which entries a payload can add or change and where."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research/submissions/ethlib5566-pq-registration-security.json",
+      "relationship": "Credited consensus-side single-request security of `processValidatorPqRegistrationRequest` (authentication, exit guard, key uniqueness, liveness of the request's own entry). Complementary: it proves one request's effect on the state, this bundle the provenance of the whole payload fold."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints research/submissions/ethlib5689-eip8483-predeploys.json",
+      "relationship": "Credited EL-B2 Shape B extension of the execution layer with the two EIP-8483 request contracts and block request assembly. Complementary: it concerns where registration requests can originate on the execution layer, this bundle how the consensus layer's registration fold writes them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md",
+      "relationship": "Specifies the registration requests and their consensus-layer processing that EthLib formalises; normative reference for the property."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md",
+        "title": "EIP-8483: Execution layer triggered PQ registration",
+        "authors": [
+          "EIP-8483 authors"
+        ],
+        "relationship": "Specifies the PQ registration requests and their consensus-layer processing over which the theorem is stated.",
+        "priority_evidence": "Version cited by EthLib at 7e6e4b91."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions and transition functions; imported, not modified.",
+        "priority_evidence": "Present at the pinned commit before this contribution."
+      }
+    ],
+    "discovery_basis": "Read the policy objective's EthLib#5689 EIP-8483 clause, then every theorem of EthLib@7e6e4b91 about processValidatorPqRegistrationRequest, processBuilderPqRegistrationRequest and processParentPqRegistrations (Transition and Proofs), and every submission record on research mentioning PQ registration, EIP-8483 or parentRequests. Found no payload-level characterisation of processParentPqRegistrations; chose provenance/locality of the two-phase fold."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8483-registration-fold-provenance.json",
+    "reproduce": "pnp check research/submissions/eip8483-registration-fold-provenance.json --problem <pq-evm-config> --worktree <checkout> (static), or pnp preflight <PR> --wait for the hosted six-checker run at the Policy v7 pins; the selected theorem is Contribution.pq_registration_payload_provenance with axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABFa891aA655d031dE040EE3CCE2a8b67185f02D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (Claude Code) run by the PR author, who is the contributor of record and credit recipient. The agent chose the target, wrote the proof and this record. The definitions and the upstream lemmas it complements are by the ethereum/EthLib contributors."
+  },
+  "limitations": "The theorem is conditional on the fold succeeding; it does not characterise the failing fold (an error of the validator phase stops the payload, so no builder phase runs). It concerns the Heze window .hegota <= fork /\\ fork < .pq, the only forks where processParentPqRegistrations runs the two phases. Attribution uses the pre-state lookup findValidatorByPubkey state, which matches EthLib's first-occurrence lookup because the phase preserves the validator registry (proved inside); a request naming a key shared by several validators is attributed to the first one, as EthLib defines. Entries with the same validator index or builder key are not assumed distinct (unlike the separate Nodup results), so the statement also covers arbitrary registries. It does not model the execution-layer EIP-8483 predeploy contracts, their bytecode or queues (the credited EL-B2 extension), nor the deposit, withdrawal, consolidation or voluntary-exit request lists."
+}
