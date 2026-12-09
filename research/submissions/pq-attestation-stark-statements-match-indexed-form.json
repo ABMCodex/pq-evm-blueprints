@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EthLib#5566): from PQ an attestation's per-committee STARK statements and its indexed form carry the same leanXMSS claims",
+  "claim": "Theorem `PqAggregateIndexedClaims.attestationStatements_claims_eq_indexedAttestation_pq` (self_defs = 0, dependencies [], ethlibLint clean) over ethereum/EthLib@7e6e4b91 (pq). From PQ (EIP-8530) an attestation carries no signature. Gossip (`attestationStatementsOf`) and the block (`processStark` via `getBlockStatements`) check a STARK proof against ONE STATEMENT PER COMMITTEE, keys in committee (shuffle) order. `isValidIndexedAttestation`, the check behind attester slashings and the fork choice's attester-slashing handler, checks ONE statement over the keys of the SORTED attesting indices. For every fork with `.pq <= fork`, every state and attestation with `getAttestationStatements ... = ok statements`, `getAttestingIndices ... = ok indices` and `indices != []`, the theorem proves: (1) every statement's message is the signing root of the data under DOMAIN_BEACON_ATTESTER at its target epoch; (2) every attester names a validator of the registry; (3) a key lies in some statement iff it is the leanXMSS key at some attester (`indices.toArray.filterMap` of the registry keys); (4) for every proof, `getIndexedAttestation` returns the indexed form with exactly `indices` and the data, and `isValidIndexedAttestation` of it is `ok (decide (indices.length <= maxAttesters) && verifyAggregates #[{keys of indices, root}] proof)`; (5) for any `checks.xmss.verifyAggregates` that depends only on the set of (key, message) claims, that value equals `decide (indices.length <= maxAttesters) && verifyAggregates statements proof`. So under a claim-set STARK verifier, the proof bytes that gossip or a one-attestation check accepted are valid evidence for the attestation's IndexedAttestation in an attester slashing, and vice versa. Without that property the two checks read different statement arrays, and a proof of one shape need not pass the other.",
+  "novelty": "EthLib relates the per-committee statements to the attesters in one direction only: `exists_statement_of_attester` (Proofs/Transition/StarkStatements.lean) puts each attester's key in some statement, which StarkSite uses for block soundness. Nothing relates them to the indexed form: `isValidIndexedAttestation_of_pq_le_eq` (AttesterSlashingEpoch.lean) evaluates the indexed check alone, and no lemma links an attestation's STARK statements to that single statement. On this track, #470 characterises gossip aggregate acceptance from PQ, and #476 / #489 process attester slashings by assuming `isValidIndexedAttestation ... = ok true`. None says where that true can come from for an aggregate. This result supplies the missing bridge. It proves exact claim-set equality (both directions, messages included), computes the indexed form's check exactly, and states the claim-set condition under which one proof serves both. gh search on pq-evm-blueprints for isValidIndexedAttestation / attestationStatementsOf / verifyAggregates / IndexedAttestation finds only #470 #476 #489.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/StarkStatements.lean",
+      "relationship": "Source of `getAttestationStatements_of_attesterShuffle`, `committeesAttestersOf_of_groups` and `exists_statement_of_attester`, used directly. Upstream proves attester-to-statement inclusion only; this result adds the converse and the indexed-form bridge."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/AttesterSlashingEpoch.lean",
+      "relationship": "Source of `isValidIndexedAttestation_of_pq_le_eq`, `indicesWellShaped`, `mapM_getValidator_of_lt` and `isValidIndexedAttestation_of_indicesWellShaped_eq_false`, used to evaluate the indexed check exactly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#attestation-proofs",
+      "relationship": "Normative source of the STARK attestation proofs that replace aggregate signatures from PQ; both statement shapes come from it as EthLib encodes it."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#470 (gossip aggregate acceptance from PQ)",
+      "relationship": "Complementary: #470 states when gossip accepts an aggregate, including its `attestationStatementsOf` STARK check; this result relates the statements of that check to the indexed form. No code shared."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#476 and #489 (attester slashing from PQ)",
+      "relationship": "Complementary: both assume `isValidIndexedAttestation ... = ok true` for the slashing's indexed attestations; this result shows when an aggregate's proof yields that hypothesis. No code shared."
+    }
+  ],
+  "research_direction": "IV-G / EthLib#5566: consistency of the leanXMSS STARK statement shapes across gossip, blocks and slashing evidence.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EthLib@7e6e4b91 Consensus/Transition/Block.lean (isValidIndexedAttestation, attestationStatementsOf), Operations.lean (processStark), Gossip/Attestation.lean and Cryptography/Xmss/Checks.lean. The `verifyAggregates` docstring says a STARK proves a set of claims, so order and repeats may not matter, but the structure does not require it. Noticed that the two PQ statement shapes differ and that no proof relates them. Searched track PRs (open and merged) for overlap."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-attestation-stark-statements-match-indexed-form.json",
+    "reproduce": "pnp check research/submissions/pq-attestation-stark-statements-match-indexed-form.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 on the artifact source with its two imports, inside ethereum/EthLib@7e6e4b91 with leanVM@b813e679."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the unrelated statement shapes, chose the statement and its hypotheses, and wrote and machine-checked the proof. All definitions and supporting lemmas come from ethereum/EthLib@7e6e4b91 (CC0-1.0), used unchanged."
+  },
+  "limitations": "(1) The claim-set property of `verifyAggregates` is a hypothesis of part (5); EthLib's `XMSSChecks` documents it but does not require it, and the theorem does not prove it of leanVM's STARK verifier. (2) Claim sets only: keys are compared as sets, not as multisets with counts or order. Committee disjointness is not used, and duplicates would not be detected. (3) One attestation at a time: a block's STARK proof covers the statements of all its attestations, so reusing it for one indexed attestation needs a subset (monotonicity) property, which is not covered. (4) Gossip reads the statements with a shuffle passed in; they match `getAttestationStatements` when it is the state's `attesterShuffle` (upstream `getAttestationStatements_of_attesterShuffle`). The theorem is stated for `getAttestationStatements`."
+}
