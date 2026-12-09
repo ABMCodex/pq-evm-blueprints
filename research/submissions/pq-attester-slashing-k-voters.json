@@ -1,0 +1,101 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From PQ, an attester slashing of k voters slashes exactly its slashable common voters, and room on the pre-state covers all k (EthLib@7e6e4b91)",
+  "claim": "After the PQ fork, EthLib's block step on an attester slashing with any number k of common voters is determined, and it succeeds under room read off the state before it. Lean, over ethereum/EthLib@7e6e4b91 (the track pin).\n\nPqSlashingFold.processAttesterSlashing_eq_foldlM_slashValidator_pq, for every preset, config, signature checks, state and fork with .pq <= fork. Assume: the two data are a double or surround vote (isSlashableAttestationData); both indexed attestations pass EthLib's check, isValidIndexedAttestation config checks state attestationK = ok true, which from PQ is, by EthLib's isValidIndexedAttestation_of_pq_le, the check of the attestation's aggregate proof against the leanXMSS keys the registry holds at its indices; each common index (slashingIndices slashing) has a validator in the registry, and `marks` tells whether that validator is slashable at the current epoch; and some common index is marked. Write slashed for the marked common indices, in increasing order.\n\n(1) Equation. processAttesterSlashing config checks state slashing = liftAccessor (slashed.foldlM (fun s index => slashValidator config s index) state): the same state, or the same error. Common voters that are already slashed, not yet active or withdrawable are skipped. No room is assumed.\n\n(2) Success, from the pre-state alone. Assume also: the hypotheses under which EthLib proves that ONE exit succeeds from Electra (initiateValidatorExit_total_of_electra: registry within its limit, stake sum below 2^64, a ceiling `bound` over the first exit epoch, the end of the exit queue and every set exit epoch, with bound + exitCost + the withdrawability delay < 2^64 - 1), with four churn ceilings above the carried churn where EthLib asks three; the slashings window fits; the epoch's slashed balance plus the effective balances of all of `slashed` is below 2^64; the proposer is read and its balance plus those effective balances is below 2^64; each reward times PROPOSER_WEIGHT fits; balances match the registry. Then there is `after` with processAttesterSlashing ... = ok after, and slashedFlag after index = ok true for every index in `slashed`.\n\nWhy (2) is not k copies of the one-voter case. EthLib's SlashRoom speaks of the state a slashing starts from. The j-th voter is slashed in the state after j - 1 slashings, which have moved the exit queue and its carried churn, the epoch's slashed balance, the proposer's balance and the registry. Room for each voter alone on the pre-state does not compose (voters of effective balance e, slashed balance s with s + e < 2^64 <= s + 2e: each alone passes, the pair overflows). The proof applies EthLib's one-slashing totality at each intermediate state, carrying an invariant through the fold: the queue ceiling plus the exit cost still owed never grows, the carried churn stays under one ceiling, the slashed balance and the proposer's balance grow by at most the effective balances already slashed, and the proposer and each later voter's record stay.",
+  "novelty": "New: the k-voter statement. Upstream has (a) the one-voter equation before PQ only (processAttesterSlashing_eq_slashValidator_of_single, AttesterSlashingAccepted.lean L91, `before : fork < .pq`); (b) the PQ reduction processAttesterSlashing_of_pq_le (AttesterSlashingEpoch.lean L209), which stops before the fold of slashIfSlashable; (c) SlashRoom and slashValidator_total_of_room (Totality/SlashValidator.lean L31, L52) for ONE slashing from the state it starts in; (d) on a chain run from genesis, slashValidator_total_of_block (Totality/ChainBlock.lean L1151): one validator at the state BEFORE an attester slashing, from room that the private slashingTurn_balanceRoom and slashingTurn_exitRoom (L879, L1041) carry across the block's EARLIER, already accepted slashings; (e) forward facts from an accepted step: the private exit-queue invariant Holds/Moves (Totality/ExitsBlock.lean L151, L181) through slashValidator and an accepted slashing's fold (moves_slash L868, moves_attesterSlashing L891), and what an accepted slashing did (Block.lean L688-L803). None says that an attester slashing is accepted, or that a later voter of the same slashing can be slashed. On the track, our credited #476 is the one-voter case: one totality call on the pre-state. Ours: the equation for any number of voters, and success from pre-state room, by re-establishing SlashRoom after each slashing inside one fold, which #476 has no counterpart of. The ideas are upstream's: the exit-cost potential and its preservation (re-proved as exit_kept from the public churnQueue_spend and epochs_le_div_add_one, since upstream's step lemmas are private) and the accumulation of slashed balances; the per-step facts come from public lemmas (balance_slashValidator, readCircular_writeCircular, getValidator_setValidator_of_ne). Census, 9 Dec 2026: no other slashing-step record on pq-evm-blueprints; #354 (PowerVANO, exit requests) shares only liftAccessor; verified-ethereum has #287 and #320 only (signer leaf reuse).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/476",
+      "relationship": "Our own credited record pq-lone-double-vote-slashable: both attestations name one and the same validator; the equation with slashValidator, and success under EthLib's SlashRoom on the pre-state, which for one voter is the whole room. Conjunct (1) here at k = 1 is its attester equation, restated through isValidIndexedAttestation; its proposer conjunct is not covered. New here: any number of common voters, the marks read in the pre-state, and conjunct (2), where SlashRoom has to be supplied at every intermediate state. Not a dependency: its theorem is not used in the proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/AttesterSlashingEpoch.lean#L179",
+      "relationship": "isValidIndexedAttestation_of_pq_le and processAttesterSlashing_of_pq_le (L209): from PQ an indexed attestation is valid when one leanXMSS aggregate check passes, and the slashing is its chain of checks. They give the meaning of our validity hypotheses; they stop before the fold and conclude nothing about a slashing. Upstream's one-voter equation is before PQ only (AttesterSlashingAccepted.lean L91, `before : fork < .pq`). None is used in the proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Totality/SlashValidator.lean#L52",
+      "relationship": "slashValidator_total_of_room and SlashRoom (L31): one slashing succeeds from the state it starts in. Used once per voter, at the intermediate state; the work here is to supply SlashRoom there from the pre-state."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Totality/RegistryElectra.lean#L701",
+      "relationship": "initiateValidatorExit_total_of_electra: one exit succeeds under a ceiling on the exit queue. Used at each intermediate state. Its step lemma initiateValidatorExit_kept (L350) and the block-level invariant Holds/Moves with moves_slash (ExitsBlock.lean L151, L868) are private; the preservation of the ceiling is proved again here, with upstream's cost idea."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Totality/ChainBlock.lean#L1151",
+      "relationship": "slashValidator_total_of_block: at the state before an attester slashing of a block, on a chain run from genesis, slashing any one validator succeeds, from room its private helpers (L879, L1041) carry across the block's earlier accepted slashings. It does not cover the states after the first voter of the same slashing; not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Block.lean#L788",
+      "relationship": "processAttesterSlashing_slashed and foldlM_slashIfSlashable (L688): an accepted slashing slashed some common voter. The converse direction, and for one voter only; not used."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#attestation-proofs",
+      "relationship": "EIP-8530 attestation proofs, which replace BLS aggregate signatures from PQ and which EthLib's isValidIndexedAttestation models as one verifyAggregates statement per attestation."
+    },
+    {
+      "reference": "pq-evm-blueprints #470 (DaveDave-infosec), #460 and #471 (using-system), #354 (PowerVANO), merged; #411, #415, #469 (this account)",
+      "relationship": "#470: when gossip accepts an aggregate from PQ. #460, #471: honest attestations and the honest block, whose slashing lists are empty. #354: EIP-8530 voluntary exit requests, sharing only liftAccessor. Other functions; not used. Ours: other subjects (EIP-8141), disclosed; no dependency."
+    }
+  ],
+  "research_direction": "IV-G (EthLib#5566, PQ Gasper): accountable safety after the PQ fork; slashing of leanXMSS double votes",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib, pq branch at 7e6e4b91",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned library. It defines processAttesterSlashing, slashIfSlashable, slashValidator, SlashRoom, exitCost and exitChurnCeiling, and proves the one-slashing and one-exit totality theorems and the churn lemmas that the proof uses, and the PQ reading of validity.",
+        "priority_evidence": "Those definitions and theorems are upstream's and predate this work, and so are the exit-cost potential and its invariant across slashings; only the k-voter equation and its success from the pre-state are claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ],
+        "relationship": "Specifies the leanXMSS signatures and the STARK attestation proofs that replace BLS at the PQ fork; EthLib's checks model them.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked consequence for slashing is claimed."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/issues/5566",
+        "title": "pq: meta: consensus: track PQ Gasper on the pq branch",
+        "authors": [
+          "fradamt-agent"
+        ],
+        "relationship": "The tracking issue for PQ Gasper on EthLib's pq branch, the direction this record belongs to.",
+        "priority_evidence": "The issue sets the direction; it does not list this statement."
+      },
+      {
+        "reference": "https://arxiv.org/abs/1710.09437v4",
+        "title": "Casper the Friendly Finality Gadget",
+        "authors": [
+          "Vitalik Buterin",
+          "Virgil Griffith"
+        ],
+        "relationship": "The two slashing conditions (double vote, surround vote) that isSlashableAttestationData checks and that accountable safety rests on.",
+        "priority_evidence": "The slashing conditions are theirs; nothing about them is claimed here."
+      }
+    ],
+    "discovery_basis": "Found by reading EthLib's slashing proofs at the PQ pin: the PQ reduction stops before the fold, and every totality theorem about slashValidator is for one slashing from its own starting state. We asked what the fold needs of the state before it, and proved it."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-attester-slashing-k-voters.json",
+    "reproduce": "pnp check research/submissions/pq-attester-slashing-k-voters.json --lean (Policy v7 image sha256:ba418ed153df..., EthLib@7e6e4b91). Six kernels pass; axioms propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "acastellana, with Claude Fable 5.2. Claude wrote the Lean proof and this record and ran the six-kernel check at the track pins (protocol bbc8ea8, Policy v7). processAttesterSlashing, slashIfSlashable, slashValidator, SlashRoom, exitCost, isValidIndexedAttestation and its PQ reading, the one-slashing and one-exit totality theorems, the churn lemmas, the exit-cost potential and its invariant are by the ethereum/EthLib contributors; EIP-8530 is by Justin Traglia, Mikhail Kalinin, Kevaundray Wedderburn and Potuz; the slashing conditions are Buterin and Griffith's. Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "The room in (2) is sufficient, not least: it is EthLib's one-exit room with one more churn ceiling, and budgets that charge every slashed voter its full effective balance although the proposer earns only the whistleblower share. No converse: nothing says the slashing fails when the room fails. The counterexample to composing one-voter rooms is described in words, not formalized. Validity of the two indexed attestations is a hypothesis in EthLib's own terms; its PQ reading (one verifyAggregates check on leanXMSS keys) is upstream's theorem, not restated. The checks are abstract, as everywhere in EthLib: no STARK soundness and no leanXMSS unforgeability is claimed, and nothing says the voters signed. That each common voter is in the registry is a hypothesis; from PQ the validity check reads each voter's record, but that step is not proved here. The proof of (1) does not use the fork premise, and (2) uses PQ only through Electra's exit queue, Glamsterdam's exit churn and Fulu's proposer lookahead: the statement is given from PQ, the track's scope, and is not specific to leanXMSS. (1) needs at least one slashable common voter; with none, EthLib returns noneSlashed, which is not stated here. Rejection of a failing proof is not stated. Proposer slashings are not covered. This is the block step for one attester slashing only: not the list of slashings of a block, not gossip, fork choice or the signer. Forks before PQ are not stated. At k = 1, conjunct (1) is the attester equation of our credited #476."
+}
