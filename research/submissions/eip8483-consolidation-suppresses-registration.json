@@ -1,0 +1,71 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7251/EIP-8483: a queued consolidation removes the source's PQ registration and suppresses its re-registration by the following registration payload",
+  "claim": "Proves `consolidation_suppresses_pq_registration` directly over the imported `EthLib.Consensus.Transition.PqRegistrations`, `EthLib.Consensus.Transition.Requests` and `EthLib.Consensus.Proofs.Churn` of `ethereum/EthLib@7e6e4b91` (pq branch), with no bundle-defined definition in the statement (`reachableDefinitions: []`). For every consensus `preset`, fork `fork`, `Config` `config`, `BeaconState` `state`, `electra : .pectra <= fork`, Heze window `heze : .hegota <= fork /\\ fork < .pq`, source index `sourceIndex`, source validator `source`, target index `targetIndex`, and `after` with `queueConsolidation config state electra sourceIndex source targetIndex = .ok after`, it proves a three-part conjunction. (1) **Removal**: every validator PQ registration of `after` has a validator index different from `sourceIndex`; indeed `after.validatorPqRegistrations` is exactly `state.validatorPqRegistrations` filtered by `validatorIndex != sourceIndex`, in order. (2) **Finite exit epoch**: every validator `v` that `after.validators` holds at `sourceIndex` satisfies `v.exitEpoch.toNat + config.MIN_VALIDATOR_WITHDRAWABILITY_DELAY.toNat < 2^64`, so its exit epoch is not `FAR_FUTURE_EPOCH` (this uses the `addChecked` success of the consolidation queue and the positivity of the withdrawability delay). (3) **Suppression across a payload**: for every `ExecutionRequests` `requests` and `final` with `processParentPqRegistrations after requests = .ok final`, every validator PQ registration of `final` again has validator index different from `sourceIndex`. Thus the registration payload that runs after the consolidation fold in a parent payload cannot give the consolidated source validator a PQ registration, because every request re-reads the validator's non-far-future exit epoch and returns without writing. Each conjunct is also a named theorem of the bundle (`queueConsolidation_registrations`, `queueConsolidation_exit_bound`, `payload_keeps_index_absent`).",
+  "novelty": "The pinned EthLib proves per-request facts about `processValidatorPqRegistrationRequest` (`_eq`, `_keys_nodup`, `_indices_nodup`), the builder mirror, and the payload's frame and key distinctness (`processParentPqRegistrations_eq`, `_distinct`). Credited `pr-339` proves the single-request admission guards and key-binding liveness; credited `pr-484` proves which entries a registration payload may change (payload provenance). Neither states that an exiting validator cannot receive a registration, nor what a consolidation does to the registration lists. Credited `pr-369` concerns pending consolidations, and credited `pr-477`/`#478` concern the frame executor, not the consensus registration lists. No credited record mentions `queueConsolidation`, `removeValidatorPqRegistration`, or a consolidation/registration interaction. The statement is not a collision or counterexample disjunct: its conclusions are a filtered-list equality, a numeric bound on the source's exit epoch, and a universally quantified absence of a registration for the source index after an arbitrary accepted registration payload. All three conclusions use the acceptance hypothesis `queueConsolidation ... = .ok after` (and the second acceptance `processParentPqRegistrations after requests = .ok final`); dropping either makes the statement unprovable, since the removal and the exit-epoch bound are produced by the queued consolidation and the suppression is produced by the registration fold's exit-epoch guard. Normative sources: EIP-7251 consolidation requests, which queue the source exit and withdraw the source's PQ registration from Heze, and EIP-8483 validator PQ registration requests, whose admission requires `exitEpoch = FAR_FUTURE_EPOCH`.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+      "relationship": "Pinned definition of `processValidatorPqRegistrationRequest` and `processParentPqRegistrations`, whose exit-epoch guard this theorem uses; the theorem is stated and proved over these imported definitions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Requests.lean",
+      "relationship": "Pinned definition of `queueConsolidation`, which replaces the source validator and calls `removeValidatorPqRegistration`; the removal conjunct is about this imported function."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/339",
+      "relationship": "Credited single-request EIP-8483 admission security. This result is about the consolidation interaction and the payload fold, not about one request's guards."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/484",
+      "relationship": "Credited payload provenance for `processParentPqRegistrations`: which entries may change. This result proves a cross-transition absence, after a consolidation, which the provenance record explicitly does not cover."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/369",
+      "relationship": "Credited pending-consolidation invariant. It does not treat PQ registration lists or the exit-epoch guard."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/478",
+      "relationship": "Credited EIP-8141 atomic-batch rollback. Distinct subject: consensus registration lists versus frame-executor rollback."
+    }
+  ],
+  "research_direction": "EthLib formalization of EIP-8483 PQ registrations and their interaction with EIP-7251 consolidations on the Heze window.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Requests.lean",
+        "title": "EthLib consensus transition: requests and consolidation queueing",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Imported normative transition whose `queueConsolidation` and `processParentPqRegistrations` are proved about.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on the EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Churn.lean",
+        "title": "EthLib churn proofs: consolidation epoch and frame lemmas",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Provides the upstream consolidation-churn step and frame lemmas used to read the queued exit epoch.",
+        "priority_evidence": "Same pinned revision."
+      }
+    ],
+    "discovery_basis": "Read the pinned `queueConsolidation` and `processValidatorPqRegistrationRequest`; the source's registration is removed and its exit epoch leaves FAR_FUTURE, while the registration request rejects any validator whose exit epoch is not FAR_FUTURE. Checked the credited corpus for `queueConsolidation`, `removeValidatorPqRegistration`, and consolidation/registration interaction: none is present, and the credited provenance record explicitly excludes this composition."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8483-consolidation-suppresses-registration.json",
+    "reproduce": "Run `pnp check research/submissions/eip8483-consolidation-suppresses-registration.json` and the hosted Policy v7 preflight; the selected theorem is `Contribution.consolidation_suppresses_pq_registration`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABFa891aA655d031dE040EE3CCE2a8b67185f02D",
+    "contributions": "Wrote and compiled `consolidation_suppresses_pq_registration` and its supporting lemmas over imported `EthLib@7e6e4b91` with zero reachable bundle definitions, under a positive-withdrawability-delay hypothesis.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Covers the Heze window `.hegota <= fork /\\ fork < .pq`; at `.pq` the PQ registration lists are retired and the theorem is not stated. The source suppression is a composition of an accepted `queueConsolidation` with the accepted `processParentPqRegistrations` that runs after the consolidation fold; it does not model the other stages of `processParentRequests` (deposits, withdrawals, builder requests, voluntary exits), which do not write validator PQ registrations. The exit-epoch bound assumes `config.MIN_VALIDATOR_WITHDRAWABILITY_DELAY` is nonzero, as in the mainnet and minimal presets; a zero delay would allow the checked sum to reach `FAR_FUTURE_EPOCH` and is excluded by an explicit hypothesis. The theorem does not prove churn correctness, withdrawal timing or balance effects of the consolidation."
+}
