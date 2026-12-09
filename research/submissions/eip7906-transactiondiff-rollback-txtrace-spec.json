@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-7906 TransactionDiff & TXTRACE: complete 5-table rollback/BAL isolation, refund invariance, strict no-op suppression, and opcode boundary soundness",
+  "claim": "Proves `Eip7906TransactionDiffSpec.transactionDiff_rollback_and_txtrace_spec` directly over `EthLib.Execution.Transactions.FrameProcess` and `EthLib.Execution.Evm.TransactionDiff` (ethereum/EthLib@7e6e4b91) with zero custom definitions (`reachableDefinitions: []`, `ethlibLint: true`). Establishes five protocol invariants of EIP-7906 paired with EIP-8141 and EIP-7928: (1) **Complete 5-table rollback & BAL isolation**: whenever `run.state.parent = checkpoint.run.state.parent`, `transactionDiff (run.rollback checkpoint).state (run.rollback checkpoint).receipts = transactionDiff checkpoint.run.state checkpoint.run.receipts` across all five tables (`balances`, `slots`, `codes`, `nonces`, `events`) — so every `TXTRACE` and `EVENTDATACOPY` query is rollback-invariant — even though `rollback` retains EIP-7928 BAL `accountReads`, `storageReads`, and `createdAccounts`, while zeroing all state gas on unrolled receipts; (2) **Refund invariance**: `applyRefunds` leaves all five `TransactionDiff` tables identical; (3) **Strict no-op suppression**: every entry in `balances`, `slots`, `codes`, and `nonces` has strictly distinct before/after values, directly reflected in `TXTRACE` `0x05`/`0x06` and `0x08`/`0x09` readings; (4) **Complete `TXTRACE` opcode boundary discipline**: parameters `> 0x1A` always halt, all seven scalar count/payment parameters (`0x00..0x03`, `0x11`, `0x19`, `0x1A`) halt on any `index != 0`, `0x19`/`0x1A` report exact escrow and payer (or `0` when unpaid) at index `0`, and `0x14..0x17` decode exact event topics; (5) **Clean transaction start**: `FrameLoop.start tx (TransactionState.ofBlock block)` produces the empty five-table diff `⟨[], [], [], [], []⟩`. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "Search log (2026-12-09): audited all merged `research/submissions` and open pull requests in `MuncleUscles/pq-evm-blueprints`. PR #497 (`eip7906-rollback-event-index`) proves only event count (`0x11`) and `eventData` index shifting after rollback+replay; open PR #495 proves the `runFrames` failed-ASSERT loop step. No merged or open PR proves full 5-table `TransactionDiff` equality under `FrameRun.rollback` with EIP-7928 BAL read-retention non-interference, state-gas zeroing on unrolled receipts, `applyRefunds` diff invariance, strict no-op suppression across `balances`/`slots`/`codes`/`nonces`, or `TXTRACE` parameter/index/topic boundary soundness over `EthLib@7e6e4b91`.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/TransactionDiff.lean",
+      "relationship": "Defines `TransactionDiff`, `preStateStorage`, `transactionDiff`, `TransactionDiff.trace`, and `TransactionDiff.eventData`; imported directly without modification."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Defines `FrameRun`, `FrameCheckpoint`, `FrameRun.rollback`, `FrameReceipt.unrolled`, `applyRefunds`, and `FrameLoop.start`; imported directly without modification."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/State/Tracker.lean",
+      "relationship": "Defines `TransactionState`, `ofBlock`, `getPreStateAccount`, and `restoreTxState`; transitively imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/497",
+      "relationship": "Merged EIP-7906 event-index stability across rollback and replay (`0x11` and `eventData` only); this theorem covers all five state/event diff tables, BAL read retention, `applyRefunds`, no-op suppression, and `TXTRACE` parameter/index/topic soundness."
+    }
+  ],
+  "research_direction": "EIP-7906 TransactionDiff & TXTRACE over EthLib@pq: 5-table rollback/BAL isolation, refund invariance, strict no-op suppression, and opcode boundary soundness.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/25ac2920ea3a958911e380498bb7c8fbca201542/EIPS/eip-7906.md",
+        "title": "EIP-7906: Frame Transaction Introspection & Assertions (TXTRACE / EVENTDATACOPY)",
+        "authors": [
+          "Ethereum EIP authors"
+        ],
+        "relationship": "Normative EIP-7906 specification formalized in EthLib@7e6e4b91.",
+        "priority_evidence": "Implemented in pinned EthLib@7e6e4b91."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/f1bcca1b56ee91fe115d2a8d8fd731fd6ca38bb3/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transactions",
+        "authors": [
+          "Ethereum EIP authors"
+        ],
+        "relationship": "Normative EIP-8141 rollback and refund semantics formalized in EthLib@7e6e4b91.",
+        "priority_evidence": "Implemented in pinned EthLib@7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Audited EthLib@7e6e4b91 TransactionDiff, FrameProcess, and State.Tracker on 2026-12-09 and proved the full 5-table rollback isolation, BAL read-retention non-interference, no-op suppression, and TXTRACE soundness theorem directly over EthLib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7906-transactiondiff-rollback-txtrace-spec.json",
+    "reproduce": "Run `pnp check research/submissions/eip7906-transactiondiff-rollback-txtrace-spec.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned Policy v7 verifier; headline theorem `Eip7906TransactionDiffSpec.transactionDiff_rollback_and_txtrace_spec`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xBA802D56beAA5C51a18f5e78b032ee33EB439f7D",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored by an AI agent (Antigravity / Gemini) run by the PR author (contributor of record and credit recipient). Upstream EthLib definitions are imported directly without copying."
+  },
+  "limitations": "Proves TransactionDiff and TXTRACE semantics directly over EthLib's pure state-diff, rollback, refund, and opcode functions without proving EVM bytecode step-level gas metering for TXTRACE/EVENTDATACOPY opcodes or full multi-frame runFrames termination."
+}
