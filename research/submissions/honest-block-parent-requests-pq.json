@@ -1,0 +1,95 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From PQ, EthLib's honest block passes processBlock with a full parent payload carrying execution requests (HonestBlock without parentRequests)",
+  "claim": "Over EthLib@7e6e4b91. EthLib's honest-block theorem processBlock_honestBlock proves that the block of an honest proposer passes processBlock and gives every honest attester the timely target flag, under the model restriction HonestBlock.parentRequests ('A full parent with requests is not covered', still present at EthLib's pq head 18c82718). The selected theorem HonestBlockParentRequests.result proves the PQ case without that restriction. Hypotheses: the fields of HonestBlock that apply from PQ other than parentRequests and parentRequestsRoot, stated directly (slot, proposer, parent root, VRF reveal, empty slashings and exits, a self-built bid at the slot on the latest or the parent block hash, with a new block hash, its parent root, mix and blob bound); the parent payload with its requests passes, and the withdrawals pass after it and the header (EthLib assumes the withdrawals too; the payload step's own success, which checks the requests against the root in the parent bid and applies them, replaces parentRequestsRoot); the proposer is registered, not slashed and holds the VRF root of its seed; the vote, key-ownership, aggregation and merge hypotheses of processBlock_honestBlock in their PQ form, and its preset and slot conditions; WithinBudget and ParticipationMatches on the state before the block, with payment room and reward room for the budget raised by the amounts of the parent's deposit requests (raised + (votes + 1) * registry size * 64 * baseRewardCeiling < 2^64, coarser than EthLib's room, which divides the per-vote term by 448); MIN_ACTIVATION_BALANCE <= MAX_EFFECTIVE_BALANCE_ELECTRA, the least exit churn and one increment within the budget. EthLib's InactivityScoresMatch, committee-size bound, registration of honest validators outside the committees and its sync and eth1 conditions are not needed. Conclusion: processBlock config checks engine state block = .ok after, and every honest member of each committee of each vote holds the timely target flag of its target epoch in after, when the state holds the vote's target root at that epoch. The proof runs the block step by step on the state after the parent payload: the header (proposer and its slashed flag kept), the withdrawals, the self-built bid (the latest block hash is the bid's parent hash), the RANDAO step (VRF root kept), the attestations by the end-to-end theorem of our credited #460 (budget carried across the requests, committee form of #380) and the STARK check, whose statements are shown equal on the attesting state and the state before the block without the same registry (same shuffle seed and active indices of the recent epochs, same leanXMSS key at each position).",
+  "novelty": "First proof that EthLib's honest block passes processBlock with a full parent payload that carries execution requests. EthLib's processBlock_honestBlock and the track's merged records state block acceptance only with an empty request list; merged records cover the parent payload step itself (#353: from PQ, a full parent before the PQ fork passes, given that its requests apply) and what honest attestations read and their validity after it (our #380 and #460, both dependencies). New obstacles: (a) the requests rewrite validator records (exit epochs, credentials), so EthLib's private STARK lemma getBlockStatements_eq_of_kept, which needs the same registry, does not apply; statements_eq adapts it to need only the shuffle (seed and active indices), the committee counts, the domain and the leanXMSS key per position; (b) the proposer's slashed flag and VRF root and every leanXMSS key survive every request kind (records_parentPayload, through EthLib's public combinator processParentExecutionPayload_step_of; EthLib's public frame of the parent payload keeps a slashed validator slashed and the BLS keys, not an unslashed flag, the VRF root or the leanXMSS key); (c) the header, withdrawals, self-built bid and VRF RANDAO steps are re-run from the post-payload state up to EthLib's AttestationReadsKept, the input of #460's end-to-end theorem, and the block is assembled through the operations and the STARK check. EthLib's processBlock_honestBlock exports 6.95M lines (BLS branches); this PQ theorem 2.31M.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBlock.lean",
+      "relationship": "processBlock_honestBlock (the theorem generalized, from PQ). Its private lemmas restated here: processAttestation_ok_of_checks and foldlM_processAttestation_checks (from PQ, as processAttestation_checks_pq and foldlM_checks_pq), getSeed_eq_of_mixesKept, getBlockStatements_eq_of_forall₂, processStark_of_groups, groups_of_honestAttestations; getBlockStatements_eq_of_kept adapted as statements_eq (same fold; each attestation's statements are compared under the same active indices of the recent epochs and the same leanXMSS key at each position instead of the same registry)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBlockInput.lean",
+      "relationship": "HonestBlock and its parentRequests restriction; stateBeforeOperations_honestBlock_deposits, whose plan is followed from the post-payload state. Private lemmas restated: keptOf, keptOf_processBlockExecution, stakeSum_le, withinBudget_kept, processBlockHeader_honest (header_honest), processExecutionPayloadBid_honest (bid_honest, with the bid's fields given directly); the PQ branch of the public processRandao_ok_of_honestReveal restated as randao_pq."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Invariants.lean",
+      "relationship": "Public processParentExecutionPayload_step_of, which records_parentPayload instantiates with per-request lemmas; frame_processParentExecutionPayload (Frame: a slashed validator stays slashed, BLS keys kept as a prefix, KeysOfFork) does not give that an unslashed validator stays unslashed or that the VRF root and leanXMSS key are unchanged. Private BalanceDown.trans of Transition/BalanceNotRaisedBlock.lean is restated as balanceDown_trans."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/353",
+      "relationship": "Merged record by another contributor: from PQ, the parent payload step of a full parent before the PQ fork passes, given that its requests apply, carry no PQ-only entry and their Heze-form root matches the parent bid. This bundle takes the payload step's success as a hypothesis, for any full parent and requests, and proves what follows it; for such a parent #353 discharges that hypothesis up to the application of the requests."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/335",
+      "relationship": "Merged record by another contributor (CL-A1): from PQ, a block that processBlock accepts is applied with its proposer's leanXMSS signature, processBlock success being its hypothesis; this theorem supplies that hypothesis for an honest block whose parent payload carries requests."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/380",
+      "relationship": "Our credited CL-B1 bundle (dependency): committee form, its preservation by the parent payload, equality of honest attestations. Used here for the active indices that the STARK statements read, and through #460 for the attestations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/460",
+      "relationship": "Our credited CL-B1 full bundle (dependency): its end-to-end conjunct gives the honest attestations' passage and target flags on any state that keeps what they read after a full parent payload with requests, its budget conjunct the budget carry. This bundle supplies that state and the rest of processBlock (header, withdrawals, bid, RANDAO, STARK check, operations)."
+    }
+  ],
+  "research_direction": "IV-G EthLib#5566: the honest-block theorem from PQ with a full parent payload carrying execution requests",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestBlock.lean",
+        "title": "EthLib honest block (processBlock_honestBlock)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "The theorem this bundle proves without its parentRequests restriction, from PQ.",
+        "priority_evidence": "Present at the pinned EthLib commit 7e6e4b91."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/380",
+        "title": "CL-B1: a full parent payload with any requests keeps what honest attestations read",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "The credited bundle this proof depends on for the committee form and its preservation.",
+        "priority_evidence": "Merged and credited as pr-380-c88d3d0344c1-2203bd43021e."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/460",
+        "title": "From PQ, honest attestations pass after a full parent payload with any execution requests, budget carried",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "The credited bundle this proof depends on for the attestations after the parent payload.",
+        "priority_evidence": "Merged and credited as pr-460-834377a76c61-06e8f18d832b."
+      }
+    ],
+    "discovery_basis": "On 2026-12-09 the contributor's agent listed which steps of processBlock from PQ read state that the parent's requests change (header: proposer and slashed flag; RANDAO: VRF root; STARK: shuffle and leanXMSS keys; attestations: committees and budget), measured the export of EthLib's lemmas with the pinned image (randao lemma 5.07M because of its BLS branch, its PQ part 0.25M), and checked open PR titles."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/honest-block-parent-requests-pq.json",
+    "reproduce": "Run pnp check research/submissions/honest-block-parent-requests-pq.json --lean (dependencies pr-380-c88d3d0344c1-2203bd43021e, bundle 6d469543, and pr-460-834377a76c61-06e8f18d832b, bundle a8133eae), or the hosted pnp preflight PR_NUMBER --wait. The pinned pipeline (scripts/verify_open.py at protocol bbc8ea8a, image open-math-full-lean-v7@sha256:ba418ed1, amd64 emulation, local dependency manifest with the artifacts of #380 and #460) passed this exact artifact (sha256 6a5adc39) with all six checkers in 266 s wall: statement hash 3039594c0f2873ab6029faed9d522eb0b7f05ce472848b97015a12b45a5f51fc, rendered statement 31,358 bytes, axioms propext, Classical.choice and Quot.sound, proof body uses pr-380 and pr-460, no declaration outside the bundle namespaces. The selected theorem's closure exports 2,307,470 lines (cap 3,750,000); the source compiles with -DwarningAsError=true."
+  },
+  "dependencies": [
+    {
+      "id": "pr-380-c88d3d0344c1-2203bd43021e",
+      "use": "result destructures #380's selected theorem ParentRequestsKeepReads.result and uses its preservation of the committee form by the parent payload for the active indices of the recent epochs, which the STARK statements read (statements_eq).",
+      "importance": "It shows the statements of the block's attestations unchanged by the parent's requests, without the same registry."
+    },
+    {
+      "id": "pr-460-834377a76c61-06e8f18d832b",
+      "use": "result destructures #460's selected theorem ParentRequestsHonestAttestations.result at altair and pq: its end-to-end conjunct, applied to the parent payload and to the AttestationReadsKept that this bundle proves for the state after the header, withdrawals, bid and RANDAO, gives the attestation fold and the target flags; its budget conjunct gives the registry size after the payload; #460's Shaped invariant gives what the fold changes.",
+      "importance": "It supplies the attestation step of the block after a parent payload with requests, with the budget carried across the requests."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Own and new: RecordsKept, recordsKept_setValidator, the per-request record lemmas and records_parentPayload, pubkey_eq, the generalization in statements_eq, honestAttestation_data (the data part of EthLib's honestAttestation_spec, re-proved without its BLS part), and the proof of result (the steps after the payload up to AttestationReadsKept, the STARK check, the operations). Adapted from EthLib (CC0) with attribution: statements_eq from getBlockStatements_eq_of_kept, randao_pq from the PQ branch of processRandao_ok_of_honestReveal; restated: the other EthLib lemmas named in prior_art. The attestation step and the budget carry come from our credited #460 (dependency). AI agents (Claude Code) wrote the Lean source and this record for the contributor, who set the goal and the review rules."
+  },
+  "limitations": "From PQ only. The parent payload's own success with its requests (their root check and their application) and the withdrawals after it are hypotheses (EthLib assumes the withdrawals too). Only self-built bids, as in HonestBlock. The theorem states HonestBlock's fields from PQ directly, since EthLib's structure contains parentRequests; it does not change EthLib's HonestBlock. Hypotheses stronger than EthLib's: payment room and reward room for the budget raised by the parent's deposit amounts, the reward room without EthLib's division of the per-vote term by 448 (at mainnet presets with 16 votes it holds for registries below about 4.0 million validators, against about 66 million for EthLib's form); extra: MIN_ACTIVATION_BALANCE <= MAX_EFFECTIVE_BALANCE_ELECTRA, the least exit churn and one increment within the budget (mainnet values meet them). The statement renders at 31,358 bytes. Model as in EthLib; not a security reduction."
+}
