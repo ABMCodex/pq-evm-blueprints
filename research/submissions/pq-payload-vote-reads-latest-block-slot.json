@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EIP-8530): from PQ, exactly which payload-availability bit an attestation's payload vote is checked against (EthLib getLatestBlockSlot)",
+  "claim": "Theorem `PqPayloadVoteSlot.payloadMatches_pq_eq_ok_iff` (self_defs = 0, dependencies [], ethlibLint clean) over ethereum/EthLib@7e6e4b91 (pq). Take any preset, any fork with .glamsterdam <= fork and .pq <= fork, any state, parent slot and attestation data whose vote is not for the block of its own slot (isAttestationSameSlot = .ok false). Then EthLib's payloadMatches state gloas data parentSlot = .ok matching holds exactly when there are a slot b and a bit `available` with: (i) either parentSlot <= data.slot and b = parentSlot, or data.slot < parentSlot and the state keeps a root r at data.slot, every slot from b to data.slot keeps r, and the run cannot be extended down: b = 0, or b + SLOTS_PER_HISTORICAL_ROOT <= state.slot (oldest kept slot), or slot b - 1 keeps a root different from r; (ii) the availability bit at b mod SLOTS_PER_HISTORICAL_ROOT is `available`; (iii) matching = (data.index == if available then 1 else 0). In particular payloadMatches never fails on such a vote except when the root at data.slot or the bit is missing. Supporting theorems in the same bundle: latestBlockSlotSearch_eq_ok_iff and getLatestBlockSlot_eq_ok_iff (the exact result of the PQ search, by strong induction), getLatestBlockSlot_eq_latest_proposal and payloadMatches_pq_of_latest_proposal: if every kept root is the root of the latest proposal at or before its slot and distinct proposals have distinct roots, the search returns the slot of the latest proposal at or before the vote's slot, so from PQ a vote older than the parent is checked against the availability bit of the very block it names.",
+  "novelty": "EIP-8530 raises the least attestation inclusion delay at PQ (MIN_ATTESTATION_INCLUSION_DELAY_PQ = 2), so the head a vote names can be older than the parent of the including block. EthLib@7e6e4b91 handles this with a new PQ-only accessor, getLatestBlockSlot / latestBlockSlotSearch, that walks back over the kept block roots. Upstream proves only that the search returns some slot (private latestBlockSlotSearch_exists / getLatestBlockSlot_exists in Proofs/Transition/AttestationAccepted.lean) and that payloadMatches reads the bit at whatever slot it returns (payloadMatches_of_not_sameSlot). Nothing states which slot that is. This result gives the exact specification of the search and of the PQ payload check, and the semantic bridge to proposals: the bit read is that of the voted block. Searched open and merged pq-evm-blueprints PRs for getLatestBlockSlot, payloadMatches, MIN_ATTESTATION_INCLUSION_DELAY_PQ, inclusion delay and payload timeliness: none.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Participation.lean",
+      "relationship": "Source of latestBlockSlotSearch, getLatestBlockSlot, payloadMatches and minAttestationInclusionDelay, used unchanged. The theorem specifies these definitions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/AttestationAccepted.lean",
+      "relationship": "Proves that the PQ search and getLatestBlockSlot return some slot (totality). This result proves which slot, as an exact iff, and needs no window hypotheses."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Participation.lean",
+      "relationship": "payloadMatches_of_not_sameSlot (reads the bit at the located slot) is used for the reverse direction; getBlockRootAtSlot_ok_iff / _exists from Proofs/Accessors.lean give the kept window."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#attestation-inclusion-delay",
+      "relationship": "Normative source of the PQ inclusion delay (the pin EthLib cites), which makes the head of an included vote possibly older than the parent and motivates the new search."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7732#beacon-chain-changes",
+      "relationship": "EIP-7732 (ePBS) introduces the payload vote by attestation index and the execution payload availability bits that the check reads."
+    }
+  ],
+  "research_direction": "IV-G: PQ consensus (EthLib#5566), EIP-8530 attestation inclusion delay and the ePBS payload vote.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Grepped EthLib@7e6e4b91 consensus modules for PQ-only code paths and compared them with the theorems in Consensus/Proofs and with open and merged pq-evm-blueprints PRs. getLatestBlockSlot has only a totality lemma upstream and no PR mentions it, payloadMatches or the PQ inclusion delay."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-payload-vote-reads-latest-block-slot.json",
+    "reproduce": "pnp check research/submissions/pq-payload-vote-reads-latest-block-slot.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 on the artifact source with its one import (EthLib.Consensus.Proofs.Participation), inside ethereum/EthLib@7e6e4b91."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement, proved the exact search specification by strong induction on the slot, the payload-check iff, and the latest-proposal bridge, and machine-checked them. Definitions come unchanged from ethereum/EthLib@7e6e4b91 (CC0-1.0)."
+  },
+  "limitations": "(1) Specification of the accessor only: the theorem does not prove that states reached by the transition satisfy the latest-proposal model used by the bridge corollary; that is stated as a hypothesis (kept roots are latest-proposal roots, distinct proposals have distinct roots). (2) When the run of equal roots reaches the oldest slot the state keeps (no block for SLOTS_PER_HISTORICAL_ROOT slots), the search stops there, and the bit read is that edge slot, not the block's; the iff states this case explicitly. (3) Votes for the block of their own slot are covered upstream (payloadMatches_of_sameSlot) and excluded here. (4) No statement about the TIMELY_HEAD flag beyond the payload check."
+}
