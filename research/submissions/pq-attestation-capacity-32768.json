@@ -1,0 +1,56 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EIP-8530): from PQ an indexed attestation holds 32,768 validators, so a slot fits only up to 2^20 active, yet blocks accept larger aggregates (formal)",
+  "claim": "Theorem `PqAttestationCapacity.pq_attestation_capacity` (self_defs = 0, dependencies [], ethlibLint clean) over ethereum/EthLib@7e6e4b91 (pq). (1) On mainnet maxAttesters is 32,768 = 2048 x 16 from PQ (EIP-8530 cuts the committee bits to MAX_COMMITTEES_PER_SLOT_PQ = 16 and keeps MAX_VALIDATORS_PER_COMMITTEE = 2048), against 131,072 from Electra to Heze. (2) For any preset and config with CommitteeCountsValid, when the committees of a slot compute (mapM of getBeaconCommittee over the committee count is ok), their sizes sum to exactly floor(n*(k+1)/P) - floor(n*k/P), with n = |getActiveValidatorIndices| of the slot's epoch, P = SLOTS_PER_EPOCH and k = slot mod P, whatever the committee count. (3) For every n, all 32 slot shares fit 32,768 iff n <= 2^20 = 1,048,576; on mainnet from PQ a slot's committees fit maxAttesters when n <= 2^20 and exceed it when n >= 2^20 + 32. (4) From PQ, for any preset, config and signature checks, an attestation that carries the data, names every committee of its slot (getCommitteeIndices = range of the count) and marks every member (bits = replicate size true per committee) passes processAttestation with no bound on its size (under the inclusion, budget, participation and payment hypotheses of EthLib's processAttestation_exists_ok, nonempty committees and the shuffle room) and sets the target flag of every member; for any STARK proof its indexed form getIndexedAttestation is ok and names exactly as many indices as the committees hold, and above maxAttesters isValidIndexedAttestation returns ok false for any checks. (5) From PQ (valid committee counts, positive committee bits) such an attestation exists for any data and computed committees. So on mainnet with >= 2^20 + 32 active validators, a block accepts a full-slot attestation whose indexed form cannot be attester-slashing evidence.",
+  "novelty": "EthLib's processAttestation_honestSlotAggregate (Proofs/HonestSlotAggregate.lean) assumes `.glamsterdam <= fork -> sum of committee sizes <= maxAttesters`. From PQ that hypothesis fails for every slot once 2^20 + 32 validators are active (mainnet scale), while before PQ the threshold is 2^22: EIP-8530 shrinks the per-slot capacity of an indexed attestation fourfold. This result (a) gives the exact slot share (upstream SlotCommitteeStake proves only <= n/P + 1), (b) pins the mainnet threshold exactly, (c) shows block processing from PQ needs no such bound (only the BLS indexed check before PQ used it): a slot-wide attestation marking every member is accepted at any registry size, and (d) shows the asymmetry: the indexed form of that accepted attestation fails isValidIndexedAttestation, which attester slashings and the fork choice's slashing handler use. No theorem or PR states the PQ attestation capacity or its 2^20 threshold.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/HonestSlotAggregate.lean",
+      "relationship": "processAttestation_honestSlotAggregate carries the size bound that fails from PQ above 2^20 + 32 active validators. Part (4) proves the PQ step without it for any full-slot attestation. Its private helpers committeeAttesters_honest, attestationCommitteesSize_honest, committeesAttestersOf_honest, filterMap_zipIdx_increasing and getCommitteeIndices_ofFn_contains are reproduced in the bundle namespace. honestSlotAggregate_spec / honestSlotAggregate_exists_ok are not used: their closures crash the nanoda checker (empty stderr) under Policy v7."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/SlotCommitteeStake.lean",
+      "relationship": "sum_size_le_of_mapM_getBeaconCommittee gives the upper bound n/P + 1; part (2) adapts its telescoping proof to the exact equality (private size_of_getBeaconCommittee reproduced)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Containers/Attestation.lean",
+      "relationship": "maxAttesters / maxCommitteesPerSlot definitions (MAX_COMMITTEES_PER_SLOT_PQ = 16)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Block.lean",
+      "relationship": "isValidIndexedAttestation: from Gloas rejects more than maxAttesters indices (EIP-7688 progressive list)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/534",
+      "relationship": "Relates per-committee STARK statements to the indexed form at PQ (claims match, length guard included); it does not bound or characterize the capacity. Complementary."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+      "relationship": "Normative source (EthLib's pin) of the PQ committee bits and attestation proofs."
+    }
+  ],
+  "research_direction": "IV-G: PQ consensus (EthLib#5566), EIP-8530 attestation aggregation capacity and attester-slashing evidence at mainnet registry sizes.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared the PQ constants of EthLib@7e6e4b91 (MAX_COMMITTEES_PER_SLOT_PQ, maxAttesters, committeeCountOf) with the size hypotheses of the upstream honest-aggregate and liveness proofs (`bounded`, `committeeSizes`), and checked where maxAttesters is enforced from PQ (isValidIndexedAttestation only; processAttestationAltair and computeOnChainAggregate skip it from Gloas). gh search of pq-evm-blueprints PR titles/diffs (32,768, capacity, maxAttesters, committees per slot, 2^20): only #534 touches the indexed-form guard."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-attestation-capacity-32768.json",
+    "reproduce": "pnp check research/submissions/pq-attestation-capacity-32768.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 on the artifact source with its imports (EthLib.Consensus.Proofs.HonestSlotAggregate, .SlotCommitteeStake, .Accessors), inside ethereum/EthLib@7e6e4b91."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement, proved the exact slot share, the mainnet threshold, the PQ acceptance of full-slot attestations without the size bound, the indexed-form rejection and the existence, and machine-checked them. Definitions come unchanged from ethereum/EthLib@7e6e4b91 (CC0-1.0); six short upstream private lemmas are reproduced with their proofs."
+  },
+  "limitations": "(1) Part (3) gives the exact threshold as an arithmetic iff over n and, over states, fit for n <= 2^20 and overflow for n >= 2^20 + 32; for 2^20 < n < 2^20 + 32 only some slots overflow, as the share formula of (2) shows. (2) Part (4) is stated for an attestation that marks every member of the slot (full participation), not for EthLib's honestSlotAggregate: the upstream lemmas about that builder are nanoda-fatal under Policy v7, so they could not be imported. With fewer signers the indexed form names that many, and the same rejection applies whenever they exceed 32,768. (3) It does not claim a slashing is impossible: a slasher can split the votes into several indexed attestations of at most 32,768 indices each, given the individual signatures to re-prove them; one attester slashing per block (MAX_ATTESTER_SLASHINGS_ELECTRA = 1) then covers at most 32,768 validators. (4) Part (4) keeps the remaining hypotheses of EthLib's processAttestation_exists_ok (budget, participation, payment room, inclusion window, computable committees) and assumes nonempty committees."
+}
