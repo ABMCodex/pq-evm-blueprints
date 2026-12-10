@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Gasper finality with delayed quorums: a three-boundary recovery deadline and exact checkpoint on real beacon-chain runs",
+  "research_direction": "IV-G — EthLib#5566: bounded Gasper finality recovery on PQ beacon runs and across upgrades when only previous-target quorums are guaranteed.",
+  "claim": "Consider three consecutive successful epoch-ending advanceSlotAcross transitions from Altair onward, including PQ, with arbitrary signed-block/slot Runs inside the intervening epochs. At all three boundaries, the unslashed previous-epoch timely-target balance reaches two thirds of the current total active balance, as returned by EthLib. No current-epoch quorum is required. At the third boundary the finalized checkpoint, including its root, is exactly the current justified checkpoint produced at the second boundary if the third current-target tally passes, or at the first boundary otherwise. Its epoch is the epoch of that selected boundary when its own current tally passed, or the previous epoch when it failed. Thus, starting at the end of epoch E > 1, the chain finalizes at least E−1. If the starting state is reached by a Run from an EthLib deposit genesis, its finalized epoch strictly increases. None of these outputs, quorums of current voters, or checkpoint persistence across the intervening runs are hypotheses.",
+  "novelty": "The upstream two-epoch liveness path needs both current-target tests to pass. It cannot establish progress in the all-delayed schedule. We prove how three previous-target quorums populate the older bits of the four-bit justification window; resolve all four overlapping finalization rules with exact priority; transport the bits and full checkpoints through actual epoch work, fork upgrades and arbitrary intra-epoch blocks; and derive strict progress using the age of newly finalized checkpoints along a genesis prefix. Denominators and target cohorts may differ at every boundary. An unmodified 24-block Altair fixture, replayed with BLS checks and post-state-root validation, realizes the all-delayed case: finality stays at epoch zero after two successful previous-target tallies and moves to epoch one after the third. The final serialized state matches the official fixture byte for byte. This shows why two boundaries do not suffice in general. Separately, fork-PQ boundary controls realize all eight current-tally patterns and check the full checkpoint selector; those controls edit flags and are not signed-chain histories.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/FfgTwoEpochs.lean",
+      "relationship": "Proves two current-target supermajorities can finalize the first epoch. Here all current-target tests may fail; three previous-target quorums suffice and the result also resolves schedules with any mix of current-target successes."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/FfgSlotSteps.lean",
+      "relationship": "Lifts current-target liveness to an epoch-ending slot including upgrades. This proof instead transports both historical checkpoints and bits 1 and 2 across a third boundary and derives the intervening preservation by induction on real Runs."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EpochJustification.lean",
+      "relationship": "Describes possible outcomes of one transition. The direction from a specific three-epoch vote pattern to a compulsory winning checkpoint is not supplied by the one-step disjunction."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/ForkChoice/CheckpointBlocks.lean",
+      "relationship": "The fixed-fork fork-choice bound on finalized checkpoint age is prior work. Here the strict progress corollary carries the age bound over arbitrary fork-crossing Runs; the main new claim is the delayed-quorum recovery deadline and exact winning checkpoint."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #553",
+      "relationship": "Relates finality on a chain traversing the PQ upgrade to slack finalization in a model. It does not say whether or when a chain whose current tallies fail must advance."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #652",
+      "relationship": "Compares timely-target stake and registered keys across two descendants of a PQ migration. This result instead computes the finalized checkpoint on one chain without assuming a shared voter set or frozen balances."
+    }
+  ],
+  "limitations": "Conditional progress, not network liveness: the three boundaries must succeed and return previous-target quorums. The result does not guarantee signature delivery, block inclusion, a churn budget sufficient to create those quorums, or safety between conflicting branches. Strict increase relative to the starting finalized epoch is proved for a genesis-reachable starting state; the exact checkpoint and absolute deadline do not require reachability. The lower bound uses the actual minimum-increment floor of the balance readers, not a claim that a quorum certifies distinct signers in a tiny electorate.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the three-boundary selector from the pinned transition and compared its proposition with upstream liveness, fork-choice age bounds, and the track artifact inventory. The finality fixture is prior test data; the universal theorem and the exact winning-checkpoint proof are the contribution."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gasper-delayed-quorum-recovery.json",
+    "reproduce": "Run the pinned Policy v7 full-Lean verifier on this dependency-free bundle, selecting DelayedFinality.recovery. The verifier assembles the bundle namespace and checks the same declaration with all six kernels, the full primitive baseline and no submission-defined symbols in the statement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the proof of delayed-target recovery, lifted it through the actual slot, epoch and signed-block transitions, and checked the exact root and epoch selector independently on EthLib fixture data. Uses EthLib transition definitions and upstream framing and genesis lemmas; no external submission is imported."
+  }
+}
