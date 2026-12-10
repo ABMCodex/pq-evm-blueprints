@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483 selects the last unreserved builder registration",
+  "claim": "For a successful Heze parent request transition, a batch of authorized requests for one builder selects the last request whose PQ data is not reserved by any other builder in the initial state. If there is no such request, the full builder registration field is unchanged. Every registration belonging to a different builder is preserved, and a selected request determines the unique active value of the target builder.",
+  "novelty": "This result gives an exact last-eligible rule for sequential rotations by one builder. Foreign reservations stay invariant across the builder fold, so each request can be classified using the initial state. The proof covers requests for the currently active value, later rotations back to an earlier value, and batches in which every value is blocked by a different builder. The result is for the actual parent request transition, including its preceding validator subfold.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/600",
+      "relationship": "Proves first effective change and replay for a batch sharing one PQ data value. This proof specializes instead to one builder whose requested values may vary. It adapts the authorized step case analysis with attribution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/483",
+      "relationship": "Proves commutation between the validator and builder subfolds. The present theorem analyzes the ordered builder subfold itself."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/586",
+      "relationship": "Analyzes the handoff of an occupied validator key. The present theorem characterizes repeated changes to one builder's registration, using the builder's exact-data collision rule."
+    }
+  ],
+  "research_direction": "Challenge IV-G, EthLib #5566 and #5689. Verify EIP-8483 consensus registration behavior for the builder requests delivered by a parent execution payload.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+        "title": "Pinned EthLib registration transitions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Uses the pinned request interpreter, state update lemmas, and preservation of distinct builder keys.",
+        "priority_evidence": "Policy v7 pins EthLib at 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/600",
+        "title": "EIP-8483 builder registration batches preserve the first effective binding on replay",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Adapts the step proof's builder lookup, checked index conversion, exit status, address test and registration presence case split. The new proof tracks foreign membership and selects from distinct or repeated requested values.",
+        "priority_evidence": "Credited record pr-600-86d4d01bb8de-6d5d7cdec9cf."
+      }
+    ],
+    "discovery_basis": "Read the pinned registration functions and the open and credited EIP-8483 work, then proved that same-builder writes preserve the foreign reservations that determine eligibility for every later request."
+  },
+  "dependencies": [],
+  "limitations": "The theorem covers a successful Heze parent transition. It assumes one existing live builder, a valid checked index, authorization by that builder's execution address for all builder requests, and initially distinct registration owner keys. The validator subfold may change validator registrations.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8483-builder-last-unreserved-registration.json",
+    "reproduce": "Run pnp check research/submissions/eip8483-builder-last-unreserved-registration.json --lean on the pinned Policy v7 verifier. The selected theorem is BuilderRotation.parent_selects_last_unreserved_builder_registration."
+  },
+  "attribution": {
+    "wallet": "0xe764a3aaf18fc6fe4179e8230c5f2ff8dab53210",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "BitCtrl developed the foreign reservation invariant, the last-eligible fold proof, and its application to the pinned parent request transition. Earlier case analysis and interpreter lemmas are credited in the proof and provenance."
+  }
+}
