@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Two PQ branches: drift-adjusted quorum overlap and the Heze registration behind each inherited common voter",
+  "research_direction": "IV-G: EthLib#5566, Gasper timely-target supermajorities and EIP-8530/EIP-8483 validator migration on independent PQ branches",
+  "claim": "MigrationElectorate.quorumIntersection starts at a Heze state satisfying EthLib Invariant and a successful upgradeToPq. Compare two arbitrary signed-block/slot Runs from that upgrade at the same current epoch e, no earlier than the fork epoch. Read each branch’s unslashed timely-target indices. Weight an index by its local effective balance if active on that branch, zero otherwise. Let F be the sum of the smaller weights over the union of both electorates, D the sum of their absolute differences, and I the sum of the smaller weights on common voters. If the actual getTotalActiveBalance and getTotalBalance results on each branch pass two thirds, above the one-increment floor regime, then F ≤ 3I + D. Thus unchanged weights require one third in common; when D < F the common voter stake is positive. No bound on churn or balance movement is assumed. Independently of both thresholds, every common index inherited from Heze has the same leanXMSS key on both branches, the key of its own effective registration, different from the derived legacy key of every Heze validator. The only alternative is a newly appended index and an epoch strictly beyond the migration lookahead. Throughout that lookahead all common stake is attributable to registered keys; no collision-freedom assumption is needed.",
+  "novelty": "The result couples two branch-local weight measurements to the identity of the actual voters. It does not assume stable active sets, constant weights, distinct registries, or a reference-set drift bound. The observable drift charges a newly active or departed validator exactly its active-side stake. In the common part it charges only the difference in effective balance. Numerical overlap alone cannot identify signers: after the lookahead the same new index on two branches need not name the same key. The theorem resolves this for the inherited electorate using the upgrade’s filtered registration map, assigned exit persistence, the post-upgrade key prefix and the fork key-layout invariant. The quantitative part removes the getTotalBalance one-increment floor only under its explicit strict test. No new transition model is introduced.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DirectSafety/Safety.lean",
+      "relationship": "The reference-weight safety proof counts accountable keys under ViewQuorum, sufficient-stake, shared-prefix and slashing hypotheses. This statement instead compares the two endpoint weights on real timely-target sets directly and identifies inherited common voters through their winning registrations. It does not replace the safety proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ValidatorKeysPq.lean",
+      "relationship": "Supplies the registration exclusion for derived legacy keys. Distinct registry keys alone do not identify an old voter common to two branch tallies."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/FfgStake.lean",
+      "relationship": "Supplies the exact maximum-with-one-increment formula for a successful total balance read. The new inequality uses two distinct branch totals and makes inactivity zero on the appropriate branch."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #553",
+      "relationship": "Slack justification and finalization on a run through the PQ upgrade, not an endpoint-to-endpoint stake inequality and registration certificate for two runs."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #555",
+      "relationship": "Describes possible registry-key origins from genesis. It allows legacy keys and does not bind an inherited voter on both branches to its own effective registration."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Models/Stake.lean",
+      "relationship": "The fixed-weight stake_inter and general stake_le_accountable_add_change are prior mathematics. Choosing the pointwise minimum as reference recovers the numerical shape here. The contribution is the concrete two-branch quorum test plus exact registration and lookahead provenance, not a first abstract intersection inequality."
+    },
+    {
+      "reference": "EIP-8530",
+      "relationship": "PQ migration of the consensus validator registry; unregistered validators exit by the fork epoch."
+    },
+    {
+      "reference": "EIP-8483",
+      "relationship": "Validator PQ registration requests; only registrations that survive the legacy-key exclusion are used."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared pinned EthLib transition, FFG stake, direct-safety and key-migration proofs with the track PR inventory through #646. Changed-file counts were reconciled and the formal artifact and submission JSON blobs read at the recorded heads. This is a bounded repository search, not a worldwide priority claim for quorum-intersection arithmetic."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-migration-quorum-intersection.json",
+    "reproduce": "Verify the version-2 artifact with the track’s pinned Policy v7 full-Lean verifier. Select MigrationElectorate.quorumIntersection; the dependency manifest is empty. The local full-seed run used Lean 4.36.0, ethlibLint, all six kernels and the no-self-definitions statement audit."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Authored the two-branch theorem, checked the byte-identical artifact and independently executed migration, epoch and quorum-reader witnesses. Uses the pinned EthLib interpreter and its existing proofs; no prior submission is imported."
+  },
+  "limitations": "This is a necessary overlap and key-identity condition for timely-target tallies, not a proof of conflicting finalization, a forged signature, equivocation or a slashable offense. Participation flags do not by themselves establish how independently authenticated votes were delivered. The two runs share one migration and are compared at the same current epoch. A newly appended index beyond the lookahead is not guaranteed to represent one signer on both branches. The drift term can exhaust the bound; a controlled reader example with disjoint exact two-thirds quorums attains F = D. No assumption-free probability or monetary payout is claimed."
+}
