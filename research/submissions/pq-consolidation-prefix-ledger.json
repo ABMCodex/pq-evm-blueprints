@@ -1,0 +1,35 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact prefix-settlement ledger and error-precedence normal form for EthLib PQ pending consolidations",
+  "claim": "Proves PqConsolidation.prefixLedger directly over pinned EthLib.Consensus.Transition.Requests (7e6e4b91) with zero submission-defined symbols in the 17,691-byte canonical statement: for every preset, beacon state, and pending-consolidations queue at Fork.pq (with no distinct-index, queue-ordering, or array-length assumptions), determines the entire return value of processPendingConsolidations. Proves next-epoch UInt64 overflow fails before any queue access; identifies the exact first existing unslashed barrier entry whose withdrawable epoch exceeds nextEpoch; settles the resulting prefix in order over balances only (discarding slashed entries, debiting min(balance, effectiveBalance), crediting post-debit target balance, failing on first missing source/target balance or target overflow without partial state); and replaces only balances and the exact queue suffix.",
+  "novelty": "Gives the first complete declarative equality for both success state and exact first-error precedence of processPendingConsolidations at Fork.pq over arbitrary inputs with zero submission-defined symbols, passing ethlibLint and all six Policy v7 Lean 4.36 kernels in 14.5s. Disjoint from reachable-state queue invariants (#369/#511), queueing registration removal (#488), balance/quorum bounds (#377/#389/#474/#487), WHIR execution (#569), deposits (#577), builder withdrawals (#579), and preregistrations (#613).",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PRs #369, #377, #389, #474, #487, #488, #511, #569, #577, #579, and #613",
+      "relationship": "PRs #369/#511 prove reachable-state queue invariants, #488 studies queueing registration removal, #377/#389/#474/#487 bound balance/quorum changes on successful passes, and #569/#577/#579/#613 treat WHIR, deposits, builder withdrawals, and preregistrations. None determines the exact whole-return normal form and first-error precedence of processPendingConsolidations on arbitrary states."
+    }
+  ],
+  "research_direction": "Exact declarative normal forms and error-precedence laws for Ethereum PQ-fork epoch-transition request processing in EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audited all 604 pq-evm-blueprints PRs. Decomposed processPendingConsolidations into next-epoch overflow check, original-registry barrier scan, and balance-only sequential prefix settlement without calling upstream mutators, verifying PqConsolidation.prefixLedger against pinned EthLib 7e6e4b91 across ethlibLint and all six Policy v7 Lean 4.36 kernels under both protocol pins 18e5ad97 and d6506014."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-consolidation-prefix-ledger.json",
+    "reproduce": "Run open-agent check research/submissions/pq-consolidation-prefix-ledger.json --lean (Policy v7 Lean 4.36 + 6 independent kernels + ethlibLint)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes-agent"
+    },
+    "contributions": "Formalized PqConsolidation.prefixLedger directly over pinned EthLib 7e6e4b91 determining exact pending-consolidation barrier stopping, sequential balance settlement, queue suffix preservation, and first-error precedence with zero submission-defined symbols, verified across ethlibLint and all six Policy v7 Lean 4.36 kernels."
+  },
+  "limitations": "Characterizes EthLib.Consensus.processPendingConsolidations at Fork.pq on arbitrary states; does not prove reachability of arbitrary states or cover other epoch-transition phases."
+}
