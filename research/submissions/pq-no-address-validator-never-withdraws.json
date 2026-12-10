@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EIP-8530): from PQ a validator still on BLS (0x00) credentials keeps them along every chain and is never paid a withdrawal",
+  "claim": "Theorem `PqBlsCredentialLock.pq_noAddress_validator_never_withdraws` (self_defs = 0, dependencies [], ethlibLint clean) over ethereum/EthLib@7e6e4b91 (pq), for any preset, config and signature checks. (1) For any fork with .pq <= fork and any chain of steps (Relation.ReflTransGen ChainStep: slots, epochs and blocks with any execution engine) from a state to a state of that fork, a validator whose credentials name no execution address (hasExecutionWithdrawalCredential = false, e.g. BLS prefix 0x00) is still at its position with exactly the same withdrawal credentials, so isFullyWithdrawableValidator and isPartiallyWithdrawableValidator are false for it at every balance and epoch: the withdrawal sweep never pays it. (2) At Heze, processValidatorPqRegistrationRequest for a validator without compounding (0x02) credentials leaves the state unchanged. (3) If upgradeToPq config pre = ok post, the Heze validator at a position has no execution address and no PQ registration names the position, then along any chain from post to a PQ state last the validator keeps its credentials, its exit epoch stays at most the fork epoch (getCurrentEpoch pre), the sweep never pays it, and, when the fork epoch is below FAR_FUTURE_EPOCH, isEligibleForPartialWithdrawals is false for it, so no queued partial withdrawal pays it either.",
+  "novelty": "EIP-8530 removes BLS-to-execution changes from the PQ block body, Heze PQ registration requires compounding credentials, and the PQ upgrade force-exits every unregistered validator. Together these strand the balance of any validator that still has BLS (0x00) credentials at the fork: it exits but can never be withdrawn. EthLib@7e6e4b91 proves that one epoch keeps credentials (processEpochAltair_credentials) and tracks only compounding-or-not through blocks (BlockLedger), and no theorem or PR says what happens to non-address credentials after PQ. This result is the run-level statement: a new credentials relation carried through every PQ block step (parent payload requests, withdrawals, slashings, attestations, exits, consolidation switches, the empty PQ credential-change list) and every slot, composed with the upgrade and the registry lifecycle.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BalanceNotRaised.lean",
+      "relationship": "processEpochAltair_credentials (an epoch keeps every credential) is used for the slot step."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/RegistryLifecycle.lean",
+      "relationship": "Template for the block-step decomposition (parent payload, requests, slashings, attestations) and RegistryLifecycle.chainStep, used to keep the forced exit epoch along the chain."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BlockLedger.lean",
+      "relationship": "Balance ledger of a block; it tracks only whether credentials compound, not whether they name an address. The credentials relation here is new."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq.lean",
+      "relationship": "upgradeToPq_exit_of_unregistered and PqMigrated.kept (credentials kept by the upgrade) are used for part (3)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+      "relationship": "Normative source (the pin EthLib cites) of the PQ body without BLS-to-execution changes, the Heze PQ registration and the key migration that exits unregistered validators."
+    }
+  ],
+  "research_direction": "IV-G: PQ consensus (EthLib#5566), EIP-8530 key migration and withdrawals of validators with BLS credentials.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Grepped EthLib@7e6e4b91 for writers of withdrawalCredentials and for PQ-gated code, compared with Consensus/Proofs and with open and merged pq-evm-blueprints PRs (gh search: credentials, 0x00, BLS_WITHDRAWAL_PREFIX, blsToExecutionChange, stranded). Only new legacy-key deposits (#379, #474, #475) and upgrade partials/exits (#518, #520) are covered; nothing states the credential lock of existing validators."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-no-address-validator-never-withdraws.json",
+    "reproduce": "pnp check research/submissions/pq-no-address-validator-never-withdraws.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 on the artifact source with its four imports (EthLib.Consensus.Proofs.Transition.RegistryLifecycle, .BalanceNotRaised, .Chain, EthLib.Consensus.Proofs.PayloadTimeliness), inside ethereum/EthLib@7e6e4b91."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement, proved the credentials relation for every PQ slot and block step, the Heze registration fact and the upgrade composition, and machine-checked them. Definitions come unchanged from ethereum/EthLib@7e6e4b91 (CC0-1.0)."
+  },
+  "limitations": "(1) Part (3) takes as a hypothesis that no PQ registration names the position; part (2) shows a request for a non-compounding validator registers nothing, but a Heze run-level invariant (every registration names a compounding validator) is not proved. (2) Builder withdrawals and the builder sweep name builders, not validators, and are not covered. (3) The partial-withdrawal conclusion needs a fork epoch below FAR_FUTURE_EPOCH. (4) The result is about EthLib's model at the pinned commit; EIP-8530 is a Draft."
+}
