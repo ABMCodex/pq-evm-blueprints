@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EthLib#5604): in every processed frame transaction, HASCLAIM(0x81a3, key, msg) = 1 means the leanSPHINCS check accepted a 7,740-byte proof (formal)",
+  "claim": "Theorem `HasClaimSound.hasClaim_sound` (self_defs = 0, dependencies [], ethlibLint clean) over ethereum/EthLib@7e6e4b91 (pq), for every fork, block environment (any ProofVerifiers), frame transaction environment, fees, base fees, state and precompile map. Hypotheses: validateFrameTransaction fork env.tx = ok validation (the EIP-8141 static rules) and processFrameTransaction fork blockEnv validation env fees baseFee blobBaseFee state precompiles = ok out (the frames ran and the transaction settled). (1) For every verifier, key and msg with env.hasClaim verifier key msg = true (the answer HASCLAIM pushes), there is an index i with env.tx.frames[i]? = some frame, frame.mode = proof, (env.tx.resolveTarget frame).toU256 = verifier, frame.resolveClaim (signature hash) = (key, msg, proof), and proveClaim at index i returned ok (true, _) on some loop state: the claim held when the frame ran. (2) From Hegota, env.hasClaim LEANSPHINCS_VERIFIER.toU256 key msg = true gives a proof frame of the transaction at LEANSPHINCS_VERIFIER whose resolved claim is (key, msg, proof) with proof.size = LEANSPHINCS_SIGNATURE_LENGTH (7,740), blockEnv.verifiers.leanSphincs key.toBeBytes msg.toBeBytes proof = true, and accountAccessCost fork false + LEANSPHINCS_VERIFIER_GAS (13,200) <= its execution limit. (3) Likewise at SECP256K1_VERIFIER: secp256k1Verifier key msg proof = true (a low-s signature of msg recovering the address key) with warm access + 3,000 gas paid; and at P256_VERIFIER: p256Verifier key msg proof = true with warm access + 6,900 gas paid. Supporting lemmas: validateFrame_proof (a proof frame that passes the rules follows a proof frame and carries no batch flag), leading_of_validateFrameTransaction (every frame up to a proof frame is a proof frame with no batch flag), runFrames_proof_cons and runFrames_leading_claims (from no open batch and no skip, every frame of a leading run of proof frames held its claim, else runFrames fails), runFrames_of_processFrameTransaction, frame_of_hasClaim.",
+  "novelty": "HASCLAIM does not run a verifier: EthLib's FrameTxEnv.hasClaim answers from the frames of the transaction alone (any proof frame with that target and resolved claim), so whether HASCLAIM can be trusted depends on the frame loop and the static rules together. Wallets for post-quantum accounts (leanSPHINCS at 0x81a3) are meant to approve in VERIFY code on HASCLAIM(0x81a3, key, sigHash) = 1. Upstream EthLib@7e6e4b91 and the track prove only the completeness side or the static set: #332 (EL-A4, secp256k1) and #524 (P-256) show that a matching proof frame makes hasClaim true; #467 characterizes the hasClaim set as a function of the frame list; #327 (EL-A3) proves the static leading-prefix rule; #477 describes runFrames on lists made only of proof frames. No theorem or PR proves the soundness direction at the transaction level: that in a transaction that passes validateFrameTransaction and is processed, every claim HASCLAIM reports was actually checked and held. This needs the proofNotLeading and proofFlags rules (proof frames lead and open no batch, so none is skipped and no assert or batch rollback precedes them), the frame loop (a false claim throws claimFailed) and the protocol-verifier semantics, composed here.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "Used: executeFrame_of_proof, proveClaim_of_isProtocolVerifier, proveWithProtocolVerifier_eq_true_iff. runFrames_claimFailed there is the one-frame failure step; this result is the transaction-level consequence."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameValidity.lean",
+      "relationship": "validateFrame's proofNotLeading and proofFlags rules are the static half of the argument (comment there: 'Proof frames lead the frames, so every claim holds before any other frame runs'); the dynamic half was not proved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/467",
+      "relationship": "Complete HASCLAIM set as a function of the frames (static); this result adds that each member held in a processed transaction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/477",
+      "relationship": "Outcomes of runFrames on inputs made only of proof frames; here the proof frames are a prefix of an arbitrary validated transaction and the conclusion is about HASCLAIM."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/332",
+      "relationship": "EL-A4 (completeness, secp256k1): a matching proof frame makes hasClaim true and lets defaultVerifyCode approve. This is the converse direction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/524",
+      "relationship": "P-256 completeness analogue of #332."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#proof-frames",
+      "relationship": "Normative source (the pin EthLib cites) of proof frames, HASCLAIM and the protocol verifiers."
+    }
+  ],
+  "research_direction": "IV-H: EIP-8141 proof frames and protocol verifiers on EthLib#5604; soundness of HASCLAIM-based approval for leanSPHINCS (post-quantum) accounts.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EthLib@7e6e4b91 FrameContext.hasClaim, FrameProcess.runFrames/proveClaim and FrameValidity.validateFrame, then checked Execution/Proofs for hasClaim and claimFailed (only runFrames_claimFailed, one frame) and open and merged pq-evm-blueprints PRs (gh search HASCLAIM, hasClaim, claimFailed, proof frame): #332, #467, #477, #524 cover completeness, the static set and proof-only sequences, not transaction-level soundness."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-hasclaim-sound-processed-frame-tx.json",
+    "reproduce": "pnp check research/submissions/eip8141-hasclaim-sound-processed-frame-tx.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 on the artifact source with its three imports (EthLib.Execution.Proofs.Transactions.ProofFrame, EthLib.Execution.Proofs.Transactions.FrameValidity, EthLib.Base.Proofs.Address), inside ethereum/EthLib@7e6e4b91."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement, proved the static-prefix lemmas, the frame-loop induction and the protocol-verifier composition, and machine-checked them. Definitions come unchanged from ethereum/EthLib@7e6e4b91 (CC0-1.0)."
+  },
+  "limitations": "(1) The leanSPHINCS check is the block environment's ProofVerifiers.leanSphincs, abstract in EthLib (by default it rejects every proof); unforgeability of leanSPHINCS is not part of this result. (2) For a contract verifier, part (1) gives only that proveClaim returned true, i.e. its call ended without error; what such a contract checks is its own matter (see #514). (3) The statement is about the HASCLAIM answer (FrameTxEnv.hasClaim) in a transaction that passes the static rules and is processed to the end; it does not restate the HASCLAIM instruction's gas or stack effects, which are separate. (4) Part (2)/(3) need .hegota <= fork, where the three verifiers exist."
+}
