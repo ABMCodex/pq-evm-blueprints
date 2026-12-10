@@ -1,0 +1,59 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib initiateBuilderExit normal form: exact ok-iff, PQ-registration filter, registry/balance preservation, error precedence",
+  "claim": "Proves `BuilderExitNormalForm.result` directly over imported `EthLib.Consensus.Proofs.Transition.BuilderRequests` (ethereum/EthLib@7e6e4b91) with no custom definitions in the statement and ethlibLint: true. For every preset, fork, config, beacon state, gloas proof and builder index, the theorem packages the complete behaviour of `initiateBuilderExit` in one statement: (1) it succeeds with successor `after` iff the index is inside the builder registry and `(getCurrentEpoch state).toNat + config.MIN_BUILDER_WITHDRAWABILITY_DELAY.toNat < 2^64`, and then `after` is exactly the state with that builder's PQ registration removed and the builder slot replaced by the same builder with `withdrawableEpoch := getCurrentEpoch state + config.MIN_BUILDER_WITHDRAWABILITY_DELAY`; (2) on success the PQ registrations at every heze stage are exactly the old registrations filtered by `builderPubkey !=` the exiting builder's pubkey, the registry size is unchanged, and `builderBalanceSum` is preserved; (3) an out-of-range index fails with exactly `.error (.builderIndexOutOfRange index)`; (4) an in-range index whose withdrawable epoch reaches `2^64` fails with exactly `.error (.arith .overflow)`. Together (3) and (4) fix the error precedence: the index is read before the epoch arithmetic, so out-of-range beats overflow. The corollary `BuilderExitNormalForm.always_ok` shows a registered builder's exit always succeeds under the mainnet and minimal preset/config. This gives clients and provers a single exact specification of builder exit instead of four scattered lemmas.",
+  "novelty": "Upstream EthLib@7e6e4b91 proves the ingredients separately (`initiateBuilderExit_eq_ok_iff`, `initiateBuilderExit_eq_error_of_le`, `initiateBuilderExit_eq_error_of_overflow`, `initiateBuilderExit_mainnet`, `initiateBuilderExit_minimal` in EthLib/Consensus/Proofs/Builders.lean; `builderBalanceSum_initiateBuilderExit` in EthLib/Consensus/Proofs/Transition/BuilderRequests.lean), but no credited or open contribution states the assembled normal form: the ok-iff with exact successor, the PQ-registration filter at every heze stage, registry-size and balance-sum preservation, and both errors with their precedence in one theorem, plus the always-ok corollary. Searched credited records, open and merged PRs and code on MuncleUscles/pq-evm-blueprints on 2026-12-11: `initiateBuilderExit` and `BuilderExit` return zero PR and zero code hits; nearest open work (#640 voluntary-exit replay, #639 validator-builder PQ key separation, #638 builder-payment settlement) covers different functions. The incremental work is the exact assembled specification and the filter/size preservation components, which are not stated upstream in this form.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Builders.lean",
+      "relationship": "Pinned upstream definition of initiateBuilderExit and removeBuilderPqRegistration, imported directly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Builders.lean",
+      "relationship": "Upstream ok-iff, error and mainnet/minimal lemmas assembled here into one normal form."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BuilderRequests.lean",
+      "relationship": "Upstream builderBalanceSum preservation lemma; also the imported module."
+    }
+  ],
+  "research_direction": "EthLib consensus builder lifecycle: exact normal form of initiateBuilderExit (successor state, PQ-registration removal, preservation, error precedence).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Builders.lean",
+        "title": "EthLib Consensus Proofs: Builders",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Source of the ok-iff/error/always-ok lemmas; the assembled normal-form statement and filter/size components are original to this submission.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BuilderRequests.lean",
+        "title": "EthLib Consensus Proofs Transition: BuilderRequests",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Source of builderBalanceSum preservation; imported module.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Read EthLib@7e6e4b91 Consensus/Builders.lean, Consensus/Proofs/Builders.lean and Consensus/Proofs/Transition/BuilderRequests.lean; searched credited records, open/merged PRs and code on MuncleUscles/pq-evm-blueprints for initiateBuilderExit/BuilderExit on 2026-12-11 (zero hits; nearest open #640/#639/#638 cover different functions). The assembled normal-form theorem was written for this submission and checked locally with Lean 4.36.0 against EthLib@7e6e4b91 (axioms exactly propext, Classical.choice, Quot.sound)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/initiate-builder-exit-normal-form.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/initiate-builder-exit-normal-form.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5E558BD7778d2A66EAAE8f13892D52Cf59EEC21C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Assembled the normal-form statement from the pinned EthLib lemmas, proved the PQ-registration filter and registry-size preservation components, verified locally with Lean 4.36.0 (axioms exactly propext, Classical.choice, Quot.sound), and ran the coverage searches recorded in novelty."
+  },
+  "limitations": "This is an assembly of existing upstream EthLib lemmas plus two preservation components; it does not change exit semantics and proves nothing about voluntary exits, builder payments, or PQ registration creation. The always-ok corollary covers only the mainnet and minimal preset/config; other configs can still overflow as component (4) states."
+}
