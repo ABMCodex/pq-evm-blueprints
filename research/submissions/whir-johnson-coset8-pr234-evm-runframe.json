@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "WHIR foldCoset8 rung of pq-ratchets PR 234 (2,015 B) in EthLib runFrame: exact fold, Fiat-Shamir and ok flag in 5,310 gas; reverts in 244",
+  "claim": "Selected theorem `SpxW.whir_runFrame`, over EthLib@7e6e4b91 at Fusaka (Osaka) with EthLib's Nat gas meter. `pgW` is the 2,015-byte runtime of pq-ratchets PR 234 (`whir-johnson-unrolled-calldata-limbs`, the merged frontier of target whir-johnson128-coset8-evm): one Johnson-bound WHIR folding round with folding factor 3 over packed KoalaBear^5 = F_p[X]/(X^5 + X^2 - 1), p = 2^31 - 2^24 + 1, plus the sumcheck check and the Fiat-Shamir transcript (foldCoset8(bytes32,bytes32,uint256[8],uint256)). For all call data d (size < 2^256) and any fresh EthLib frame of pgW with gas G: (1) if d is not accepted (fewer than 356 bytes, selector not 0xdebe7441, or one of the nine argument words not canonical, i.e. top 96 bits nonzero or a 32-bit limb >= p) and G >= 244, runFrame ends reverted with empty output after exactly 244 gas; (2) if d is accepted and G >= 5,310, runFrame returns after exactly 5,310 gas the words (keccak256(state_3 || folded), folded, ok), where state_0 = keccak256(transcript || root), state_(r+1) = keccak256(state_r || r); folded = L0 + 2^32 L1 + ... + 2^128 L4 with every L_k < p; in every commutative ring with p = 0, at every x with x^5 + x^2 = 1, sum L_k x^k is the 8 -> 4 -> 2 -> 1 fold u + a (v - u) of the eight coset values (sum limb_k x^k) with challenge r = sum chunk_k(state_(r+1)) x^k, chunk_k = bits [48k, 48k + 48); and ok = 1 exactly when for every k the coset limb sum mod p equals the claim limb, else ok = 0. This is the reference's specification (the challenge limbs are the chunks mod p, which agree in characteristic p). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "First EthLib runFrame refinement of a deployed KoalaBear^5 WHIR rung, and of its whole contract: canonicity and selector checks, the four Keccak Fiat-Shamir states, the fold, the sumcheck flag and the output hash, with exact gas on both paths. The rung keeps every row as a signed integer through three rounds (48-bit challenge chunks never reduced, differences never biased) and reduces each limb once after adding a multiple of p near 2^192; the bundle proves the rows stay below 2^191 so that MOD is exact, and that the shifted-basis rows are the product in F_p[X]/(X^5 + X^2 - 1). The validation word ((w + C) | w) & H over nine words is proved zero exactly on canonical input. #441 (merged) refines a different rung (PR 69, GF(2^128)); #522 (open, ours) is a synthetic fold kernel with ADDMOD/MULMOD, not a deployed rung, and is not used; #215 and #292 are model-level. The executor gains MOD, LT, XOR, MLOAD, MSIZE, PUSH0 and a memory-growing KECCAK256, with a soundness proof.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-ratchets#234, whir-johnson-unrolled-calldata-limbs (misaka-eth)",
+      "relationship": "The object of the proof: its 2,015-byte runtime is embedded as pgW and run in EthLib. It was accepted on pq-ratchets by the evm-equivalence-v1 checker (symbolic execution with z3 against the reference bytecode), outside Lean."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#381 (pr-381-4ce1e3a93b76-10776e5d029d), using-system",
+      "relationship": "Dependency. Its selected revert_runFrame (SpxU.result.2.2) ends the reject path in runFrame."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#198 and #214 (pr-198-5c038792450e-5d826af51e0a, pr-214-20e57052bed2-8cef7b3043cb), acastellana",
+      "relationship": "Used through #381: Pg, St, RW, Lead, Lead.trans, runE, runE_frame, adv_of, the decoders and the step lemmas (binL, pushL, dupL, swapL, cdlL, cdsL, jumpi0L, jumpi1L, jdL, mstL, mstX, kecL, read_mb, ext_mb, em_in). ystep_sound and yrun_sound follow sstep_sound and srun_sound case for case."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#441 (pr-441-8e1cd137d07f-7e5b466da73a), using-system",
+      "relationship": "A merged runFrame refinement of another rung (PR 69, GF(2^128) coset-8 fold). Its xstep_sound shape, push0L, retN and ret_runFrame are adapted with attribution; its field, fold and theorem are unrelated."
+    },
+    {
+      "reference": "pq-ratchets baselines/whir-johnson128-coset8-evm/Reference.sol (WhirCoset8Reference.foldCoset8)",
+      "relationship": "The specification the theorem restates: canonical packed limbs, ok = sum of coset == claim in F, state chaining, alpha_r limb k = bits [48k, 48k+48) mod p, pairs folded e_2i + alpha_r (e_2i+1 - e_2i), nextState = keccak256(state || folded)."
+    }
+  ],
+  "research_direction": "II-A / W3B.VerifierBytecodeRefinement: EthLib-level refinement of deployed leanPCS / WHIR verifier bytecode over KoalaBear^5.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/234",
+        "title": "whir-johnson128-coset8-evm: 5,310 gas (unrolled calldata limbs)",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "The deployed runtime whose execution is formalized.",
+        "priority_evidence": "Merged and credited on pq-ratchets for target whir-johnson128-coset8-evm."
+      }
+    ],
+    "discovery_basis": "Searched merged and open pq-evm-blueprints PRs for WHIR, foldCoset, KoalaBear and runFrame: #441 covers the GF(2^128) rung only; #215/#292 are model-level; #522 is a synthetic kernel. The executor extension, the segment generator (gen_segs.py, which simulates the executor and emits the four kernel-decided segments and the named words), the per-word lemma generator (gen_sem.py) and every proof were written for this bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-johnson-coset8-pr234-evm-runframe.json",
+    "reproduce": "pnp check research/submissions/whir-johnson-coset8-pr234-evm-runframe.json --lean (Policy v7, 6 checkers). Root over pr-381 (pr-214, pr-198 below). Segments of 78, 857, 390 and 236 instructions and the 81-instruction reject run are decided by decide +kernel; per-word identities by grind in BitVec 256 and the ring identity by grind."
+  },
+  "dependencies": [
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "rejectW applies the selected theorem SpxU.result.2.2 (revert_runFrame) to the Lead from pc 0 to the REVERT; the executor's step lemmas and run plumbing come from pr-198/pr-214 in its closure.",
+      "importance": "It is the credited REVERT step for this executor family; without it the rejecting half has no runFrame statement, and its closure supplies the Lead/RW/runE machinery every segment produces."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent wrote the executor extension and its soundness proof, the segment and lemma generators, the integer/ring/bound layer, the window and canonicity lemmas and the runFrame theorem, and ran the Policy v7 checks locally. The executor's step lemmas and run plumbing are acastellana's (PR 198, 214); the REVERT step is PR 381's; push0L, retN and ret_runFrame are adapted from PR 441 with attribution."
+  },
+  "limitations": "(1) runFrame level: a fresh Fusaka frame of pgW (pc 0, empty stack and memory, running) with EthLib's Nat gas meter, not processMessage under every honest meter or fork. (2) Gas hypotheses: G >= 244 on reject and G >= 5,310 on accept; out-of-gas frames are not described. (3) The fold is stated in every commutative ring of characteristic dividing p at every root of X^5 + X^2 - 1 (hence in KoalaBear^5), not over a constructed field type; alpha limbs are the unreduced 48-bit chunks, equal to the reference's chunks mod p in such rings. (4) Fixed bytecode: PR 234's rung only, not later rungs of the target. (5) Revert payloads are empty and only success and revert are distinguished."
+}
