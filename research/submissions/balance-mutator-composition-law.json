@@ -1,0 +1,55 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib balance mutators composition law: increase/decrease roundtrips, saturation-loss quantification, distinct-index commutativity",
+  "claim": "Proves `BalanceMutatorComposition.result` directly over imported `EthLib.Consensus.Proofs.Mutators` (ethereum/EthLib@7e6e4b91) with no custom definitions in the statement. For every preset, fork, beacon state, validator index and amount delta, one theorem packages the complete composition behaviour of `increaseBalance` and `decreaseBalance`: (1) exact ok-iffs with exact successor states for both mutators; (2) error characterization — out-of-range index for both, overflow only for increase, and decrease in range always succeeds, exposing the checked-addition versus saturating-subtraction asymmetry; (3) increase-then-decrease by the same amount is exactly the identity on the state; (4) decrease-then-increase by the same amount restores the state iff delta <= balance, and when balance < delta the restored balance is exactly delta, so the saturation shortfall is destroyed information quantified exactly; (5) increases at distinct indices commute and decreases at distinct indices commute; (6) both mutators preserve registry/balance sizes (SameSizes), the validator registry and builder pending payments on success. Components (3)-(5) are composition laws not stated upstream: they are what reward/penalty delta application, slashing balance steps and epoch processing rely on when sequencing these mutators.",
+  "novelty": "Upstream EthLib@7e6e4b91 proves single-step ingredients separately (increaseBalance_eq_ok_iff, decreaseBalance_eq_ok_iff, the two error lemmas, SameSizes/validators/payments preservation in EthLib/Consensus/Proofs/Mutators.lean), but no credited or open contribution states the composition laws: the increase-then-decrease identity, the decrease-then-increase restoration iff with exact saturation-loss value, or distinct-index commutativity for either mutator. Searched credited records, open/merged PRs and code on MuncleUscles/pq-evm-blueprints on 2026-12-11: increaseBalance, decreaseBalance, applyDeltas and 'balance mutator' return zero PR and zero code hits. This is distinct from the credited initiateBuilderExit normal form (different functions, different state component) and from single-step normal forms generally: the new content is the two-step algebra, including the exact iff separating reversible from information-destroying decrease.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b91/EthLib/Consensus/Mutators.lean",
+      "relationship": "Pinned upstream definitions of putBalance, setBalance, increaseBalance and decreaseBalance, imported directly; the two-step composition laws proved here are original to this submission and are not stated upstream."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b91/EthLib/Consensus/Proofs/Mutators.lean",
+      "relationship": "Source of the single-step ok-iff, error and preservation lemmas; the roundtrip identity, restoration iff, saturation-loss quantification and commutativity laws are original to this submission."
+    }
+  ],
+  "research_direction": "EthLib consensus balance mutators: exact two-step composition algebra (roundtrips, saturation loss, commutativity) for increaseBalance/decreaseBalance.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b91/EthLib/Consensus/Mutators.lean",
+        "title": "EthLib Consensus: Mutators",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream definitions of putBalance, setBalance, increaseBalance and decreaseBalance, imported directly; the two-step composition laws proved here are original to this submission and are not stated upstream.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b91/EthLib/Consensus/Proofs/Mutators.lean",
+        "title": "EthLib Consensus Proofs: Mutators",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Source of the single-step ok-iff, error and preservation lemmas; the roundtrip identity, restoration iff, saturation-loss quantification and commutativity laws are original to this submission.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      }
+    ],
+    "discovery_basis": "Read EthLib@7e6e4b91 Consensus/Mutators.lean and Consensus/Proofs/Mutators.lean; searched PRs and code on MuncleUscles/pq-evm-blueprints for increaseBalance/decreaseBalance/applyDeltas/'balance mutator' on 2026-12-11 (zero hits). The composition theorem was written for this submission and checked locally with Lean 4.36.0 against EthLib@7e6e4b91 (axioms exactly propext, Classical.choice, Quot.sound)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/balance-mutator-composition-law.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/balance-mutator-composition-law.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5E558BD7778d2A66EAAE8f13892D52Cf59EEC21C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Formulated the composition-law statement, proved the roundtrip identity, restoration iff with saturation-loss quantification and both commutativity laws from the pinned single-step lemmas, verified locally with Lean 4.36.0 (axioms exactly propext, Classical.choice, Quot.sound), and ran the coverage searches recorded in novelty."
+  },
+  "limitations": "Same-amount roundtrips and distinct-index commutativity only; mixed increase/decrease at distinct indices and multi-step delta folds (applyDeltas) are not covered. The result is about the two mutators in isolation and proves nothing about epoch reward/penalty computation that calls them."
+}
