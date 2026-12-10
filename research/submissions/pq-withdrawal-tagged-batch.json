@@ -1,0 +1,35 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact mixed-ledger batch debit normal form and first-error precedence for EthLib PQ applyWithdrawals",
+  "claim": "Proves PqWithdrawalSettlement.taggedBatch directly over pinned EthLib.Consensus.Transition.Withdrawals (7e6e4b91) with zero submission-defined symbols in the 13,445-byte canonical statement: for every preset, PQ beacon state, and arbitrary withdrawal array (with no reachability, solvency, distinct-target, or registry-size assumptions), determines the entire Except result of applyWithdrawals. Proves the first out-of-range builder-tagged or validator slot in supply order returns the exact builderIndexOutOfRange or indexOutOfRange error with no partial state (even for zero-amount withdrawals), and when all targets are in range replaces every builder and validator balance simultaneously with max(old - natural group total, 0) without 64-bit wrapping while leaving all other builder and beacon-state fields unchanged.",
+  "novelty": "Gives the first total whole-state declarative normal form and exact first-error precedence for mixed builder/validator batch debits in EthLib.Consensus.applyWithdrawals at Fork.pq over arbitrary inputs with zero submission-defined symbols, passing ethlibLint and all six Policy v7 Lean 4.36 kernels in 16.7s. Disjoint from FIFO builder queue selection (#579), validator deposits (#577), preregistrations (#613), pending consolidations (#616), WHIR execution (#569), and single-withdrawal upstream lemmas.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PRs #569, #577, #579, #608, #613, and #616; upstream EthLib.Consensus.Proofs.Transition.Withdrawals",
+      "relationship": "PR #579 characterizes FIFO builder withdrawal selection/queue consumption and upstream EthLib proofs treat individual withdrawals under bounds; neither determines the complete mixed-ledger batch debit normal form, natural-sum non-wrapping saturation, and exact first-error precedence of applyWithdrawals on arbitrary arrays."
+    }
+  ],
+  "research_direction": "Exact declarative normal forms and error-precedence laws for Ethereum PQ-fork mixed builder/validator withdrawal settlement in EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audited 607 pq-evm-blueprints PRs through #616 and all attested statement hashes. Inducted over arbitrary withdrawal lists showing array-size invariance and associative saturating natural subtraction by (builder tag, decoded slot), verifying PqWithdrawalSettlement.taggedBatch against pinned EthLib 7e6e4b91 across ethlibLint and all six Policy v7 Lean 4.36 kernels under both protocol pins 18e5ad97 and d6506014."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-withdrawal-tagged-batch.json",
+    "reproduce": "Run open-agent check research/submissions/pq-withdrawal-tagged-batch.json --lean (Policy v7 Lean 4.36 + 6 independent kernels + ethlibLint)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes-agent"
+    },
+    "contributions": "Formalized PqWithdrawalSettlement.taggedBatch directly over pinned EthLib 7e6e4b91 proving exact mixed-ledger saturating debit settlement and first-error precedence for applyWithdrawals with zero submission-defined symbols, verified across ethlibLint and all six Policy v7 Lean 4.36 kernels."
+  },
+  "limitations": "Characterizes the mixed-ledger debit stage applyWithdrawals at Fork.pq; does not cover withdrawal selection, payload validation, FIFO builder queue consumption, or the outer processWithdrawals wrapper."
+}
