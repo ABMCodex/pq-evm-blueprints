@@ -1,0 +1,62 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "II-A/IV-I: PR 431's honest-meter processMessage lift for 46 opcode kinds and for runFrame results; all five PQ-EVM ratchet frontiers certified (formal)",
+  "claim": "Theorem `WideMessageLift.processMessage_honest_meter_of_runFrame_wide` over ethereum/EthLib@7e6e4b91, one dependency (pr-431, using-system). Let a code `NatCode.ofNat n size` pass the Bool certificate `WideCode.cwalkW`: every opcode boundary holds one of 46 kinds, PR 431's 22 (ADD MUL SUB EQ AND OR SHL SHR ISZERO KECCAK256 POP PUSH1-32 DUP1-16 SWAP1-16 JUMPDEST JUMP JUMPI MSTORE CALLDATALOAD CALLDATASIZE RETURN REVERT) and 24 more (DIV SDIV MOD SMOD ADDMOD MULMOD SIGNEXTEND LT GT SLT SGT XOR NOT BYTE SAR MLOAD MSTORE8 MSIZE MCOPY CALLDATACOPY CODESIZE CODECOPY RETURNDATASIZE PC) plus the PUSH0 byte, and an opcode whose successor lies past the end is RETURN, REVERT or JUMP. For every fork from Dencun on, every gas meter with the start and charge-success laws (proved by PR 431 for EthLib's Nat, StateGasMeter and FrameGasMeter), and every message running the code with value 0, no protocol verifier and no precompile: if EthLib's loop `runFrame` (Nat gas, Fusaka, any bound, any runner of messages) from the start frame of a Fusaka message with the same code and call data and at most the message's gas returns a frame `lo_end` whose error is none or REVERT, then `processMessage` at the fork and meter succeeds with SameWrites, the same substate, and the error and output of `lo_end`. Also proved: the same lift from a `Logic.Reaches` trace (PR 431's interface, `processMessage_honest_meter_of_fusaka_run_wide`); `WideRun.runFrame_trace` (a runFrame result of certified code is a trace of `.next` steps to a halted frame, or an exceptional halt whose error is not REVERT, since no step of the 46 kinds throws `EvmError.revert`); and, by `decide +kernel`, that the deployed runtimes of pq-ratchets PR 69 (979 B, the object of #441), 173, 152, 7, 234 and 113 (the current frontiers of all five post-quantum EVM ratchets: gf128 coset-8 fold, privacy PIOP sumcheck, WHIR fold, WHIR Johnson coset-8, 144-bit WOTS+C leaf) pass `cwalkW` and fail PR 431's `cwalk`.",
+  "novelty": "PR 431's lift is the bridge every bytecode result on this track uses to reach `processMessage` at all forks and meters (#433 M5-v2, #438 LeanDA), but it certifies only 22 opcode kinds, and it takes a `Logic.Reaches` trace. #441 states this as its first limitation: its GF(2^128) fold contract (PR 69) uses XOR, SIGNEXTEND, LT, NOT and PUSH0, so its theorem stays at `runFrame`. The same holds for every current frontier of the PQ-EVM ratchets: all six runtimes checked here fail PR 431's certificate. This bundle widens the certificate to 46 kinds (field arithmetic MOD/ADDMOD/MULMOD, comparisons, XOR/NOT/BYTE/SAR/SIGNEXTEND, memory reads and copies, PUSH0), and accepts the `runFrame` form in which frame-level theorems (#441 and the other bytecode refinements) state their runs, so such a theorem lifts to `processMessage` with no further trace work. gh search (cwalk, honest meter, lift, opcode subset) finds only PR 431 and its users.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#431 (pr-431-75923eceb33b-2085d79c1cb6, using-system)",
+      "relationship": "Dependency and the result extended. Reused: OnCode, oncode_sl/jmp/halt, step_to_run, twalk, the Keep/Adv/KF and RelX/Sim lemmas, every per-opcode lemma of its 22 kinds, cover_stepX, runFrame_liftX, processMessage_of_runFrame, start_relX, ended_of_relX. Its selected theorem is applied directly to code that also passes its certificate."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#441 (using-system)",
+      "relationship": "Names the gap closed here (lift limited to 22 opcodes; PR 69 needs XOR, SIGNEXTEND, LT, NOT, PUSH0). PR 69's runtime is certified here; #441's `pr69_foldRow` is a runFrame statement of exactly the form the selected theorem takes."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#433, #438 (using-system)",
+      "relationship": "Users of PR 431's lift for the M5-v2 leanSPHINCS runtime and the LeanDA verifier; their codes stay within the 22 kinds."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#198, #214 (acastellana)",
+      "relationship": "The symbolic executor family whose runFrame results (and those of #381, #441) the runFrame form of the lift accepts."
+    },
+    {
+      "reference": "MuncleUscles/pq-ratchets#69 (instasamer), #173 and #152 (luclu), #7 (sh4den), #234 (misaka-eth), #113 (acastellana)",
+      "relationship": "The deployed runtimes embedded as natural numbers and certified; nothing about their function is claimed here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#pure-context",
+      "relationship": "Every added kind is admitted in EIP-8141's pure context (`Op.pureAdmitted`), so the lift holds in proof frames too."
+    }
+  ],
+  "research_direction": "II-A / IV-I: lifting frame-level refinements of deployed post-quantum EVM verifiers to processMessage at every fork and honest gas meter.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the limitations of #441 and the opcode footprint of PR 431's certificate, then ran PR 431's cwalk and the widened cwalkW (Python mirror, then Lean decide +kernel) on the merged frontier runtimes of the pq-ratchets targets of this track: all fail cwalk and pass cwalkW. gh search on pq-evm-blueprints for cwalk, honest meter, lift and opcode subset: only PR 431 and its users (#433, #438, #441)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/honest-meter-processmessage-wide-lift.json",
+    "reproduce": "pnp check research/submissions/honest-meter-processmessage-wide-lift.json --lean (Policy v7, six checkers). One direct dependency, pr-431 (no further closure), so the root compiles monolithically with PR 431's imports only. The six runtime certificates and the 256-byte table are decided by decide +kernel."
+  },
+  "dependencies": [
+    {
+      "id": "pr-431-75923eceb33b-2085d79c1cb6",
+      "use": "The selected theorem applies PR 431's selected `MessageLift.processMessage_honest_meter_of_fusaka_run` to code that passes its certificate; the wide branch reuses its OnCode invariant, its 22 per-opcode Nat and cross-fork lemmas (cover_stepX, binaryOp_relX, popWord_relX, chargeGasAndMemory_relX, readFrame_relX, rel_memory ...), runFrame_liftX and its processMessage wrapper (processMessage_of_runFrame, start_relX, ended_of_relX).",
+      "importance": "It supplies the honest-meter, cross-fork frame relation and the processMessage reduction; this bundle adds only the new opcode kinds, the wider certificate and the runFrame-to-trace step."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the gap, chose the opcode set, wrote the extension over PR 431 (new step lemmas, the widened certificate and case splits, the REVERT-free error analysis and the runFrame-to-trace lemma), certified the six deployed runtimes and machine-checked the bundle with the six Policy v7 checkers."
+  },
+  "limitations": "(1) Same scope as PR 431: value 0, no protocol verifier, no precompile, and the Nat-gas Fusaka run is a hypothesis (one direction). (2) Not covered: STOP, GAS, EXP, CALLVALUE and other environment reads, RETURNDATACOPY, CLZ, state, log, call and create opcodes; an opcode at the end of the code must be RETURN, REVERT or JUMP. (3) The runFrame form needs the run to end with no error or with REVERT; an exceptional halt is excluded, since a meter with more gas need not halt there. (4) The runtime certificates only show that the lift applies to those codes; composing it with #441's `pr69_foldRow` (or another frame theorem) is a one-line instantiation left to the user of both bundles, not done here."
+}
