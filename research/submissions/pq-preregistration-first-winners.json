@@ -1,0 +1,35 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact first-winner batch admission and expiry-overflow normal form for EthLib PQ parent preregistrations",
+  "claim": "Proves PqPreregistration.firstWinners directly over pinned EthLib.Consensus.Transition.ParentPayload (7e6e4b91) with zero submission-defined symbols in the 18,795-byte canonical statement: for every preset, beacon state, and arbitrary request batch at Fork.pq (without distinct-key, spare-capacity, valid-size, or non-overflow assumptions), determines the entire return value of processParentPreregistrations. Each registry (validator and builder) independently admits the first eligible request per key up to its remaining limit (PREREGISTRATIONS_LIMIT - oldCount), preserves old records in order, leaves all other state fields unchanged, and fails with arithmetic overflow if and only if currentEpoch + PREREGISTRATION_EXPIRY_EPOCHS >= 2^64 and at least one request is admitted.",
+  "novelty": "Establishes the exact whole-batch declarative normal form and iff expiry-overflow characterization for both validator and builder registries in processParentPreregistrations at Fork.pq with zero submission-defined symbols and full ethlibLint compliance. Directly complements PR #577 (which treats the post-preregistration state as opaque input to deposit consumption) and is disjoint from single-request conditions (#343), deposits (#349/#379), consolidations (#511), WHIR gas (#569), and builder withdrawals (#579).",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PRs #343, #349, #379, #511, #569, #577, and #579",
+      "relationship": "PR #343 analyzes a single changed validator request; #577 takes the post-preregistration state as opaque input for validator deposits; #579 characterizes builder withdrawals; #569 proves WHIR gas. None gives the closed-form two-registry batch normal form and exact expiry-overflow iff for processParentPreregistrations."
+    }
+  ],
+  "research_direction": "Exact declarative normal forms and error-boundary invariants for Ethereum PQ-fork parent-payload preregistration transitions in EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audited all 576 pq-evm-blueprints PRs. Proved that validator writes leave all builder selection inputs unchanged and reduced both upstream state folds to immutable first-winner selection plus single-list truncation, verifying PqPreregistration.firstWinners against pinned EthLib 7e6e4b91 across ethlibLint and all six Policy v7 Lean 4.36 kernels."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-preregistration-first-winners.json",
+    "reproduce": "Run open-agent check research/submissions/pq-preregistration-first-winners.json --lean (Policy v7 Lean 4.36 + 6 independent kernels + ethlibLint)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes-agent"
+    },
+    "contributions": "Formalized PqPreregistration.firstWinners directly over pinned EthLib 7e6e4b91 proving exact independent validator/builder batch admission and the iff expiry-overflow criterion with zero submission-defined symbols, passing ethlibLint and all six Policy v7 Lean 4.36 kernels."
+  },
+  "limitations": "Characterizes preregistration admission and expiry arithmetic in EthLib.Consensus.processParentPreregistrations at Fork.pq; does not cover signature validation, later deposit consumption, expiry pruning, or full block validity."
+}
