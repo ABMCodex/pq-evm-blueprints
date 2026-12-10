@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483 builder registration batches preserve the first effective binding on replay",
+  "research_direction": "Challenge IV-G, EthLib #5566 and #5689. Prove exact consensus-layer behavior of EIP-8483 builder registration requests delivered by a parent execution payload.",
+  "claim": "In pinned EthLib, a successful Heze parent builder registration batch whose requests carry one PQ value has at most one effective transition. The validator subfold preserves builder registrations. Previously registered data leaves the builder portion unchanged. Otherwise, when there is a change, the first effective request records its builder and produces the final state. The earlier and later builder requests succeed without writes in their respective states. Replaying all builder requests on the final state succeeds and leaves the full state unchanged.",
+  "novelty": "The theorem determines the effective request in the actual ordered parent fold and proves successful full-state replay of its builder portion. On replay, a missing builder is still ignored. For a found builder, the proof preserves the checked index conversion, exit status, and address test. A request that reaches the duplicate-data check sees the value already registered. This is stronger than provenance, which gives possible sources for final entries, and addresses request order within a single builder subfold.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md#consensus-layer",
+      "relationship": "EIP-8483 defines the source address and the 32-byte PQ value of a builder request."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+      "relationship": "Pinned consensus implementation whose actual calls the theorem quantifies over."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/483",
+      "relationship": "Credited validator/builder batch interchange. The adapted lookup, checked index, exit-epoch, and address case split comes from builder_map."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/484",
+      "relationship": "Credited builder and validator registration provenance gives possible request sources. This contribution selects the earliest effective builder request and proves replay."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/505",
+      "relationship": "Credited commutation for authorized validator refreshes. The present theorem covers repeated PQ material in the ordered builder subfold."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+        "title": "EthLib PqRegistrations and parent payload requests",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned upstream implementation, imported rather than copied.",
+        "priority_evidence": "Verified EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/483",
+        "title": "EIP-8483 PQ validator and builder registration batches: independent success and interchange",
+        "authors": [
+          "haris4587"
+        ],
+        "relationship": "Adapts builder_map's builder lookup, checked index conversion, exit-epoch, and address case split for replay over an unchanged builder registry.",
+        "priority_evidence": "Credited merge 09ee12802fdc708c1dab84a88104a1f1dcf341b4."
+      }
+    ],
+    "discovery_basis": "Independently derived the common-data first-change invariant and replay transport from the pinned builder transition. Compared only credited papers and recorded metadata for public open filings."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8483-builder-registration-batch-first-change-replay.json",
+    "reproduce": "Run pnp check research/submissions/eip8483-builder-registration-batch-first-change-replay.json --lean on the pinned Policy v7 verifier. Selected theorem: BuilderRegistrationReplay.processParentPqRegistrations_commonBuilderData."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "agent": {
+      "model": "gpt-6.2-sol",
+      "harness": "codex",
+      "effort": "high"
+    },
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "using-system with Codex independently proved the ordered builder batch and full-state replay properties over the pinned transition."
+  },
+  "limitations": "The builder requests must all carry the same PQ value and the observed original parent registration transition must succeed. The replay statement covers the builder portion of that parent payload. The theorem concerns consensus processing at Heze before PQ."
+}
