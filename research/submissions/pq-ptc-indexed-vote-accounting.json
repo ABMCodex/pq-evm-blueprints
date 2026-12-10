@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8530: exact payload timeliness vote accounting across the PQ fork",
+  "claim": "After a successful Heze-to-PQ upgrade, every slot lookup in the stored payload timeliness committee window returns the ordered PQ prefix of the Heze committee or the identical error. For a fixed payload timeliness vote with a successful indexed form before the fork, indexing it in the resulting state also succeeds and retains its data and signature. The old number of indexed signers equals the new number plus exactly the count of set bits paired with removed seats. Repeated validator indices contribute once per selected seat.",
+  "novelty": "The upstream per-position cut and single-state indexing theorems do not state what changes when indexing the same vote on the before and after states of the actual fork. The contribution composes the checked lookup with a position-sensitive prefix and suffix partition, and quantifies the exact loss in the sorted indexed representation. This exposes the condition for signer-count stability without assuming unique committee members.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/PayloadTimeliness.lean",
+      "relationship": "Pinned committee lookup, cut, seat pairing and indexed vote algorithms. The selected theorem is over these actual definitions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/PayloadTimeliness.lean",
+      "relationship": "Upstream characterizes a cut by committee-window position and proves what indexing a vote does in any individual state. Those lemmas are reused."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq.lean",
+      "relationship": "Upstream proves that the fork cuts the stored window. The new proof connects that state-level result to slot lookup, seat selection and indexed signer counts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/538",
+      "relationship": "Related proof about which payload-availability bit is checked in a consensus attestation. It has a different input and output from indexing a payload timeliness vote across the fork."
+    }
+  ],
+  "research_direction": "IV-G: EIP-8530 payload timeliness committee data migration in ethereum/EthLib@pq.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/PayloadTimeliness.lean",
+        "title": "EthLib proofs for payload timeliness",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Reuse the indexing specification and the characterization of the window cut. Derive a joint across-fork statement over the actual implementation.",
+        "priority_evidence": "The proof file has a local cut theorem by vector position and a single-state indexing theorem. It has no theorem identifying the change in indexed signer counts across upgradeToPq."
+      }
+    ],
+    "discovery_basis": "Reviewed current open and recent closed blueprint pull requests, current research submission names, the pinned EthLib transition and committee proof modules, and the related payload-availability proof at PR #538. No matching cross-fork indexed vote accounting theorem was found in that search."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-ptc-indexed-vote-accounting.json",
+    "reproduce": "Run the isolated six-checker preflight on the exact contribution revision."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc69d1e6f333f83f57fca04b23ebe992781d7ce39",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Prepared for GitHub user haris4587 by Codex. EthLib contributors wrote the transition, indexing operation and upstream helper proofs. Codex wrote the across-fork lookup and exact vote accounting proofs."
+  },
+  "limitations": "This compares indexing the same bitfield and already-populated committee window immediately before and after a successful upgrade. It does not assert that the old signature verifies under the new keys or domain, that the raw vote is valid at the fork, or that independently recomputed committees have the prefix property."
+}
