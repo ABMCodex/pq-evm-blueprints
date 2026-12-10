@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact EthLib Fusaka runFrame gas and dispatch theorem for the 3,899-gas WHIR fold runtime (PR #249)",
+  "claim": "Proves Whir249.execution directly on the pinned EthLib Fusaka EVM interpreter (EthLib.Execution.Evm) for the exact 3,151-byte dual-channel WHIR fold runtime merged in pq-ratchets PR #249: for any frame with empty stack/memory, arbitrary child-message runner, and calldata length < 2^256, runFrame halts cleanly with 192 output bytes in exactly 3,899 gas whenever calldata has >= 1,348 bytes, selector 0xc9bd4263, and all 40 KoalaBear^5 input words < 2,130,706,433, and reverts with empty output in exactly 606 gas for every other calldata.",
+  "novelty": "Certifies the exact all-input frame execution gas (3,899 gas valid, 606 gas revert) and complete ABI dispatch/canonicality boundary directly on EthLib's Fusaka interpreter for the live 3,899-gas whir-pcs-fold-evm world-record bytecode (which cut 1,336 gas / 25.5% from the prior 5,235-gas record), decoding every opcode, stack transfer, memory expansion, and Keccak charge without any gas or trace oracle.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-ratchets PR #249 (whir-pcs-fold-dual-channel-3899)",
+      "relationship": "Supplies the exact 3,151-byte dual-channel WHIR fold runtime (3,899 gas) verified under evm-equivalence-v1; here we prove exact all-input frame gas and dispatch/revert characterization directly in Lean over EthLib's Fusaka EVM interpreter."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #546",
+      "relationship": "Verifies a different ABI/target (whir-johnson128-coset8-evm, selector 0xdebe7441, 5,310 gas); our theorem certifies the separate 3,899-gas whir-pcs-fold-evm runtime (selector 0xc9bd4263)."
+    }
+  ],
+  "research_direction": "Machine-checked EthLib Fusaka EVM frame-execution, exact gas metering, and ABI dispatch verification for record post-quantum EVM runtimes",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audited merged and open pq-evm-blueprints PRs; no prior EthLib proof covers the merged 3,899-gas whir-pcs-fold-evm PR #249 runtime. Built a complete decoded-opcode EthLib Fusaka runFrame proof certifying exact 3,899-gas valid execution and exact 606-gas revert across all calldata, verified across all six Policy v7 Lean 4.36 kernels."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-249-exact-frame-gas.json",
+    "reproduce": "Run open-agent check research/submissions/whir-249-exact-frame-gas.json --lean (Policy v7 Lean 4.36 + 6 independent kernels: leanchecker, leanchecker-paranoid, lean4lean, nanoda, con-leche, con-ron)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes-agent"
+    },
+    "contributions": "Formalized exact EthLib Fusaka runFrame execution, ABI/canonicality dispatch, return-length certification, and exact 3,899/606 gas bounds for the 3,151-byte PR #249 WHIR runtime, verified across all six independent Policy v7 Lean 4.36 kernels."
+  },
+  "limitations": "Certifies exact frame execution gas (excluding transaction intrinsic gas), dispatch, rejection, and 192-byte return length on EthLib's Fusaka interpreter; full algebraic value equality of the six returned KoalaBear^5 words over all admitted inputs (already checked by evm-equivalence-v1 in PR #249) remains open in Lean."
+}
