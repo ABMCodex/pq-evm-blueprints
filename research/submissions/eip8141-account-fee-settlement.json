@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 exact account-level fee settlement in the block transition",
+  "claim": "Over pinned EthLib, a successful applyFrameTransaction appends the approved payer and exact post-frame receipts to the typed block receipt. The block state-gas increment is the receipts’ summed state gas. The charged cumulative-gas increment plus the effective capped refund equals the block execution-gas increment plus that state gas. Compute disbursement from the charged increment and the validated escrow. Burn, tip, and refund exhaust the escrow. At every address, the final block balance in natural-number wei equals its balance immediately after runFrames plus the refund if it is the payer and the tip if it is the beneficiary. The same address receives both when they alias. Nonces and code hashes are preserved by settlement. The natural-number identity follows from validated bounds and successful checked credits, with no silent modular reduction.",
+  "novelty": "The pinned aggregate supply theorem tracks burn without identifying credit recipients or local balance changes. Credited #363 proves abstract wei conservation, #498 proves effective refund saturation and conditional payer gain, #532 derives block gas from receipts, and #461 establishes pre-execution escrow coverage. Here one successful typed transition identifies the actual payer, receipt, charged gas, resource-pool deltas, and post-frame state together. The new conclusion is exact per-address fee attribution, including aliased payer and beneficiary. Merged #526 proves additivity of intrinsic execution gas and the calldata floor when appending frames. Open #535 concerns state-gas refills by public title and status.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8141",
+      "relationship": "Normative frame accounting, refund, and disbursement rules."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Burn.lean",
+      "relationship": "Existing aggregate supply conservation across a successful frame transaction. The new result identifies the exact payout per address, including aliases."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Transition.lean",
+      "relationship": "Provides the successful transition decomposition and exact transaction-to-block account lookup after joining."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/498",
+      "relationship": "Credited abstract refund plateau and conditional payer gain. Its effective-refund identity supplies the arithmetic used within this transition proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/532",
+      "relationship": "Credited exact block-gas increments and receipt alignment. Here the same receipt and resource accounting is linked to account credits."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/461",
+      "relationship": "Credited blob validation, gas reservation, and escrow coverage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/535",
+      "relationship": "Open title concerns state-gas refill accounting. Compared by title and state metadata only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/363",
+      "relationship": "Credited abstract fee escrow and exact wei conservation for frameFees and frameDisbursement."
+    }
+  ],
+  "research_direction": "EthLib Ethereum execution proof of EIP-8141 account-level settlement",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib frame execution and fee settlement",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the frame loop and the sequential credits opened in the proof.",
+        "priority_evidence": "Policy v7 pins EthLib at 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/State/Tracker.lean",
+        "title": "EthLib state-tracker balance credit theorems",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses getAccount_createEther for each exact credit and composes it with the body join.",
+        "priority_evidence": "Pinned EthLib at 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/498",
+        "title": "EIP-8141 effective execution refund formula",
+        "authors": [
+          "zuotu295"
+        ],
+        "relationship": "The arithmetic identity is formalized with the same direct normalization of settleFrameGas, using the merged proof’s characterization.",
+        "priority_evidence": "Merged and credited prior to this bundle."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Burn.lean#L344-L362",
+        "title": "EthLib aggregate frame-transaction supply proof",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Adapts the opening derivation in applyFrameTransaction_supply from successful inclusion to the gas-used bound and maxCost < 2 ^ 256.",
+        "priority_evidence": "Pinned EthLib at 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      }
+    ],
+    "discovery_basis": "Compared trusted pinned EthLib transition and account-tracker proofs against credited #461, #498, #532, and the scoped open PR titles. The composition from successful inclusion, through both credits and the body join, to a pointwise account equation was developed for this bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-account-fee-settlement.json",
+    "reproduce": "pnp check research/submissions/eip8141-account-fee-settlement.json --lean on the pinned Policy v7 verifier. Selected theorem applyFrameTransaction_exactAccountSettlement."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "using-system with Codex independently proved the block-transition and account-settlement composition. EthLib contributors authored the imported transition, fee, and state-tracker lemmas. Credited #498 supplies the refund identity used in the composition. The proof adapts the validation-to-escrow bounds from EthLib’s applyFrameTransaction_supply."
+  },
+  "limitations": "The balance baseline is the state returned by the frame loop, so any frame execution transfers or escrow debit are already reflected there. The result is for one successful frame transaction at its position in the block body. Changes made by subsequent transactions, withdrawals, and system calls are outside the statement. The beneficiary is the pinned block environment coinbase. The pointwise equation uses getAccount and covers the balance, nonce, and code hash returned by that lookup. The pinned transition joins the state immediately after both credits. Newer upstream deletes marked accounts after tipping. Porting the arbitrary-address equality requires a pre-deletion boundary, an account-not-deleted hypothesis, or explicit deletion accounting."
+}
