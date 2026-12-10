@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Hegota EIP-8141 38-byte storage-keyed PQ account authorization iff and exact gas",
+  "claim": "Proves AccountVM.coldAccount over pinned EthLib Hegota runFrame: the 38-byte nonce-indexed storage-keyed EIP-8141 account grants both execution and payment approvals via real attemptApproval iff hasClaim holds for the stored key and canonical signatureHash and sender balance covers maxCost, costing exactly 2,172 gas on matching claim and 2,170 on missing claim with full revert isolation.",
+  "novelty": "Discharges real Hegota attemptApproval and escrow balance guards directly inside quantified EVM runFrame execution of a 38-byte nonce-keyed SLOAD+TXPARAM+HASCLAIM+APPROVE account, rather than assuming approval success or hardcoding keys.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints #559, #597, #599, #668, #670",
+      "relationship": "Earlier PRs embedded keys and conditioned on attemptApproval (#559), studied replay (#597), rollback balance (#599), Prague Lamport (#668), or frame gas conservation (#670); none proves full runFrame authorization iff discharging real attemptApproval for a storage-keyed account."
+    }
+  ],
+  "research_direction": "Hegota EIP-8141 post-quantum smart-account authorization in EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Constructed the 38-byte EIP-8141 account bytecode and proved its exact runFrame execution semantics, real attemptApproval escrow boundary, revert isolation, and 2,172/2,170 gas law directly against pinned EthLib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hegota-eip8141-storage-keyed-account-auth.json",
+    "reproduce": "Run Policy v7 six-kernel verifier and ethlibLint on AccountVM.coldAccount in research/artifacts/hegota-eip8141-storage-keyed-account-auth.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.2-astra",
+      "harness": "Hermes Agent"
+    },
+    "contributions": "Designed the 38-byte Hegota account runtime and proved AccountVM.coldAccount across ethlibLint and all six Policy v7 kernels."
+  },
+  "limitations": "Proves universal authorization iff for the 38-byte VERIFY account runtime assuming cold storage entry and the HASCLAIM verdict from the preceding PROOF frame; does not prove universal bytecode equivalence of an external Winternitz verifier."
+}
