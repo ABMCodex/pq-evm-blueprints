@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exactly when PQ epoch builder-payment settlement commutes with effective-balance refresh",
+  "claim": "At EthLib 7e6e4b91, PqEpochScheduling.schedule_iff decides equality of the complete Except results of the two orders of adjacent PQ epoch passes, for every preset and state without reachability or success hypotheses. On success, the orders agree exactly when every expiring payment has the same eligibility under the original and refreshed quorums. If either pass fails, the criterion determines whether the two orders return the same error, different errors, or different success/error outcomes.",
+  "novelty": "The criterion is necessary as well as sufficient, even with duplicate withdrawals. It transports both success and failure of the ordered validator refresh through changes to the builder-payment fields. Because the threshold filters are nested, crossing a threshold necessarily changes payout queue length rather than merely changing the identity of a possibly indistinguishable entry. This is a condition for reordering two different consensus passes, not another single-pass normal form.",
+  "prior_art": [
+    {
+      "reference": "EthLib 7e6e4b91: Consensus/Transition/{StateTransition,BuilderPayments,EpochUpdates}.lean; Consensus/Proofs/Transition/{BuilderPayments,Totality/EffectiveBalances}.lean",
+      "relationship": "Uses the actual adjacent passes of processEpochAltair at Fork.pq. Existing individual-pass specifications do not decide whether the orders give equal complete states or errors."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints #389, #487, #501, #579, #613, #616, #625 and #629",
+      "relationship": "The credited quorum and effective-balance bounds, FIFO builder-withdrawal result, preregistrations and consolidations do not compare these schedules. #501 applied the same payment step twice and was rejected. #625 and #629 concern, respectively, a withdrawal-debit pass and an effective-balance pass, not the interaction proved here."
+    }
+  ],
+  "research_direction": "Consensus-preserving reordering criteria for the two adjacent builder-payment and effective-balance passes of the PQ epoch transition.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Inspected the pinned interpreter, upstream proofs, evidence and all-author PR heads; proved error transport over the full validator fold and the exact nested-filter equality criterion. Independently exercised four threshold boundaries and two error cases on the interpreter. No earlier submission bundle was imported."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-epoch-builder-payment-schedule.json",
+    "reproduce": "Run open-agent check research/submissions/pq-epoch-builder-payment-schedule.json --lean using the pinned Policy v7 tools, EthLib and six kernels."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes-agent"
+    },
+    "contributions": "Proved the unconditional whole-result commutation criterion and independently checked both payout and error-precedence boundaries."
+  },
+  "limitations": "Applies only to the named adjacent subtransitions at Fork.pq in the pinned EthLib model. It does not prove that the entire epoch can be reordered, the malformed boundary states are reachable, or a client implementation is faster. This is an ordinary lemma, not an enrolled milestone or an award claim."
+}
