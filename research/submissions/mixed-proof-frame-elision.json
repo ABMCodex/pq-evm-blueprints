@@ -1,0 +1,86 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Mixed committed and uncommitted EIP-8141 witness substitutions preserve the exact signing preimage",
+  "claim": "For two pinned EthLib frame transactions with equal non-frame fields and equally many pairwise corresponding frames, the selected theorem proves exact equality of the canonical elided transaction items, exact equality of their RLP encodings, and equality of frameSignatureHash. Non-proof frames must be identical. Proof frames may replace witnesses while retaining mode, flags, target, limits, value, claim bytes, and proof length; a committed proof replacement must additionally retain the Keccak-256 proof digest, while an uncommitted replacement has no digest premise. The result handles arbitrary mixtures of committed and uncommitted proof frames in one transaction and exposes the byte-level signing preimage equality before hashing.",
+  "novelty": "Merged PRs #423 and #499 restrict changed witnesses to proofCommit=false; #423 begins at signature-hash equality, while #499 proves the stronger downstream admission and observation invariants for that uncommitted-only transformation. Merged PR #594 proves the converse binding direction from equal signature hashes, including committed digests, but does not establish that a mixed transformation preserves the canonical preimage. This bundle closes that directional gap: it proves one forward transformation theorem for a heterogeneous committed/uncommitted frame list and strengthens the serialization conclusion to equality of the actual EthLib itemWith elidedFrameItem value and its RLP encoding. The proof is standalone over the pinned EthLib modules and uses no credited bundle dependency.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#423, frame-proof-witness-hash-binding",
+      "relationship": "Provides the uncommitted-only forward elision theorem and transaction-hash collision analysis. The present theorem generalizes the forward direction to mixed committed/uncommitted frames and proves exact RLP preimage equality."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#594, ethlib-frame-signature-hash-binding",
+      "relationship": "Proves reverse binding properties from equal signature hashes. The present result is a constructive preservation theorem with per-frame premises and no collision disjunction."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#499, ethlib-frame-inclusion-uncommitted-witness-substitution",
+      "relationship": "Proves full admission and frame-observation invariance for an uncommitted-only witness replacement function. The present result instead covers arbitrary committed/uncommitted mixtures under committed-digest equality and exposes exact canonical signing-preimage equality."
+    },
+    {
+      "reference": "EIP-8141 at ethereum/EIPs@75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0, Signature Hash",
+      "relationship": "Normative source for replacing a proof by its claim, proof length, and optionally its digest in the signing preimage."
+    }
+  ],
+  "research_direction": "EIP-8141 proof-frame witness elision and mixed-policy transaction serialization",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/Envelope.lean",
+        "title": "EthLib frame transaction envelope and hash definitions",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported pinned implementation of elidedFrameItem and frameSignatureHash; the contribution proves a new transformation theorem over these definitions.",
+        "priority_evidence": "Pinned Policy v7 library revision and exact implementation under study."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/594",
+        "title": "frameSignatureHash binds elided fields, claim bytes, proof sizes, committed digests",
+        "authors": [
+          "pq-evm-blueprints PR #594 contributor"
+        ],
+        "relationship": "Prior reverse binding theorem from hash equality; inspected to verify that forward mixed-policy transformation preservation was not proved.",
+        "priority_evidence": "Merged result that complements rather than subsumes this forward theorem."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/499",
+        "title": "Uncommitted witness substitution preserves frame admission and observations",
+        "authors": [
+          "pq-evm-blueprints PR #499 contributor"
+        ],
+        "relationship": "Prior forward replacement theorem with broader downstream conclusions but an explicit uncommitted-only scope; inspected to distinguish the mixed committed/uncommitted serialization result.",
+        "priority_evidence": "Merged six-kernel result and the closest downstream substitution theorem."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#signature-hash",
+        "title": "EIP-8141: Frame Transaction, Signature Hash",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Normative definition of proof-frame witness elision, including optional committed proof digests.",
+        "priority_evidence": "Pinned EIP revision cited by the EthLib implementation."
+      }
+    ],
+    "discovery_basis": "Searched the live research branch, the 17:11 UTC public brick index, and all open and merged pq-evm-blueprints PR titles and bodies for serializer, witness elision, proofCommit, committed witness substitution, and signing-hash preimage results. Inspected merged PRs #423, #499, and #594 and the pinned EthLib definitions of elidedFrameItem, FrameTransaction.itemWith, RLP encode, and frameSignatureHash. The exact semantic statement hash 6d44deb05b76333a024ac9a5b1b489f1655346333fde8c1243d4534ebac57c5f has no credited-brick or open-PR match; no prior theorem was found with this forward mixed-policy preimage-preservation statement."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mixed-proof-frame-elision.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/mixed-proof-frame-elision.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9d5f347Cb0105739660A30DF167e93524E2EDb31",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-5-codex",
+      "harness": "codex",
+      "effort": "high"
+    },
+    "contributions": "Derived and machine-checked the mixed-policy per-frame elision lemma, the length-indexed zipped-list lifting argument, and the final exact item/RLP/hash preservation theorem; audited live collisions and pinned all referenced definitions and prior results."
+  },
+  "limitations": "The theorem preserves the signing preimage and signature hash, not the identifying frameTransactionHash: changing an uncommitted witness changes frameWitnessHash unless the corresponding digest is also unchanged. It assumes pairwise frame correspondence, equal proof lengths, and equality of every non-witness field rather than deriving those premises from a stripping implementation. Equality of committed proof digests is a premise and no Keccak collision-resistance theorem is claimed. The result does not model aggregate availability, archive reconstruction, execution outcomes, gas, or client encoding outside the pinned EthLib serializer."
+}
