@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Which Heze builder books migrate losslessly and stay solvent through every PQ block and epoch?",
+  "research_direction": "IV-G: ePBS accounting across the PQ fork, including withheld bids, payment-window release and actual aggregate builder debits.",
+  "claim": "Take a debt-covered Heze state, a successful upgradeToPq, and any finite history of successful PQ advanceSlot and processBlock calls after it. Assume a positive payment quorum, at least two slots per epoch, and final validator and builder registry sizes at most 2^40. The following condition is necessary and sufficient: every builder without an eligible PQ registration has zero queued and window debt plus zero late-bid reserve before the fork. Exactly under this condition the migration preserves the entire payment window, ordered withdrawal queue and total builder balances, all subsequent states satisfy the full BuilderDebtCovered predicate, and every subinterval obeys closing builder balances plus tagged payouts equals opening builder balances plus credits from an ordered subsequence of its actual parent builder-deposit requests. A slot has neither credit nor payout; an empty parent pays nothing; for a full parent each debit reads the tagged withdrawals from getExpectedWithdrawals after parent requests and the block header. Moreover, if the other PaymentFacts held before the fork, one release schedule works simultaneously for every subinterval: epoch boundaries release exactly quorum-reaching slots; blocks release at most the parent slot; no slot is released twice, each stays closed to the endpoint, and the ending queue is exactly the suffix of the opening queue followed by those releases, in order. Its removed prefix length is the difference of the two list lengths.",
+  "novelty": "An exiting builder can still have a valid balance at the fork but cannot carry a live claim into later settlement. The registration criterion detects both directions, including claims not removable by simply clearing the payment window. It connects that sharp fork condition to two distinct books across arbitrarily many actual transitions: a queued claim records an obligation, while only a tagged expected withdrawal debits builder cash. The proof follows parent requests through skipped, consumed and admitted deposits, exits, the withdrawal phase and the subsequent block operations, and derives registry bounds at every earlier state from the final bounds. It does not postulate a cash recurrence or a queue discipline. In a controlled full block, request amounts 17 and 19 produced only 17 of credit and 6,000,000,017 of builder payouts; using all submitted deposits or ignoring the paid top-up gives the wrong answer.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#506",
+      "relationship": "Proves a one-upgrade debt bound and an exception for builders made withdrawable. It does not characterize lossless migration or prove the subsequent subinterval budget and release schedule."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/PaymentReleaseRun.lean",
+      "relationship": "PaymentRun already supplies the fixed-fork no-duplicate and prefix-drop lemmas. We use these results, not claim them, and transfer the required PaymentFacts from Heze under the precise registration condition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BuilderDebtBlock.lean",
+      "relationship": "Per-builder block safety and exact per-builder withdrawal debit are inputs. This theorem reconstructs aggregate receipts through the real request folds and accounts over all intervals."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq/BuilderPayments.lean",
+      "relationship": "Provides the upgrade window and queue computations. The biconditional also needs the builder registry migration, the late reserve and persistence on actual successors."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#383, #501, #579, #625, #638",
+      "relationship": "Respectively a fork-slot loss case, two-window payout order, one batch or block settlement, mixed debit execution and an epoch-stage commutation law. None is the combined registration, interval cash and release criterion."
+    }
+  ],
+  "limitations": "The balance sum is the builder registry in Gwei, not validator balances, total ETH supply or the execution-layer ledger. Epoch rewards, penalties, slashings and validator consolidations have no additional net term in this builder identity; no formula for validator-side changes is claimed. The deposit witnesses are subsequences, not proofs of unique classification of equal-valued requests. Zero debt is required only of existing unregistered builders. The registration condition is equivalent to the conjunction, not to solvency in isolation. The FIFO clause also requires pre-fork PaymentFacts. Executions need not originate at genesis and no liveness or payout deadline is implied. The fixture replays accept signatures and use a constant execution engine; edited controls are not authenticated histories.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the exposure criterion from the pinned fork update, then reconstructed cash flows and payment releases on real successful transitions. Compared earlier formal claims and executed independent fixture controls without importing a submitted proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-builder-book-lossless-settlement.json",
+    "reproduce": "Use the pinned Policy v7 full-seed verifier on PqBuilderBook.losslessSettlement. Independently replay the minimal PQ full-last-parent transition vectors, compare serialized post-states and extend them across epoch boundaries. For sharpness insert a nonzero pending withdrawal for an unregistered builder, then repeat after its registration; compare quorum-minus-one versus quorum at the epoch boundary."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the registration biconditional and connected the ordered releases and exact aggregate budget to arbitrary PQ slot and block histories. Existing fixed-fork safety, release and per-index debit lemmas are cited ingredients."
+  }
+}
