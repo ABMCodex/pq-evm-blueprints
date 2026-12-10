@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact validator inactivity-score recovery on beacon-chain histories, from deposit genesis through PQ",
+  "research_direction": "IV-G — EthLib#5566: exact validator inactivity accounting and recovery through the PQ migration on real beacon-chain transitions.",
+  "claim": "For every finite history of EthLib slot and checked signed-block Steps, every validator index, and every observation window [b,t], compute a signed increment at each epoch boundary. Blocks, ordinary slots, Phase 0, the genesis epoch and ineligible validators contribute zero. An eligible previous-target hitter contributes −1, a miss contributes the score bias, and both subtract the recovery rate outside a leak. Eligibility and hits are read before the boundary; the leak test uses the checkpoint finalized by that boundary. Let F be the sum of these increments up to each observation. The actual score at t is at most z if and only if both the starting score plus F(t)−F(b) and every suffix F(t)−F(k), b≤k≤t, are at most z. Furthermore the score reaches zero anywhere in the window if and only if some prefix loss covers the starting score. Applying this to every window ending time identifies the first recovery, even if a later leak makes the final score positive again. From any deposit-genesis-reachable starting state the result covers every index, including validators registered only later. Without reachability it still holds for every index already registered at the start. There are no hypotheses on individual score updates, balance stationarity, leak duration, or vote patterns.",
+  "novelty": "EthLib characterizes the local score update and separately bounds growth or losses during particular leak schedules. Here the two exact if-and-only-if laws depend only on independently readable vote, eligibility and finality events. They hold for every interval of arbitrary mixed histories, including entry into and exit from leaks. The proof derives the reflected recurrence from the complete epoch and signed-block schedules, proves the change-of-fork score law at every upgrade (including Electra queueing, Altair initialization and PQ), and proves that previously absent indices cannot acquire score debt before admission. The suffix maximum matters: earlier surplus recovery is discarded and cannot offset later missed votes. The first-passage criterion distinguishes an intervening recovery from a positive terminal score; this is stronger than a final-time upper bound. A paired PQ fixture control differs only in current participation. The same previous-target hitter starting at 17 ends at 16 or 0 depending on whether finality advances at that boundary. In a separate uninterrupted 64-slot fixture-derived history, the index crosses a scheduled PQ upgrade at slot 16, first reaches zero at slot 24 and scores 4 at slot 56. At that point its starting score was 17 and total drift was −56: clipping only once would predict zero instead of 4.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/EpochParticipation.lean",
+      "relationship": "processInactivityUpdates_scores describes a single scoring pass, not a full epoch, the finality read across a boundary, a fork migration, or recovery on a history."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/InactivityLeakBound.lean",
+      "relationship": "Bounds effective-balance loss during sustained leaks. Neither a sustained leak nor constant participation is needed for the score envelope and first-passage law."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DirectSafety/Apriori/Branch.lean",
+      "relationship": "Bounds score growth by a starting ceiling plus bias times updates, under fork restrictions. This result instead recovers the exact score and when it first returns to zero through every fork."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BalanceNotRaisedBlock.lean",
+      "relationship": "The per-block score frame and the zero-only exception for newly added entries are used as ingredients, not claimed as new results."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PRs #389, #487 and #602",
+      "relationship": "The nearby statements concern quorum drift, effective-balance rise or preservation of epoch resource bounds. These do not determine score recovery for arbitrary histories."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PRs #652 and #657",
+      "relationship": "The PQ quorum-intersection and delayed-finality results do not determine validator inactivity debt or its first passage. No finality-progress or quorum hypothesis is used here."
+    }
+  ],
+  "limitations": "This is a conditional statement about successful transitions, not a claim that finalized checkpoints eventually advance, rewards are paid in particular amounts, or an inactive validator necessarily recovers. Score means the value at a registry index, with zero before Altair and for a missing score entry; the theorem does not assert that a nonexistent validator is active. The paired PQ boundary test uses edited fixture inputs, not two authenticated histories. The elementary reflection identity in isolation is not the novelty.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the epoch increments from the pinned transition and proved their exact reflection on full histories, checking all forks, newly appearing registry entries and the distinction between pre-boundary and post-justification finality. Compared upstream score lemmas, indexed track artifacts and neighboring attestations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/beacon-inactivity-score-excursions.json",
+    "reproduce": "Run the pinned Policy v7 full-Lean verifier on the accompanying bundle. Select InactivityHistory.exactRecovery with the full seed list and no submission-defined constants in the statement. Separately replay a minimal Altair signed-block fixture and a minimal partially registered PQ fork fixture to observe score saturation and post-justification leak classification."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the exact score envelope and first-passage criterion on arbitrary real beacon-chain histories, including fork migration and late admission. The upstream per-stage results are cited ingredients. No prior submission is imported."
+  }
+}
