@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483 registration request boundary on the pinned Hegota execution routes",
+  "claim": "When the decoded Engine request is canonical and its configured fork is Hegota, newPayloadOnChain returns the unsupported-fork RPC error for Hegota. On the separate direct Hegota EL state transition, a successful run supplies the actual applyBody result producing the returned state. Its executed requests exclude EIP-8483 types 0x05 and 0x06 because the executed request dispatch emits only type 0 or one of types 1–4. A successful Pectra-or-later Engine call ties the decoded lists to the executed body, the post-state and the common request digest. At the supported Glamsterdam endpoint it also excludes both types in executed requests unconditionally and in decoded requests under the two scoped SHA-256 separation premises. Those premises give ordered byte equality with the filtered execution lists.",
+  "novelty": "The pinned Engine fork predicate already ends at Glamsterdam and #374 covers the related typed construction and registration gap. This theorem establishes the exact error returned by the real stateful Engine call under canonical decoded Hegota input. It also tracks the direct Hegota execution path through withdrawals and the actual blockRequests dispatch to the output of the successful body. The last supported Engine fork links the same execution-side type restriction to the arbitrary inbound decoded commitment, with ordered byte equality under explicit restricted SHA-256 premises. Pinned BuildPayload proves a local payload construction and acceptance result. #471 concerns honest consensus blocks carrying parent execution requests. Open #529 was compared using only its public title and changed paths.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Engine/Proofs/NewPayload.lean",
+      "relationship": "Reuses request-list canonicality and the successful on-chain route decomposition."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Transition.lean",
+      "relationship": "Reuses the successful transition witness exposing actual applyBody and output checks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/SystemCall.lean",
+      "relationship": "Reuses the successful post-withdrawal dispatcher and proves exclusion from its emitted type set."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Engine/Proofs/BuildPayload.lean",
+      "relationship": "Proves commitment for a locally built payload and its Engine acceptance."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8483",
+      "relationship": "Registration execution request types 0x05 and 0x06."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/374",
+      "relationship": "Credited Hegota typed request construction and related pinned registration dispatch gap."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/471",
+      "relationship": "Credited honest consensus transition with parent execution requests."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/529",
+      "relationship": "Public title/path scope covers execution system contract address, fork and request type ordering properties."
+    }
+  ],
+  "research_direction": "Execution proof for EIP-7685 request consistency on the stateful Engine API route",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Engine/Proofs/NewPayload.lean",
+        "title": "Engine API checks and successful on-chain route witnesses",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Reuses request-list canonicality and the successful on-chain route decomposition.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Transition.lean",
+        "title": "Execution block transition proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Reuses the successful transition witness exposing actual applyBody and output checks.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/SystemCall.lean",
+        "title": "Execution request dispatch proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Reuses the successful post-withdrawal dispatcher and proves exclusion from its emitted type set.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Cryptography/Proofs/Hash/Sha256.lean",
+        "title": "SHA-256 size proof",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Reuses the established 32-byte digest size to recover digest boundaries.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      }
+    ],
+    "discovery_basis": "Independently followed the pinned Engine RPC route from input decoding to the successful body and extracted the request-hash condition from the output checks. The fixed-width byte proof aligns inner digest boundaries. Open competitors were screened by title and tracked paths only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7685-engine-request-correspondence.json",
+    "reproduce": "pnp check research/submissions/eip7685-engine-request-correspondence.json --lean on the pinned Policy v7 verifier. Selected theorem newPayloadOnChain_requests_agree."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "using-system with Codex independently proved the Engine route correspondence and the recovery of ordered request lists under local separation premises. EthLib contributors authored the implementations and imported lemmas."
+  },
+  "limitations": "The Engine error conclusion assumes successful decoding and a valid request-list parameter when present. The separate Hegota EL result assumes successful direct execution. The inbound Engine digest correspondence is unconditional on SHA-256 assumptions. Byte-exact correspondence filters executed lists of size at most one and requires scoped outer and inner SHA-256 separation. The result is pinned to the stated EthLib revision and proves neither consensus parentRequests acceptance nor a quantitative SHA-256 security bound."
+}
