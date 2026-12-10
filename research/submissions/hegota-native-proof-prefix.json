@@ -1,0 +1,68 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "algorithm",
+  "title": "Deduplicate funded EIP-8141 proof checks while preserving the complete transaction result",
+  "claim": "For every transaction and supplied extra verifier input list, the evaluator selects the maximal leading run of unbatched protocol PROOF frames, collects their funded requests and checks each distinct full input once. Replaying the results produces exactly EthLib processFrameTransaction. This includes errors and their indices, payer, receipts, gas settlement, logs and final state. A frame below its own access plus verifier cost fails even on a cache hit.",
+  "research_direction": "IV-H, EIP-8141 native proof-frame elision",
+  "novelty": "Each funded prefix frame contributes its resolved address, key, message and proof to a duplicate-free input list. The pool can include extra inputs under the same block verifier configuration. Replay supplies receipts in order and hands the arbitrary remaining suffix back to the pinned interpreter. The equality covers the post-loop settlement as well as dispatch.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/477",
+      "relationship": "Analyzes all-PROOF suffixes by executing each claim. We reuse its empty-refund-list calculation. It does not construct a pooled verifier or continue into an arbitrary body."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/499",
+      "relationship": "Preserves admission and introspection under witness replacement; proof verification and execution were outside its claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/595",
+      "relationship": "Proves state-set locality of protocol validation prefixes; this theorem concerns evaluating verifier inputs once and preserving complete execution."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean#L175-L225",
+        "title": "Native proof-frame dispatch",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses the actual proveClaim and executeFrame branches, including the independent access check.",
+        "priority_evidence": "Pinned public commit 7e6e4b91."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean#L333-L461",
+        "title": "Frame loop and settlement",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Uses runFrames and processFrameTransaction directly; the alternate evaluator transcribes the post-loop settlement.",
+        "priority_evidence": "Pinned public commit 7e6e4b91."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/ProtocolVerifiers.lean#L32-L119",
+        "title": "Protocol verifiers and their gas charges",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The table uses the three pinned cryptographic checks and their own prices.",
+        "priority_evidence": "Pinned public commit 7e6e4b91."
+      }
+    ],
+    "discovery_basis": "Factor gas eligibility out of signature verification and prove a forward simulation with the actual frame loop from its real initial state."
+  },
+  "limitations": "The table is built from complete resolved witnesses under one block verifier configuration. Mempool admission is outside the theorem. This preserves charged EVM gas. It gives no wall-clock benchmark, cryptographic aggregation proof, or wire-size reduction. The suffix uses original transaction data. Pool construction may check extra entries and entries after the first failing frame. The theorem covers one transaction per evaluation.",
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hegota-native-proof-prefix.json",
+    "reproduce": "pnp check research/submissions/hegota-native-proof-prefix.json --lean"
+  },
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars Nemše directed the IV-H work. Codex constructed the cached evaluator and its equivalence proof over EthLib."
+  }
+}
