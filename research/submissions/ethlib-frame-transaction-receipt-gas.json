@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 exact block gas from the receipts of a successful frame transaction",
+  "claim": "On EthLib at 7e6e4b91, a successful applyFrameTransaction appends one typed transaction receipt whose individual receipts align in order with the transaction frames. Each individual receipt stays within its frame’s execution and state gas limits. The block adds execution gas equal to the maximum of the calldata floor and the intrinsic execution gas plus the sum of individual receipt execution gas. It adds state gas equal to the sum of individual receipt state gas and separately adds the transaction’s blob gas. The theorem relates the actual BodyOutput before and after the application.",
+  "novelty": "The pinned upstream proof supplies aggregate bounds, a state-gas equality and the relation between applyFrameTransaction and the settlement fields. This proof strengthens the private receipt invariant to carry both limits in lockstep through refills, skipped frames, and atomic-batch or assertion rollbacks. This establishes exact unused-gas conservation, so the reservation and state-gas terms cancel from the execution charge. It then identifies the two block gas increments from the exact list appended to the typed block receipt.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f1bcca1b56ee91fe115d2a8d8fd731fd6ca38bb3/EIPS/eip-8141.md#gas-accounting",
+      "relationship": "Normative rules for frame charging and block-level gas accounting."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameGasBound.lean",
+      "relationship": "Provides the original state-only receipt proof and aggregate bounds. This theorem adds execution-cap alignment and receipt-derived exact block charging."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/373",
+      "relationship": "Credited bounds for intrinsic gas and proof-tail byte insensitivity, before execution."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/461",
+      "relationship": "Credited pre-execution blob validity, the FrameValidation.maxGas reservation identity, and escrow coverage. The standardGasLimit anchor used here comes from the pinned EthLib proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/478",
+      "relationship": "Credited failed atomic-batch resumption. The current proof uses a budget invariant through rollbacks."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/495",
+      "relationship": "The open EIP-7906 title reports restoration of the validation checkpoint and discarding the body suffix after a failed ASSERT. That rollback-prefix and skipped-suffix scope is one transition case in the present receipt-gas invariant. Comparison is by title and state metadata only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/498",
+      "relationship": "Credited payer refund thresholds and gain. This theorem concerns the separate block charge."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/526",
+      "relationship": "The open EIP-8141 FrameGas title reports additivity of intrinsic gas over appended frames, an adjacent intrinsic-metering result. Comparison is by title and state metadata only."
+    }
+  ],
+  "research_direction": "IV-H / EthLib#5604: exact EIP-8141 receipt and block gas accounting.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameGasBound.lean",
+        "title": "EthLib frame gas bounds",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Adapts the private Capped relation and append, refill, and rollback lemmas, LoopCapped and its skip and after helpers, executeFrame_receipt, and runFrames_capped. It extends the loop argument from state gas to both execution and state gas and proves exact unused-gas conservation. The static anchor theorem is imported directly.",
+        "priority_evidence": "Pinned EthLib CC0-1.0 at commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Transition.lean",
+        "title": "EthLib block transition proofs",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly applies applyFrameTransaction_eq_ok to the actual block transition.",
+        "priority_evidence": "Pinned EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      }
+    ],
+    "discovery_basis": "Inspected the trusted pinned transition and its upstream bounds. The reservation-minus-unused definition suggested a conservation equation on aligned receipt/frame pairs. The mathematical normalization was checked separately in Lean before integration. Open competitors were screened by title and status without using their proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-frame-transaction-receipt-gas.json",
+    "reproduce": "Run pnp check research/submissions/ethlib-frame-transaction-receipt-gas.json --lean on the pinned Policy v7 verifier. Selected theorem FrameReceiptAccounting.applyFrameTransaction_receiptGas."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "using-system with Codex (GPT-6.2 Sol) extended the paired receipt-loop invariant and proved unused-gas conservation and exact block increments. Upstream EthLib contributors authored the frame gas proof passages adapted here and the imported transition lemmas."
+  },
+  "limitations": "Conditional on successful application of a typed frame transaction in the pinned model. The calldata floor remains in the formula. The execution increment is the block’s before-refund charge. The payer’s refund-adjusted cumulative charge and failure causes are outside this equality."
+}
