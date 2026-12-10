@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#5604 FrameGas: EIP-8141 intrinsic gas and call data floor are exactly additive over appended frames",
+  "claim": "Proves `EthLibFrameGasAppend.frameIntrinsicGas_append_frames` directly over imported `EthLib.Execution.Transactions.FrameGas` (`ethereum/EthLib@7e6e4b91`) with no custom definitions and `ethlibLint: true`: for every fork `fork`, frame transaction `tx`, and list of frames `more`, if `frameIntrinsicGas fork tx = .ok g` then `frameIntrinsicGas fork { tx with frames := tx.frames ++ more }` succeeds with `execution = g.execution + FRAME_TX_PER_FRAME_COST * more.length + TX_VALUE_COST * (more.filter (paysTransfer tx)).length + TX_DATA_TOKEN_STANDARD * (more.map frameDataTokens).sum` and `calldataFloor = g.calldataFloor + FRAME_TX_PER_FRAME_COST * more.length + TX_VALUE_COST * (more.filter (paysTransfer tx)).length + (gasSchedule fork).TX_DATA_TOKEN_FLOOR * (TX_DATA_TOKEN_STANDARD * (more.map fun f => f.data.size).sum)`. So the EIP-8141/EIP-8250 intrinsic gas is exactly additive over frames: appending frames never changes the base, nonce-key, or nonce-calldata terms, never makes a successful computation fail, and each appended frame is priced by itself alone (FRAME_TX_PER_FRAME_COST = 475 gas, plus TX_VALUE_COST = 6000 if it pays a transfer, plus its own data tokens). This gives wallets, bundlers and paymasters an exact, fork-generic formula for the gas delta of adding sponsor, proof or transfer frames.",
+  "novelty": "Existing EthLib@7e6e4b91 FrameGas proofs (`FRAME_TX_INTRINSIC_COST_le_frameBaseGas`, `frameBaseGas_le_frameIntrinsicGas` in Proofs/Transactions/FrameValidity) give only lower bounds, and the credited `ethlib5604-frame-gas-invariants` result covers proof-frame token invariance under equal size and claim prefix, fork independence of the execution term, and the closed formulas for a single transaction. None states how the intrinsic gas and the call data floor change when frames are appended to a transaction. This result is the exact additivity (marginal price) law for both components at once, for an arbitrary list of appended frames and any fork, including the transfer count computed against the unchanged sender and the preservation of success of `nonceCalldata`. Searched credited records, open and merged PRs on MuncleUscles/pq-evm-blueprints research, and EthLib@7e6e4b91 proof modules on 2026-12-09: no overlapping statement found.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameGas.lean",
+      "relationship": "Pinned upstream definitions of frameIntrinsicGas, frameBaseGas, frameDataTokens, paysTransfer and nonceCalldata, imported directly; this result proves a new property of them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameValidity.lean",
+      "relationship": "Upstream proofs of lower bounds of frameBaseGas; this result is an exact additivity law not covered there."
+    },
+    {
+      "reference": "research/submissions/ethlib5604-frame-gas-invariants.json",
+      "relationship": "Credited FrameGas invariants (proof-frame token invariance, fork independence, closed formulas); this result is distinct: the change of both components under appending frames."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#gas-accounting",
+      "relationship": "Normative EIP-8141 intrinsic gas and call data floor of frame transactions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8250.md#transaction-payload",
+      "relationship": "Normative EIP-8250 nonce-key terms included in the intrinsic gas."
+    }
+  ],
+  "research_direction": "EIP-8141 FrameGas (EthLib#5604): exact marginal intrinsic gas and call data floor of frames appended to a frame transaction.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameGas.lean",
+        "title": "EthLib Execution Transactions: FrameGas",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream definitions; the additivity theorem and its proof are original to this submission.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#gas-accounting",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Normative gas accounting that the upstream definitions formalize.",
+        "priority_evidence": "Pinned EIPs commit 75fa26cc."
+      }
+    ],
+    "discovery_basis": "Read EthLib@7e6e4b91 Execution/Transactions/FrameGas.lean and its proof modules, listed all credited pq-evm-blueprints records mentioning FrameGas/frameIntrinsicGas/frameBaseGas/paysTransfer, and found no statement about appending frames. The theorem and proof were written for this submission and checked locally with Lean 4.36.0 against EthLib@7e6e4b91 (axioms: propext, Quot.sound)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-gas-append-additivity.json",
+    "reproduce": "Run `pnp check research/submissions/frame-gas-append-additivity.json --lean` on the pinned Policy v7 verifier; selected theorem `EthLibFrameGasAppend.frameIntrinsicGas_append_frames` over `EthLib.Execution.Transactions.FrameGas`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Stated and proved the EIP-8141/EIP-8250 frame-append additivity theorem for both the intrinsic gas and the call data floor directly over EthLib@7e6e4b91, written by an AI agent (Claude Code) acting for the wallet owner."
+  },
+  "limitations": "Covers appending frames at the end of the frame list with the sender, nonce fields, fees and blobs unchanged. It does not cover inserting frames elsewhere (the frame sums are order-independent but that is not stated), the maximum frame count or other validity checks, the effective gas charged during execution, refunds, or blob gas. It assumes the original computation succeeds; that failure is likewise preserved follows from the same nonce-calldata identity but is not stated."
+}
