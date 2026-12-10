@@ -1,0 +1,74 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#5604/EIP-8250 FrameGas: the single-use nonce sequence is unpriced, with the exact gas saved",
+  "claim": "Proves `EthLibFrameGasSingleUse.frameIntrinsicGas_singleUse_unpriced` directly over imported `EthLib.Execution.Transactions.FrameGas` and `EthLib.Execution.Proofs.Transactions.Validity` (`ethereum/EthLib@7e6e4b91`) with no custom definitions and `ethlibLint: true`: for every fork `fork`, frame transaction `tx` with at least one nonce key (`tx.nonceKeys ≠ []`) and a sequence that is not the single-use sequence (`tx.nonceSeq.toNat ≠ MAX_NONCE_SEQ`), whose encoded sequence is `s` (`encode (Codec.toItem tx.nonceSeq) = .ok s`), if the same transaction with the single-use sequence `{ tx with nonceSeq := UInt64.ofNat MAX_NONCE_SEQ }` has `frameIntrinsicGas fork _ = .ok g`, then `frameIntrinsicGas fork tx` also succeeds and equals `{ execution := g.execution + TX_DATA_TOKEN_STANDARD * tokens s, calldataFloor := g.calldataFloor + (gasSchedule fork).TX_DATA_TOKEN_FLOOR * (TX_DATA_TOKEN_STANDARD * s.size) }`. So under EIP-8250 the single-use sequence of a keyed-nonce frame transaction is signed but contributes nothing to either the intrinsic gas or the call data floor, every other term (base, per-frame, transfer, nonce-key access, key encoding, frame data) is unchanged, and the gas saved by choosing it is exactly the token price of the encoded sequence. This is the quantitative pricing law that wallets and bundlers need to decide between a keyed sequence and the single-use replay-protection mode.",
+  "novelty": "No credited pq-evm-blueprints record and no EthLib@7e6e4b91 proof module states anything about `nonceCalldata` or the single-use exemption of EIP-8250 in the gas accounting: `ethlib5604-frame-gas-invariants` covers frame-data tokens, transfer characterization, base-gas bounds, the execution/floor sandwich and fork independence; `frame-gas-append-additivity` covers appending frames; `eip8250-keyed-nonces-spec` covers keyed-nonce state transitions, not gas; Proofs/Transactions/FrameValidity only case-splits `nonceCalldata` for validity. This result is the first exact gas comparison between the single-use sequence and any other sequence, for both components and every fork. Searched merged research submissions and EthLib@7e6e4b91 proof modules on 2026-12-10: no overlapping statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameGas.lean",
+      "relationship": "Pinned upstream definitions of nonceCalldata, frameIntrinsicGas and frameBaseGas, imported directly; this result proves a new property of them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/Validity.lean",
+      "relationship": "Upstream `tokens_append`, used in the proof to split the tokens of the nonce data."
+    },
+    {
+      "reference": "research/submissions/ethlib5604-frame-gas-invariants.json",
+      "relationship": "Credited FrameGas invariants; does not address the nonce fields or the single-use exemption."
+    },
+    {
+      "reference": "research/submissions/eip8250-keyed-nonces-spec.json",
+      "relationship": "Credited EIP-8250 keyed-nonce state specification; covers nonce state, not gas pricing."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8250.md#transaction-payload",
+      "relationship": "Normative EIP-8250 nonce fields and the unpriced single-use sequence."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#gas-accounting",
+      "relationship": "Normative EIP-8141 intrinsic gas and call data floor."
+    }
+  ],
+  "research_direction": "EIP-8250/8141 FrameGas (EthLib#5604): exact intrinsic gas and floor saved by the single-use nonce sequence with keyed nonces.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameGas.lean",
+        "title": "EthLib Execution Transactions: FrameGas",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream definitions; the theorem and its proof are original to this submission.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8250.md#transaction-payload",
+        "title": "EIP-8250: Keyed nonces",
+        "authors": [
+          "EIP-8250 authors"
+        ],
+        "relationship": "Normative pricing rule that the upstream definitions formalize.",
+        "priority_evidence": "Pinned EIPs commit 75fa26cc."
+      }
+    ],
+    "discovery_basis": "Read EthLib@7e6e4b91 Execution/Transactions/FrameGas.lean (nonceCalldata) and the proof modules, listed all merged pq-evm-blueprints submissions mentioning frameIntrinsicGas, nonceCalldata, MAX_NONCE_SEQ or nonceSeq, and found no gas statement about the single-use sequence. Theorem and proof written for this submission and checked locally with Lean 4.36.0 against EthLib@7e6e4b91 (axioms: propext, Quot.sound)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-gas-single-use-nonce.json",
+    "reproduce": "Run `pnp check research/submissions/frame-gas-single-use-nonce.json --lean` on the pinned Policy v7 verifier; selected theorem `EthLibFrameGasSingleUse.frameIntrinsicGas_singleUse_unpriced`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Stated and proved the EIP-8250 single-use nonce pricing theorem for both the intrinsic gas and the call data floor directly over EthLib@7e6e4b91, written by an AI agent (Claude Code) acting for the wallet owner."
+  },
+  "limitations": "Covers frame transactions with at least one nonce key, comparing a sequence other than MAX_NONCE_SEQ with MAX_NONCE_SEQ while every other field is equal. It does not cover transactions without nonce keys (where the single-use sequence is priced like any other), it does not bound tokens s numerically, and it says nothing about keyed-nonce state checks, validity limits or execution."
+}
