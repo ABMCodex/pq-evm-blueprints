@@ -1,0 +1,73 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EthLib#5604): EIP-8141 static frame validation is invariant across fork regimes, Hegota to PQ included",
+  "claim": "Over ethereum/EthLib@7e6e4b91 (pq branch), the selected theorem `validateFrameTransaction_eq_of_regime` proves that the static validation of an EIP-8141 frame transaction depends on the fork only through its regime. The static rules read the fork in one place, the intrinsic gas, and there only through the call data floor price `(gasSchedule fork).TX_DATA_TOKEN_FLOOR`, which is 10 before Glamsterdam (EIP-7623) and 16 from Glamsterdam (EIP-7976). For any two forks in the same regime, `validateFrameTransaction fork1 tx = validateFrameTransaction fork2 tx` as a whole `Except` value: the same acceptance, the same first reported error, and on acceptance the same intrinsic gas, settlement anchor `standardGasLimit`, inclusion anchor `maxGas` and signature hash. The bundle proves the chain of equalities behind it: `gasSchedule_tokenFloor_eq_of_regime` (the floor price depends only on the regime), `frameIntrinsicGas_eq_of_regime` (intrinsic gas and call data floor, including the nonce-field pricing failure, are regime-invariant), the selected validation equality, and `checkFrameTransaction_eq_of_regime` (the chain check together with the static rules). Corollaries: every fork from Glamsterdam on validates exactly as every other such fork does (`validateFrameTransaction_eq_of_glamsterdam_le`), and in particular Hegota and the post-quantum fork accept and reject the same frame transactions with the same errors and the same gas anchors (`validateFrameTransaction_hegota_pq` and `checkFrameTransaction_hegota_pq`). Nothing is assumed about the transaction: the equality holds for every `FrameTransaction`, valid or not, so downstream Hegota proofs about static validation transport to the post-quantum fork unchanged instead of being re-derived there.",
+  "novelty": "Search log (2026-12-10): the open, merged and closed PR titles of MuncleUscles/pq-evm-blueprints (455 titles) and the merged records in research/submissions at the research tip, for `validateFrameTransaction`, `checkFrameTransaction`, `frameIntrinsicGas`, `TX_DATA_TOKEN_FLOOR` and fork-regime or Hegota-to-PQ invariance; plus the pinned EthLib@7e6e4b91 tree for theorems about these definitions. EthLib itself states `validateFrameTransaction_ok` (the invariants of an accepted transaction), `standardGasLimit_le_maxGas` and base-gas bounds, but nothing comparing validation at two forks. On this track, ethlib5604-frame-gas-invariants proves token sandwiches, proof-tail byte-insensitivity and, for the intrinsic gas alone, fork-independence of the execution component and monotonicity of the call data floor in the floor price; the EL-A3 record and the structural-invariants record describe the contents of a transaction that passes. None states that the full static validation, error included, is identical at two forks, and none transports Hegota static validation to the post-quantum fork. This record proves exactly that equality of the whole `Except` result, for both regimes, with the intrinsic-gas equality as its middle step. It does not re-prove the token bounds or the accepted-transaction invariants.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameValidity.lean",
+      "relationship": "Defines `validateFrameTransaction` and `checkFrameTransaction`, the functions this record proves regime-invariant; EthLib states no two-fork comparison for them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameGas.lean",
+      "relationship": "Defines `frameIntrinsicGas`, the only place the static rules read the fork, through the gas schedule floor price."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Gas/Prices.lean",
+      "relationship": "Defines `gasSchedule`; its `TX_DATA_TOKEN_FLOOR` field is 10 before Glamsterdam and 16 from Glamsterdam, which is the regime split used here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/373",
+      "relationship": "Merged record ethlib5604-frame-gas-invariants: intrinsic-gas token bounds, execution fork-independence and floor monotonicity. This record is the full validation equality those bounds do not state."
+    }
+  ],
+  "research_direction": "EthLib#5604 Hegota to PQ: which EIP-8141 frame-transaction rules survive the post-quantum fork unchanged",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "Vitalik Buterin"
+        ],
+        "relationship": "Defines the frame transaction, its static constraints and its intrinsic gas and call data floor; `validateFrameTransaction` and `frameIntrinsicGas` implement them.",
+        "priority_evidence": "The pinned EthLib FrameValidity and FrameGas modules cite EIP-8141 at this commit for the constraints and gas accounting proved regime-invariant here."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7623",
+        "title": "EIP-7623: Increase calldata cost",
+        "authors": [
+          "Toni Wahrstätter",
+          "Vitalik Buterin"
+        ],
+        "relationship": "Sets the call data floor price per token that `gasSchedule` carries as TX_DATA_TOKEN_FLOOR before Glamsterdam.",
+        "priority_evidence": "The pinned EthLib gas schedule comments cite EIP-7623 for the floor price of 10 before Glamsterdam."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-7976",
+        "title": "EIP-7976: Increase Calldata Floor Cost",
+        "authors": [
+          "Toni Wahrstätter"
+        ],
+        "relationship": "Raises the call data floor price per token to 16 from Glamsterdam, the regime boundary in the statement.",
+        "priority_evidence": "The pinned EthLib gas schedule comments cite EIP-7976 for the floor price of 16 from Glamsterdam."
+      }
+    ],
+    "discovery_basis": "The pinned EthLib tree was read directly: `validateFrameTransaction` takes the fork only to pass it to `frameIntrinsicGas`, which reads it only as `(gasSchedule fork).TX_DATA_TOKEN_FLOOR`, and `gasSchedule` sets that field by a single Glamsterdam comparison. The prior-art search above found no two-fork equality for the validation result on this track or in EthLib. The statement and proof were then written against the pinned definitions; the result is a formalization of a property of those definitions, not new protocol mathematics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-frame-validation-fork-regime.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib-frame-validation-fork-regime.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned Policy v7 verifier; the selected theorem is `FrameValidationForkRegime.validateFrameTransaction_eq_of_regime`, with `self_defs = 0` and `dependencies = []`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6CbC9c2c2a9A52eB4E5081d0B310876B2BA7f107",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent run by the PR author, who is the contributor of record. The agent searched prior art, chose the statement, wrote the Lean proof and this record, and ran the checks."
+  },
+  "limitations": "The equality is about the static rules alone: it says nothing about frame execution, inclusion, fees settlement or state transition at either fork, which do read the fork elsewhere. It also does not compare across the Glamsterdam boundary, where the floor price changes and the call data floor of a transaction with priced bytes genuinely differs. The proof unfolds the pinned definitions; it is a transport lemma for Hegota static-validation results, not a new validity rule."
+}
