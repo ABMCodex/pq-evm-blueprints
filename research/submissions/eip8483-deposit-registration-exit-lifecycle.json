@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483: a deposit-created compounding validator registers at exactly the registry-size index, and its exit removes exactly that entry",
+  "claim": "Proves `pq_registration_deposit_lifecycle` directly over the imported `EthLib.Consensus.Transition.PqRegistrations`, `EthLib.Consensus.Proofs.Transition.Operations`, `EthLib.Consensus.Proofs.Mutators`, `EthLib.Consensus.Proofs.Churn` and `EthLib.Base.Proofs.Uint64` of `ethereum/EthLib@7e6e4b91`, with no bundle-defined definition in the statement (`reachableDefinitions: []`). For every consensus `preset`, fork `fork`, `Config` `config`, signature checks `checks`, Heze window `heze : .hegota <= fork /\\ fork < .pq`, state `state`, pending deposit `deposit` with a fresh key (`state.validators.data.findIdx? ... = none`), compounding withdrawal credentials and a valid signature, registration request `request` naming that deposit key from its credential address, pre-state registrations whose validator indices are all below the registry size and no entry of which carries the request's PQ key, and `afterDeposit`, `index` with `applyPendingDeposit config checks state deposit = .ok afterDeposit` and `ofNatChecked state.validators.data.size = .ok index`, it proves a four-part conjunction. (1) **No registration from the deposit**: `afterDeposit.validatorPqRegistrations = state.validatorPqRegistrations`; the deposit that adds the validator writes no PQ registration. (2) **Exact increment**: `processValidatorPqRegistrationRequest afterDeposit heze request = .ok { afterDeposit with validatorPqRegistrations := fun _ => <(afterDeposit registrations).push <index, request.pqData>> }`; the request is accepted and appends exactly one entry, with the deposited validator's registry-size index and the request's 64 bytes of PQ data, at the end, keeping every pre-state entry in place. (3) **Index**: `index.toNat = state.validators.data.size`, the index `addValidatorToRegistry` assigns to the validator that `getValidatorFromDeposit` builds. (4) **Exact removal by the exit**: for every `exited` with `initiateValidatorExit config` applied to the registered state at `index` giving `.ok exited`, `exited.validatorPqRegistrations` equals the pre-deposit registration list; the exit of the freshly deposited validator removes exactly the entry the registration added, restoring the list and its order. Each part uses the acceptance hypothesis of the step it reads: the deposit's add branch, the registration request's admission guards, and the exit's queued epoch.",
+  "novelty": "Upstream proves only per-request facts about `processValidatorPqRegistrationRequest` (`_eq` frame equality, `_keys_nodup`, `_indices_nodup`), the builder mirror, payload frame and payload key distinctness, plus frame and size lemmas for `addValidatorToRegistry` and the `WritesRegistry` frame of `initiateValidatorExit`. None says which entry a successful request writes, that a deposit adds no registration, that the request's index is exactly the deposited validator's registry size, or that a later exit undoes the registration. Credited #339 proves the single-request admission guards and key-binding liveness for a request that changes state; it does not connect the registration to a deposit-created validator or to a later exit. Credited #484 proves payload provenance of the registration fold (which entries a payload may change) and explicitly excludes deposit and exit composition. Open PR #488 proves that a queued consolidation removes its source's registration and suppresses its re-registration; it is the consolidation queue path and explicitly does not model deposits or withdrawal exits. The merged record `pq-registration-batch-interchange` proves two-batch order independence and states that it does not commute registrations with exits or credential changes. This record is the deposit-to-registration-to-exit lifecycle: a positive exact-increment equation for the appended entry and the exact removal that undoes it. It is not a collision or counterexample disjunct, and every conclusion consumes an acceptance hypothesis of the transition it describes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+      "relationship": "Pinned definition of `processValidatorPqRegistrationRequest` and its admission guards, over which the exact appended entry is proved."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Operations.lean",
+      "relationship": "Pinned lemmas for `applyPendingDeposit` and `addValidatorToRegistry`, which place the deposited validator at the registry size; the deposit conjunct and index conjunct are about these imported functions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Mutators.lean",
+      "relationship": "Pinned `initiateValidatorExit_ok` and `exitQueue_removeValidatorPqRegistration`; the removal conjunct is stated over this exit mutator and its queue."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/339",
+      "relationship": "Credited single-request EIP-8483 admission security and membership liveness. This record proves the exact appended list and its relation to a deposit and a later exit, not the request's guards."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/484",
+      "relationship": "Credited payload provenance for `processParentPqRegistrations`. This record instead fixes one deposited validator's exact increment and its removal by an exit, a composition the provenance record excludes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/488",
+      "relationship": "Open PR on the distinct consolidation path: a queued consolidation removes its source's registration. This record is the deposit and voluntary-exit path, with a positive exact increment before the removal."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/pq-registration-batch-interchange.json",
+      "relationship": "Merged record proving two-batch order independence of validator and builder registrations; its stated limitations exclude commuting registrations with exits and credential changes, which this record addresses for one deposit-created validator."
+    }
+  ],
+  "research_direction": "EthLib EIP-8483 PQ validator registrations across EIP-8205 deposits and EIP-7251 exits in the Heze window.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Operations.lean",
+        "title": "EthLib consensus transition: pending deposits and validator admission",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Imported deposit transition whose `applyPendingDeposit` and `addValidatorToRegistry` are proved about; the new validator's index is read from `getIndexForNewValidator`.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on the EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+        "title": "EthLib consensus transition: validator and builder PQ registration requests",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Imported `processValidatorPqRegistrationRequest`, whose guards and append-or-replace rule are specialised to a deposited validator.",
+        "priority_evidence": "Same pinned revision."
+      }
+    ],
+    "discovery_basis": "Read the pinned deposit path (`applyPendingDeposit`, `addValidatorToRegistry`, `getIndexForNewValidator`), the registration request and the exit mutator (`initiateValidatorExit`, `removeValidatorPqRegistration`). Checked the research branch's submissions and the credited records: #339 covers single-request guards, #484 payload provenance, #488 the consolidation path, and the merged batch-interchange record explicitly leaves exit commutation open; none treats a deposit-created validator's exact registration increment."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8483-deposit-registration-exit-lifecycle.json",
+    "reproduce": "Run `pnp check research/submissions/eip8483-deposit-registration-exit-lifecycle.json` and the hosted Policy v7 preflight; the selected theorem is `Contribution.pq_registration_deposit_lifecycle`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABFa891aA655d031dE040EE3CCE2a8b67185f02D",
+    "contributions": "Wrote and compiled `pq_registration_deposit_lifecycle` and its supporting lemmas over imported `EthLib@7e6e4b91` with zero reachable bundle definitions, under explicit freshness, index-bound and credential hypotheses.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Covers only the Heze window `.hegota <= fork /\\ fork < .pq`; at `.pq` the PQ registration lists are retired. The deposit must take the add branch: a fresh registry key with compounding credentials and an accepted signature, so top-up deposits and BLS-credential deposits are excluded. The exit is modeled by the `initiateValidatorExit` mutator that a full-exit withdrawal request calls; the withdrawal request's own guards, churn arithmetic and balance effects are not proved here. The pre-state index bound (every registration index below the registry size) and the freshness of the request's PQ key are hypotheses, as is the key lookup that names the deposited validator. No cryptographic security bound is asserted, and validity of the deposit signature is taken from EthLib's own predicate."
+}
