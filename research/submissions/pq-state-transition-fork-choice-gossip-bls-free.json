@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EIP-8530): from PQ no BLS check decides the beacon state transition, the fork choice or gossip on PQ topics: only the leanXMSS checks count (formal)",
+  "claim": "Theorem `BlsFree.result` (self_defs = 0, dependencies []) over ethereum/EthLib@7e6e4b91 (pq). For every preset, config and fork with .pq <= fork, and any two SignatureChecks c1 c2 with c1.xmss = c2.xmss (any BLS verify and fastAggregateVerify): (1) processSlots config c1 state slot = processSlots config c2 state slot, i.e. every slot and epoch step, the pending deposits included; (2) processBlock config c1 engine state block = processBlock config c2 engine state block; (3) stateTransition config c1 engine state signed v = stateTransition config c2 engine state signed v, for both values of the validateResult flag (proposer signature and state root); (4) the fork choice handlers Store.onBlock, onAttestation, onAttesterSlashing, onPayloadAttestationMessage and onExecutionPayloadEnvelope give the same store or error; (5) the gossip validators of every topic PQ keeps give the same outcome: validateBeaconBlock, validateSingleAttestation, validateAggregateAndProof, validateProposerSlashing, validateAttesterSlashing, validateProposerPreferences, validateExecutionPayloadBid, validateExecutionPayloadEnvelope and validatePayloadAttestationMessage (equal as functions). So from PQ a break of BLS (by a quantum computer or otherwise) changes no beacon state, no fork choice store and no gossip outcome on the PQ topics. Proof: PQ is the last Fork, so .pq <= fork gives fork = .pq and every fork guard is closed; the deposit pass (List recursion) and advanceSlots (Nat recursion) are done by induction with one-step equations proved by rfl; every other function is unfolded with delta and the remaining BLS reads sit in branches that are dead at PQ or go through SignatureChecks.verifyAt, which reads xmss from PQ (closed by rfl). No EthLib equation lemma is generated outside the bundle namespace.",
+  "novelty": "EIP-8530 removes BLS from the beacon chain at PQ, but EthLib threads one SignatureChecks argument (BLS verify, fastAggregateVerify and the leanXMSS/STARK checks) through the whole transition, fork choice and gossip, and before PQ the slots themselves read BLS: an epoch boundary checks the deposit signatures of new keys (applyPendingDeposit via depositSignatureAccepted; EthLib's own comment on Gossip.expectedProposer says so). Upstream proves checks-independence only inside one epoch (Proofs/Transition/IncludedTargetVotes.lean, advanceSlot_inside_keeps / advanceSlots_keepsVotes, 'with any signature checks'). Nothing upstream or on the track states that from PQ the BLS part of the checks is irrelevant end to end. Title search of all open, merged and closed pq-evm-blueprints PRs (BLS, quantum, independent, checks, SignatureChecks): none. Related but different: #534 (statement shapes of the PQ STARK), #539 (0x00 credentials), #490 (VRF reveal binding), #523 (gossip size limits).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/IncludedTargetVotes.lean",
+      "relationship": "advanceSlots_keepsVotes: slots inside one epoch give the same state with any signature checks (any fork). This result removes the one-epoch bound from PQ on, and covers blocks, fork choice and gossip."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Operations.lean",
+      "relationship": "depositSignatureAccepted / applyPendingDeposit: from PQ a deposit carries no signature and is accepted without a check; processOperationsGloas and processStark: from PQ the block proof is checked by xmss.verifyAggregates."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Basic.lean",
+      "relationship": "SignatureChecks and SignatureChecks.verifyAt (BLS before PQ, leanXMSS from PQ), the definitions the statement quantifies over."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#removed-features",
+      "relationship": "EIP-8530 removes BLS from the beacon chain at PQ; this result checks that EthLib's executable model of PQ follows it."
+    }
+  ],
+  "research_direction": "IV-G: EIP-8530 at PQ on EthLib#5566; the beacon state transition, fork choice and gossip no longer depend on BLS.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Listed every EthLib@7e6e4b91 Consensus definition that takes SignatureChecks and every use of checks.verify / checks.fastAggregateVerify, checked their fork guards, and searched Consensus/Proofs for checks-independence lemmas (only the one-epoch advanceSlots_keepsVotes). Checked open, merged and closed pq-evm-blueprints PR titles."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-state-transition-fork-choice-gossip-bls-free.json",
+    "reproduce": "pnp check research/submissions/pq-state-transition-fork-choice-gossip-bls-free.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 on the artifact source with its import EthLib.Consensus.Gossip.Message, inside ethereum/EthLib@7e6e4b91."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement, proved the recursion lemmas and the per-function congruences, and machine-checked them. Definitions come unchanged from ethereum/EthLib@7e6e4b91 (CC0-1.0)."
+  },
+  "limitations": "(1) The statement is about EthLib's executable model: the checks are an argument, and the result says that from PQ only its xmss field is read by these functions; security of leanXMSS and of the STARK checks is not part of it. (2) PQ removes the gossip topics of voluntary exits, BLS credential changes, sync committee messages and contributions (Config.gossipTopics); their validators are not covered, and validateVoluntaryExit and validateBlsToExecutionChange call checks.verify if invoked at PQ. (3) Other SignatureChecks consumers (Beacon API, builder API, light client, req/resp backfill) are not covered. (4) The fork boundary itself (processSlotsAcross / upgradeToPq from Heze) reads BLS through Heze's epoch steps and is outside the statement, which starts at a PQ state."
+}
