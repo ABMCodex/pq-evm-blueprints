@@ -1,0 +1,48 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An 86-byte Prague EVM verifier for full Keccak-Lamport signatures, with exact first-failure gas",
+  "research_direction": "Deployable hash-based post-quantum signature verification in the execution layer: verify every bit of a 256-bit digest in EthLib processMessage.",
+  "claim": "For every zero-value Prague message running the literal 86-byte runtime at an ordinary code address, with at least 40,244 execution gas and data shorter than 2^256 bytes, the real interpreter returns a frame with exactly the input transaction state and substate. It returns the word 1 without error if and only if the calldata has exactly 24,608 bytes and all 256 Keccak images of its signature words equal the public commitments selected by the corresponding digest bits. Every other input reverts with empty output. The exact charge is 27 for a wrong length, 171 + 157k for a first mismatching pair at index k, and 40,244 on acceptance. Hence the worst-case charge is attained; both endpoints of the rejection schedule are observable. The public statement contains the runtime as a numeral, the cryptographic predicate as a quantified equality and no submission-defined symbols.",
+  "novelty": "Constructs and verifies a complete Lamport one-time-signature verifier rather than a SPHINCS chain segment, a Merkle membership proof, a claim-reading wallet, or an algebraic check. A single bytecode loop verifies 256 independently selected public-key commitments, and the proof relates its modular stack arithmetic to natural-number digest-bit selection and byte offsets. The failure specification recovers the first invalid position from gas and ensures there is no error-free negative result. The code, loop invariants and gas proof were derived independently using upstream EthLib rules.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "Leslie Lamport, Constructing Digital Signatures from a One Way Function (1979)",
+      "relationship": "The one-way-image signature relation and one-use requirement are classical. The contribution is the deployable bytecode, its complete execution semantics and its exact gas and failure behavior, not a new signature algorithm."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, EthLib/Execution/Proofs/Evm/Logic/{Rules,Stack,Callee}.lean",
+      "relationship": "Uses published opcode Hoare rules and the actual processMessage lift. The bytecode, signature ABI, selected-word decoding and 256-round proof are new here."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#433, #527, #562, #648",
+      "relationship": "These verify leanSPHINCS or its FORS/WOTS components, including its proof-frame rejection convention. Lamport-256 uses two independent commitments per digest bit and contains no FORS tree, Winternitz chain, or reused proof artifact."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#438, #521, #653",
+      "relationship": "These verify LeanDA Merkle openings or use them for binding and row distance. This runtime hashes signature preimages directly and verifies no Merkle path."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#559, #638, #658, #665",
+      "relationship": "These address claim-counting wallet logic, consensus payment scheduling, a seed ratchet, or block fee settlement respectively. They are independent of the complete one-time-signature checking relation here."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Designed a small fail-fast loop and proved it against upstream interpreter rules. Generated deterministic external digest/signature/key byte vectors independently from the Lean proof, and compared ordinary execution with mutations at early, interior and final indices."
+  },
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Designed and assembled the verification and init code; proved the byte-index and digest-bit relation, exact counter and gas invariants, soundness, completeness and read-only execution. Constructed independent positive, malformed, tampered and short-gas controls."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/keccak-lamport-256-evm.json",
+    "reproduce": "Use the pinned Policy v7 verifier on Lamport256.verifyDigest. Encode digest || signature[256] || publicKey[256][2] as 32-byte words. For bit i of the digest (little-endian bit numbering in the big-endian word), include a preimage of publicKey[i][bit i]. A valid call uses exactly 40244 gas; tampering with signature words 0, 127 and 255 yields empty REVERT at 171, 20110 and 40206 gas. Dropping or appending one byte costs 27. The theorem gives the exact interpreter observations for arbitrary inputs and arbitrary initial state/substate."
+  },
+  "limitations": "This is a public verification library at Prague/Pectra with the native Nat execution meter. The caller must authenticate the public key and bind the digest to the intended message, domain, and account; it does not make caller-supplied keys trusted. Lamport keys must not sign more than one digest. No security reduction, replay protection, standardized XMSS/WOTS encoding, Hegota transaction approval, or cross-fork theorem is claimed. The public key is 16384 bytes; the gas figure excludes transaction intrinsic/calldata, deployment and external call overhead. Fail-fast gas discloses the first invalid index. Independent boundary tests below the theorem funding threshold are not a universal low-gas classification."
+}
