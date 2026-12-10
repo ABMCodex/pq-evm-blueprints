@@ -1,0 +1,81 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "algorithm",
+  "title": "Exact LeanDA rollup point-opening threshold for sparse custody symbols and faulty columns",
+  "claim": "For a received LeanDA row, interpolating the surviving samples for each candidate fault mask gives exactly the set of possible values at the requested field point: no values, one value, or the whole field for that mask. Over the actual leanVM row encoder and mainnet EthLib custody selection, every received word determines at most one possible point value exactly when every deletion of at most 2e untrusted columns leaves either the requested point or at least 8,192 distinct row positions. The converse covers every mask failing that test, including subthreshold openings at sampled points.",
+  "research_direction": "IV-C / Frontier 6: exact identifiability of a rollup row opening under sparse PeerDAS observations",
+  "novelty": "Column errors share one budget across all their retained symbols, which may have unequal counts; trusted symbols stay usable even inside a suspect column. The pointwise test compares a single interpolant against the native degree bound for each fault mask. Below dimension, a scaled nodal polynomial realizes every value at an unsampled point while leaving the observations fixed. Splitting up to 2e suspect columns establishes the sharp worst-case criterion. It distinguishes recovering the requested scalar from reconstructing the entire row.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/58",
+      "relationship": "Established the 64+2e complete-column threshold and Berlekamp–Welch certificates for fixed-size blobs. The present iff handles partial columns, symbol-level trust, and each individual opening point."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/536",
+      "relationship": "This public PR binds the fault-free complete-column criterion to EthLib custody and the upstream encoder. Its evaluation-domain argument and citations informed the formalization; the sparse observation and paired fault-budget criterion are new here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/614",
+      "relationship": "This open PR reconstructs matrices from at least 64 complete custody columns on the quotient axis. This contribution instead characterizes identifiable scalar openings on nonuniform samples."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/90",
+      "relationship": "Bounds the number of candidate polynomials for whole-column list decoding. Here the exact question is whether every candidate has the same value at a specified point."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanDa.lean#L107-L160",
+        "title": "LeanDA systematic row encoder and cell layout",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Uses the pinned Payload, Row, interpolation, point embedding, cellSymbols and encodeRow directly.",
+        "priority_evidence": "Pinned public leanVM commit b813e679."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/DataAvailability/CustodyColumns.lean#L18-L41",
+        "title": "EthLib mainnet custody selection",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Filters observations through the actual getCustodyColumns result; failed selection gives an empty observed set.",
+        "priority_evidence": "Pinned public EthLib commit 7e6e4b91."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_da/LeanDa/ReedSolomon.lean#L36-L45",
+        "title": "Binary field evaluation node injectivity",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Adapts the upstream argument through bit-vector decoding to the two finite evaluation domains.",
+        "priority_evidence": "Pinned public leanVM commit b813e679."
+      },
+      {
+        "reference": "https://github.com/frisitano/EIPs/blob/3df20cb6045184b5f318669485b306d32a95f289/EIPS/eip-8479.md",
+        "title": "EIP-8479 post-quantum PeerDAS draft",
+        "authors": [
+          "EIP-8479 authors"
+        ],
+        "relationship": "Motivates rollup openings on 128 custody columns; the formal statement uses the pinned leanVM row layout.",
+        "priority_evidence": "Draft revision 3df20cb6."
+      }
+    ],
+    "discovery_basis": "Apply the MDS interpolation criterion to the intersection of two possible honest observation sets, then prove a point-specific converse by realizing a nodal polynomial through the native encoder."
+  },
+  "limitations": "This is an information-theoretic criterion for a single encoded row and requested field value. The word can have no matching payload. Trusted input values require independent authentication. The proof supplies an interpolation test for each candidate fault mask. The cost of searching such masks, authenticated path verification, STARK verification and EVM execution gas are outside its scope. Sparse symbols describe retained local observations of cells. EIP-8479 authenticates complete cells.",
+  "dependencies": [],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/sparse-custody-opening.json",
+    "reproduce": "pnp check research/submissions/sparse-custody-opening.json --lean"
+  },
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars Nemše directed the Frontier selection. Codex designed the criterion and completed its Lean formalization."
+  }
+}
