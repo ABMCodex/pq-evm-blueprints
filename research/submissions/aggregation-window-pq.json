@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From PQ, the repeated aggregator draw always succeeds at the draw cap, so the epoch step moving the aggregation committee window succeeds",
+  "research_direction": "IV-G EthLib#5566 consensus layer: PQ aggregation committee window totality",
+  "claim": "Over ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c (Shape A, self_defs = 0, standard axioms only). New lemma: for any remaining count, drawn prefix and candidate array of at most 2^40 entries, each a validator whose effective balance equals drawCap, drawAggregators state seed remaining drawn candidates succeeds; the candidate array shrinks after each draw, as each pick and its copies are filtered out. From it, computeAggregationCommittees succeeds for every slot of the epoch after the seed lookahead, and the selected theorem Contribution.processAggregationCommitteeWindow_ok: for .pq <= fork, under DrawFits, valid committee counts, at most 2^40 validators, the seed, slot and committee room bounds, and every validator active in that epoch at the draw cap, processAggregationCommitteeWindow config state pq = ok after, where after is state with only aggregationCommitteeWindow replaced.",
+  "novelty": "The new step is an induction proving that drawAggregators, EIP-8530's repeated balance-weighted draw of up to AGGREGATORS_PER_COMMITTEE distinct aggregators, always succeeds when every candidate is at the draw cap. EthLib@pq has only facts that assume the draw succeeded (membership, nodup, size, prefix, first-at-cap), and no credited bundle on any ethpq track mentions drawAggregators. The obstacle is that the draw is not one selection over a fixed set, as for the payload timeliness committee (one computeBalanceWeightedSelection per slot over all its members). Each aggregator is a separate single-pick selection (shuffleIndices = false) with its own seed aggregatorSeed seed k, over a candidate array that loses the pick and all its copies each round. Success must therefore be carried through a shrinking, changing set: the at-cap invariant and the 2^40 bound are kept through Array.filter, and the empty-candidate exit is handled. The draw runs once per beacon committee, each with its own aggregationCommitteeSeed. So each committee needs its own bound, derived from the shuffledCommittee range arithmetic (n(i+1)/c - ni/c <= n), and its members need to be shown active and at the cap via getBeaconCommittee. The window step then assembles these per slot. No PR on the five ethpq tracks or open EthLib PR states success of drawAggregators, computeAggregationCommittees or the aggregation window.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/AggregationCommittee.lean and Proofs/AggregationCommittee.lean",
+      "relationship": "Definitions of drawAggregators, computeAggregationCommittees and processAggregationCommitteeWindow; their proven facts (spec, membership, sizes) assume success, which this bundle establishes."
+    },
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Proofs/Transition/Totality/PtcWindow.lean",
+      "relationship": "processPtcWindow_ok and PtcDrawable.full_of_active_atCap draw the payload timeliness committee by one selection per slot; their bounds and at-cap condition are reused here, and the slot arithmetic of the window is followed. They do not cover drawAggregators."
+    },
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Proofs/Transition/Totality/SyncCommittee.lean, Proofs/Accessors.lean, Proofs/PayloadTimeliness.lean",
+      "relationship": "Reused lemmas: computeBalanceWeightedSelection_ok, getSeed_ok, attesterShuffle_ok_of_le, committeeCount_fits, beaconCommitteeOf_ok_of_lt, shiftCommitteeWindow_eq, size_of_shuffledCommittee."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#474 and #602 (ours)",
+      "relationship": "Other PQ epoch-stage results (pending deposits, run bounds); they do not cover the aggregation window. Not used."
+    },
+    {
+      "reference": "EIP-8530, https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+      "relationship": "Normative source of aggregation committees and their window, whose EthLib formalization this bundle proves total."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#execution-requests",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "relationship": "Specification of the aggregation committees and their window whose EthLib formalization is proved total here.",
+        "priority_evidence": "The EIP and the EthLib definitions predate this work; only the machine-checked PQ results are claimed.",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library of definitions and reused lemmas; the PTC window totality proof is followed for slot arithmetic.",
+        "priority_evidence": "The definitions and upstream lemmas are credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Listed the PQ-only stages of processEpoch and checked which have success lemmas in EthLib@pq; the aggregation window and drawAggregators have none. Searched PR titles and bodies on all five ethpq tracks, credited artifacts on research and open ethereum/EthLib pq PRs, and found no such result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/aggregation-window-pq.json",
+    "reproduce": "pnp check research/submissions/aggregation-window-pq.json --lean with TRUSTED_LEAN_IMAGE set to the Policy v7 image ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b (EthLib@7e6e4b91)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x278A3c5bBe08A2b1CBd37dF53Ad2EF7CbE2D1203",
+    "contributions": "DaveDave-infosec with an AI research agent (Claude Code) wrote and kernel-checked the proof against the pinned v7 image. The definitions, the PTC window proof followed and the reused lemmas are by the ethereum/EthLib contributors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Success is shown under the at-cap condition on active validators (also used by upstream PtcDrawable.full_of_active_atCap), not for arbitrary balances, where a pick may exhaust its attempts. Only the aggregation window stage is covered; full PQ epoch totality is not re-derived."
+}
