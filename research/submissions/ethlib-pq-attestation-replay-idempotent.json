@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "A successful PQ attestation replay is state-idempotent in EthLib",
+  "claim": "At the pinned PQ fork, if processAttestation accepts an attestation, applying processAttestation again to the returned state with the same configuration, checks, parent slot and attestation succeeds and returns that state exactly. The replay reads the same attesters and earned flags. All earned flags are already present, so the second proposer reward and payment weight increments are zero.",
+  "novelty": "Pinned EthLib proves which flags the first successful fold sets, characterizes individual proposer rewards and builder weight, and provides frame and acceptance lemmas. This proof connects those parts to show that success of the first actual PQ operation guarantees both success and full-state identity of the second operation, including the historical root search and active payment branch. Public #538 and #543 concern payload vote selection and timeliness, and credited #489 concerns slashing of common voters. The theorem concerns the processing operation in one fixed parent context, rather than a repeated block transition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Operations.lean",
+      "relationship": "Defines processAttestation, flag rewards, and payment weighing."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Operations.lean",
+      "relationship": "Supplies the successful process decomposition and exact single-payment weight law, including the no-weight proof pattern."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BlockRewards.lean",
+      "relationship": "Supplies distinct attesters and the exact flags gained by the first successful fold."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/AttestationAccepted.lean",
+      "relationship": "Reuses isAttestationSameSlot_congr; the upstream module also studies read availability and payment room."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8530#attestation-inclusion-delay",
+      "relationship": "Draft PQ inclusion-delay rule and two-slot timely-head reward."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-7732",
+      "relationship": "Provides the proposer-builder separation and pending-payment setting. The exact payload vote bit follows the pinned EthLib implementation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/538",
+      "relationship": "Public title/path scope on payload vote bit selection."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/460",
+      "relationship": "Credited proof that honest attestations pass after a full parent payload with arbitrary execution requests. Studies entry into the operation rather than replay of its post-state."
+    }
+  ],
+  "research_direction": "Exact state effects of replaying the actual post-quantum consensus attestation transition.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Operations.lean",
+        "title": "Actual consensus operations",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines processAttestation, flag rewards, and payment weighing.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Operations.lean",
+        "title": "Consensus transition proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Supplies the successful process decomposition and exact single-payment weight law, including the no-weight proof pattern.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/BlockRewards.lean",
+        "title": "Proposer and participation proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Supplies distinct attesters and the exact flags gained by the first successful fold.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/AttestationAccepted.lean",
+        "title": "Attestation acceptance proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Reuses isAttestationSameSlot_congr; the upstream module also studies read availability and payment room.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      }
+    ],
+    "discovery_basis": "Compared actual processAttestation, read preservation and exact per-step reward/payment results. Proved replay at the same slot and context by reconstructing all operation checks after the first successful run. Open work was compared by title and tracked paths only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-pq-attestation-replay-idempotent.json",
+    "reproduce": "Run the pinned Policy v7 verifier on this formal artifact and inspect processPqAttestation_replay."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "using-system with Codex independently proved exact replay of the actual PQ attestation operation, using EthLib's transition and accessor proofs."
+  },
+  "limitations": "Covers the pinned PQ processAttestation call with unchanged parent slot, attestation, configuration and checks. No intervening transition is allowed. The theorem establishes state idempotence of this operation, with no claim about gossip acceptance, replay in a later slot or block validity."
+}
