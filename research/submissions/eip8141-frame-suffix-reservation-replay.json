@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact replay capacity for an EIP-8141 frame transaction suffix",
+  "claim": "An already successful suffix of typed frame transactions replays under any nonnegative offset to the starting execution, state, and blob gas counters exactly when each transaction’s reservation fits after adding that offset to its actual original prefix counters. The theorem uses List.scanlM of the pinned applyFrameTransaction to expose the prefix BodyOutput values and pairs each transaction with its actual input prefix. It characterizes every successful replay trace exactly: each original prefix output has the same body, cumulative charged gas, receipts, logs, and results, with the offset added to its resource counters. In each dimension, “fits” means reservation ≤ limit - shiftedUsed, with saturating natural-number subtraction. When shiftedUsed exceeds the limit, the available capacity is zero and a zero reservation still passes that dimension. Reservations are checked at each prefix, whose counters include actual settled gas of prior transactions.",
+  "novelty": "Pinned EthLib proves fixed-prefix capacity conditions and whole-body gas bounds. Credited #461 derives the static reservation and escrow relationship, and #532 identifies actual block gas from frame receipts. This theorem uses the actual typed transition to give both directions of replay under different already-used block counters. It characterizes the admissible offset from every original execution prefix and preserves the entire trace of non-counter outputs. Open #446 concerns individual inclusion branch outcomes, #535 state gas refill accounting, and #541 per-address fee settlement from public scope metadata.",
+  "prior_art": [
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8141#block-level-gas-accounting",
+      "relationship": "Normative separate block reservations and settlement charges."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameInclusion.lean",
+      "relationship": "Provides the componentwise capacity predicate and necessary inclusion facts."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Transition.lean",
+      "relationship": "Provides the successful transition witness and its unfolded interpreter, used directly."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/BodyGas.lean",
+      "relationship": "Existing whole-body upper bounds on gas at the original counters."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/461",
+      "relationship": "Credited static reservation identity and fee escrow coverage."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/532",
+      "relationship": "Credited receipt-to-block gas accounting for the actual transaction settlement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/446",
+      "relationship": "Open title concerns exact outcomes of single inclusion branches. Compared by title and tracked paths only."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/541",
+      "relationship": "The author’s verified per-address fee settlement proof applies to the actual gas charge and settlement. This theorem addresses counter-shift invariance of complete typed transaction replay."
+    }
+  ],
+  "research_direction": "EthLib Ethereum execution proof of EIP-8141 block reservation constraints and frame-transaction replay",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameInclusion.lean",
+        "title": "EthLib frame transaction admission",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof exposes the unique capacity gate and reuses the successful post-gate checks unchanged.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Transition.lean",
+        "title": "EthLib typed block transition proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The proof uses applyFrameTransaction_unfold and applyFrameTransaction_eq_ok to transport successful processing and joining to changed gas counters.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      }
+    ],
+    "discovery_basis": "Inspected the pinned transition and its capacity, result and body-bound theorems. Separating the checked inclusion gate from the deterministic transaction execution gives a single-step replay law, then induction over the scan of the same typed transition yields the exact prefix characterization. Open competing submissions were screened by title and tracked paths only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-frame-suffix-reservation-replay.json",
+    "reproduce": "pnp check research/submissions/eip8141-frame-suffix-reservation-replay.json --lean on the pinned Policy v7 verifier. Selected theorem scanlM_frameTransactions_shiftGas_iff."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "using-system with Codex independently proved exact counter-offset replay for one frame transaction and the list-scan characterization. EthLib contributors authored the imported transition, capacity gate, and supporting lemmas."
+  },
+  "limitations": "Fixes the block environment, starting non-counter state, indexed order, and overrides. The offset models already-consumed block gas, with the rest of the prefix held fixed. The theorem concerns suffixes containing only typed frame transactions and does not claim invariance under changing the block gas limit, inserting transactions that modify state, reordering transactions, or changing the cumulative charged gas baseline. Offsets are arbitrary nonnegative natural numbers and can produce counters impossible for a valid block prefix. The replay criterion is the pinned inclusion gate and does not imply that shifted counters are within the block limits."
+}
