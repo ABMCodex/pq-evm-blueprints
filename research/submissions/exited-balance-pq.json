@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "From PQ too, an epoch's pending deposits leave alone the balance of a validator that exits and is not yet withdrawable",
+  "research_direction": "IV-G EthLib#5566 consensus layer: post-quantum pending deposits and the fast-confirmation balance frame",
+  "claim": "Over ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, theorem Contribution.processPendingDeposits_exited_balance_of_electra holds for every preset, configuration, signature checks and fork with .pectra <= fork, PQ included: if processPendingDeposits config checks state electra = ok after, state.validators.data[i]? = some v, v.exitEpoch.toNat < 2^64 - 1 and (getCurrentEpoch state).toNat < v.withdrawableEpoch.toNat, then after.balances.data[i]? = state.balances.data[i]?. This is upstream processPendingDeposits_exited_balance with its (early : fork < .pq) hypothesis removed. Shape A, self_defs = 0, standard axioms only.",
+  "novelty": "Upstream proves this balance frame, used by the fast-confirmation pin-drift band (ForkChoice/FastConfirmation/PinDriftBound/Band.lean), only before PQ: its proof goes through processPendingDeposits_postponed_epochs and applyPendingDeposit_known_balances, which need fork < .pq because from PQ a legacy deposit may make its validator exit within the pass (the statuses of the pass are no longer those of the start state), deposits find validators by depositRegistryKey (the leanXMSS key derived from a legacy key), and legacy top-ups with other credentials are refused. This bundle re-proves it for every fork from Electra by a new induction over passPendingDeposits that reads each deposit's status in the state of the pass: a deposit whose registry key first finds the validator reads that it exits and is not withdrawn, so it is postponed; every applied deposit either raises another position's balance, changes nothing, or appends a validator. No PR on the five ethpq tracks nor open EthLib PR states it (searched exited_balance, postponed, PinDrift, FastConfirmation, pending deposits).",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/Proofs/ForkChoice/FastConfirmation/PinDriftBound/Band.lean",
+      "relationship": "processPendingDeposits_exited_balance, the pre-PQ statement this extends to PQ; its private applyPendingDeposit_frame is re-proved for any fork by keying on depositRegistryKey."
+    },
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/Transition/EpochPending.lean and Proofs/Transition/EpochPending.lean, Operations.lean, DirectSafety/Apriori/Reserved/Operations.lean",
+      "relationship": "Upstream definitions and lemmas used: passPendingDeposits, depositTargetStatus, processPendingDeposits_pass, applyPendingDeposit_cases, applyPendingDeposit_absent_balances, addValidatorToRegistry_validators_eq_push, increaseBalance_eq_ok_iff."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#474 (ours)",
+      "relationship": "Exactly when a PQ pending deposit fails and that the epoch's pending deposits succeed; this bundle is a different property (which balances the epoch's deposits keep). Not used."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#389",
+      "relationship": "Lifts the fast-confirmation quorum drift to PQ; does not state this balance frame. Not used."
+    },
+    {
+      "reference": "EIP-8530, https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+      "relationship": "Normative PQ deposit rules (legacy keys, immediate exit) that make the pre-PQ proof inapplicable."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#execution-requests",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "relationship": "Specification of the PQ deposit rules whose EthLib formalization the theorem reasons about.",
+        "priority_evidence": "The EIP and the EthLib definitions predate this work; only the machine-checked PQ results are claimed.",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library of definitions, the pre-PQ statement extended here, and reused lemmas.",
+        "priority_evidence": "The definitions and upstream lemmas are credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Listed EthLib@pq theorems taking (early : fork < .pq) with no PQ counterpart; processPendingDeposits_exited_balance had none. Searched PR titles and bodies on all five ethpq tracks and open ethereum/EthLib pq PRs and found no such result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/exited-balance-pq.json",
+    "reproduce": "pnp check research/submissions/exited-balance-pq.json --lean with TRUSTED_LEAN_IMAGE set to the Policy v7 image ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b (EthLib@7e6e4b91)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x278A3c5bBe08A2b1CBd37dF53Ad2EF7CbE2D1203",
+    "contributions": "DaveDave-infosec with an AI research agent (Claude Code) wrote and kernel-checked the proof against the pinned v7 image. The definitions and the pre-PQ proof it mirrors are by the ethereum/EthLib contributors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Only the balance at a position whose validator exits and is not withdrawable by the next epoch is shown kept; the pin-drift band and fast-confirmation results that use the pre-PQ statement are not re-derived at PQ here."
+}
