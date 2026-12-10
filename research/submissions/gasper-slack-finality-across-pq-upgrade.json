@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EthLib#5566): EthLib's Gasper slack justification and slack finalization along a chain from genesis also hold across the upgrade to PQ (formal)",
+  "claim": "Theorem `FfgAcrossPq.result` (self_defs = 0, dependencies []) over ethereum/EthLib@7e6e4b91 (pq). For every preset with 0 < SLOTS_PER_EPOCH, 3 * SLOTS_PER_EPOCH <= SLOTS_PER_HISTORICAL_ROOT and MIN_SEED_LOOKAHEAD + 2 < EPOCHS_PER_HISTORICAL_VECTOR, every config and SignatureChecks, every genesis state built by initializeBeaconStateFromEth1 and every run `steps` of ChainStep from it to `last` (any fork, PQ included), and every block map whose steps meet SlackStepBounds (EthLib's hypotheses): (1) every ChainStep forked -> after keeps the active set of each epoch up to getCurrentEpoch forked.state (ActiveKept), at every fork, the step that runs upgradeToPq included; (2) SlackJustifiedCheckpoints with sets activeSetAt last.state (epoch, epoch + 1), weights justifyingBalances, votes ffgVotes of runVotes: both justified checkpoints of last are slack-justified (Gasper 8.6); (3) SlackFinalized with the same sets, weights and votes: the finalized checkpoint of last is slack-finalized (Gasper Definition 4.9 with slack links). EthLib proves (2) and (3) (slackJustifiedCheckpoints_activeSetAt_of_chainSteps, slackFinalized_activeSetAt_of_chainSteps and the toChainRoot forms) only under `early : last.fork < .pq` ('The run must end before PQ, whose upgrade exits each unregistered validator'); this result drops that hypothesis. The bundle also proves the toChainRoot form (FfgAcrossPq.slack_chainRoot) without it. Proof: computeValidators sets an unregistered validator's exit epoch to min(exit, fork epoch), so upgradeToPq_isActiveAt keeps activity in every epoch before the fork epoch; an upgrade is due only at the first slot of an epoch (upgradeDue), so the slot step that crosses into PQ starts in an earlier epoch; the other upgrades keep activity up to the fixed epoch (activeKept_upgradeNext); the justifying step reads only epochs up to its current epoch, so SlackStepHypotheses.of_activeSetAt holds with no PqUncrossed hypothesis, and EthLib's slackJustifiedCheckpoints_of_chainSteps / slackFinalized_of_chainSteps finish.",
+  "novelty": "Upstream EthLib@7e6e4b91 states its chain-level Casper FFG results (Proofs/Transition/FfgSlackActive.lean, FfgFinalityChain.lean, FfgFinalityMonotonicity.lean) only for runs that end before PQ, and its step lemma SlackStepHypotheses.of_activeSetAt needs PqUncrossed, because ActiveKept up to the current epoch plus MAX_SEED_LOOKAHEAD fails at the PQ upgrade. So nothing upstream says that the justified and finalized checkpoints of a PQ state still satisfy Gasper's slack conditions, the premise of the model's accountable safety (Models/Ffg/AccountableSafety.lean, accountable_safety_dynamic_slack). The weaker bound (the current epoch of the step's start) suffices for these theorems and survives the upgrade. Track search (gh, open/merged/closed): slack, FFG, finality, justified, accountable safety, PqUncrossed: no PR on the FFG chain theorems; the PqUncrossed lifts on the track are about other invariants (#506 builder debt, #494 lookahead, #507 activation/exit order, #511 consolidations, #519 supply potential, #520 RegistryKept, #537 slashing evidence).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/FfgSlackActive.lean",
+      "relationship": "slackJustifiedCheckpoints_activeSetAt_of_chainSteps and SlackStepHypotheses.of_activeSetAt: the same conclusions under last.fork < .pq / PqUncrossed; this result removes the hypothesis."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/FfgFinalityChain.lean",
+      "relationship": "slackFinalized_activeSetAt_of_chainSteps / slackFinalized_of_chainSteps: the finality form, used here as is once the step hypotheses hold."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq.lean",
+      "relationship": "upgradeToPq_isActiveAt: activity after the upgrade, used for the step into PQ."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ActiveKept.lean",
+      "relationship": "ChainStep.activeKept, activeKept_advanceSlot, activeKept_upgradeNext: activity kept up to the fixed epoch for steps that do not cross into PQ."
+    },
+    {
+      "reference": "https://arxiv.org/abs/2003.03052v3",
+      "relationship": "Gasper: Definition 4.9 (k-finalization) and Section 8.6 (slack links, Theorem 8.3) that the model formalizes."
+    }
+  ],
+  "research_direction": "IV-G: Casper FFG safety premises of EthLib#5566 extended past the upgrade to PQ.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Listed every EthLib@7e6e4b91 Consensus/Proofs theorem with a PqUncrossed or fork < .pq hypothesis, removed those with open or merged PRs on the track, and checked for each remaining one whether the upgrade to PQ really breaks what the proof reads."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/gasper-slack-finality-across-pq-upgrade.json",
+    "reproduce": "pnp check research/submissions/gasper-slack-finality-across-pq-upgrade.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 on the artifact source with its imports, inside ethereum/EthLib@7e6e4b91."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent found the gap, chose the statement and machine-checked the proof. Definitions come unchanged from ethereum/EthLib@7e6e4b91 (CC0-1.0)."
+  },
+  "limitations": "(1) The conclusions are EthLib's own: slack conditions in the Casper FFG model with the sets, weights and votes of the run; the bounds on the stake and the order of the blocks (SlackStepBounds) stay hypotheses, as upstream. (2) The sets are the active sets in the last state; across PQ the active sets of epochs from the fork epoch on are those after the upgrade's exits, so the stake behind a checkpoint at or after the fork epoch excludes unregistered validators. (3) Accountable safety for two conflicting chains needs validator identities and root ancestry across chains (as upstream FfgFinalityMonotonicity notes); this result supplies the premise for each chain, not that composition. (4) Votes are read as signed by their validators under the checks given, as upstream (runVotes)."
+}
