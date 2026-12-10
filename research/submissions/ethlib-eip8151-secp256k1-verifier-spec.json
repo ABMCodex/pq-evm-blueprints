@@ -1,0 +1,67 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#5604: the exact specification of the EIP-8141 secp256k1 protocol verifier 0x81a1",
+  "claim": "Over ethereum/EthLib@7e6e4b91 (pq branch), the selected theorem `secp256k1Verifier_eq_true_iff` fixes the acceptance semantics of the reserved EIP-8141 verifier `0x81a1`, which EthLib defines but never specifies. Let the 65-byte proof be `v ‖ r ‖ s`, with `v` the first byte, `r = claimWord proof 1` and `s = claimWord proof 33` (hypotheses `hsize : proof.size = 65` and the word equalities). Then `secp256k1Verifier key msg proof = true` holds exactly when:\n\n(1) the recovery id is at most one, `v <= 1`;\n\n(2) both scalars are in range: `0 < r`, `r < Fn.modulus`, `0 < s`;\n\n(3) `s` is low by EIP-2, `s <= Fn.modulus / 2`, the `Ecdsa.isLowS` conjunct of the verifier;\n\n(4) the recovery `Ecdsa.recover msg r s (if v = 0 then 0 else 1)` returns an affine key `(x, y)`;\n\n(5) the claimed key is that signer's address, `key = (address x y).toU256.toBeBytes`.\n\nThe proof `self_defs = 0` unfolds the verifier once (size guard, recovery-id guard, the five-conjunct `if`, the `match` on the recovery) in both directions: the forward direction extracts every conjunct and the recovered point from the `true` branch, the backward direction rebuilds the guard from the hypotheses and rewrites the recovery. Three corollaries are exported: `secp256k1Verifier_lowS` (every accepted claim has low `s`), `secp256k1Verifier_rejects_highS` (no claim with `Fn.modulus / 2 < s` is ever accepted, for any key and any other field, because the low-`s` conjunct alone fails), and `proveWithProtocolVerifier_secp256k1_iff` (the frame-level judgement at `0x81a1` is `SECP256K1_VERIFIER_GAS <= gas` together with that specification, by composing with the generic `proveWithProtocolVerifier_eq_true_iff`).\n\nNothing here assumes low-`s`, low gas or a particular key: it is the complete specification of the verifier's `Bool` result, so downstream proof-frame proofs can rewrite an acceptance into a concrete recovered signature-and-address fact (and a rejection into its negation) instead of unfolding the definition. The result is a specification, not a new cryptographic theorem, and it does not claim to prove ECDSA soundness.",
+  "novelty": "Search log (2026-12-10, 06:40-07:10 UTC): the whole of research/submissions and research/artifacts of MuncleUscles/pq-evm-blueprints at research b166fb992 for `secp256k1Verifier`, `isLowS`, `low-s`, `claimWord proof`, plus the open, merged and closed PRs of this track, and the pinned EthLib@7e6e4b91 tree for every theorem about `secp256k1Verifier`.\n\nEthLib states no theorem at all about `secp256k1Verifier`: the definition in EthLib/Execution/Evm/ProtocolVerifiers.lean is unfolded only inside the generic `proveWithProtocolVerifier_eq_true_iff` (EthLib/Execution/Proofs/Transactions/ProofFrame.lean), which treats the verifier as an opaque `Bool` operand and says nothing about its arguments.\n\nOn this track, ethlib5604-el-a1-v2-secp256k1-recover (merged, PR #420) proves acceptance iff `gas >= 3000` under the hypothesis `Ecdsa.isLowS s = true`, and ethlib-eip8151-paymaster-divergence (merged, PR #426) proves the ECRECOVER silencing of a migrated signer under the same hypothesis; eip8141-protocol-verifier-scheme-separation proves the proof-size, key-range and address-separation facts of `proveWithProtocolVerifier`. None states the acceptance semantics of the verifier: none gives a condition equivalent to `secp256k1Verifier key msg proof = true` in terms of the recovered key and the scalar bounds, and all of them either assume low `s` or keep the verifier opaque.\n\nThis record supplies exactly that equivalence, plus the derived low-`s` consequence (`secp256k1Verifier_lowS`), the unconditional high-`s` rejection (`secp256k1Verifier_rejects_highS`) and its frame-level form (`proveWithProtocolVerifier_secp256k1_iff`). It does not re-prove the gas iff of #420, does not touch the ECRECOVER precompile, and reuses no credited bundle: `dependencies` is empty and the proof only unfolds pinned definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/ProtocolVerifiers.lean",
+      "relationship": "Defines `secp256k1Verifier` and `SECP256K1_VERIFIER_GAS`, the definition this record specifies; EthLib states no theorem about the verifier."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "`proveWithProtocolVerifier_eq_true_iff` treats the verifier as an opaque operand; this record's frame-level corollary composes with it to expose the verifier's semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/420",
+      "relationship": "Merged EL-A1 v2 proves acceptance iff gas >= 3000 under the hypothesis `Ecdsa.isLowS s = true`; this record removes the hypothesis by specifying the verifier itself and does not re-prove the gas part."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/426",
+      "relationship": "Merged paymaster divergence proves ECRECOVER acceptance of a migrated signer under the same low-`s` hypothesis; it does not state the verifier's acceptance condition."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/409",
+      "relationship": "Merged scheme separation proves proof sizes, key range and address separation for `proveWithProtocolVerifier`, all with the verifier opaque; this record supplies the missing per-verifier semantics."
+    }
+  ],
+  "research_direction": "EthLib#5604 Hegota: what each EIP-8141 protocol verifier accepts, as a specification other proofs can rewrite with",
+  "provenance": {
+    "mode": "formalization",
+    "discovery_basis": "The pinned EthLib tree was read directly: `EthLib/Execution/Evm/ProtocolVerifiers.lean` defines `secp256k1Verifier` with no accompanying theorem, and the only place the verifier is unfolded, `EthLib/Execution/Proofs/Transactions/ProofFrame.lean`, keeps it as an opaque operand. The frame and precompile modules were read to fix the claim layout `v ‖ r ‖ s`, the word helpers and the low-`s` rule.",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "Vitalik Buterin"
+        ],
+        "relationship": "Defines the three protocol verifiers of frame transactions and the claim key ‖ msg ‖ proof of a proof frame; `secp256k1Verifier` implements the 0x81a1 one, whose acceptance this record specifies.",
+        "priority_evidence": "EIP-8141 has been final since 2025 and is the specification the pinned EthLib module cites for the verifier's inputs and the 3000 gas price."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-2",
+        "title": "EIP-2: Homestead Hard-fork Changes",
+        "authors": [
+          "Vitalik Buterin"
+        ],
+        "relationship": "The low-s rule `s <= n / 2` that `secp256k1Verifier` conjoins through `Ecdsa.isLowS`, and the reason a high-s claim can never be accepted.",
+        "priority_evidence": "EIP-2 has been final since 2015; `Ecdsa.isLowS` in the pinned EthLib implements exactly its `s <= n / 2` test."
+      }
+    ]
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-eip8151-secp256k1-verifier-spec.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib-eip8151-secp256k1-verifier-spec.json --lean` or `pnp preflight PR_NUMBER --wait` on the pinned Policy v7 verifier; the selected theorem is `Secp256k1VerifierSpec.secp256k1Verifier_eq_true_iff`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9eB8FA4074B7717AC33B6EE1415Eb68618b42C60",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Produced by an AI coding agent (DeepSeek-based coding harness) run by the PR author, who is the contributor of record. The agent searched prior art, chose the statement, wrote the Lean proofs and this record. Upstream EthLib (CC0-1.0) definitions are imported unchanged."
+  },
+  "limitations": "The equivalence is a specification of the pinned `Bool` definition, proved by unfolding it; it proves no new cryptography and does not relate the verifier to `Ecdsa.verify` or to the `(r, n - s)` twin of a signature. The frame-level corollary covers the secp256k1 verifier only and inherits the generic frame iff, including its gas conjunct. It says nothing about the P-256 and leanSPHINCS verifiers."
+}
