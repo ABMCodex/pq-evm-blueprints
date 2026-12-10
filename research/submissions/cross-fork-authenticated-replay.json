@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When do independently replayed, state-root-linked beacon blocks reproduce every serial prefix?",
+  "research_direction": "IV-G: checkpointed validation across PQ, including signed blocks separated by epochs or fork upgrades.",
+  "claim": "For any fork-tagged stream, interior slot cuts preserve the entire stateTransitionAcross result, first error included, with validation on or off. Cuts may repeat or arrive out of order. Independently validate each block from its supplied start and link its successor by the signed state root at the correct fork. Through any prefix, every serial boundary matches iff each local output equals the supplied successor. At the first mismatch, serial replay succeeds with the computed state and both distinct states hash to that block’s signed root.",
+  "novelty": "The criterion requires neither an ordered checkpoint schedule nor globally injective state roots. Its fault witness is restricted to the first broken join of the supplied run, not an unrelated collision guaranteed by counting. Epoch processing and simultaneous due upgrades stay on the correct side of every cut.",
+  "prior_art": [
+    {
+      "reference": "EthLib@7e6e4b91, RunKept.lean: processSlots_split",
+      "relationship": "Splits successful fixed-fork slot processing once. Here arbitrary cuts preserve failures as well as successes, across forks and signed-block validation."
+    },
+    {
+      "reference": "pq-evm-blueprints#548, #657, #663",
+      "relationship": "Respectively signature-scheme independence, delayed quorum finality, and builder-book settlement; none characterizes authenticated replay joins."
+    }
+  ],
+  "limitations": "A same-root pair is a collision of typed state-root observations, not necessarily a SHA-256 collision. No fork-choice decision, honest-signature assumption or replay speedup is claimed.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived from the pinned slot and upgrade recursion and the signed post-state check; screened open and merged track claims and the pinned transition proofs."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/cross-fork-authenticated-replay.json",
+    "reproduce": "Run the Policy v7 verifier on ForkReplay.authenticatedReplay. Replay the minimal fork-crossing SSZ blocks, compare post-state bytes, and repeat with a changed declared root."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved error-preserving checkpoint insertion, the all-prefix equivalence and localization at the first divergent join."
+  }
+}
