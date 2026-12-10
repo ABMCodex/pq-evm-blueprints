@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483 validator key handoff is order-sensitive across an occupied slot",
+  "claim": "For two authorized EIP-8483 requests targeting distinct occupied validator slots, one replaces the unique occupant of a PQ key with a fresh key and the other requests that formerly occupied key. Releasing then acquiring updates exactly both slots. Acquiring then releasing updates only the releasing slot, because the acquire is a successful no-op while its key is occupied.",
+  "novelty": "Characterizes the occupied-key handoff excluded by PR 505: the requests target distinct slots and distinct destination keys, but changing order changes whether the recipient is updated. Proves across two checked transitions that the first update removes the key blocker without moving the recipient lookup or changing its authorization.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/505",
+      "relationship": "Proves permutation invariance when all requested keys are initially absent. The new theorem handles a request for a key initially held by the other validator and derives the exact ordered outcomes."
+    }
+  ],
+  "research_direction": "EIP-8483 validator registration ordering and key handoff under the pinned Heze transition",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "relationship": "Supplies the checked cross-validator key conflict and update semantics used directly in the theorem.",
+        "title": "Pinned validator PQ registration transition",
+        "priority_evidence": "Pinned Policy v7 EthLib.",
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+        "authors": [
+          "EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Compared accepted validator-refresh permutation, upstream registration provenance and distinctness, and searched Blueprints submissions and PRs for occupied-key handoff and key rotation."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8483-occupied-key-handoff.json",
+    "reproduce": "Run pnp check research/submissions/eip8483-occupied-key-handoff.json --lean or the hosted Policy v7 six-kernel preflight."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex adapted the index-map proof technique of PR 505 and proved the occupied-key release-and-acquire application for chongqianli7."
+  },
+  "limitations": "Covers just two authorized in-place validator requests before PQ activation. Requires a fresh replacement key and a unique current occupant for the transferred key. Gives exact transition results for those two orders."
+}
