@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Executed EIP-8141 proof frames: sequence-wide verifier-message isolation and indexed claim binding",
+  "claim": "Over ethereum/EthLib@7e6e4b91 (pq), for any proof-mode suffix of the transaction's own frame list, every executed frame's verifier message is pure, static and carries that frame's resolved claim. Concretely, from `env.tx.frames.drop index = f :: fs` and `runFrames ... (f :: fs) index loop = .ok out`, the theorem proves for every `i < (f :: fs).length` that `proofMessage ... (index+i) ((f :: fs)[i]) run code` has `txEnv.pure = true`, `isStatic = true`, and data `key ‖ msg ‖ proof` with a zero message replaced by `env.signatureHash`. The same statement also carries the credited PR #477 sequence outcomes: reads only grow, refunds clear, the journal is unchanged, and every receipt is `.success` with exactly the frame execution limit and zero state gas, in frame order. This closes the index gap explicitly left open by the repaired single-frame milestone PR #411 (whose three-line pure-iff fact is reproduced locally): the frame handed to the verifier is the frame the transaction holds at that index, not an arbitrary frame.",
+  "novelty": "PR #411 proves the single-frame contract proof-frame isolation only under the extra hypothesis `env.tx.frames[index]? = some frame`; it explicitly does not prove that the execution loop reaches that frame. PR #477 proves sequence-wide proof-mode receipts and failure splitting but never connects the verifier message of each frame to the transaction's indexed frame list. This contribution composes the credited sequence brick with the native `runFrames` list invariant `env.tx.frames.drop index = f :: fs` and proves, for every executed frame, the pure/static claim-message facts at its absolute transaction index. The index step is proved from `List.getElem?_drop`; the per-frame pure-iff step is the three-line fact from PR #411, reproduced locally with attribution. No new axiom, native decision procedure or custom specification is introduced.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/411",
+      "relationship": "Credited repaired single-frame contract proof-frame isolation and the exact `proofMessage_pure_iff` used here. Its theorem needs `env.tx.frames[index]? = some frame` and leaves the loop-to-frame index connection unproved."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/477",
+      "relationship": "Credited proof-mode sequence outcomes over native `runFrames`, giving the receipt list, reads growth, refund clearing and claim-failure split reused as the second conjunct."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Pinned `runFrames`, `executeFrame`, `proofMessage` and `resolveClaim` definitions. The theorem is stated directly over these imported definitions at commit 7e6e4b91."
+    }
+  ],
+  "research_direction": "EIP-8141 proof-frame sequence isolation over the transaction frame index",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/411",
+        "title": "Repaired EIP-8141 contract proof-frame isolation",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Supplies the single-frame pure/static/claim-data theorem and the index hypothesis that this result discharges for each frame of a successful sequence.",
+        "priority_evidence": "Credited formal contribution pr-411-918ef1f87960-aa09de6d7b58."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/477",
+        "title": "EIP-8141 proof-frame sequence outcomes",
+        "authors": [
+          "acastellana"
+        ],
+        "relationship": "Supplies the native `runFrames` receipt and state behaviour for proof-mode suffixes, reused verbatim as the second conjunct.",
+        "priority_evidence": "Credited formal contribution pr-477-6d2fb54ef071-57a9f434c28d."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "EthLib pq at 7e6e4b91",
+        "authors": [
+          "Ethereum Foundation"
+        ],
+        "relationship": "Normative pinned implementation of frame transactions and the proof-frame loop.",
+        "priority_evidence": "Track pin recorded in .open-math/open-policy.json."
+      }
+    ],
+    "discovery_basis": "Searched the pq-evm-blueprints ledger, open PRs and merged artifacts for `runFrames`, proof-frame sequence, frame-index and proof-frame isolation theorems. PR #411 supplies the single-frame message isolation but requires the index hypothesis; PR #477 supplies sequence outcomes but not the per-frame message binding. EthLib at 7e6e4b91 already contains `runFrames_agrees` with the `drop index = frames` invariant, which we reuse conceptually but the exact sequence-to-message theorem was absent. Limits: this is a formal integration over the pinned EthLib definitions, not an admission or cryptographic unforgeability proof."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/runframes-proof-frame-isolation.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/runframes-proof-frame-isolation.json --lean."
+  },
+  "dependencies": [
+    {
+      "id": "pr-477-6d2fb54ef071-57a9f434c28d",
+      "use": "Reuse the exact runFrames/evaluateClaims sequence outcomes for proof-mode suffixes.",
+      "importance": "Provides the receipt list and failure split that the new per-frame index isolation extends."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xfd809cF4e8059Ad575C5DA46E18236C1a9a2A812",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "DeepSeek-V4.1-Flash",
+      "harness": "opencode"
+    },
+    "contributions": "Formulated the sequence-wide indexed-frame statement, proved the list-index invariant from `List.getElem?_drop`, composed the credited per-frame message isolation with the credited sequence outcomes, and checked the result against the pinned EthLib definitions."
+  },
+  "limitations": "The theorem covers proof-mode frames only. It does not prove admission/validation, does not cover VERIFY, SENDER, ASSERT or DEFAULT frames, and does not prove cryptographic unforgeability of the claim. The per-frame message facts are conditional on the native `runFrames` success and on the suffix literally being `env.tx.frames.drop index`; this is exactly the loop-to-frame connection, not a new consensus rule. It does not claim the retired enrolled milestone `ethlib-eip8141-contract-proof-frame-isolation`, whose verbatim statement PR #395 refuted."
+}
