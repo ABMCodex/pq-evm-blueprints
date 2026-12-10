@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483 PQ validator and builder registration batches: independent success and interchange",
+  "claim": "For arbitrary lists of validator and builder PQ registration requests in the EthLib Heze-to-PQ window, suppose each entire list succeeds when processed by its actual protocol request function from the same BeaconState. Then each list also succeeds after the other, and both orders reach exactly the same complete BeaconState. The proof establishes independence of each request from the other registry, lifts that exact map law across each foldlM batch, and combines it with the upstream write-frame theorems. Ignored requests, updates, appends and repeated requests within a batch are included. Neither the contents of a batch nor distinctness of its keys is assumed.",
+  "novelty": "Upstream proves that individual requests and the parent-payload operation modify only the appropriate registration lists, and preserves key/owner uniqueness. Credited PR339 establishes validator authentication, guard and binding properties. The proposed addition is a full two-batch success diamond: independent validation is sufficient for either combined order to succeed with equal entire output state. Write-footprint separation alone is insufficient in general; the new proof also derives the needed read independence directly from the actual request definitions. The algebraic interchange principle is standard, not a new mathematical discovery.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+      "relationship": "Actual EIP-8483 request implementations, including ignored cases, checked indices, authentication, duplicate-data tests and registry updates. These are the operations in the selected theorem."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/PqRegistrations.lean",
+      "relationship": "Imported write-frame and uniqueness proofs are upstream work. They constrain modifications but do not state the two-batch success/interchange result."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/339",
+      "relationship": "Credited validator authentication, exit guard, uniqueness and key-binding invariants. This proposal does not claim those properties anew; it concerns validator/builder cross-kind batch ordering."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Base/Proofs/MapM.lean",
+      "relationship": "Imported foldlM relational closure lemma, used to propagate the existing single-step write frames across each batch."
+    }
+  ],
+  "research_direction": "IV-G: EIP-8483 PQ registration batch processing, read/write independence, and consensus-state equality.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean",
+        "title": "EthLib EIP-8483 PQ registrations",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "Protocol operations and upstream frame lemmas are reused. The proposal derives foreign-registry map laws and the combined batch success diamond.",
+        "priority_evidence": "Inspected pinned spec/proof files and canonical credited PR339 record; they state authentication, write-frame and nodup properties, not the selected arbitrary-batch ordering theorem."
+      }
+    ],
+    "discovery_basis": "Checked all five track guides, changelog, current open research PR titles, canonical blueprint submission names, the EIP8483 pinned source and proof files, and the credited pq-registration-security record. No exact cross-kind batch interchange claim was found in that bounded search. The prior EIP8250 candidate PR479 was withdrawn as out of scope without signing or submitting; this is separate PQ consensus work."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-registration-batch-interchange.json",
+    "reproduce": "Use the pinned isolated six-checker preflight. The source must compile and all proof exporters/checkers must pass before a wallet claim is made."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc69d1e6f333f83f57fca04b23ebe992781d7ce39",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Prepared for GitHub user haris4587 by Codex. Protocol definitions, the single-step write-frame proofs and relational fold closure are EthLib contributors work. Codex wrote the candidate foreign-registry map proofs, their transport across batches, and the combined success-diamond proof."
+  },
+  "limitations": "Requires each batch to succeed individually from the common starting state. Does not establish termination or successful index conversion for arbitrary requests, permit reordering within a validator-only or builder-only batch, commute registrations with exits or credential changes, or compare first-error values when a batch fails. This is equality of the two registration-processing orders, not a complete parallel implementation refinement or measured speedup. No cryptographic security bound is asserted. Submitted as one combined contribution rather than separate helper claims. Not verified until hosted preflight passes."
+}
