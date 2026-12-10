@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8530: fresh PQ committee recomputation preserves the Heze prefix on identical inputs",
+  "claim": "For a successful upgradeToPq, take the same slot, epoch seed, per-slot committee count, ordered active indices and shuffle on either state. If Heze computePtcOf succeeds, and the PQ size is no larger, PQ computePtcOf returns the exact ordered prefix of the Heze result. The proof transports the entire fixed-size selection across the fork, including invalid-index errors and draws that might exhaust the counter, before applying upstream prefix monotonicity.",
+  "novelty": "The checked same-fork prefix theorem uses the same state and fork. This contribution shows that the actual upgrade preserves the balance reads needed by this sampler and that the Heze and PQ draw loops produce the same result on fixed inputs. It connects the fresh recomputation at the fork to the prefix operation, independently of the stored window cut.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/PayloadTimeliness.lean",
+      "relationship": "The statement uses the pinned slot committee and balance-weighted search implementations."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/PayloadTimeliness.lean",
+      "relationship": "The upstream prefix theorem compares two selected sizes at the same fork and state. It is reused once the new proof transports the selected draw across upgradeToPq."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq.lean",
+      "relationship": "Upstream preserves the validator registry size and effective balance at each surviving index. These migration facts underlie equality of the balance read and missing-index error."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/543",
+      "relationship": "PR #543 concerns indexing a vote against the existing committee window during the fork. This claim concerns fresh computation from identical explicit input values, independent of any stored window or votes."
+    }
+  ],
+  "research_direction": "IV-G: EIP-8530 payload timeliness committee recomputation across the actual EthLib PQ upgrade.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/PayloadTimeliness.lean",
+        "title": "EthLib payload timeliness proofs",
+        "authors": [
+          "Ethereum EthLib contributors"
+        ],
+        "relationship": "The existing prefix theorem is credited as upstream. The selection transport across the fork is the addition.",
+        "priority_evidence": "The upstream same-fork prefix theorem states that the draw reads the same state, fork, candidates and seed. It does not derive the two-state equality across upgradeToPq."
+      }
+    ],
+    "discovery_basis": "Reviewed current blueprint submissions, the latest pinned upstream PTC proofs, the upgrade registry accessors, and recent committee PRs. No exact fresh recomputation theorem across the successful PQ upgrade was found."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-fixed-input-committee-recomputation.json",
+    "reproduce": "Run the hosted isolated six-checker preflight on the exact revision."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xc69d1e6f333f83f57fca04b23ebe992781d7ce39",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Prepared for GitHub user haris4587 by Codex. EthLib contributors wrote the transition, draw algorithm, and same-fork prefix theorem. Codex wrote the balance-read and draw transport proofs and the main theorem."
+  },
+  "limitations": "The candidate order, seed, committee count, and shuffle are equal inputs. It does not assert that independently recomputing active validators or epoch seeds across the fork yields equal inputs. It makes no claim about signature validity, the previously stored committee window, or performance."
+}
