@@ -1,0 +1,66 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "When every active validator is at the draw cap, each EIP-8530 aggregation committee is exactly the first four members of its beacon committee",
+  "research_direction": "IV-G EthLib#5566 consensus layer: closed form of PQ aggregator selection",
+  "claim": "Over ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c (Shape A, self_defs = 0, standard axioms only). New lemma: for candidates without duplicates, at most 2^40, each a validator at drawCap, drawAggregators state seed r drawn candidates = ok (drawn ++ (candidates.toList.take r).toArray). Selected theorem Contribution.aggregationCommittee_eq_take_of_atCap: if the registry is within its limit and holds at most 2^40 validators, DrawFits holds, the epoch's committee bounds fit in 64 bits, every validator active in the epoch of slot is at drawCap, and computeAggregationCommittees config state slot = ok committees, then for every index below the count, getBeaconCommittee config state slot index = ok committee and committees.data[index].data = (committee.toList.take AGGREGATORS_PER_COMMITTEE.toNat).toArray. So in that regime the balance-weighted draw adds nothing: the aggregators are the first min(4, size) members in shuffled committee order, for any seed.",
+  "novelty": "The new step is a closed form for the whole EIP-8530 aggregator draw. drawAggregators makes up to AGGREGATORS_PER_COMMITTEE single-pick balance-weighted selections, each with its own seed aggregatorSeed seed k, and filters each pick and its copies out of the candidates. EthLib@pq proves only facts about one draw at a time (the first aggregator at the cap is the first member; membership, nodup, size, prefix), and no credited bundle on any ethpq track characterizes drawAggregators. The obstacle is carrying exactness through a set that changes each round. We show the filter of a nodup array by its head is exactly its tail, so the candidate array after k picks is the committee with its first k members dropped. At-cap, nodup and the 2^40 bound must survive each round. Each pick is then the new head whatever its seed, which needs an unshuffled one-pick selection at the cap. The slot-level theorem gets nodup from the beacon committee and bounds the committee size by the active list (Nodup.length_le_of_subset), not by shuffle arithmetic. The consequence is a protocol observation: when all active effective balances are at the cap, aggregator selection is the committee prefix, and the per-committee seeds play no role.",
+  "prior_art": [
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Consensus/AggregationCommittee.lean, Proofs/AggregationCommittee.lean",
+      "relationship": "Definitions of drawAggregators and computeAggregationCommittees. computeAggregationCommitteeOf_first_at_cap gives only the first aggregator. Two private helpers (one-pick unshuffled selection at the cap) are re-derived here because they are private upstream."
+    },
+    {
+      "reference": "ethereum/EthLib pq @ 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c: Proofs/Accessors.lean, Proofs/Accessors/DrawBounds.lean",
+      "relationship": "Reused lemmas: computeAggregationCommittees_spec, nodup_of_getBeaconCommittee, mem_getActiveValidatorIndices_of_getBeaconCommittee, drawAccepts_ok_of_le."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#610 and #470 (ours)",
+      "relationship": "#610 shows the aggregation window step succeeds; #470 characterizes aggregate gossip outcomes. Neither gives the composition of an aggregation committee. Not used."
+    },
+    {
+      "reference": "EIP-8530, https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md",
+      "relationship": "Normative source of aggregation committees drawn by effective balance, whose EthLib formalization is characterized here."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#execution-requests",
+        "title": "EIP-8530: Post-Quantum Consensus Signatures",
+        "relationship": "Specification of aggregation committees whose EthLib selection rule is given a closed form.",
+        "priority_evidence": "The EIP and the EthLib definitions predate this work; only the machine-checked PQ results are claimed.",
+        "authors": [
+          "Justin Traglia (@jtraglia)",
+          "Mikhail Kalinin (@mkalinin)",
+          "Kevaundray Wedderburn (@kevaundray)",
+          "Potuz (@potuz)"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library of definitions and reused lemmas.",
+        "priority_evidence": "The definitions and upstream lemmas are credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "EthLib@pq states only the first aggregator at the cap. We asked what the full draw returns when every candidate is at the cap, and proved it is the committee prefix. Searched PR titles and bodies on all five ethpq tracks and open ethereum/EthLib pq PRs (aggregators, aggregation committee, AGGREGATORS_PER_COMMITTEE, computeAggregationCommitteeOf) and found no such result."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/aggregator-prefix-pq.json",
+    "reproduce": "pnp check research/submissions/aggregator-prefix-pq.json --lean with TRUSTED_LEAN_IMAGE set to the Policy v7 image ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b (EthLib@7e6e4b91)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x278A3c5bBe08A2b1CBd37dF53Ad2EF7CbE2D1203",
+    "contributions": "DaveDave-infosec with an AI research agent (Claude Code) found the closed form, and wrote and kernel-checked the proof against the pinned v7 image. The definitions and the reused lemmas are by the ethereum/EthLib contributors.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Exact only when every validator active in the epoch is at drawCap. Below the cap, the draw is genuinely balance-weighted and is not characterized. The statement is about EthLib's formalization of a Draft EIP."
+}
