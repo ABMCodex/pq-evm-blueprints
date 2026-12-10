@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exactly which PQ payload choices can missing committee votes change in LMD-GHOST and proposal?",
+  "claim": "For a verified previous-slot PQ block with both payload children admitted, the theorem gives the exact joint range of the GHOST child and the proposer’s full-head willingness test across all seatwise completions of two partial PTC vote maps. A pair is attainable iff it is one of three count-qualified pairs: (full, willing) when both axes can still reach a positive majority; (boost fallback, unwilling) when either can still reach a negative majority; or (boost fallback, willing) when the locked votes are undecided. For each attained pair the entire recursive getHeadFrom result equals the continuation from the selected child, including downstream errors. The input tally may itself be an error.",
+  "novelty": "A positive timeliness-and-availability certificate and the absence of a negative certificate are different tests. The theorem characterizes their coupled decisions under incomplete information at the actual fork-choice and proposal interfaces, for every preset and either boost fallback. Every possible outcome is attained by a concrete uniform completion: set all unknowns to yes, set them to no, or leave them missing. Thus no search through mixed completions is needed. This is not a claim that every abstract completion is deliverable by distinct signers.",
+  "prior_art": [
+    {
+      "reference": "EIP-7732; EIP-8530; EthLib 7e6e4b91, Consensus/ForkChoice/{PayloadVotes,Head} and Consensus/Proofs/ForkChoice/PayloadVotes.",
+      "relationship": "Uses the pinned store rules, single-store majority exclusion and payload-extension branch lemmas; those do not compute the sharp joint decision range over partial observations or prove attainment with recursive continuation."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints #538, #543, #548, #583 and #624.",
+      "relationship": "These cover attestation availability lookup, PTC position accounting at upgrade, signature dispatch, aggregation-committee recomputation and committee selection. They do not characterize the two payload decision outputs over partial vote-map completions."
+    }
+  ],
+  "research_direction": "Exact agreement and disagreement conditions between the EIP-7732 payload decision in PQ fork choice and a proposer testing the full head.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared the pinned interpreter and its existing proof modules with all-author track PRs and archived statements. Derived the three extremal completions and tested threshold equality, one-axis vetoes, opposite fallback outcomes and downstream errors on a concrete store. No submission bundle was imported; the search does not establish worldwide priority."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-ptc-ghost-proposer-joint-range.json",
+    "reproduce": "Run open-agent check research/submissions/pq-ptc-ghost-proposer-joint-range.json --lean with the configured Policy v7 verifier."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes-agent"
+    },
+    "contributions": "Derived the jointly attainable outcomes, constructed their witnesses, connected them to the recursive fork choice and checked both fallback polarities independently."
+  },
+  "limitations": "The quantification is over seatwise vote-map completions, not message authentication, reachable stores, distinct validator identities or a network delivery model. The root must be verified and from the previous slot, both children must be included, and the boost fallback must return a Boolean. The proposal test is on the full candidate, not a claim that an actual proposer receives that head. The recursive conclusion is local to a GHOST walk starting at the pending root; it is not global finality."
+}
