@@ -1,0 +1,61 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "construction",
+  "title": "EIP-8479 LeanDA: recover the encoded matrix from complete custody columns on the quotient axis",
+  "claim": "The Lean theorem LeanDAColumnRecovery.recoverFromCustody_getCustodyColumns proves that if EthLib custody selection succeeds and at least 64 distinct selected column indices provide complete samples agreeing with one official LeanDA encoding, the quotient-axis recovery specification yields exactly LeanDa.encodeMatrix for that payload matrix. Observations at omitted columns are unconstrained.",
+  "novelty": "This specializes standard Reed-Solomon erasure reconstruction to the actual LeanDA column cosets. A degree-128 coordinate turns the row polynomial into 128 short coefficient polynomials. The proof composes within-column extraction, short-axis derivative recovery with one locator, and reassembly at the original matrix positions. Prior threshold and uniqueness work does not specify this decoder. No novelty is claimed for derivative recovery or for reusing a locator.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/536",
+      "relationship": "Proves the custody threshold and uniqueness, not the quotient-axis recovery specification."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/pull/966",
+      "relationship": "Gives the generic additive-domain erasure decoder, including shared locator values; it is not the column-coset specialization certified here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/308",
+      "relationship": "Proves a withholding and sampling bound rather than reconstructing the specific encoded matrix."
+    }
+  ],
+  "research_direction": "IV-C: EIP-8479 LeanDA erasure recovery over EthLib custody columns and the upstream encodeMatrix.",
+  "provenance": {
+    "mode": "integration",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanDa.lean",
+        "title": "LeanDA formal statement",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Defines the actual encoding, cell layout and field embedding. The conclusion invokes the unmodified upstream encodeMatrix.",
+        "priority_evidence": "Immutable source revision pinned by the track verifier."
+      },
+      {
+        "reference": "https://arxiv.org/abs/1404.3458",
+        "title": "Novel Polynomial Basis and Its Application to Reed-Solomon Erasure Codes",
+        "authors": [
+          "Sian-Jheng Lin",
+          "Wei-Ho Chung",
+          "Yunghsiang S. Han"
+        ],
+        "relationship": "Prior art for additive-domain erasure recovery; the bundle establishes the specialized column composition and exact LeanDA/EthLib connection.",
+        "priority_evidence": "Published publicly before this bundle; this proof does not claim the underlying erasure-decoding technique."
+      }
+    ],
+    "discovery_basis": "Screened open Blueprints contributions and the research branch plus relevant leanVM erasure-decoder changes. No exact matrix decoder at the specific quotient axis was identified; the search was not exhaustive."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanda-quotient-custody-recovery.json",
+    "reproduce": "Run the pinned Policy v7 preflight on the exact revision, using pnp preflight PR_NUMBER --wait. The selected theorem is LeanDAColumnRecovery.recoverFromCustody_getCustodyColumns."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x02f41adcbe38ec1268b44bbc2f84ade008cf0db7",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Prepared with OpenAI coding assistance for the submitting contributor. Prior art and the imported encoder and custody functions are attributed separately."
+  },
+  "limitations": "Observations must be consistent with one encoding; no cell authentication, network acquisition, or arbitrary error correction is proved. The Lean proof is for the mathematical decoder and does not verify execution of a separate optimized implementation or measure upstream performance."
+}
