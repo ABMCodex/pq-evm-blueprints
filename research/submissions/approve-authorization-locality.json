@@ -1,0 +1,78 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 APPROVE dispatch is local to the frame's resolved target: envelope, CALL/STATICCALL impossibility, and the atomic-batch revert (EthLib@7e6e4b91)",
+  "research_direction": "IV-H (EthLib#5604): EIP-8141 APPROVE dispatch authorization: the envelope of a successful approveStep, call-kind locality, and the atomic-batch revert.",
+  "claim": "Proves `approve_authorization_locality` directly over imported `EthLib.Execution.Proofs.Evm.Instructions.FrameData`, `EthLib.Execution.Evm.Call.Instructions` and `EthLib.Execution.Proofs.Transactions.FrameValidity` (`ethereum/EthLib@7e6e4b91`), with no bundle-defined definition in the statement (`reachableDefinitions: []`) and full `ethlibLint: true` compliance. Writing `resolveTarget view frame := view.env.tx.resolveTarget frame`, for every fork, meter, `evm` and `after` with `approveStep evm = .ok after`, the bundle proves three facts. (1) **Dispatch envelope**: if `after.error = none`, there are `view`, `frame`, `scope`, `pool`, `state'`, `pool'`, `st'` with `evm.message.txEnv.frame = some view`, `view.frame? = some frame`, `frame.mode ≠ .assert`, `evm.message.currentTarget = resolveTarget view frame`, `scope < 4`, `attemptApproval fork evm.state view pool evm.substate.frame scope = .approved state' pool' st'`, `after.state = state'`, `after.substate = { evm.substate with frame := st' }`, `after.running = false` and `after.message = evm.message`: an approving APPROVE runs at the resolved target of the frame of its view, below the four-scope bound, and its whole effect on the substate is the new frame-approval record. (2) **Call locality**: if a `CALL` or `STATICCALL` child is built by `callMessage kind call callee subCall reservoir parent` from a parent whose frame view is `view` with `view.frame? = some frame`, and `call.address ≠ resolveTarget view frame`, then `approveStep child = .ok after` forces `after.error ≠ none`: an ordinary call child keeps the caller's frame view but executes at the callee, so it can never approve. (3) **Atomic-batch revert**: for every `tx`, `index`, `frame`, `sa`, `se`, `v`, `view`, `evm`, `after` with `validateFrame tx index frame sa se = .ok v`, `inAtomicBatch tx.frames index = true`, `evm.message.txEnv.frame = some view`, `view.frame? = some frame` and `approveStep evm = .ok after`, one has `after.error = some .revert` together with `after.state = evm.state`, `after.substate = evm.substate`, `after.message = evm.message` and `after.running = false`: an APPROVE in a frame of an atomic batch always reverts and keeps the state, so an unrolled batch needs no rollback of the approval context. Each conjunct is also a named theorem (`approveStep_envelope`, `approveStep_plain_call`, `approveStep_atomic_batch`); the static side conditions come from `validateFrame_approve_target` and `validateFrame_batch_scope`, which are proved here by unfolding `validateFrame` and peeling its `ensure` steps, never by rewriting a library match.",
+  "novelty": "EthLib@7e6e4b91 defines `approveStep` and `attemptApproval` but states no theorem about the dispatch of APPROVE. The merged record `ethlib5604-frame-approval-security` characterizes `attemptApproval` and names exactly this gap: it does not cover 'EVM opcode dispatch wrapping `attemptApproval`'. The merged record `ethlib5604-frame-validity-structural-invariants` proves, at `validateFrameTransaction` level, that every atomic-batch frame has `hasApprovalScope = false` and every execution-approving frame has no target or the sender as target; it states no dynamic consequence. Neither record, and no other record on `research`, states that a successful `approveStep` has `evm.message.currentTarget = view.env.tx.resolveTarget frame` and `scope < 4` with exactly the `attemptApproval` substate update, nor that a `CALL`/`STATICCALL` child cannot approve because its `currentTarget` is its callee while its frame view is the caller's, nor that an APPROVE in an atomic-batch frame always reverts and preserves the state, substate and message. Open PR #549 proves a payer invariant of `approveStep`; it does not state the dispatch envelope, the call-kind results or the revert facts, and none of them follows from it. The static flag facts in (3) are credited to `ethlib5604-frame-validity-structural-invariants` and are re-derived here only as the premise of the dynamic theorem, not claimed as new.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/FrameApproval.lean",
+      "relationship": "Defines `attemptApproval`, whose body the dispatch envelope unfolds: the frame, the approval scope and the flags guards are read from it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Instructions/FrameData.lean",
+      "relationship": "Defines `approveStep` (opcode 0xaa), whose bind chain of pops, charges and the frame-view lookup the envelope follows to the approval."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+      "relationship": "Normative APPROVE semantics: execution at the resolved target of the frame of the view, the four approval scopes, and the atomic-batch rule that unrolling needs no rollback."
+    },
+    {
+      "reference": "research/submissions/ethlib5604-frame-approval-security.json",
+      "relationship": "Merged record characterizing `attemptApproval`; it explicitly does not cover the EVM opcode dispatch wrapping `attemptApproval`, which this bundle supplies. It states no frame-view or currentTarget fact."
+    },
+    {
+      "reference": "research/submissions/ethlib5604-frame-validity-structural-invariants.json",
+      "relationship": "Merged record proving the static atomic-batch/approval-scope and approveExecution-target isolation at `validateFrameTransaction` level; this bundle re-derives those frame-level facts only as premises and proves their dynamic consequence (the revert preserving state, substate and message)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/549",
+      "relationship": "Open PR proving `approveStep_payer` (payer movement); it states no dispatch envelope, no call-kind result and no revert fact, and does not imply them."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/FrameApproval.lean",
+        "title": "EthLib Execution Evm: FrameApproval",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines `attemptApproval`; the bundle restates its body verbatim and proves the authorization flags of an approval about it.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on the ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "lightclient (@lightclient)",
+          "Felix Lange (@fjl)",
+          "Yoav Weiss (@yoavw)",
+          "Alex Forshtat (@forshtat)",
+          "Dror Tirosh (@drortirosh)",
+          "Derek Chiang (@derekchiang)",
+          "Toni Wahrstätter (@nerolation)"
+        ],
+        "relationship": "Normative specification of the APPROVE instruction, the approval scopes and the atomic-batch rule that the pinned functions implement.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked proof over the pinned EthLib is claimed."
+      }
+    ],
+    "discovery_basis": "Audited the pinned EthLib frame-approval modules (`FrameApproval`, `Instructions/FrameData`, `Call/Instructions`) and their proof modules, compared with the records on `research` and the open PRs on 2026-12-10, and found the dispatch envelope, the call-kind impossibility and the atomic-batch dynamic revert unproved and unclaimed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/approve-authorization-locality.json",
+    "reproduce": "Run `pnp check research/submissions/approve-authorization-locality.json` and the hosted Policy v7 preflight; the selected theorem is `EthLib5604_ApproveAuthorizationLocality.approve_authorization_locality`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xABFa891aA655d031dE040EE3CCE2a8b67185f02D",
+    "contributions": "Proved the dispatch envelope of EIP-8141 APPROVE, the CALL/STATICCALL approval impossibility, and the atomic-batch revert preserving state, substate and message, directly over imported `EthLib@7e6e4b91` with zero custom wrapper types.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Covers the single `approveStep` of one frame. It does not follow the frame loop, so it proves nothing about multi-frame scenarios, batch resumption, receipts or gas settlement, and it does not model `runFrames`. Conjunct (3) assumes `validateFrame tx index frame sa se = .ok v` as a hypothesis; the admission of the transaction, its static rules and the exact rejection values are separate. The static flag facts it uses are credited elsewhere (see novelty). The envelope identifies the frame from `evm.message.txEnv.frame` and the executing account from `evm.message.currentTarget`; it assumes the standard execution context and proves nothing about a client that executes the instruction differently. The bodies of `attemptApproval` and `validateFrame` are restated verbatim in the bundle and bridged by `rfl`, so the proofs track the pinned EthLib@7e6e4b91 definitions and would need re-checking on a re-pin. No cryptography: it proves no property of the verifier codes, signatures or claims, and no fee disbursement or payer accounting."
+}
