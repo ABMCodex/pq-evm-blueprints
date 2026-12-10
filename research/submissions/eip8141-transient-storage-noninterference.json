@@ -1,0 +1,97 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact transient-storage noninterference for paid EIP-8141 frames",
+  "claim": "For the actual pinned processFrameTransaction with a fixed validated frame environment, two initial transaction states that differ only in transient storage give exactly equal errors, or equal paid outputs after clearing only the final transient map. This includes the payer, per-frame receipts, logs, gas settlement, read tracking and all persistent writes. The frame-loop proof tracks both checkpoint fields through a failed atomic batch, skipped frames, and ASSERT rollback.",
+  "novelty": "Pinned FrameNoninterference proves access-based agreement through the frame interpreter and uses its transient clear step. Here equality of every non-transient input field gives exact equality of the normalized Except results, including the errors and the fully paid frame outputs. It requires no access-cover hypothesis. The proof follows the actual paired loop through checkpoint and skip handling, and proves that clearing commutes with both account credits. Credited #504 concerns the TransactionDiff rollback and access-list interface, #478 concerns failed batch resumption, and public #578 concerns receipt statuses and log discipline.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Supplies the loop, executed-frame reset, skip and checkpoint paths, and both settlement credits. The proof uses local definitions definitionally matched to the actual dispatch and settlement."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/State/Tracker.lean",
+      "relationship": "Defines transient storage, snapshot restoration and account-credit state updates."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameNoninterference.lean",
+      "relationship": "The pinned two-run theorem relates reads and outputs over a state access cover. Its clearTransient step is closely related to the frame reset in this proof."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameSteps.lean",
+      "relationship": "Provides an existing proof framework that tracks state predicates through the frame loop and its checkpoints."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-8141",
+      "relationship": "Normative frame boundaries and state scope."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/504",
+      "relationship": "Credited rollback and access isolation for the TransactionDiff interface."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/478",
+      "relationship": "Credited atomic batch failure and resumption."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/578",
+      "relationship": "Public title/path scope on frame receipt status, skip provenance and logs."
+    }
+  ],
+  "research_direction": "Exact state scope across the EIP-8141 frame-loop and fee-settlement boundary in pinned EthLib.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "Actual frame execution and settlement",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Supplies the loop, executed-frame reset, skip and checkpoint paths, and both settlement credits. The proof uses local definitions definitionally matched to the actual dispatch and settlement.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/State/Tracker.lean",
+        "title": "Transaction tracker",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines transient storage, snapshot restoration and account-credit state updates.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameNoninterference.lean",
+        "title": "Pinned access-based noninterference",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "The pinned two-run theorem relates reads and outputs over a state access cover. Its clearTransient step is closely related to the frame reset in this proof.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameSteps.lean",
+        "title": "Pinned frame step invariants",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Provides an existing proof framework that tracks state predicates through the frame loop and its checkpoints.",
+        "priority_evidence": "Pinned EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      }
+    ],
+    "discovery_basis": "Independently followed the pinned frame reset, successful and rejected dispatch, checkpoint handling and fee credits. Proved normalized equality of the actual run outcomes and settlement. Open work was compared by title and tracked paths only."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-transient-storage-noninterference.json",
+    "reproduce": "Run the pinned Policy v7 verifier on this formal artifact and inspect processFrameTransaction_transient_noninterference."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "using-system with Codex independently proved exact transient-store noninterference through the actual frame loop and settlement. EthLib contributors authored the implementations and existing frame invariants."
+  },
+  "limitations": "Fixes all non-transient inputs, including the validated environment, initial non-transient state, fees and precompile callback. The result is equality after normalizing the final transient map. It allows frame-local transient writes and rollback restoration. It establishes no general noninterference for changes to other transaction fields."
+}
