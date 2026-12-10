@@ -1,0 +1,109 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8479 EVM row-opening distance: 65 unchecked or collision-bearing columns for unequal full-row point values",
+  "claim": "For the existing 953-byte LeanDA cell verifier, take an arbitrary common commitment, any row, any subset S of its 16384 symbols, and any set A of checked columns. Both proposed payloads must agree with their respective reported cells on S. For this same code, any canonical single-cell call returns word 1 under EthLib processMessage if and only if native verifyCellWith accepts. Each checked column requires a successful first call. Its counterpart may be a second successful EVM call or any native-verified opening at that commitment, including an honest encoded-matrix opening. If the payload polynomials give unequal values at the queried field point, there exists a set D of checked, observed columns with |S| ≤ 8191 + 128 (|D| + missing), where missing counts distinct observed columns outside A. Every column in D has a specific unequal observed symbol and two different byte strings, calculated from that column’s cells and paths by native openingsCollision, with equal EthLib Keccak-256 hashes. At all 16384 positions, |D| + missing ≥ 65.",
+  "novelty": "Connects the distance of punctured native row evaluations to successful EthLib execution on the credited verifier. The bound counts distinct columns with path-local collision witnesses and handles omitted checks and native comparison openings. The selected proposition also requires complete acceptance on valid openings for the very same runtime, ruling out a trivially rejecting implementation. The Reed–Solomon root bound, Merkle extractor, Keccak agreement and EVM runtime are prior work.",
+  "research_direction": "IV-C / Frontier 6, DAS.RollupPointOpeningBridge: quantitative binding for rollup point claims under EthLib EVM cell-opening execution.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/438",
+      "relationship": "Uses the selected processMessage theorem for the 953-byte verifier. It supplies the runtime witness, its honest-meter and calldata requirements, and EVM return-word equivalence to native single-cell verification."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/521",
+      "relationship": "Prior deterministic binding for two EVM calls at one position. Here two competing point values force a quantified set of disputed columns, and the second opening may come directly from an honest encoded matrix."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/350",
+      "relationship": "The byte-for-byte equivalence between leanVM and EthLib Keccak-256 transfers each concrete collision to the EVM opcode hash."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/628",
+      "relationship": "Proved an algebraic identifiability criterion for sparse samples with faulty custody columns. The present theorem authenticates the observed cells through EthLib execution and counts the columns that must explain a point disagreement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/632",
+      "relationship": "Earlier submission by the same contributor established native authentication and adaptive two-report binding. The worker awarded zero because the selected theorem omitted EthLib execution. This submission supplies that missing EVM relation and proves a different quantitative claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/305",
+      "relationship": "Concurrent standalone Merkle extraction and depth-seven completeness. The path extractor used here is the one implemented in native leanVM, with accepted execution over EthLib."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/536",
+      "relationship": "Previously proved that 64 complete mainnet custody columns determine an encoded matrix. The full-row numerical distance follows the same Reed–Solomon geometry. The present theorem counts unchecked and actual EVM-authenticated path-collision columns under arbitrary symbol puncturing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/181",
+      "relationship": "Prior closed PR stated the abstract field interpolation threshold for point evaluation. The present claim is about particular native payloads and successful EthLib executions."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanDa.lean",
+        "title": "leanVM LeanDA row encoding and openings",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Defines the row payload, 16384 evaluation coordinates, cell layout, commitment and honest opening used directly in the theorem.",
+        "priority_evidence": "Public pinned source or credited pull request predates this submission."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_da/LeanDa/SimWorld.lean",
+        "title": "LeanDA deterministic collision extraction",
+        "authors": [
+          "leanVM contributors",
+          "Benedikt Wagner (underlying framework)"
+        ],
+        "relationship": "The byte pair is computed by the upstream path extractor. This submission proves how many EVM-authenticated columns carry such a witness.",
+        "priority_evidence": "Public pinned source or credited pull request predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/438",
+        "title": "Verified LeanDA EVM runtime",
+        "authors": [
+          "Contributors of pq-evm-blueprints PR 438"
+        ],
+        "relationship": "Every authenticated column invokes the credited EthLib processMessage equivalence on canonical calldata.",
+        "priority_evidence": "Public pinned source or credited pull request predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/350",
+        "title": "EthLib and leanVM Keccak conformance",
+        "authors": [
+          "Contributors of pq-evm-blueprints PR 350"
+        ],
+        "relationship": "The formal hash-equality component of this credited theorem is used on the two extracted byte strings.",
+        "priority_evidence": "Public pinned source or credited pull request predates this submission."
+      }
+    ],
+    "discovery_basis": "At most 8191 agreeing evaluation coordinates fit distinct native payload polynomials. Project the remaining positions into 128-symbol columns; on each checked column invoke the authenticating EVM runtime and the native extractor on its two concrete paths."
+  },
+  "limitations": "The runtime is the existential bytecode witness from #438; the selected size guarantee is at most 24576 bytes. The result is deterministic. A collision witness can repeat across several columns, so the count gives no independent-collision probability. Both candidate payloads must explain their respective observed symbols. It does not certify codeword membership for an arbitrary commitment or compute the point evaluation on chain. It relies on the credited runtime’s fork, meter, calldata and gas hypotheses; it introduces no new bytecode or gas record. For small overlaps the numerical bound can be vacuous.",
+  "dependencies": [
+    {
+      "id": "pr-350-33ebb243f7e1-ecc43d5010fc",
+      "use": "Uses the first component of the selected H_msg/digest theorem to identify EthLib Keccak bytes with the native digest of each actual path input.",
+      "importance": "This is what makes both colliding byte strings collide under the hash computed by EthLib and EVM KECCAK256."
+    },
+    {
+      "id": "pr-438-c08dbb39e688-90b10df2eddb",
+      "use": "Uses the selected existential runtime and single-cell clause of the slice theorem, eliminating each successful EthLib processMessage return into a verification of the same serialized opening.",
+      "importance": "This binds the distance estimate to actual Ethereum execution, with the original code, calldata, fork and gas hypotheses."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/evm-authenticated-row-distance.json",
+    "reproduce": "pnp check research/submissions/evm-authenticated-row-distance.json --lean"
+  },
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars Nemše directed the Frontier research. Codex derived and formalized the quantitative EVM theorem."
+  }
+}
