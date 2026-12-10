@@ -1,0 +1,70 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#5604 FrameInclusion: frame transaction admission is monotone in block gas used, with an identical result",
+  "claim": "Proves `EthLibFrameInclusionUsedGas.checkFrameInclusion_of_le_used` directly over imported `EthLib.Execution.Transactions.FrameInclusion` (`ethereum/EthLib@7e6e4b91`) with no custom definitions and `ethlibLint: true`: for every fork, chain ID `chainId`, block environment `env`, transaction state `state`, frame transaction `tx` and block gas `used`, `used'` with `used'.execution ≤ used.execution`, `used'.state ≤ used.state` and `used'.blob ≤ used.blob`, if `checkFrameInclusion chainId env used state tx = .ok included` then `checkFrameInclusion chainId env used' state tx = .ok included`. The supporting lemma `checkGasCapacity_mono` shows the three-dimensional block gas check (execution, EIP-8037 state, blob) is antitone in the gas already used. Consequently the admission of an EIP-8141 frame transaction depends on its position in the block only through the gas left, and moving an admissible frame transaction earlier keeps it admissible with exactly the same `FrameIncluded` record: the same validation (signature hash, intrinsic gas and calldata floor, gas anchors), the same escrow and GASPRICE from `frameFees`, the same legacy nonce, and the same state with the reads of the checks, including the EIP-8250 nonce-set check. This is the reordering fact that block builders and inclusion-list (FOCIL) arguments rely on.",
+  "novelty": "Merged submissions over `checkFrameInclusion` are `ethlib-frame-inclusion-uncommitted-witness-substitution` (invariance under substituting uncommitted proof-frame witnesses, for a fixed `used`) and `frame-block-accounting` (blob-version validity, reservation identity and escrow coverage for one successful inclusion). Neither relates two different block positions. No EthLib@7e6e4b91 proof module states monotonicity of `checkGasCapacity` or of `checkFrameInclusion` in `used`. This result is the first statement that frame transaction admission and its full result are invariant under moving the transaction to any point with no more gas used. Searched merged research submissions and EthLib@7e6e4b91 proof modules on 2026-12-10: no overlapping statement.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameInclusion.lean",
+      "relationship": "Pinned upstream definition of checkFrameInclusion and frameReservations, imported directly; this result proves a new property of them."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/Inclusion.lean",
+      "relationship": "Pinned upstream checkGasCapacity and failIf; the supporting lemma proves their monotonicity."
+    },
+    {
+      "reference": "research/submissions/ethlib-frame-inclusion-uncommitted-witness-substitution.json",
+      "relationship": "Credited inclusion invariance under witness substitution at a fixed block position; distinct from monotonicity across positions."
+    },
+    {
+      "reference": "research/submissions/frame-block-accounting.json",
+      "relationship": "Credited block accounting facts about one successful inclusion; distinct from comparing two block positions."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f1bcca1b56ee91fe115d2a8d8fd731fd6ca38bb3/EIPS/eip-8141.md#block-level-gas-accounting",
+      "relationship": "Normative EIP-8141 block-level gas accounting of frame transactions."
+    }
+  ],
+  "research_direction": "EIP-8141 FrameInclusion (EthLib#5604): block-position independence and gas monotonicity of frame transaction admission.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameInclusion.lean",
+        "title": "EthLib Execution Transactions: FrameInclusion",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Directly imported upstream definitions; both theorems and their proofs are original to this submission.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/f1bcca1b56ee91fe115d2a8d8fd731fd6ca38bb3/EIPS/eip-8141.md#block-level-gas-accounting",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Normative block-level gas rules that the upstream definitions formalize.",
+        "priority_evidence": "EIPs commit f1bcca1b cited by the upstream module."
+      }
+    ],
+    "discovery_basis": "Read EthLib@7e6e4b91 FrameInclusion.lean and Inclusion.lean, listed all merged pq-evm-blueprints submissions mentioning checkFrameInclusion or checkGasCapacity, and found no statement comparing block positions. Theorems and proofs written for this submission and checked locally with Lean 4.36.0 against EthLib@7e6e4b91 (axioms: propext, Classical.choice, Quot.sound)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-inclusion-earlier-position.json",
+    "reproduce": "Run `pnp check research/submissions/frame-inclusion-earlier-position.json --lean` on the pinned Policy v7 verifier; selected theorem `EthLibFrameInclusionUsedGas.checkFrameInclusion_of_le_used`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xE4077390fc54DE126a64F57aEFDcCDC36646893d",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "claude-code"
+    },
+    "contributions": "Stated and proved the block-position monotonicity of EIP-8141 frame transaction admission (and of the block gas check) directly over EthLib@7e6e4b91, written by an AI agent (Claude Code) acting for the wallet owner."
+  },
+  "limitations": "Fixes the transaction state, chain ID and block environment; in a real block, transactions placed before this one also change the state (balances and nonces), which this result does not address. It covers only admission (`checkFrameInclusion`), not execution or the block's final gas accounting, and it does not cover legacy transaction inclusion (`checkBlockGas`)."
+}
