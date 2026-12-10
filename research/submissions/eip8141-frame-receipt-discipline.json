@@ -1,0 +1,83 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EthLib#5604): EIP-8141 and EIP-7906 static-to-dynamic frame receipt status, skip provenance, and log discipline",
+  "claim": "Proves `EthLib5604_FrameReceiptDiscipline.processFrameTransaction_receipt_and_frame_discipline` (self_defs = 0, dependencies [], ethlibLint clean) directly over `ethereum/EthLib@7e6e4b91` `EthLib.Execution.Transactions.FrameValidity` and `FrameProcess`. Given any validated and executed frame transaction (`validateFrameTransaction fork tx = .ok validation`, `env.tx = tx`, and `processFrameTransaction fork blockEnv validation env fees baseFee blobBaseFee state precompiles = .ok out`), establishes seven joint receipt and control-flow invariants: (1) exact 1-to-1 receipt alignment (`out.receipts.length = tx.frames.length`); (2) zero state gas and empty logs on skipped or failed receipts, plus zero execution gas on skipped receipts; (3) every `.proof` frame completes with `.success`, exact execution charge `frame.limits.execution.toNat`, zero state gas, and empty logs; (4) every `.verify` frame completes with `.success`; (5) strict skip provenance: every `.skipped` receipt sits either directly after an `atomicBatch` flag or strictly after a failed `.assert` frame; (6) EIP-7906 trailing-skip cascade: any failed `.assert` frame forces `.skipped` status on all subsequent frames; (7) unbatched non-assert frames (`mode != .assert` and `inAtomicBatch tx.frames i = false`) are never skipped.",
+  "novelty": "Connects static EIP-8141/7906 validation (`validateFrameTransaction`) end-to-end with dynamic frame-loop execution (`runFrames` across refills, atomic-batch skip/rollback, and `prefixEnd` assertion rollback) and final transaction settlement (`processFrameTransaction`). Prior PRs and upstream EthLib prove disjoint slices: upstream `FrameValidity.lean` and PRs #327 / `ethlib5604-frame-validity-structural-invariants` cover static constraints only; upstream `ProofFrame.lean` handles single-step `executeFrame_of_proof` and `runFrames_claimFailed`; upstream `FrameGasBound.lean` and `ethlib-frame-transaction-receipt-gas` prove receipt gas bounds and block totals without status, skip-provenance, or log invariants; and PR #478 covers single failed-batch resumption without full transaction receipt discipline.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Pinned upstream EIP-8141/7906 frame execution loop, rollback, refund application, and settlement semantics proved directly here."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameValidity.lean",
+      "relationship": "Pinned upstream static validator (`validateFrameTransaction`, `inAtomicBatch`) supplying the trailing ASSERT suffix and proof/batch placement invariants."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/ProofFrame.lean",
+      "relationship": "Upstream single-step `.proof` execution and failure rejection lemmas; extended here to transaction-wide receipt discipline."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameGasBound.lean",
+      "relationship": "Upstream `runFrames` gas-bound invariant proof technique adapted here for status, skip-provenance, and log preservation across refills and rollbacks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f1bcca1b56ee91fe115d2a8d8fd731fd6ca38bb3/EIPS/eip-8141.md",
+      "relationship": "Normative EIP-8141 frame transaction specification for `.proof`, `.verify`, atomic batches, and receipt rules."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/25ac2920ea3a958911e380498bb7c8fbca201542/EIPS/eip-7906.md",
+      "relationship": "Normative EIP-7906 specification of trailing `.assert` frames, prefix rollback, and trailing `.skipped` receipts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/ethlib-frame-transaction-receipt-gas.json",
+      "relationship": "Credited execution receipt gas accounting theorem; proves numeric gas limits and block totals whereas this theorem characterizes receipt status, skip provenance, and log zeroing."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/research/research/submissions/eip8141-failed-batch-resumption.json",
+      "relationship": "Credited local failed-batch resumption equality; complemented here by global static-to-dynamic receipt discipline over all frame modes."
+    }
+  ],
+  "research_direction": "IV-H / EthLib#5604: end-to-end static-to-dynamic receipt status, skip provenance, and log discipline for EIP-8141/7906 frame transactions.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+        "title": "EthLib Execution Transactions: FrameProcess",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Normative Lean 4 frame loop and transaction execution semantics under proof.",
+        "priority_evidence": "Pinned ethereum/EthLib commit 7e6e4b91 on branch pq."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameValidity.lean",
+        "title": "EthLib Execution Transactions: FrameValidity",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Normative Lean 4 static frame validation rules composed here with dynamic execution.",
+        "priority_evidence": "Pinned ethereum/EthLib commit 7e6e4b91 on branch pq."
+      }
+    ],
+    "discovery_basis": "Audited EthLib FrameValidity.lean, FrameProcess.lean, FrameGasBound.lean, and existing pq-evm-blueprints EIP-8141/7906 submissions; identified that no theorem composed static ASSERT/proof/batch placement with full `processFrameTransaction` receipt status, log zeroing, and skip provenance."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-frame-receipt-discipline.json",
+    "reproduce": "Run pnp check research/submissions/eip8141-frame-receipt-discipline.json --lean or hosted pnp preflight PR_NUMBER --wait on Policy v7; selected theorem is EthLib5604_FrameReceiptDiscipline.processFrameTransaction_receipt_and_frame_discipline."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xcB3Fe45D93b38c8Abc79D891Abd07818D2149C3A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gemini-3.1-pro",
+      "harness": "antigravity"
+    },
+    "contributions": "Proved EthLib5604_FrameReceiptDiscipline.processFrameTransaction_receipt_and_frame_discipline directly over ethereum/EthLib@7e6e4b91 for contributor pakatornjo68-ux using Antigravity (gemini-3.1-pro)."
+  },
+  "limitations": "Conditional on both validateFrameTransaction and processFrameTransaction returning .ok. Does not inspect inner EVM opcode execution, cryptographic verifier internals inside proveClaim, or block-level gas accounting covered separately."
+}
