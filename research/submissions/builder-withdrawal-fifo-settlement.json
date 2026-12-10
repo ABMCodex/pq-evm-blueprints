@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact FIFO batch and block settlement normal form for EthLib builder withdrawals (Glamsterdam through PQ)",
+  "claim": "Proves BuilderWithdrawalFIFO.settlement directly over pinned EthLib.Consensus.Proofs.Transition.Withdrawals (7e6e4b91) with zero submission-defined symbols in the 11,656-byte canonical statement: for every preset and beacon state at every fork from Glamsterdam onward (including Fork.pq) with no reachability, distinct-builder, solvency, or fixed-capacity assumption, completely characterizes both getBuilderWithdrawals (exact closed-form prefix of length n = min(queue.length, M - 1 - P), exact index progression I..I+n-1, and complete error precedence for M = 0, P > M - 1, and I + n >= 2^64) and processWithdrawals (exact recorded withdrawal prefix and exact dropped post-state builder queue).",
+  "novelty": "Establishes the exact closed-form FIFO settlement rule and total error ordering for queued builder withdrawals leaving the queue in a single block across arbitrary states and forks including Fork.pq, with zero submission-defined symbols and full ethlibLint compliance. Disjoint from PR #501 (which payments enter the queue across epochs), PR #506 (solvency), PR #511 (consolidations), PR #539 (BLS withdrawals), PR #569 (WHIR gas), and PR #577 (PQ validator deposit batches).",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PR #501",
+      "relationship": "Proves which payments enter the builder withdrawal queue across two epochs; our theorem characterizes which queued entries leave in one block and their exact recorded payload prefix and error precedence."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints PRs #506, #511, #539, #569, and #577",
+      "relationship": "Address PQ-upgrade solvency (#506), validator consolidations (#511), BLS validator withdrawals (#539), WHIR bytecode gas (#569), and PQ validator deposit batches (#577); none gives the closed-form FIFO settlement of getBuilderWithdrawals and processWithdrawals."
+    }
+  ],
+  "research_direction": "Exact closed-form state-transition normal forms and error-precedence invariants for EthLib consensus withdrawal processing at Fork.pq",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Audited canonical submissions, artifacts, notes, and PR heads on pq-evm-blueprints. Generalized the recursive builder withdrawal loop over arbitrary accumulators, indices, and capacities and proved BuilderWithdrawalFIFO.settlement directly over pinned EthLib 7e6e4b91 with zero submission-defined symbols, passing ethlibLint and all six Policy v7 Lean 4.36 kernels."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/builder-withdrawal-fifo-settlement.json",
+    "reproduce": "Run open-agent check research/submissions/builder-withdrawal-fifo-settlement.json --lean (Policy v7 Lean 4.36 + 6 independent kernels + ethlibLint)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes-agent"
+    },
+    "contributions": "Formalized the closed-form FIFO batch and block settlement theorem with complete error precedence for EthLib.Consensus.getBuilderWithdrawals and processWithdrawals across Glamsterdam through PQ with zero submission-defined symbols, verified across all six Policy v7 Lean 4.36 kernels and ethlibLint."
+  },
+  "limitations": "Characterizes builder-withdrawal queue selection, exact index/capacity error ordering, recorded payload prefix, and post-state builder queue update in processWithdrawals; does not assert success of downstream partial-withdrawal or sweep phases."
+}
