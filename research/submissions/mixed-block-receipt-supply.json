@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Which gas meter reconciles ETH supply across every interval of a mixed execution block?",
+  "research_direction": "IV-H: reconcile Hegotá mixed-block receipts, account supply, frame payer escrow and execution, state and blob gas.",
+  "claim": "For every successful EthLib stateTransition from Glamsterdam onward, post-state ETH supply plus execution base fee times cumulative paid receipt gas plus blob base fee times the gas of the typed blob envelopes equals the opening supply plus createdWei. Substituting the header gas is correct if and only if the execution base fee is zero or the two gas readings agree. For every pair of transaction cuts i <= j the actual prefix states exist and reproduce the corresponding final receipt prefixes. Closing supply plus the burn computed from the two receipt readings and the two blob prefixes equals opening supply. If the base fee is positive, the receipt difference is the unique natural execution charge that reconciles them. Against the matching gross transaction-result interval, paid gas is at most gross gas, and five times the discount is at most gross gas. Account nonces never fall between those cuts; the execution, state and blob meters stay within their respective limits. If a frame transaction starts at the opening cut, its inclusion check and frame loop succeed with a payer. Intermediate supply plus its escrow equals opening supply, and the burn, tip and payer refund computed with the next receipt difference partition that same escrow, within the envelope maximum fee.",
+  "novelty": "The whole-block endpoint supply theorem already exists in EthLib. The result here determines which observable gas charge reconciles each pair of intermediate states, without trusting a header-to-receipt gas identification. The proof aligns receipt and gross-result prefixes from the actual mixed fold, transports the one-fifth refund cap across interval boundaries, and reconciles an in-flight frame escrow with the same receipt ledger. A root-checked block has paid gas above its own gas limit, so replacing the receipt meter by the header is not a harmless simplification.",
+  "dependencies": [],
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Supply.lean",
+      "relationship": "Provides the whole-body endpoint in terms of burnedWei and createdWei. This is an input, not a new endpoint theorem in isolation. The selected result is over stateTransition, pairs of actual prefix states and the observed receipt values."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Burn.lean",
+      "relationship": "Provides single-step supply and loss-log identities, including the frame burn. We compose the ordinary and frame paths on the same fold and eliminate the loss terms at the specified forks."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/BodyGas.lean",
+      "relationship": "Provides the independent block meter caps and distinguishes cumulative paid gas from block gas. We do not claim discovery of that distinction in isolation."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Transactions/FrameSupply.lean",
+      "relationship": "The existing frame-loop escrow invariant establishes the local supply budget. Here its escrow split is determined by successive receipts of the actual block and reconciled with the opening cut."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#541, #532, #599, #597",
+      "relationship": "These concern one frame fee settlement, frame receipt gas, rollback payer protection or replay. None of those local protections alone gives the aggregate mixed-block supply change between two arbitrary cuts. No submission artifact is used."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#363, #461, #626",
+      "relationship": "These study frame fee arithmetic, blob reservation or information lost in GASPRICE. Our input is a successful full transition and our observed meter is a receipt difference, not GASPRICE or a fee quotation."
+    }
+  ],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the two-cut equation from the pinned execution fold and independently checked the meter distinction on a root-validated Hegotá block. The proof uses published EthLib component lemmas and no track artifacts."
+  },
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the mixed receipt-interval reconstruction and refund bound, identified its exact zero-price exception, and tied the real frame-loop escrow to the same meter. Constructed and executed positive and negative controls."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/mixed-block-receipt-supply.json",
+    "reproduce": "Run the pinned Policy v7 full-seed verifier on ReceiptSupply.intervalSettlement. For an independent control, decode the pinned legacy, dynamic-fee, access-list and blob RPC envelopes, add account-nonce and keyed-nonce APPROVE frame transactions and a seven-Gwei withdrawal. With base fees 17 and 1, the 200000-limit block has header gas 173717, cumulative receipt gas 271637, blob gas 262144 and burn 4879973 wei. In a separate block a sender frame executes SETCODEFROM and changes the account code; replacing the approving wallet code with STOP leaves the frame transaction without a payer."
+  },
+  "limitations": "This is an execution-layer invariant of successful transitions, not a proof of genesis reachability, network finality, sidecar data availability, or conformance to a second client. The theorem is about aggregate account supply, not a claim that arbitrary contract calls leave each balance unchanged. The frame-loop payer field and exact escrow bound do not independently certify a wallet signature policy. Nonces need not advance strictly; keyed-nonce storage is not an account nonce. The one-fifth result bounds the effective discount against gross results; no claim of universal attainability. A zero execution base fee cannot distinguish two gas readings by supply alone."
+}
