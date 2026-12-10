@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib#5604: frameSignatureHash binds elided fields, claim bytes, proof sizes, and committed proof digests",
+  "research_direction": "Upstream EthLib@pq (#5604): EIP-8141 signature-hash binding, extracting per-proof-frame claim, size, and committed-digest equalities.",
+  "claim": "Proves a new signature-hash binding statement directly over imported `EthLib.Execution.Transactions.FrameValidity`, `EthLib.Execution.Proofs.FrameTransactions.Codec`, and `EthLib.Execution.Proofs.Transactions.FrameValidity` (`ethereum/EthLib@7e6e4b91`) with zero custom wrapper structs in the selected statement (`self_defs = 0`) and full `ethlibLint: true` compliance. Selected theorem `EthLib5604_FrameSignatureHashBinding.frameSignatureHash_binding`: for frame transactions `tx1` and `tx2` and digest `s`, when `frameSignatureHash tx1 = .ok s` and `frameSignatureHash tx2 = .ok s`, then either (a) all elided fields agree (`chainId`, `nonceKeys`, `nonceSeq`, `sender`, the list of elided frame items, `fees`, `blobVersionedHashes`) and at every zipped proof frame pair the claim bytes (`data.extract 0 PROOF_CLAIM_LENGTH`) are equal, the proof sizes (`(data.extract PROOF_CLAIM_LENGTH data.size).size`) are equal, and when the first frame's `proofCommit` flag is set the Keccak-256 digests of the proof bytes are equal; or (b) `keccak256` takes one value on two distinct inputs of its signature-hash call, `typedBytes FRAME_TX_TYPE q1` and `typedBytes FRAME_TX_TYPE q2` for the RLP payloads `q1`, `q2` of the two elided transaction items. No validation hypotheses are needed: the elided item of a proof frame carries the claim bytes, the proof size, and the committed digest by construction, so signature-hash equality alone extracts them. The proof peels the typed RLP layer with RLP encoding injectivity, reads the fields off the elided transaction item, and splits each proof frame item at its claim, size, and digest entries. A companion theorem `frameWitnessHash_binds` binds the witness hash: equal witness hashes give equal proof-digest lists, or the witness bytes collide under `keccak256`; the witness byte size is `32 * length` of the digest list, so no digest-count hypothesis is needed.",
+  "novelty": "First extraction of per-proof-frame claim-byte, proof-size, and committed-digest equalities from signature-hash equality alone, against `ethereum/EthLib@7e6e4b91`. Three merged neighbours leave this exact gap: PR #358 (`ethlib5604-el-a2-vacuity`) proves the enrolled EL-A2 statement by pigeonhole over the finite digest codomain and states in its limitations that the proof is vacuous and settles nothing about binding; PR #360 (`ethlib5604-frame-tx-hash-binds`) proves whole-transaction equality from frame-transaction-hash equality under validation hypotheses, without extracting the per-frame claim, size, and committed-digest equalities that the signature hash alone determines; PR #423 (`ethlib-frame-elision-bridge`) proves the forward direction for frames with `proofCommit = false`: replacing proof bytes behind the elision preserves the signature hash. The committed case is the complement of that bridge: a frame with `proofCommit = true` embeds its proof digest in the elided item, so the signature hash binds that digest, and this submission proves the extraction. Checked against open and merged PRs and the credited-brick index on 2026-12-10: no other statement extracts claim, size, and committed-digest equalities from `frameSignatureHash` equality.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/Envelope.lean",
+      "relationship": "Pinned upstream module defining `frameSignatureHash`, `frameWitnessHash`, `elidedFrameItem`, and `typedBytes`; directly imported."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameValidity.lean",
+      "relationship": "Pinned upstream module defining frame validation and `PROOF_CLAIM_LENGTH` usage; directly imported."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/FrameTransactions/Codec.lean",
+      "relationship": "Pinned upstream proof module providing `Codec.toItem_injective` for frame codecs; directly imported."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Serialization/Proofs/Rlp/Canonical.lean",
+      "relationship": "Pinned upstream RLP modules providing `decode_encode` and `scalar_injective`, from which RLP encoding injectivity peels the typed layer and proof sizes are read off elided items."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+      "relationship": "Normative EIP-8141 specification of frame transactions, the signature hash, and proof elision."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/358",
+      "relationship": "Merged diagnostic proving the enrolled EL-A2 statement vacuously by pigeonhole; its limitations state the proof settles nothing about binding."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/360",
+      "relationship": "Merged whole-transaction binding `frameTransactionHash_binds` from transaction-hash equality under validation hypotheses; it does not extract per-frame claim, size, or committed-digest equalities from the signature hash alone."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/423",
+      "relationship": "Merged elision bridge: replacing proof bytes of `proofCommit = false` frames preserves the signature hash. The committed case proved here is its complement."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/Envelope.lean",
+        "title": "EthLib Execution Transactions: Envelope",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines `frameSignatureHash`, `elidedFrameItem`, and `typedBytes`; directly imported.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/FrameTransactions/Codec.lean",
+        "title": "EthLib Execution Proofs: FrameTransactions Codec",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Frame codec injectivity used to read fields off elided items; directly imported.",
+        "priority_evidence": "Pinned commit 7e6e4b91 on ethereum/EthLib pq branch."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transactions",
+        "authors": [
+          "ethereum/EIPs contributors"
+        ],
+        "relationship": "Normative definition of the signature hash and proof elision formalized here.",
+        "priority_evidence": "Pinned EIPs commit 75fa26cc."
+      }
+    ],
+    "discovery_basis": "Audited the EthLib frame-transaction hash layers at pinned commit 7e6e4b91 against merged PR #358, PR #360, and PR #423 on 2026-12-10: #358 is vacuous, #360 binds whole transactions from transaction-hash equality under validation, and #423 covers signature-hash preservation for uncommitted frames. The committed-digest extraction from signature-hash equality alone was open. Proved it directly over imported EthLib modules by peeling the typed RLP layer with RLP encoding injectivity, reading the elided fields, and splitting each proof frame item at its claim, size, and digest entries; a companion result binds the witness hash with the witness byte size `32 * length` removing any digest-count hypothesis."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-frame-signature-hash-binding.json",
+    "reproduce": "Run `pnp check research/submissions/ethlib-frame-signature-hash-binding.json` and `pnp preflight PR_NUMBER --wait` on the pinned 8-library Policy v7 verifier; selected theorem is `EthLib5604_FrameSignatureHashBinding.frameSignatureHash_binding`."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x60b3CF97F3ec58626f4E7955F2782145c072B696",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved `frameSignatureHash_binding` directly over imported `EthLib@7e6e4b91` with zero custom wrapper types in the selected statement and full `ethlibLint` compliance: signature-hash equality gives elided-field equality plus per-proof-frame claim-byte, proof-size, and committed-digest equalities, or an explicit Keccak-256 collision at the signature-hash call. Companion: `frameWitnessHash_binds`."
+  },
+  "limitations": "Proved at the pinned commit `7e6e4b91` only; the frame encoding at other EthLib revisions needs a port before the proof applies there. Keccak-256 collision resistance is neither assumed nor proved: the conclusion is binding up to an explicit collision at the signature-hash call. The statement binds what the signature hash sees: for a proof frame it fixes the claim bytes, the proof size, and the committed digest, but not the proof bytes of an uncommitted frame, which the elision hides by design (the witness hash binds those digests, per the companion theorem). The proof covers hash binding for frame transactions; it does not cover execution semantics of frames after validation."
+}
