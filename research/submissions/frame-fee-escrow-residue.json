@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141: exact escrow information lost by GASPRICE",
+  "claim": "For a successful EthLib frameFees computation the escrow reconstructs from GASPRICE and required fees up to a remainder less than maximum gas. GASPRICE equals the base fee exactly below the first full unit of observable tip. A specified fee-budget boundary attains the largest remainder.",
+  "novelty": "Refines the escrow observation inequality to an exact loss formula with a sharp witness on the actual fee-budget branch.",
+  "prior_art": [
+    {
+      "relationship": "Pinned fee computation supplies the exact capped escrow and rounded GASPRICE fields.",
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameFees.lean"
+    }
+  ],
+  "research_direction": "EIP-8141: exact escrow information lost by GASPRICE",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameFees.lean",
+        "authors": [
+          "Upstream contributors"
+        ],
+        "title": "Pinned upstream mechanism",
+        "relationship": "Pinned fee computation supplies the exact capped escrow and rounded GASPRICE fields.",
+        "priority_evidence": "Pinned upstream source."
+      }
+    ],
+    "discovery_basis": "Compared the credited and neighboring source-level results before selecting the boundary proved here."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-fee-escrow-residue.json",
+    "reproduce": "Run the official hosted Policy v7 six-kernel preflight or pnp check research/submissions/frame-fee-escrow-residue.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex designed the theorem and developed the Lean proof for chongqianli7."
+  },
+  "limitations": "The result is limited to the precise cost or observation model and hypotheses in the Lean statement. It does not assert a deployment or wall-clock improvement."
+}
