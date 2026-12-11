@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "ETHDILITHIUM bitUnpack18 rung of pq-ratchets PR 104 (1,114 B) in EthLib runFrame: exact 18-bit ML-DSA z unpack in 4,294 gas; reverts in 46",
+  "claim": "Selected theorem `SpxB.bitUnpack_runFrame`, over EthLib@7e6e4b91 at Fusaka with EthLib's Nat gas meter. `pgB` is the 1,114-byte runtime of pq-ratchets PR 104 (`bitunpack18-paired-gather`, kirilaa), the merged frontier of target ethdilithium-bitunpack-evm: ZKNox ETHDILITHIUM's `compact(bitUnpackAtOffset(raw, 18, 0, 256))`, the coefficient decoder of ML-DSA-44 `unpackZ` (bitUnpack18(bytes32[18]), selector 0xd84a9a2c). For all call data d (size < 2^256) and any fresh EthLib frame of pgB with gas G: (1) if d has fewer than 580 bytes or its selector is not 0xd84a9a2c, and G >= 46, runFrame ends reverted with empty output after exactly 46 gas; (2) otherwise, if G >= 4,294, runFrame returns after exactly 4,294 gas the 32 words ws (output = their 1,024 big-endian bytes), and for every j < 32 and i < 256, bit i of word j is 0 when i mod 32 >= 18 and otherwise bit 144 j + 18 (i / 32) + (i mod 32) of the payload's little-endian bit stream, where bit p is bit p mod 8 of call data byte 4 + p / 8. So 32-bit lane l of word j holds the 18-bit field 8 j + l, exactly upstream's layout. Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "First EthLib runFrame refinement of an ML-DSA (ETHDILITHIUM) ratchet rung, and the first of a bit-level SWAR gather on this track. The rung packs the two 9-byte halves of each 18-byte group 128 bits apart and spreads them with two multiplications by 2^46 + 1 and 2^44 + 2^90 (the second wraps mod 2^256), then swaps the outer bytes of every 24-bit chunk with a multiplication by 0x10001. The bundle proves each product is a disjoint union of shifted copies (mask copies do not overlap), turning the word map into a bitwise one whose 256 output bits are checked one by one against big-endian calldata bytes. The run is 1,343 instructions with a 15-word block executed twice through a JUMP continuation held on the stack and MSIZE-addressed stores; it is one kernel-decided segment of an executor that adds SHL, JUMP, MSIZE, PUSH0, LT and XOR to acastellana's (PR 198/214) with a soundness proof. #441 and the open #546 refine leanPCS/WHIR rungs (different fields, no bit gather); no BP PR covers ETHDILITHIUM.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-ratchets#104, bitunpack18-paired-gather (kirilaa)",
+      "relationship": "The object of the proof: its 1,114-byte runtime is embedded as pgB and run in EthLib. It was accepted on pq-ratchets by the evm-equivalence-v1 checker (z3 against the reference bytecode on zero-value calls), outside Lean."
+    },
+    {
+      "reference": "MuncleUscles/pq-ratchets#70, ethdilithium-bitunpack-mul-gather",
+      "relationship": "The 5,751-gas rung that PR 104 extends; its masked multiplication gather and final delta swap are the tricks whose carry-freeness this bundle proves for PR 104's placement."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#381 (pr-381-4ce1e3a93b76-10776e5d029d), using-system",
+      "relationship": "Dependency. Its selected revert_runFrame (SpxU.result.2.2) ends the reject path in runFrame."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#198 and #214 (pr-198-5c038792450e-5d826af51e0a, pr-214-20e57052bed2-8cef7b3043cb), acastellana",
+      "relationship": "Used through #381: Pg, St, RW, Lead, runE, runE_frame, adv_of, the decoders and step lemmas (binL, pushL, dupL, swapL, cdlL, cdsL, jumpL, jumpi0L, jumpi1L, jdL, mstL, mstX, read_mb, em_in). ystep_sound and yrun_sound follow sstep_sound and srun_sound case for case."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#441 (pr-441-8e1cd137d07f-7e5b466da73a), using-system",
+      "relationship": "A merged runFrame refinement of a leanPCS GF(2^128) rung. Its xstep_sound shape, push0L, retN and ret_runFrame are adapted with attribution; its field, kernel and theorem are unrelated."
+    },
+    {
+      "reference": "ZKNoxHQ/ETHDILITHIUM@f9f4fe1d src/ZKNOX_dilithium_utils.sol (bitUnpackAtOffset, compact); pq-ratchets baselines/ethdilithium-bitunpack-evm/Reference.sol",
+      "relationship": "The specification the theorem restates: coefficient i is the 18 bits from bit 18 i of the little-endian byte stream, and compact puts coefficient i in 32-bit lane i mod 8 of word i / 8. A Python port of the reference agrees with the stated bit formula on random payloads."
+    }
+  ],
+  "research_direction": "II-A / W3B.VerifierBytecodeRefinement: EthLib-level refinement of deployed post-quantum signature verifier bytecode (ML-DSA unpackZ decoder).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/104",
+        "title": "Decode two nine-byte ML-DSA groups with one pair of masked multiplications",
+        "authors": [
+          "kirilaa"
+        ],
+        "relationship": "The deployed runtime whose execution is formalized.",
+        "priority_evidence": "Merged and credited on pq-ratchets as the frontier of target ethdilithium-bitunpack-evm (4,294 gas)."
+      }
+    ],
+    "discovery_basis": "Searched all 542 pq-evm-blueprints PR titles for bitunpack, unpack, Dilithium, ML-DSA, runFrame and bytecode: runFrame refinements exist only for leanPCS/WHIR rungs (#441, #546) and the synthetic kernels #522/#551. The executor extension, the generator (gen_segs.py, which simulates the executor and emits the program, the word template and the two kernel-decided runs), the carry-free product lemmas, the per-bit check, the byte bridge and the runFrame theorem were written for this bundle."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethdilithium-bitunpack18-pr104-evm-runframe.json",
+    "reproduce": "pnp check research/submissions/ethdilithium-bitunpack18-pr104-evm-runframe.json --lean (Policy v7, 6 checkers). Root over pr-381 (pr-214, pr-198 below). The 1,343-instruction accepting run and the 15-instruction rejecting run are decided by decide +kernel; the 256 output bits of the gather by simp after the three product rewrites (mul2, disj). Whole file elaborates in about 16 s."
+  },
+  "dependencies": [
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "rejectB applies the selected theorem SpxU.result.2.2 (revert_runFrame) to the Lead from pc 0 to the REVERT; the executor's step lemmas and run plumbing come from pr-198/pr-214 in its closure.",
+      "importance": "It is the credited REVERT step for this executor family; without it the rejecting half has no runFrame statement, and its closure supplies the Lead/RW/runE machinery that both runs produce."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent wrote the executor extension (SHL, JUMP) and its soundness proof, the run generator, the carry-free product and per-bit lemmas, the calldata byte bridge and the runFrame theorem, and ran the Policy v7 checks locally. The executor's step lemmas and run plumbing are acastellana's (PR 198, 214); the REVERT step is PR 381's; push0L, retN and ret_runFrame are adapted from PR 441 with attribution. The bytecode is kirilaa's (pq-ratchets PR 104)."
+  },
+  "limitations": "(1) runFrame level: a fresh Fusaka frame of pgB (pc 0, empty stack and memory, running) with EthLib's Nat gas meter, not processMessage under every honest meter or fork. (2) Gas hypotheses: G >= 46 on reject and G >= 4,294 on accept; out-of-gas frames are not described. (3) The runtime never reads CALLVALUE, so unlike the non-payable reference it also accepts calls with value; the theorem is stated for whatever the frame carries. (4) Fixed bytecode: PR 104's rung of the standalone bitUnpack18 target, not the rest of ML-DSA verification (canonicalization, norm check, NTT) or #224's unpackZ. (5) The output is described bit by bit (lane fields of the little-endian stream), not as a Nat formula for each coefficient."
+}
