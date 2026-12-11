@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Execution.Transactions.FrameFees",
+    "Mathlib.Tactic"
+  ],
+  "source": "-- SPDX-License-Identifier: CC0-1.0 OR MIT OR Apache-2.0\n\nnamespace FrameBurnReconstruction\n\nopen EthLib.Execution.Transactions EthLib.Execution.FrameTransactions\n\n/-- Two endpoint burned-fee observations reconstruct every admissible\ninteger execution-gas point in the native EIP-8141 settlement curve. -/\ntheorem result (tx : FrameTransaction) (escrow cap g base blob : Nat)\n    (h₁ : 1 ≤ g) (h₂ : g ≤ cap) : \n    (frameDisbursement tx escrow g base blob).burned =\n      (frameDisbursement tx escrow 1 base blob).burned + (g - 1) * base ∧\n    (frameDisbursement tx escrow cap base blob).burned =\n      (frameDisbursement tx escrow g base blob).burned + (cap - g) * base := by\n  dsimp only [frameDisbursement]\n  rw [Nat.mul_one]\n  have hg1 : 1 + (g - 1) = g := Nat.add_sub_of_le h₁\n  have hdist1 : base * 1 + base * (g - 1) = base * g := by\n    rw [← Nat.mul_add, hg1]\n  rw [Nat.mul_one] at hdist1\n  have hg2 : g + (cap - g) = cap := Nat.add_sub_of_le h₂\n  have hdist2 : base * g + base * (cap - g) = base * cap := by\n    rw [← Nat.mul_add, hg2]\n  rw [Nat.mul_comm g base, Nat.mul_comm (g - 1) base, Nat.mul_comm cap base, Nat.mul_comm (cap - g) base]\n  rw [← hdist1, ← hdist2]\n  constructor\n  · omega\n  · omega\n\n/-- Each endpoint can distinguish curves that agree at the other one. -/\ntheorem endpoint_separation (tx : FrameTransaction) : \n    let low : FrameTransaction := {tx with fees := {tx.fees with maxPriorityFeePerGas := 1}}\n    (frameDisbursement low 4 1 1 0).burned ≠\n      (frameDisbursement low 4 2 1 0).burned := by\n  dsimp [frameDisbursement]\n  omega\n\nend FrameBurnReconstruction\n",
+  "theorem": "FrameBurnReconstruction.result",
+  "dependencies": []
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141: two endpoint burned fees determine the full funded settlement curve",
+  "claim": "For the pinned frameDisbursement routine, fix the transaction, escrow, base fee, blob fee and a gas cap covered at base prices. For every integer gas use from one to the cap, its burned fee is exactly the observed one-unit burned fee plus the base fee times (g - 1), and its cap burned fee is exactly the gas-g burned fee plus the base fee times (cap - g).",
+  "novelty": "Completes the third and final component of the two-endpoint reconstruction trilogy for EIP-8141 native frameDisbursement (alongside priority fee reconstruction in PR #713 and payer refund reconstruction in PR #715). Proves the exact linear relationship between the burned fee at intermediate execution gas and the boundary observations at 1 and cap without requiring transaction execution reruns.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/713",
+      "relationship": "Reconstructs the priorityFee settlement curve from two endpoints. This result proves the corresponding reconstruction for burned fees."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/715",
+      "relationship": "Reconstructs the payerRefund settlement curve from two endpoints. This result proves the corresponding reconstruction for burned fees."
+    }
+  ],
+  "research_direction": "EIP-8141 native fee settlement observation and reconstruction.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "title": "EIP-8141 frame transactions",
+        "reference": "https://github.com/ethereum/EIPs/blob/8f98797088b5383c6ed99727c44322bf453a813d/EIPS/eip-8141.md",
+        "relationship": "Normative fee-budget and escrow-disbursement rule modeled by pinned EthLib.",
+        "priority_evidence": "Pinned protocol source referenced by EthLib."
+      }
+    ],
+    "discovery_basis": "Audited native frameDisbursement and the completion of the priority fee and payer refund reconstruction trilogy."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-burn-two-endpoint-reconstruction.json",
+    "reproduce": "Run hosted six-checker preflight on the exact PR revision."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex developed the theorem and Lean proof for Bullshot."
+  },
+  "limitations": "Only the EthLib burned fee projection is reconstructed. The endpoints are observations of the same theoretical fee curve under fixed transaction and base-fee inputs, not claims that one transaction actually executed twice."
+}
