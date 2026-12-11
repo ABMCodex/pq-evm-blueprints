@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib processWithdrawalRequest normal form: exact ok/error iff, error precedence, activation-floor conservation and sequence anti-drain bound",
+  "claim": "Proves WRNF.result directly over pinned ethereum/EthLib@7e6e4b91 with no bundle-defined helpers in the rendered statement. For every preset, fork, config, state, Electra proof and WithdrawalRequest, one statement gives the complete behaviour of processWithdrawalRequest in five components. (1) Success iff: processWithdrawalRequest returns .ok for some successor iff one of three disjoint situations holds: a no-op guard (pending-partial-withdrawal limit reached on a partial request; unknown validator pubkey; located validator failing the execution-credential or source-address check; canRequest refusing because the validator is inactive, already exiting, or has not yet served its shard-committee period; an accepted full-exit request blocked by a positive pending balance; or an accepted partial request whose partial-withdrawal guard refuses), an accepted full-exit request whose initiateValidatorExit call succeeds, or an accepted partial request below the pending limit whose requestPartialWithdrawal call succeeds. (2) Error iff with precedence: failure holds iff exactly one staged error case applies, in evaluation order: checked-index overflow, canRequest eligibility-epoch overflow (activation epoch plus SHARD_COMMITTEE_PERIOD reaching 2^64), pending-balance accessor error, full-exit accessor error, then the partial-withdrawal errors; the pending-limit guard runs before every lookup, so no error case is reachable at the pending limit on a partial request. (3) A companion component restates requestPartialWithdrawal failure as the same five-case staged taxonomy (balance accessor error, kept-balance overflow, churn accessor error, withdrawable-epoch overflow, queue-append error). (4) Conservation: every successful successor either equals the input state, or is a full-exit successor with unchanged balances and pending partial withdrawals, the exiting validator rescheduled to an exit epoch at least current epoch + 1 + MAX_SEED_LOOKAHEAD with withdrawable epoch shifted by MIN_VALIDATOR_WITHDRAWABILITY_DELAY, effective balance preserved and every other validator unchanged, or is a partial successor with unchanged balances and validators, exactly one appended pending partial withdrawal of the exact amount min (balance - kept) amount where kept = MIN_ACTIVATION_BALANCE + owed, that amount positive with amount + kept <= balance, the validator pending total and the system-wide pending total each increasing by exactly that amount, other validators pending totals unchanged, and the validator pending total plus MIN_ACTIVATION_BALANCE still bounded by its balance. (5) Anti-drain bound: after any finite sequence of withdrawal requests processed in order, for every validator index whose balance is readable at the start, its total pending partial withdrawals either did not increase over the sequence, or still satisfies pending + MIN_ACTIVATION_BALANCE <= balance; partial withdrawals can never drain a validator below the activation floor regardless of request sequencing.",
+  "novelty": "Pinned EthLib proves the withdrawal internals separately (requestPartialWithdrawal_kept, withdrawalRequest_cases with the WithdrawalAccepted predicate, frame and balance preservation lemmas, and the churn first-epoch bound), but no credited or open contribution states when processWithdrawalRequest succeeds, when it fails, in which order its errors fire, or what a sequence of requests can do to a validator's pending total. The success characterization requires unfolding the full guard cascade (pending-limit guard, pubkey lookup, checked index conversion, credential and address checks, the three-outcome canRequest analysis with its 2^64 eligibility boundary, and the pending-balance read) and proving both directions against the Except bind structure, including the exact reduction to initiateValidatorExit on the full-exit path and to requestPartialWithdrawal on the partial path. The error taxonomy separates the eligibility-epoch overflow from the not-yet-served no-op case by keeping the served predicate in toNat form so the reverse direction survives UInt64 wraparound, and proves the pending-limit precedence that makes every error unreachable at the limit. The conservation component packages the activation floor (amount + kept <= balance with kept = MIN_ACTIVATION_BALANCE + owed), exact pending-total accounting per validator and system-wide, exit scheduling bounds, and the validator frame as one protocol-level consequence of success. The anti-drain component is independent of the single-step form: a fold invariant over arbitrary request sequences showing pending totals can only grow while the activation floor still holds, which no single-step upstream lemma states. Coverage searches on 2026-12-11 found no ledger entry and no open or merged PR for processWithdrawalRequest; withdrawal-titled PRs concern privacy-pool withdrawals, paymaster withdrawals, builder withdrawals and the PQ upgrade, all disjoint transitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Requests.lean",
+      "relationship": "Defines processWithdrawalRequest, requestPartialWithdrawal, and canRequest at the pinned commit. The transition definitions are prior work; the ok/error iff, error precedence, conservation packaging, and sequence anti-drain bound proved here are not stated upstream."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Requests.lean",
+      "relationship": "Proves requestPartialWithdrawal_kept, withdrawalRequest_cases and WithdrawalAccepted for already-accepted requests. Those internal lemmas are reused as infrastructure; they do not characterize acceptance, failure, or error order for an arbitrary request, and they say nothing about request sequences."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Churn.lean",
+      "relationship": "Proves computeExitEpochAndUpdateChurn_first (exit epoch at least current epoch + 1 + MAX_SEED_LOOKAHEAD and at least the earliest exit epoch), reused for the scheduling bounds in both successor branches."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/699",
+      "relationship": "The credited processConsolidationRequest normal form by the same author packages ok-iff, error precedence, and conservation for consolidation intake. It is a genre precedent only: different transition, different guards and errors, no shared statement component, and no sequence-level bound."
+    }
+  ],
+  "research_direction": "EthLib withdrawal lifecycle: exact normal form of processWithdrawalRequest with activation-floor conservation and anti-drain bound.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Requests.lean",
+        "title": "EthLib Consensus Transition: Requests",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the pinned processWithdrawalRequest, requestPartialWithdrawal, and canRequest definitions whose complete behaviour the theorem characterizes. The normal-form statement, guard cascade analysis, error taxonomy, and anti-drain bound are original to this submission.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, the Blueprints Policy v7 proof pin; processWithdrawalRequest at Consensus/Transition/Requests.lean:91, requestPartialWithdrawal at :62, canRequest at :47."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Requests.lean",
+        "title": "EthLib Consensus Proofs Transition: Requests",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies requestPartialWithdrawal_kept and withdrawalRequest_cases, reused for the partial branch. The acceptance characterization, error precedence, pending-total accounting, and sequence invariant around those lemmas are new.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, Proofs/Transition/Requests.lean lines 776-826."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Churn.lean",
+        "title": "EthLib Consensus Proofs: Churn",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies computeExitEpochAndUpdateChurn_first, the exit-epoch lower bound used for the scheduling bounds in both successor branches. The bounds are assembled here into statements about processWithdrawalRequest successors.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, the Blueprints Policy v7 proof pin."
+      }
+    ],
+    "discovery_basis": "Read EthLib@7e6e4b91 Consensus/Transition/Requests.lean, Consensus/Proofs/Transition/Requests.lean and Consensus/Proofs/Churn.lean. Searched the ResearchV6 ledger, open and merged PRs, and code on MuncleUscles/pq-evm-blueprints for processWithdrawalRequest on 2026-12-11: zero ledger hits and zero open or merged PRs on this function; withdrawal-titled PRs cover privacy-pool, paymaster, builder and PQ-upgrade withdrawals, disjoint transitions. The normal-form theorem was written for this submission and checked locally with Lean 4.36.0 against EthLib@7e6e4b91 (axioms exactly propext, Classical.choice, Quot.sound; rendered statement measured with an export.py replica)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/process-withdrawal-request-normal-form.json",
+    "reproduce": "Run pnp check research/submissions/process-withdrawal-request-normal-form.json --lean under Blueprints Policy v7 85fc7bd3727c1e148e5d58bcf5d079527a584ce8cc49814f9f5b868c80b15930, protocol d650601451e51ac9cd04687b176544531d5d32d5, Lean 4.36.0. Select WRNF.result. Artifact SHA-256 2dcaddd6fe3304dd3162159fca143b377a9ed51f15acd3b07fe7980986fedd44."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the staged normal form for processWithdrawalRequest over pinned EthLib: three-outcome canRequest analysis, guard cascade unfolding, error taxonomy with pending-limit precedence, activation-floor conservation with exact pending-total accounting, and the sequence-level anti-drain bound. Verified locally with Lean 4.36.0 (axioms exactly propext, Classical.choice, Quot.sound) and ran the duplicate-coverage searches recorded in novelty."
+  },
+  "limitations": "The theorem characterizes processWithdrawalRequest intake at the pinned EthLib commit; it does not describe pending-partial-withdrawal settlement at epoch processing, builder withdrawals, or withdrawal payload construction. Full-exit success is characterized jointly with initiateValidatorExit: the normal form proves the request reduces to that call and gives conservation conditional on its success, reusing upstream exit-queue lemmas rather than re-deriving the exit internals. The anti-drain bound is stated per validator against a balance readable at the start of the sequence and uses balance preservation across steps; it does not bound aggregate pending totals across validators. Overflow boundaries (eligibility epoch, kept balance, withdrawable epoch) are stated as explicit 2^64 cases; no claim is made that they are unreachable under any particular preset."
+}
