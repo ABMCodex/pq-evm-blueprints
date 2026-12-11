@@ -1,0 +1,35 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Electra epoch settlement: exact deposit receipts, consolidation conservation and effective balances at every slot-run prefix",
+  "claim": "For each prefix of a successful mainnet-preset slot run at any fixed Electra-or-later fork, partitions the initial deposit queue into receipts, drops witnessed at actual epoch cuts, and survivors. Ordinary-balance change equals receipts plus signed pre-deposit drift. Carry grows by at most one churn cap per boundary. At every boundary consolidations preserve the total and the next-slot registry has the exact rounded, credential-capped row outside the inclusive hysteresis band. An eligible singleton debit leaves the source excess, except that a self-transfer restores the source.",
+  "novelty": "Links the queue at run entry to the balances and registry actually returned by advanceSlot. Counts only epoch boundaries for carry; neither rewards and penalties nor queue reordering are silently treated as deposit flow.",
+  "prior_art": [
+    {
+      "reference": "EIP-7251; pinned EthLib processPendingDeposits_partition and processPendingConsolidations_kept; track PRs #377, #474, #487, #511, #593, #616, #629.",
+      "relationship": "Upstream partitions one deposit pass. Prior results bound stake growth, establish totality or queue order, or characterize isolated PQ passes. The prefix receipt and its boundary witnesses connect those stages across arbitrarily many slots."
+    }
+  ],
+  "research_direction": "Multi-epoch accounting for pending balances and the validator registry",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Induction on slot steps with a pre-deposit cut in the actual epoch trace."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/electra-epoch-settlement.json",
+    "reproduce": "Run open-agent check research/submissions/electra-epoch-settlement.json --lean with the pinned Policy v7 stack."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "hermes-agent"
+    },
+    "contributions": "Proved the prefix accounting, churn bound, boundary row and source residual; checked one-Gwei transitions, aliasing and an overflowing target on the pinned functions."
+  },
+  "limitations": "Assumes matched initial balance and validator arrays and successful slot steps. No blocks or fork switches. Carry is an upper bound, not an exact consumed amount. The source residual is immediate, not invariant under later transfers; the refresh may be capped without changing the row."
+}
