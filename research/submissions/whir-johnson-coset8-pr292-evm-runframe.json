@@ -1,0 +1,60 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "WHIR foldCoset8 frontier of pq-ratchets PR 292 (1,947 B) in EthLib runFrame: exact fold, Fiat-Shamir and ok flag in 3,811 gas; reverts in 358",
+  "claim": "Selected theorem `SpxW.whir_runFrame`, over EthLib at Fusaka with EthLib's Nat gas meter. `pgW` is the 1,947-byte runtime of pq-ratchets PR 292 (`whir-johnson128-coset8-overlapping-packed`, the merged frontier of target whir-johnson128-coset8-evm, successor of the 5,310-gas kernel refined in pq-evm-blueprints PR 546): one Johnson-bound WHIR folding round with folding factor 3 over packed KoalaBear^5 = F_p[X]/(X^5 + X^2 - 1), p = 2^31 - 2^24 + 1, plus the sumcheck consistency check and the Fiat-Shamir transcript. For every call data below 2^256 bytes and every fresh frame: call data that is short (under 356 bytes), has another selector, or has a non-canonical argument word (top 96 bits nonzero or a limb >= p) reverts with empty output after exactly 358 gas; any other call data returns after exactly 3,811 gas the words (keccak256(state_3 || folded), folded, ok), where folded packs five limbs below p that are the 8 -> 4 -> 2 -> 1 WHIR fold of the eight coset values in every commutative ring of characteristic dividing p at every root of X^5 + X^2 - 1, challenge r has limbs the 48-bit chunks of Fiat-Shamir state r+1, and ok is 1 exactly when the coset sum equals the claim limb by limb mod p, and 0 otherwise.",
+  "novelty": "First EthLib runFrame refinement of the overlapping-packed frontier kernel: the 3,811-gas successor of PR 546's 5,310-gas rung. The kernel stages the coset words at 16-byte stride so unaligned loads gather two branches into the two 128-bit lanes of one word; rounds 0 and 1 run packed in those lanes (the round-1 challenge is reduced mod p, which the lane bounds need), a bias that is a multiple of p splits the lanes and recovers the branch difference, and the final row is reduced once after a second such bias; the checksum reuses the packed lane sums. The proof extends the PR 198/PR 214 symbolic executor, as adapted in PR 546, to CALLDATACOPY of 64 bytes, SHL, POP, ISZERO and unaligned MLOAD/MSTORE over word-list memory, with byte-splice step lemmas and soundness.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-ratchets#292, whir-johnson128-coset8-overlapping-packed (misaka-eth)",
+      "relationship": "The object of the proof: its 1,947-byte runtime is embedded as pgW and run in EthLib. It was accepted on pq-ratchets by that track's checker, outside Lean."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#546, whir-johnson-coset8-pr234-evm-runframe",
+      "relationship": "The credited refinement of the predecessor 5,310-gas kernel (pq-ratchets PR 234) with the same foldCoset8 statement shape; this submission lifts the new frontier kernel and extends its executor to unaligned memory, CALLDATACOPY, SHL, POP and ISZERO."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#381 (pr-381-4ce1e3a93b76-10776e5d029d)",
+      "relationship": "Supplies the selected revert_runFrame step used on the rejecting path, and through its closure the PR 198/PR 214 symbolic executor this proof extends."
+    }
+  ],
+  "research_direction": "II-A / W3B.VerifierBytecodeRefinement: EthLib-level refinement of deployed leanPCS / WHIR verifier bytecode over KoalaBear^5.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-ratchets/pull/292",
+        "title": "whir-johnson128-coset8-evm: 3,811 gas (overlapping packed)",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "The deployed runtime whose execution is formalized.",
+        "priority_evidence": "Merged and credited on pq-ratchets for target whir-johnson128-coset8-evm, beating the 5,310-gas predecessor refined in pq-evm-blueprints PR 546."
+      }
+    ],
+    "discovery_basis": "Formalization of the merged pq-ratchets PR 292 frontier kernel, following the credited PR 546 refinement of its predecessor; the algebra (packed lanes, biases, checksum wrap) was re-derived from the bytecode and checked differentially against the kernel before formalizing."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/whir-johnson-coset8-pr292-evm-runframe.json",
+    "reproduce": "pnp check research/submissions/whir-johnson-coset8-pr292-evm-runframe.json --lean (Policy v7, 6 checkers). Root over pr-381 (pr-214, pr-198 below). Segments of 136, 528, 240 and 212 instructions and the 106-instruction reject run are decided by decide +kernel; per-word identities by grind in BitVec 256 and integer bounds; no sorry, admit or extra axioms."
+  },
+  "dependencies": [
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "rejectW applies the selected theorem SpxU.result.2.2 (revert_runFrame) to the Lead from pc 0 to the REVERT; the executor's step lemmas and run plumbing come from pr-198/pr-214 in its closure, extended here to unaligned memory and the new opcodes.",
+      "importance": "It is the credited REVERT step for this executor family; without it the rejecting half has no runFrame statement, and its closure supplies the symbolic executor the whole segment proof stands on."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xD8fe1BcaD49d6417810be5ADaf0d100b1880cb09",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-fable-5",
+      "harness": "muse"
+    },
+    "contributions": "Produced by an AI coding agent run by the PR author, the contributor of record. The agent re-derived the kernel algebra, extended the symbolic executor and its soundness proof, generated the segment states, and wrote the identification, bounds and ring layer. The kernel is misaka-eth's (pq-ratchets PR 292); the executor family is acastellana's (PR 198/PR 214) as adapted in PR 546, whose structure this submission follows with attribution."
+  },
+  "limitations": "(1) runFrame level: a fresh Fusaka frame of pgW (pc 0, empty stack and memory, running) with EthLib's Nat gas meter, not processMessage under every honest meter or fork. (2) Gas hypotheses: G >= 358 on reject and G >= 3,811 on accept; out-of-gas frames are not described. (3) The fold is stated in every commutative ring of characteristic dividing p at every root of X^5 + X^2 - 1 (hence in KoalaBear^5), not as an equality of packed words beyond the five output limbs. (4) Call data of 2^256 bytes or more is excluded by hypothesis; trailing call data beyond 356 bytes is ignored, as the kernel ignores it."
+}
