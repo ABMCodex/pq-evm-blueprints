@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exactly which PeerDAS custody placements recover LeanDA with silent and corrupt peers",
+  "claim": "For arbitrary successful mainnet custody selections, a whole-matrix decoder tolerates s known silent peers and b unknown faulty peers iff every set of at most 63 columns has more than s+2b distinct peers holding a column outside it. A faulty peer may change every cell it reports; duplicate IDs and arbitrary custody overlaps are allowed. At n=s+2b+1, recovery is possible iff every peer requested at least 64 groups. Below a cut the proof constructs two distinct one-row messages compatible with the same reports and the same erasures.",
+  "novelty": "The failure unit is an entire peer, not a column. Overlapping custody is counted by peer identity, with necessity witnessed by the same report fitting two different payloads.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints#536",
+      "relationship": "Single-node 64-column determination and its vanishing-row witness supply the coding component."
+    },
+    {
+      "reference": "pq-evm-blueprints#628",
+      "relationship": "Measures faulty columns for point openings, not peer distance for whole-matrix reports."
+    },
+    {
+      "reference": "pq-evm-blueprints#110",
+      "relationship": "Studies one or two silent source-domain losses, not arbitrary conflicting peer reports."
+    }
+  ],
+  "research_direction": "IV-C: EIP-8479 whole-matrix recovery with PeerDAS custody.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Compared track proposals through #700 and the pinned custody API; derived the peer cut by splitting two possible decoding explanations around their shared erasures."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanda-peer-error-erasure-cut.json",
+    "reproduce": "pnp check research/submissions/leanda-peer-error-erasure-cut.json --lean"
+  },
+  "dependencies": [
+    {
+      "id": "pr-536-cc378cb3d6f9-6eb2d670aaa4",
+      "use": "Imports the codeword uniqueness and sharp one-row ambiguity lemmas.",
+      "importance": "Its custody iff identifies the exact boundary at the critical population."
+    }
+  ],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the peer cut criterion, indistinguishable report construction, decoder existence and critical-population characterization."
+  },
+  "limitations": "An information-theoretic decoder, not an efficient implementation. No hash assumption: reports are cells, not authenticated openings; the erasure set is known to the decoder."
+}
