@@ -1,0 +1,100 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Hegotá CREATE installs the leanSPHINCS verifier for EIP-8141 HASCLAIM with exact two-pool gas",
+  "claim": "An 11-byte constructor installs every admissible runtime through 65536 bytes in native Hegotá processCreateMessage. Its output crosses incorporateTxIntoBlock. At the leanSPHINCS verifier address a settled EIP-8141 transaction then exposes precisely the indexed, byte-exact signatures accepted by Sphincs.verify. The same frame index names a successful receipt charging the frame execution limit, with zero state gas and no logs. The statement includes the exact code-deposit out-of-gas boundary.",
+  "novelty": "The constructor reads a 24-bit length, symbolically copies an arbitrary payload and returns it. The length includes the full 65536-byte endpoint. The proof derives execution and state gas for every reservoir and initial spill, including memory rounding and partial spill. It obtains the subsequent transaction entry lookup from the created account.",
+  "research_direction": "IV-H and IV-I Frontier. Deployment-to-use refinement at ethereum/EthLib@pq.",
+  "dependencies": [
+    {
+      "id": "pr-582-a8798dded666-0f0c5b854a0e",
+      "use": "Associates the signature-carrying proof frame with its concrete receipt at the same index.",
+      "importance": "Establishes the successful status, full execution charge, zero state charge and empty logs of the witnessed call."
+    },
+    {
+      "id": "pr-695-07bd14115fae-b00f4850d58d",
+      "use": "Applies the byte-exact signature theorem to the state produced by constructor execution and block incorporation.",
+      "importance": "Connects the installed runtime to the EthLib frame transaction and Sphincs.verify."
+    }
+  ],
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/582",
+      "relationship": "Provides proof-frame receipt alignment, status, charges and log discipline for a settled transaction."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/637",
+      "relationship": "misaka-eth proved the signed deployment of the fixed 26-byte expiry verifier. We adapt its running-frame invariant, stack lemmas and create-message proof structure with attribution. Its fixed-length deployment and inclusion results are theirs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/527",
+      "relationship": "Supplies the reverting leanSPHINCS runtime used transitively by #695."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/695",
+      "relationship": "Proves the verifier claim when code is already available at transaction entry."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/433",
+      "relationship": "Earlier leanSPHINCS runtime and honest-meter refinement."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Call/MessageCall.lean#L291-L390",
+        "title": "Code-deposit pricing, guards and code installation",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Native two-pool gas, code-size cap and pending-code handling.",
+        "priority_evidence": "Public source predates this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8037.md",
+        "title": "State creation gas cost increase",
+        "authors": [
+          "EIP-8037 authors"
+        ],
+        "relationship": "The state-gas reservoir covers new code before spilling into execution gas.",
+        "priority_evidence": "Public source predates this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#proof-frames",
+        "title": "Frame transactions and proof frames",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Specifies the query answered by the next frame transaction.",
+        "priority_evidence": "Public source predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/637",
+        "title": "Fixed expiry-verifier deployment",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Running-frame and creation-message proof structure adapted under CC0-1.0 OR MIT OR Apache-2.0.",
+        "priority_evidence": "Public source predates this submission."
+      }
+    ],
+    "discovery_basis": "Generalize the CODECOPY trace over payload length, establish exact deposit charging, then transport the created account and code through the native transaction-state incorporation operation."
+  },
+  "limitations": "Covers a zero-value creation message with no pending code adoption. Transaction inclusion, sender recovery, new-account charges and outer settlement of the deployment are outside the claim. The following frame transaction starts from the specified incorporated state and must validate and settle. Signature use requires a nonempty code hash, ordinary contract address, default dispatch and sufficient frame budgets. No cryptographic unforgeability or empirical gas record is claimed.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hegota-verifier-constructor-to-claim.json",
+    "reproduce": "pnp check research/submissions/hegota-verifier-constructor-to-claim.json --lean"
+  },
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Edgars Nemše directed the research. Codex constructed the generic initcode, gas threshold and deployment-to-HASCLAIM proof. The running-frame and create-message proof techniques adapt misaka-eth PR 637 under its declared license. EthLib code and base lemmas are CC0-1.0."
+  }
+}
