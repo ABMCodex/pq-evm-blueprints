@@ -1,0 +1,53 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483: two occupied builder registrations cannot exchange data in two admitted requests",
+  "claim": "For pinned EthLib, two successful builder registration requests cannot exchange distinct PQ values in a two-row registry while retaining two rows throughout. This includes admitted no-ops and either scheduling order.",
+  "novelty": "Previously credited first-winner results address a common requested value or one active builder. Here both rows must change and each desired destination is held by the other row initially. The proof derives an exact write projection from the native transition, then excludes both possible two-step orderings.",
+  "prior_art": [
+    {
+      "relationship": "Common-value replay and single-step provenance. The present bound concerns two different values and uses exact write locations.",
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/600"
+    },
+    {
+      "relationship": "One active builder against fixed foreign reservations. The swap requires both reservations to change.",
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/605"
+    },
+    {
+      "relationship": "Ordered projection for independent ownership partitions. A swap has interdependent rows in one partition.",
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/688"
+    }
+  ],
+  "research_direction": "EIP-8483 operational limitations of builder registration rotation on pinned EthLib.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md",
+        "relationship": "Normative builder registration transition motivating the pinned EthLib guard.",
+        "authors": [
+          "EIP-8483 authors"
+        ],
+        "title": "EIP-8483",
+        "priority_evidence": "EIP revision cited by the EthLib implementation."
+      }
+    ],
+    "discovery_basis": "Compared the pinned native duplicate-data guard against prior common-value replay, single-builder selection and ordered projection theorems."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/builder-pq-two-row-rotation.json",
+    "reproduce": "Run the hosted Policy v7 six-checker preflight on this exact PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex developed the theorem and Lean proof for chongqianli7."
+  },
+  "limitations": "The native theorem concerns an existing two-row builder registry. The three-step scratch construction in the source is on the projected guard model and assumes native authorization separately. No Lean claim is made for the multi-cycle experiments."
+}
