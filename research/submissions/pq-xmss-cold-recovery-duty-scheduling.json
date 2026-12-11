@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact cold-recovery scheduling and failover bounds for all six PQ leanXMSS validator duties",
+  "claim": "From a lost memory counter and durable record R, an ordered batch of PQ duties can sign in leaf windows [L_i,H_i) and finish cold at C iff R <= C, each duty is signable in its own beacon state, and for every i both R+i and every L_j+i-j (j <= i) are strictly below min(H_i,C). The construction uses actual persist, restart, sign and crash steps. Any order-preserving selection of its assigned leaves can be released unchanged by a separate cold-to-cold run from r to t iff r <= t and every retained leaf lies in [r,t).",
+  "novelty": "Earlier results assume an existing signer run and exclude leaf reuse. This gives the converse construction, the exact effect of every earlier lower bound on every later deadline, and a criterion for migrating a retained duty schedule without reallocating leaves.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints#528",
+      "relationship": "Proves non-reuse for duties with an existing bounded run and shows a width mismatch; not a realizability criterion."
+    },
+    {
+      "reference": "pq-evm-blueprints#515",
+      "relationship": "Links successful slashing protection to one root per leaf for blocks and votes; does not construct a signer run."
+    },
+    {
+      "reference": "pq-evm-blueprints#325",
+      "relationship": "Separates duty signing domains, not recovered signer schedules."
+    }
+  ],
+  "research_direction": "IV-G: EIP-8530 leanXMSS validator duty availability and cold signer migration on the PQ fork.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the cuts from the pinned durable and volatile counter transitions, then constructed witnesses by earliest available leaf and checked all six duty constructors."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-xmss-cold-recovery-duty-scheduling.json",
+    "reproduce": "pnp check research/submissions/pq-xmss-cold-recovery-duty-scheduling.json --lean"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the two-way window and failover criteria; tested both against bounded signer graphs."
+  },
+  "limitations": "Windows are caller constraints, not CL deadlines. This is reachability with atomic monotone persistence, not progress through arbitrary crash patterns or cryptographic security. Zero-leaf signability is an existence test, not a signing request. Set C to the concrete key lifetime when appropriate."
+}
