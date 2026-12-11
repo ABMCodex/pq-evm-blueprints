@@ -1,0 +1,104 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Hegotá leanSPHINCS contract claims are authentic at every frame gas budget",
+  "claim": "Native CREATE installs the 4,245-byte reverting leanSPHINCS verifier. In every subsequent validated and successfully processed EIP-8141 transaction from the incorporated state, every indexed proof frame targeting the ordinary verifier address contains an exact typed signature accepted by Sphincs.verify. HASCLAIM holds exactly for an indexed witness. There is no lower bound on verification gas, calldata-size premise, or nonempty code-hash premise.",
+  "novelty": "A reverse step simulation compares a successful FrameGasMeter run to the funded Fusaka Nat trace. Each paid opcode preserves the gas inequality. An error in the real step contradicts successful termination. The reference trace authenticates the real calldata. Transaction validation supplies the size bound, and positive proveClaim eliminates the empty-code branch.",
+  "research_direction": "IV-H and IV-I Frontier, Hegotá frame safety and leanSPHINCS verifier equivalence.",
+  "dependencies": [
+    {
+      "id": "pr-373-a900d1c4a72e-7e431c8870de",
+      "use": "Derives the per-frame byte lower bound on data tokens.",
+      "importance": "Combined with EthLib validation and its execution cap this discharges the reference trace size premise."
+    },
+    {
+      "id": "pr-705-8003b59a7c5f-3957be9ba575",
+      "use": "Applies the generic CREATE constructor to the canonical reverting runtime and reads its installed code across incorporateTxIntoBlock.",
+      "importance": "Connects the deployed verifier to the following frame transaction without an assumed code lookup."
+    }
+  ],
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/431",
+      "relationship": "using-system established the funded-forward honest-meter lift and certified 22-opcode subset. Our reverse simulation adapts its opcode lemmas and reuses its walk and Sim combinators."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/527",
+      "relationship": "misaka-eth proved the canonical patched runtime trace and signature equivalence with 169680 gas. We use its actual code and reference trace."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/695",
+      "relationship": "Supplies the funded deployed-address HASCLAIM theorem. We adapt its leading-frame state and byte-splitting proofs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/417",
+      "relationship": "Studies native protocol-verifier gas behavior. This proof executes the ordinary bytecode contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/705",
+      "relationship": "Supplies the generic constructor, its two gas pools and installed-state lookup."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/373",
+      "relationship": "Establishes the native frameDataTokens sandwich."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean#L175-L211",
+        "title": "EthLib proveClaim",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Native dispatch, failed-access guards and success criterion.",
+        "priority_evidence": "Public source predates this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Machine/FrameGas.lean#L22-L58",
+        "title": "EthLib FrameGasMeter",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Native execution-charge semantics.",
+        "priority_evidence": "Public source predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/431",
+        "title": "Certified subset and honest-meter lift",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "The per-opcode proof structure and walk lemmas are reused and adapted.",
+        "priority_evidence": "Public source predates this submission."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/527",
+        "title": "Reverting leanSPHINCS verifier",
+        "authors": [
+          "misaka-eth"
+        ],
+        "relationship": "Supplies runtime bytes, halting trace, and typed acceptance equivalence.",
+        "priority_evidence": "Public source predates this submission."
+      }
+    ],
+    "discovery_basis": "Extends the previous funded deployment and frame results to arbitrary native verification budgets."
+  },
+  "limitations": "Soundness is conditional on successful native frame-transaction processing. A valid signature may still exhaust gas. The theorem covers the specified reverting runtime, direct ordinary target, zero-value CREATE, immediate incorporated state and default precompile dispatch. The creation budget must cover its code deposit. Transaction inclusion, cryptographic unforgeability and client implementation equivalence are outside the claim.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hegota-all-gas-contract-signature.json",
+    "reproduce": "pnp check research/submissions/hegota-all-gas-contract-signature.json --lean"
+  },
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "GPT-6",
+      "harness": "Codex"
+    },
+    "contributions": "Edgars Nemše directed the research. Codex constructed the reverse meter and trace proofs, lifted message success through native claim processing, and connected the validation cap and installed verifier. The opcode and prefix proofs adapt #431 and #695."
+  }
+}
