@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "An exact EIP-8141 frame-admission clock over validated Hegota headers",
+  "research_direction": "IV-H: multi-block EIP-8141 inclusion under endogenous EIP-7918 blob prices.",
+  "claim": "On the Hegota mainnet schedule we construct hash-linked validated headers from zero excess. After nine full parents, thirteen blobs per parent and target execution gas sustain a 349,525-block price cycle at 17 wei execution base fee. For every frame transaction, fixed state and prior block-gas usage, two actual checkFrameInclusion calls classify every prefix: all k opportunities, none, or exactly k-floor((289409+567978k)/699050). A one-blob VERIFY/SENDER witness attains the intermittent class: its exact budgets are 946766 and 1077838 wei, both tested one wei below and at equality. The general law for validated histories gives the modular excess, least period M/gcd(M,A) and exact number of ordinary steps, for reserve increment A and cycle width M.",
+  "novelty": "Exact prefix counts come from validated headers, not hand-picked environments. No static-validity, nonce or capacity assumption.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints #446, #461, #568",
+      "relationship": "Single-environment gates, escrow bounds and cheaper-environment monotonicity do not count admission windows on a validated history."
+    },
+    {
+      "reference": "pq-evm-blueprints #447, #646, #681",
+      "relationship": "Fee floors, a two-upgrade finite envelope and empty-block drainage neither classify frame inclusion nor construct the positive periodic regime."
+    }
+  ],
+  "limitations": "Header validation, not execution of block bodies. Inclusion opportunities compare the same state and prior gas, not sequential replays. The general rotation assumes a fixed schedule and an opening excess within the switch band. The constructed chain is not historical mainnet.",
+  "dependencies": [],
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived a rotation and wrap count from the pinned excess recurrence, then evaluated the real Hegota admission checks on its synthetic validated history."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7918-validated-reserve-clock.json",
+    "reproduce": "Check BlobOrbit.marketAdmission under Policy v7 with ethlibLint; both the header family and the fee-boundary witnesses are in the selected proposition."
+  },
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the modular law, header witness, all-transaction prefix classifier and attained one-wei boundaries."
+  }
+}
