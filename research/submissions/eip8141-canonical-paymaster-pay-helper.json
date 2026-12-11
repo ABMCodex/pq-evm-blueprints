@@ -1,0 +1,52 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EthLib#5604): EIP-8141's canonical paymaster pay helper in EthLib approves payment only on the owner's proved claim, never at its own address (formal)",
+  "claim": "Theorem `PaymasterPayHelper.canonical_pay_helper` (self_defs = 0 in the statement, dependencies []) over ethereum/EthLib@7e6e4b91. Object: the runtime of EIP-8141's `CanonicalPaymasterPay.yul` (ethereum/EIPs@75fa26cc), the pay path that every canonical paymaster runs by DELEGATECALL, compiled by solc 0.8.37 (--strict-assembly --optimize): 85 bytes, `PUSH32 self` then `0x3014...5f80fd`, with the immutable `self` = the helper's address (checked by deploying it). The statement inlines these bytes, with the helper address `helper` free. Run by EthLib's interpreter (`runFrame`) from its first byte, from Hegota, in a frame of a frame transaction, with fresh memory and >= 100 gas, and with `claim` = HASCLAIM(word 2 of the call data, word 1, the signature hash): (1) at `helper` itself (a direct call, or a pay frame aimed at the helper) it reverts with state and substate unchanged, in 27 gas, so the helper's own balance never pays; (2) elsewhere, with call data of any size other than 64 bytes, it reverts likewise in 48 gas; (3) elsewhere with 64 bytes and claim = false it reverts with output 0x09bde339 (InvalidProof()) in 100 gas; (4) with claim = true, run by the frame's resolved target (as under DELEGATECALL from the paymaster the pay frame targets), it ends without error exactly as APPROVE with payment scope 1 approves (attemptApproval ... 1 = approved state pool st gives state and substate.frame = st), in 86 gas; (5) with claim = true but run by any other account it reverts in 86 gas; (6) hence any run without error is not at `helper`, has 64 bytes of call data, and the transaction proves the claim of `owner` on its canonical signature hash by `verifier`. The verifier is a parameter: with LEANSPHINCS_VERIFIER (0x81a3) the same helper authorizes a post-quantum paymaster owner.",
+  "novelty": "EIP-8141 lets public-mempool nodes skip the generic validation trace for a pay frame whose target is a canonical paymaster instance, identified by code match of the paymaster and of its pay helper; the EIP asserts that the helper approves only on the owner's claim and \"refuses direct calls, so a balance it holds can never pay\". The only prior formal work on this pay path is verified-ethereum#244 (merged), a core-Lean model of the draft texts with abstract ECDSA, which its author scopes as \"not client code or bytecode\". No proof about the deployed code exists: gh search on pq-evm-blueprints and verified-ethereum for paymaster / pay helper finds only #244 and the EIP-8151 ECRECOVER milestone #422/#426. New here: the bytecode-level refinement in EthLib's interpreter with exact gas per exit, the DELEGATECALL-context reading of APPROVE (the approved payer is the account running the code, not the code's holder), and the jump-destination analysis of code with a symbolic 32-byte immutable (a congruence lemma: jump destinations do not depend on PUSH32 data).",
+  "prior_art": [
+    {
+      "reference": "ethereum/EIPs@75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0 EIPS/eip-8141.md#canonical-paymaster and assets/eip-8141/CanonicalPaymasterPay.yul, CanonicalPaymaster.sol",
+      "relationship": "Specifies the canonical paymaster, its pay helper (Yul source) and the mempool exception that relies on it. The theorem is about the solc 0.8.37 runtime of that Yul source; nothing is transcribed except the bytes."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum#244 (merged, akrusz): EIP-8151 does not reach EIP-8141's canonical paymaster",
+      "relationship": "Models the pay path at the level of the EIP texts (core Lean, abstract ECDSA) and shows it accepts a retired owner key. This result proves what the deployed helper bytecode does in EthLib: it reads only HASCLAIM, its own address and the call data size, which is the code-level fact #244's text model assumes. No dependency."
+    },
+    {
+      "reference": "ethereum/EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c Execution/Evm (runFrame, approveStep, hasclaimStep, txparamStep, attemptApproval) and Proofs/Evm/Logic (Step, Reaches, runFrame_of_reaches, Holds)",
+      "relationship": "The interpreter and the reachability lemmas the proof runs on; every definition in the statement is EthLib's."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#559 (open, same contributor: k-of-n multisig VERIFY code over HASCLAIM)",
+      "relationship": "Same method (symbolic EthLib run, step lemmas), different object: a branch-free account code of our own versus the EIP's canonical pay helper with branches, a symbolic immutable, a DELEGATECALL context and a memory-writing revert. No shared lemma is imported; no dependency."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#549 (open, same contributor: the payer of a processed frame transaction is the target of a payment-flagged frame)",
+      "relationship": "Transaction-level fact about who pays; this result is the code-level fact about when the canonical paymaster's helper lets its caller pay. Disjoint statements, no dependency."
+    }
+  ],
+  "research_direction": "IV-H: EIP-8141 canonical paymaster code proved against EthLib's interpreter.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EIP-8141 at 75fa26cc for protocol-standardized code other than the expiry verifier; the mempool section names the canonical paymaster and its pay helper. Compiled the helper with solc 0.8.37, deployed it on a Prague anvil node to confirm the 85-byte runtime and the immutable's position, and searched pq-evm-blueprints and verified-ethereum PR titles for paymaster and pay helper."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-canonical-paymaster-pay-helper.json",
+    "reproduce": "pnp check research/submissions/eip8141-canonical-paymaster-pay-helper.json --lean (Policy v7, six checkers). Standalone: lean --trust=0 on research/Main.lean against EthLib@7e6e4b91 in the pinned v7 full-lean image. Bytes: solc-0.8.37 --strict-assembly --optimize --bin CanonicalPaymasterPay.yul."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the object, compiled and deployed it, wrote the statement and the proof (step lemmas, jump-destination congruence for a symbolic immutable, the four paths and the summary), and machine-checked it. The code is the EIP's (CC0); the interpreter is EthLib's."
+  },
+  "limitations": "(1) Covers the pay helper only, not the Solidity CanonicalPaymaster wrapper (whose runtime depends on the compiler and is not fixed by the EIP), nor the DELEGATECALL itself: the theorem runs the helper's code in a frame whose current account is any address, which is what DELEGATECALL gives. (2) Assumes fresh memory, at least 100 gas and the frame of a non-assert frame transaction; out-of-gas paths are not analyzed. (3) In case (4) the outcome is stated for an `approved` result of EthLib's attemptApproval; its refused/halted/aborted results are not enumerated, though (6) holds regardless. (4) The bytes are solc 0.8.37's; another compiler version may emit other bytes, and canonicity is by code match. (5) Whether a claim by a retired (EIP-8151) owner key should count is out of scope; see verified-ethereum#244. (6) The rendered statement is about 28.7 KB because the 85 code bytes are inlined to keep self_defs = 0."
+}
