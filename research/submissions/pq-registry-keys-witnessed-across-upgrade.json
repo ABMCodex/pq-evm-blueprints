@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-G (EthLib#5566): from PQ each registry key comes from a deposit the chain took in, the legacy key of an accepted BLS deposit, or a Heze registration (formal)",
+  "claim": "Theorem `PqKeyWitness.Run.pqKeysWitnessed` (self_defs = 0, dependencies [], axioms propext, Classical.choice, Quot.sound) over ethereum/EthLib@7e6e4b91 (pq). Take a run `run : Run config checks g last` from a Phase 0 genesis that `initializeBeaconStateFromEth1 config checks eth1BlockHash eth1Timestamp deposits phase0 = .ok g.state` builds, with `.pq ≤ last.fork`, for any preset, configuration and signature checks. Write D(data) for `(∃ deposit ∈ deposits, deposit.data = data) ∨ run.Deposit data` (EthLib's deposits a run takes in). Then (1) every key ∈ `validatorKeys last.state` is one of: (a) `depositRegistryKey .pq data.pubkey` for some data with D(data); (b) `requestPubkey (computeLegacyXmssPubkey data.pubkey.bytes)` for some data with D(data) and `isValidDepositSignature config checks data.pubkey data.withdrawalCredentials data.amount data.signature = .ok true`; (c) `requestPubkey ⟨pqKey r.pqData⟩` for a registration r in `(advanced.validatorPqRegistrations heze).data`, where `advanceSlot config checks x = .ok advanced` for a Heze state x whose step `step : Step config checks ⟨.hegota, x⟩ y` satisfies `run.Contains step`. (2) Every deposit in `(last.state.pendingDeposits electra).data` has D(deposit.depositData) or `depositRegistryKey .pq deposit.pubkey ∈ validatorKeys last.state`. This extends EthLib's `Run.depositsWitnessed`, which states (1)-(2) only for runs that end before PQ. The proof carries EthLib's relation up to the slot that reaches PQ, proves the upgrade to PQ (computeValidators, computePendingDeposits) maps it to a PQ relation, and keeps that relation through every slot, epoch (pending deposits without signatures, registry-form keys) and block from PQ.",
+  "novelty": "EthLib@7e6e4b91 (and pq HEAD on 2026-12-10) proves key provenance only before PQ: `Run.depositsWitnessed` (Proofs/Transition/RegisteredDeposits.lean) takes `early : last.fork < .pq`, and its docstring says the run ends before PQ because the upgrade writes keys that no deposit carries. Across PQ upstream proves that keys stay distinct up to a Keccak-256 collision (ValidatorKeysPq.lean, `Run.pubkeysDistinct_or_legacyKeyCollision`) but not where they come from. This result closes that gap for the whole chain: no slot, epoch, block or upgrade writes a key except from a deposit the run took in (in registry form from PQ, with no signature), the derived legacy key of a BLS deposit that the deposit check accepted, or a PQ registration that the Heze state held. Pull requests on this track touch other parts: #484 provenance of one payload's registration fold at Heze, #516 and #379 how a pending or legacy deposit is voided, #339 single-request registration soundness, #533 builder key distinctness. None states run-level provenance of validator keys at PQ (searched open, merged and closed PR titles for witness/provenance/key/deposit).",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/RegisteredDeposits.lean",
+      "relationship": "Upstream theorem extended here (Run.depositsWitnessed, runs that end before PQ). Its private relation and step lemmas are copied as Kept0 (before PQ) and adapted as Kept1 (from PQ)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/ValidatorKeysPq.lean",
+      "relationship": "Upstream distinctness of keys across the upgrade (up to a Keccak-256 collision); used: validatorPqData_getElem?_eq_some to name the registration behind a registered key. This result is about sources, not distinctness."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/UpgradePq.lean",
+      "relationship": "Used: upgradeToPq_ok_iff, computeValidators_ok, PqMigrated (registered or legacy keys at each position) and upgradeToPq_keysOfFork."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/484",
+      "relationship": "Provenance of the PQ registrations written by one Heze payload; complementary (registrations at Heze, not registry keys along a run past PQ)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/516",
+      "relationship": "A registration of a pending deposit's derived key voids that deposit; uses the same upgrade, here the queue clause shows such a deposit names a registry key."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/379",
+      "relationship": "Two ways a legacy deposit is voided from PQ; a property of single deposits, not of the keys of a run."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/94433ac718cc93de3a0cc1ce674c019ccd4d1d5f/EIPS/eip-8530.md#key-migration",
+      "relationship": "Normative source (pinned as EthLib cites it) of the key migration: registered keys, legacy keys derived from BLS keys, deposits naming leanXMSS keys."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md#consensus-layer",
+      "relationship": "Normative source of the Heze PQ registrations that disjunct (c) names."
+    }
+  ],
+  "research_direction": "IV-G: EIP-8530 key migration on EthLib#5566; run-level provenance of validator keys across and after the upgrade to PQ.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Listed upstream theorems of EthLib@7e6e4b91 Consensus/Proofs that still take fork < .pq, checked each against ethereum/EthLib pq HEAD (2026-12-10) and this track's open, merged and closed PRs; Run.depositsWitnessed was restricted before PQ at both and no PR states key provenance past PQ."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/pq-registry-keys-witnessed-across-upgrade.json",
+    "reproduce": "pnp check research/submissions/pq-registry-keys-witnessed-across-upgrade.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 on the artifact source with its eight EthLib imports (Consensus.Proofs.Transition.RegisteredDeposits and the modules it uses, ValidatorKeysPq, UpgradePq.PendingDeposits), inside ethereum/EthLib@7e6e4b91."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the statement, adapted EthLib's relation to PQ, proved the upgrade, crossing and run lemmas, and machine-checked them. Definitions and the copied pre-PQ relation come from ethereum/EthLib@7e6e4b91 (CC0-1.0)."
+  },
+  "limitations": "(1) Disjunct (c) names a registration of the Heze state after the slot of some step of the run from Heze, not necessarily the slot that reaches PQ, and does not state that the registration names the validator that holds the key (the upgrade does match it by index; that is not restated). (2) Registrations are traced to the Heze state, not to the execution requests of the blocks that wrote them (#484 covers one payload). (3) From PQ a deposit carries no signature, so (a) says only that the deposit was taken in; ownership of a PQ key rests on the execution layer (EIP-8483 proof of possession, EIP-8205 preregistrations), as #516 shows. (4) Keys from (b) are derived by Keccak-256 and have no known secret; the result says where keys come from, not who can sign with them. (5) About 400 lines of the pre-PQ relation are copied from upstream private lemmas, since EthLib keeps them private."
+}
