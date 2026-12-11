@@ -1,0 +1,49 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141: two endpoint tips determine the full funded settlement curve",
+  "claim": "For the pinned frameDisbursement routine, fix the transaction, escrow, base fee, blob fee and a gas cap covered at base prices. For every integer gas use from one to the cap, its priority fee is exactly the minimum of the observed one-unit tip times gas use and the observed cap tip plus the base-fee saving below the cap.",
+  "novelty": "Two externally visible tip values determine the complete bounded curve without identifying the escrow or bid individually. Prior escrow and conservation results do not show that endpoints determine all intermediate outputs, including when either observed endpoint is already clipped, or give the separate one-endpoint ambiguity examples.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/626",
+      "relationship": "Analyzes GASPRICE and hidden escrow remainder. This result reconstructs the priorityFee settlement curve from disbursement endpoints."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/363",
+      "relationship": "Derives conservation and monotonicity for native settlement. Neither property implies the two-endpoint reconstruction identity."
+    }
+  ],
+  "research_direction": "EIP-8141 native fee settlement observation and reconstruction.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "title": "EIP-8141 frame transactions",
+        "reference": "https://github.com/ethereum/EIPs/blob/8f98797088b5383c6ed99727c44322bf453a813d/EIPS/eip-8141.md",
+        "relationship": "Normative fee-budget and escrow-disbursement rule modeled by pinned EthLib.",
+        "priority_evidence": "Pinned protocol source referenced by EthLib."
+      }
+    ],
+    "discovery_basis": "Audited native frameDisbursement and prior exact escrow, fee conservation and refund saturation results."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-tip-two-endpoint-reconstruction.json",
+    "reproduce": "Run hosted six-checker preflight on the exact PR revision."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x0409cEEd2bC0C6f3873D925CB417F620277E052A",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Codex developed the theorem and Lean proof for chongqianli7."
+  },
+  "limitations": "Only the EthLib priorityFee projection is reconstructed. The endpoints are observations of the same theoretical fee curve under fixed transaction and base-fee inputs, not claims that one transaction actually executed twice. No inference about its hidden parameters, refund, or receipt gas is asserted."
+}
