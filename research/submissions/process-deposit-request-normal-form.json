@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib processDepositRequest normal form: ok/error iff, error taxonomy and balance/validator conservation",
+  "claim": "Proves DRNF.result directly over pinned ethereum/EthLib@7e6e4b91 with zero custom wrapper definitions in the rendered statement. For every preset, fork, state, Electra proof and DepositRequest, characterizes the transition in three components: (1) Unconditional state conservation: balances and validators remain invariant under all successful branches; (2) Ok-iff: processDepositRequest succeeds iff either usePreregistration filters the request as a no-op or addPendingDeposit successfully queues the item into pendingDeposits; (3) Error-iff: transition failure reduces strictly to an accessor error from addPendingDeposit when the pending deposits queue limit is reached.",
+  "novelty": "Complements recently merged PR #706 (processWithdrawalRequest normal form) and PR #699 (processConsolidationRequest normal form) by formalizing the remaining request transition of EthLib.Consensus.Transition.Requests. Established zero open or merged PR overlap on MuncleUscles/pq-evm-blueprints for processDepositRequest normal form.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Requests.lean",
+      "relationship": "Defines processDepositRequest, recordDepositRequestsStart, usePreregistration, and addPendingDeposit at the pinned commit."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Requests.lean",
+      "relationship": "Proves registry size and frame properties for execution requests."
+    }
+  ],
+  "research_direction": "EthLib request lifecycle: exact normal form of processDepositRequest with unconditional balance and validator conservation.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Requests.lean",
+        "title": "EthLib Consensus Transition: Requests",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines processDepositRequest, recordDepositRequestsStart, usePreregistration, and addPendingDeposit.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      }
+    ],
+    "discovery_basis": "Audited EthLib@7e6e4b91 Consensus/Transition/Requests.lean and verified zero open or merged PRs characterizing processDepositRequest normal form."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/process-deposit-request-normal-form.json",
+    "reproduce": "Run pnp check research/submissions/process-deposit-request-normal-form.json --lean under Blueprints Policy v7. Select DRNF.result. Artifact SHA-256 0d8c54453f12c7fb26099ce767b3467b80d567b52418cd3350767a2f7422e014."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the staged normal form for processDepositRequest over pinned EthLib: preregistration filter analysis, addPendingDeposit queue-limit error reduction, and unconditional balance and validator conservation."
+  },
+  "limitations": "Characterizes processDepositRequest intake at pinned EthLib commit; does not describe applyPendingDeposit queue settlement at epoch boundary."
+}
