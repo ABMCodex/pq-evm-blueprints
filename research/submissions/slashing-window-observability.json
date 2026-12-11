@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Reconstructing the beacon slashing window from epoch totals and pricing its next correlated penalty",
+  "research_direction": "IV-G: multi-epoch slashing exposure and penalty accounting through PQ.",
+  "claim": "Let W be the slashing-vector length. Across any successful block-free advance at a fixed Electra-or-later fork, exactly the buckets visited by the intervening epoch resets vanish. For each of the first W resets the drop in aggregate exposure recovers the original bucket; thereafter the drop is zero. Two aligned histories agree on their first W scalar readings iff their opening vectors agree; no terminal read is needed. The surviving mass gives the exact per-validator correlated debit at the actual slashing stage of the next successful epoch.",
+  "novelty": "The inverse law identifies the age profile from scalar observations even when registries and slot counts differ. It prices the debit after rewards and registry updates.",
+  "prior_art": [
+    {
+      "reference": "EthLib@7e6e4b91, EpochBounds and EpochUpdates",
+      "relationship": "Single-epoch monotonicity and a penalty formula using the current ring do not reconstruct the opening buckets from later scalar observations."
+    },
+    {
+      "reference": "pq-evm-blueprints #602, #654, #663",
+      "relationship": "Run-budget preservation, replay of proposer-slashing evidence and builder cash settlement do not identify validator slashing history."
+    }
+  ],
+  "limitations": "Fixed fork and successful block-free slot advances; no claim about slashings inserted by intervening blocks. The debit is a single epoch stage, not total balance change. Its registry must be indexable.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Derived the observation and inverse laws from the pinned slot recursion, circular write, epoch schedule and correlation charge."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/slashing-window-observability.json",
+    "reproduce": "Verify SlashingWindow.exposure with Policy v7 and ethlibLint. Sample quiet epochs, difference successive totals, and compare the reconstructed vector before checking the actual penalty cut."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the survival mask, finite-difference inversion, complete observation criterion and exact debit linkage."
+  }
+}
