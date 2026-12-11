@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib processConsolidationRequest normal form: exact ok/error iff, error precedence, balance and queue conservation",
+  "claim": "Proves ConsolidationRequestNormalForm.processConsolidationRequest_normal_form directly over pinned ethereum/EthLib@7e6e4b91 (EthLib.Consensus.Proofs.Transition.Requests and EthLib.Consensus.Proofs.Churn) with no bundle-defined helpers in the rendered statement. For every preset, fork, config, beacon state, Electra proof and ConsolidationRequest, one statement gives the complete behaviour of processConsolidationRequest in four components. (1) Success iff: processConsolidationRequest returns .ok for some successor iff one of three disjoint situations holds: a no-op guard (same-key request with unknown or invalid switch target; full pending-consolidation queue; churn limit reached; unknown source or target validator; or a located pair failing a staged guard: execution credential, compounding credential, activity, exit-epoch freshness, eligibility epoch, or positive pending balance owed); an accepted same-key switch (SwitchAccepted) whose switchToCompoundingValidator call succeeds; or a fully accepted consolidation pair (located source and target with distinct pubkeys, queue room, churn headroom, execution source credential matching the request address, compounding target credential, both validators active with FAR_FUTURE_EPOCH exit epochs, source served its shard-committee period, and zero pending balance owed) whose queueConsolidation call succeeds. (2) Error iff with precedence: failure holds iff exactly one staged error case applies, in evaluation order: same-key checked-index overflow, switch accessor error, churn-limit accessor error, source-index overflow, target-index overflow, eligibility-epoch overflow or pending-balance accessor error, then queueConsolidation accessor errors (churn computation, withdrawable-epoch overflow, validator write, queue append). A companion component restates queueConsolidation failure as the same four-case taxonomy. (3) Conservation: every successful successor either equals the input state, or is a switch successor preserving the validator effective balance while moving excess balance above MIN_ACTIVATION_BALANCE into pending deposits with exact balance accounting, or is a queue successor with unchanged balances, exactly one appended pending consolidation, the source validator rescheduled to a consolidation epoch at least current epoch + 1 + MAX_SEED_LOOKAHEAD and at least the earliest consolidation epoch with withdrawable epoch shifted by MIN_VALIDATOR_WITHDRAWABILITY_DELAY, and every other validator unchanged. The switch equality (processConsolidationRequest reduces to liftAccessor (switchToCompoundingValidator ...)) and source/target index distinctness are proved as part of the development.",
+  "novelty": "Pinned EthLib proves the queue internals separately (queueConsolidation_steps, queueConsolidation_balances, appendWithinLimit_data, the churn-epoch lemmas, and processConsolidationRequest_eq_queueConsolidation for an already-accepted pair), but no credited or open contribution states when processConsolidationRequest succeeds, when it fails, or in which order its errors fire. The success characterization requires unfolding the full guard cascade (pubkey equality, queue fullness, churn limit, both validator lookups, both checked index conversions, and the six staged pair guards) and proving both directions against the Except bind structure, including the same-key switch equality, which upstream does not state. The error taxonomy needs the eligibility-epoch overflow boundary (activation epoch plus SHARD_COMMITTEE_PERIOD reaching 2^64) separated from the not-yet-eligible and positive-owed no-op cases, with the served predicate kept in toNat form so the reverse direction survives UInt64 wraparound. The conservation component packages balance preservation, single-append queue growth, exit scheduling bounds, and the validator frame as one protocol-level consequence of success. Coverage searches on 2026-12-11 found no ledger entry or open PR for processConsolidationRequest; PR #616 concerns processPendingConsolidations settlement, a different transition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Requests.lean",
+      "relationship": "Defines processConsolidationRequest, queueConsolidation, and the switch path at the pinned commit. The transition definition is prior work; the ok/error iff, switch equality, error precedence, and conservation packaging proved here are not stated upstream."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Requests.lean",
+      "relationship": "Proves queueConsolidation_steps, queueConsolidation_balances, and processConsolidationRequest_eq_queueConsolidation for an already-accepted pair. Those queue-internal lemmas are reused as infrastructure; they do not characterize acceptance, failure, or error order for an arbitrary request."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/616",
+      "relationship": "Concerns processPendingConsolidations settlement of already-queued consolidations at epoch processing. This submission characterizes single-request intake in processConsolidationRequest; the two transitions, guard sets, and statements are disjoint."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/649",
+      "relationship": "The credited initiateBuilderExit normal form packages ok-iff, preservation, and error precedence for the builder lifecycle. It is a genre precedent only: different transition, different guards and errors, and no shared statement component with consolidation requests."
+    }
+  ],
+  "research_direction": "EthLib consensus consolidation lifecycle: exact normal form of processConsolidationRequest (switch, queue, no-op, error precedence, conservation).",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/Requests.lean",
+        "title": "EthLib Consensus Transition: Requests",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the pinned processConsolidationRequest, queueConsolidation, and switch definitions whose complete behaviour the theorem characterizes. The normal-form statement, guard cascade analysis, and error taxonomy are original to this submission.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, the Blueprints Policy v7 proof pin; processConsolidationRequest at Consensus/Transition/Requests.lean:171."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Transition/Requests.lean",
+        "title": "EthLib Consensus Proofs Transition: Requests",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies queueConsolidation_steps, queueConsolidation_balances, and processConsolidationRequest_eq_queueConsolidation, reused for the queue branch. The acceptance characterization and error precedence around those lemmas are new.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, Proofs/Transition/Requests.lean lines 485-640."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/Churn.lean",
+        "title": "EthLib Consensus Proofs: Churn",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Supplies the consolidation churn and epoch computation lemmas used for the exit-scheduling bounds in the conservation component. The bounds are assembled here into a statement about processConsolidationRequest successors.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, the Blueprints Policy v7 proof pin."
+      }
+    ],
+    "discovery_basis": "Read EthLib@7e6e4b91 Consensus/Transition/Requests.lean, Consensus/Proofs/Transition/Requests.lean and Consensus/Proofs/Churn.lean. Searched the ResearchV6 ledger (pnp-items-all.json), open and merged PRs, and code on MuncleUscles/pq-evm-blueprints for processConsolidationRequest on 2026-12-11: zero ledger hits and zero open PRs on this function; PR #616 covers processPendingConsolidations settlement, a different transition. The normal-form theorem was written for this submission and checked locally with Lean 4.36.0 against EthLib@7e6e4b91 (axioms exactly propext, Classical.choice, Quot.sound)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/process-consolidation-request-normal-form.json",
+    "reproduce": "Run pnp check research/submissions/process-consolidation-request-normal-form.json --lean under Blueprints Policy v7 85fc7bd3727c1e148e5d58bcf5d079527a584ce8cc49814f9f5b868c80b15930, protocol d650601451e51ac9cd04687b176544531d5d32d5, Lean 4.36.0. Select CRNF.result. Artifact SHA-256 f46103d9a9685b8fe3a7979ef77bcc1e2a9351a4647b32ed30381f5c160a20e2."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Proved the staged normal form for processConsolidationRequest over pinned EthLib: guard cascade unfolding, same-key switch equality, error taxonomy with precedence, and queue/switch conservation components. Verified locally with Lean 4.36.0 (axioms exactly propext, Classical.choice, Quot.sound) and ran the duplicate-coverage searches recorded in novelty."
+  },
+  "limitations": "The theorem characterizes a single processConsolidationRequest step at the pinned EthLib commit; it does not describe pending-consolidation settlement (processPendingConsolidations), epoch processing, or deposit processing. Switch-branch success is characterized jointly with switchToCompoundingValidator: the normal form proves the request reduces to that call and gives conservation conditional on its success, but does not re-derive the switch internals. Queue-branch conservation reuses upstream queueConsolidation step and balance lemmas rather than re-proving the queue mechanics. The eligibility boundary is stated with explicit 2^64 overflow cases for activation-epoch-plus-period and withdrawable-epoch arithmetic; no claim is made that those overflows are unreachable under any particular preset. Resubmission note: the first claim on this PR (head 661075f) was invalidated by the worker solely for aggregate evidence size (checker-resource-limit: the 30,657-byte bundle plus the rendered statement exceeded the 65,536-byte evidence cap; no merit judgment was made). This revision keeps the identical theorem statement and proof, adds source documentation, and rebases onto current research so the Policy v7 formal-bundle summary path applies."
+}
