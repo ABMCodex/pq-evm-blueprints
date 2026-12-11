@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483: two occupied validator registrations cannot exchange data in two admitted requests",
+  "claim": "For pinned EthLib, two successful validator registration requests cannot exchange distinct PQ key values in a two-row registry while retaining two rows throughout. This includes admitted no-ops and either scheduling order.",
+  "novelty": "Dual counterpart to the credited builder registration two-row rotation lemma (PR #708). While builder rotation addresses builderPubkey-keyed records, validator registrations are keyed by validatorIndex and guarded by pqKey uniqueness checks. The proof establishes an exact write projection from the native validator transition, showing both swap orderings are excluded.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/708",
+      "relationship": "Establishes the two-row rotation bound for builder PQ registrations; does not address validator registrations with validatorIndex keys and pqKey uniqueness."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/600",
+      "relationship": "Single-step provenance and duplicate checks; does not analyze multi-step exchange across two registry rows."
+    }
+  ],
+  "research_direction": "EIP-8483 operational limitations of validator registration rotation on pinned EthLib.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "EIP-8483 authors"
+        ],
+        "title": "EIP-8483",
+        "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md",
+        "relationship": "Normative validator registration transition motivating the pinned EthLib guard.",
+        "priority_evidence": "EIP revision cited by the EthLib implementation."
+      }
+    ],
+    "discovery_basis": "Audited native processValidatorPqRegistrationRequest against the builder two-row rotation result in PR #708, completing the dual rotation bound for validator registrations."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/validator-pq-two-row-rotation.json",
+    "reproduce": "Run the hosted Policy v7 six-checker preflight on this exact PR."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity",
+      "model": "antigravity-deepmind"
+    },
+    "contributions": "Antigravity developed the theorem and Lean proof for Bullshot."
+  },
+  "limitations": "The native theorem concerns an existing two-row validator registry. The three-step scratch construction in the source is on the projected guard model and assumes native authorization separately."
+}
