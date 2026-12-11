@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EthLib#5604): EIP-8141 expiry verifier code runs in EthLib as exactly the deadline check (51 gas); a processed frame tx never outlives its deadline",
+  "claim": "Theorem `ExpiryVerifier.expiry_verifier_frame` (dependencies [], 10 EthLib imports, no self-defined symbol in the statement: the 26 code bytes are written inline) over ethereum/EthLib@7e6e4b91 (pq). EIP-8141 specifies an expiry verifier frame (a VERIFY frame aimed at EXPIRY_VERIFIER = 0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf with an 8-byte big-endian deadline as data) and the canonical runtime 0x60083614600a575f5ffd5b5f3560c01c4211601657005b5f5ffd at that address, which the protocol does not install; clients may skip the code and check the deadline directly 'provided the externally observable result is identical'. The theorem proves that identity in EthLib's own interpreter, in three parts. (1) Code: for every fork >= Shapella and every FrameGasMeter frame at pc 0 with an empty stack, running, no error, this code and its jump-destination table, outside a pure context, call data below 2^256 bytes, and any message bound and runner, EthLib's runFrame returns ok after with after.running = false, the state and substate unchanged, after.error = none <-> (data.size = 8 and timestamp <= ofBE data and 51 <= gasLeft), and on success exactly 51 gas used and the output unchanged (empty). (2) Frame: from Hegota, for an expiry verifier frame (env.tx.frames[index]? = some frame, mode VERIFY, target EXPIRY_VERIFIER, value 0, 8 data bytes) whose run state holds the canonical code at EXPIRY_VERIFIER (code hash not empty, getCode = the 26 bytes), executeFrame (default precompiles) = ok outcome satisfies: status = success <-> (timestamp <= deadline and accountAccessCost(EXPIRY_VERIFIER cold/warm in frameWarm) + 51 <= the frame's execution limit); on success the receipt's execution gas is exactly that access cost + 51; otherwise the status is failure (so the frame loop throws verifyFailed and the transaction is invalid). (3) Transaction: from Hegota, for a frame transaction with validateFrameTransaction = ok, frames = proofs ++ frame :: rest with only PROOF frames before the expiry verifier frame (the validation-prefix shape EIP-8141's mempool rules admit), and the canonical code at EXPIRY_VERIFIER in the starting state: (a) if processFrameTransaction returns ok, the block timestamp is at most the deadline; (b) if the timestamp is at most the deadline and the frame's execution limit covers a cold access plus 51 gas, processFrameTransaction never fails with verifyFailed at the expiry frame's index. Proof: per-opcode FrameGasMeter step lemmas (ok and out-of-gas) over Step/Reaches and runFrame_of_reaches; processMessage_map_val (EthLib Logic.Callee) and a computed prepareFirstFrame for a value-free call; executeFrame unfolded with cases (no match splitters); runFrames walked over the proof prefix; an index lemma (runFrames from index i never reports verifyFailed j with j < i) for part (3b).",
+  "novelty": "No pq-evm-blueprints PR or upstream EthLib proof mentions the expiry verifier beyond its static rules: gh search expiry / EXPIRY_VERIFIER / deadline / timestamp on this track finds only #334 (validateFrameTransaction structural invariants, including the expiry frame's static checks) and CL-side EIP-8205 expiry (#343 #502). EthLib@7e6e4b91 defines EXPIRY_VERIFIER and the static rules and nothing else. This is the first machine-checked statement that the EIP's canonical expiry runtime, run by an executable Ethereum interpreter, computes exactly the deadline check that clients are allowed to substitute for it (with the exact gas the EIP says it still consumes), and the first transaction-level guarantee for EIP-8141 deadlines: a processed frame transaction never outlives its deadline, and an honest one is never rejected by its expiry frame. It complements our #544 (meaning of HASCLAIM), #549 (payer) and #531 (proof-frame floor) and does not extend them: it concerns a different frame species and the validity-in-time of the transaction.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+      "relationship": "Normative source (the pin EthLib's FrameValidity cites): expiry verifier frame, its static rules, the canonical runtime bytes and the client shortcut that this result justifies."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean",
+      "relationship": "Semantics used unchanged: executeFrame, runFrames, processFrameTransaction, frameCall, frameWarm, proveClaim."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameValidity.lean",
+      "relationship": "EXPIRY_VERIFIER static rules (value 0, 8 data bytes) extracted from validateFrame; validateFrameTransaction is a hypothesis of part (3)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Logic/Callee.lean",
+      "relationship": "processMessage_map_val reduces the frame's message to runFrame from startFrame; Logic/Reach.lean runFrame_of_reaches and Symbolic.lean Step.of_code close the code runs; ProofFrame.lean proveClaim_sameWrites keeps the verifier code across proof frames."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/334",
+      "relationship": "Proves validateFrameTransaction structural invariants, including the static expiry-frame checks; no execution of the expiry verifier and no timestamp guarantee."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/477",
+      "relationship": "Proof-frame sequence outcomes; this result only uses that proof frames keep writes (from EthLib) to reach the expiry frame."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/544",
+      "relationship": "Ours: tx-level meaning of HASCLAIM; different frame species and property, not imported."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/549",
+      "relationship": "Ours: payer provenance of processed frame transactions; different property, not imported."
+    }
+  ],
+  "research_direction": "IV-H / EIPAA: EIP-8141 frames with EIP-specified contract code, refined in EthLib runFrame and lifted to processFrameTransaction.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EIP-8141 (75fa26cc) Expiry Verifier Frame section and EthLib@7e6e4b91 FrameTransactions/Types.lean (EXPIRY_VERIFIER), Transactions/FrameValidity.lean and FrameProcess.lean; searched open, merged and closed pq-evm-blueprints PRs for expiry, EXPIRY_VERIFIER, deadline and timestamp (only #334 static rules; #343 #502 are CL EIP-8205)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-expiry-verifier-runtime-frame-deadline.json",
+    "reproduce": "pnp check research/submissions/eip8141-expiry-verifier-runtime-frame-deadline.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 -DwarningAsError=true research/Main.lean inside ethereum/EthLib@7e6e4b91 (10 imports listed in the artifact)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent chose the property, wrote the statement, proved the opcode, path, frame, frame-loop and transaction lemmas and machine-checked them. Interpreter, frame-transaction and opcode definitions come unchanged from ethereum/EthLib@7e6e4b91 (CC0-1.0); the runtime bytes are those of EIP-8141."
+  },
+  "limitations": "(1) The canonical code at EXPIRY_VERIFIER is a hypothesis (code hash not empty, getCode = the 26 bytes): EIP-8141 deploys it by an ordinary keyless transaction, which is not modelled. (2) Part (3) covers an expiry frame preceded only by PROOF frames (the mempool shape of EIP-8141's validation prefix); after other frames the code at EXPIRY_VERIFIER is not shown to persist. (3) Parts (2) and (3) use EthLib's default precompile map (some), as block processing does; RPC overrides are out of scope. (4) Part (3b) uses a cold access as the gas bound (accountAccessCost fork true + 51 <= limit), which suffices whether or not the verifier is warm; it shows the expiry frame does not invalidate the transaction, not that the transaction is valid (other frames, the payer and fees are untouched). (5) Part (1) assumes call data below 2^256 bytes (CALLDATASIZE is a word); in a frame the data has 8 bytes. (6) Gas statements are execution gas; state gas is not stated. (7) No claim about mempool policy or timestamp monotonicity across blocks."
+}
