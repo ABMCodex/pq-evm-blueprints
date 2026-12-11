@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EthLib settlement escrow defect: refund+priority+burn exceeds gasLimit*effectiveGasPrice by exactly 2 terms, 0 validity hypotheses",
+  "claim": "Contribution.result proves, over pinned EthLib settlement and effectiveGasPrice (EthLib.Execution.Transactions.Settlement), with zero custom definitions and 0 validity hypotheses, for every fork, base fee, sender, transaction of every kind (legacy, access-list, fee-market, blob, set-code, and frame where present), gas left and refund counter: senderRefund + priorityFee + burned = tx.gas.toNat * effectiveGasPrice baseFee tx + gasUsed * (baseFee - price) + (gasUsed - tx.gas.toNat) * price, where price = effectiveGasPrice baseFee tx and gasUsed is the settlement gas used. The two defect terms are exact: the base-fee shortfall when the price does not cover the base fee, and the over-limit term when counted gas used passes the gas limit, as the Pectra call data floor in gasUsed can make it do. The defect is 0 if and only if (gasUsed = 0 or baseFee <= price) and (gasUsed <= tx.gas.toNat or price = 0); the price sandwich baseFee <= price <= tx.maxFeePerGas holds if and only if baseFee <= tx.maxFeePerGas; and the two conditions together give exact escrow conservation. This extends credited pq-evm-blueprints PR #363 (EIP-8141 frameFees escrow, GASPRICE bounds, frameDisbursement conservation, 225 pts), PR #626 (exact escrow information lost by GASPRICE, 225 pts) and PR #541 (EIP-8141 exact account-level fee settlement, 225 pts) from frame-level, validity-conditioned conservation to the transaction-level settlement function itself, and removes both hypotheses of the pinned upstream settlement_conserves lemma (minimum-gas coverage and price covering the base fee): 2 hypotheses to 0, with the failure of each priced exactly in wei instead of excluded.",
+  "novelty": "Checked 2026-12-11 against all 224 open pq-evm-blueprints PR titles and bodies, all 502 evidence entries (313 credited) and 400 closed PRs in the local investigation snapshot: zero hits for effectiveGasPrice, settlement_conserves, priorityFeeOf or senderRefund, and no credited or open record states a settlement escrow identity or defect term. Nearest credited records are the EIP-8141 frame-level escrow results PR #363, PR #626 and PR #541, which condition on frame validity; the pinned EthLib Proofs lemma settlement_conserves proves conservation only under its 2 hypotheses and does not price either failure. New here: the unconditional 2-term defect identity over the pinned settlement function for every transaction kind and all forks, its exact zero-defect iff, and the price-sandwich iff baseFee <= tx.maxFeePerGas, in one zero-custom-definition statement importing only EthLib.Execution.Transactions.Settlement.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints credited PR #363: IV-H (EthLib#5604): EIP-8141 frameFees escrow, GASPRICE bounds, and frameDisbursement conservation & monotonicity (225 pts)",
+      "relationship": "Frame-level EIP-8141 escrow conservation under frame validity. This result is transaction-level over pinned settlement/effectiveGasPrice, unconditional, and prices both conservation failures exactly."
+    },
+    {
+      "reference": "pq-evm-blueprints credited PR #626: EIP-8141: exact escrow information lost by GASPRICE (225 pts)",
+      "relationship": "Quantifies escrow information GASPRICE cannot see at frame level. This result quantifies the wei defect of the settlement payments themselves against the gas-limit escrow, a different quantity."
+    },
+    {
+      "reference": "pq-evm-blueprints credited PR #541: EIP-8141 exact account-level fee settlement in the block transition (225 pts)",
+      "relationship": "Account-level frame fee settlement in the block transition. This result isolates the pinned settlement function and removes the validity hypotheses, giving the exact defect when they fail."
+    },
+    {
+      "reference": "ethereum/EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 EthLib/Execution/Proofs/Transactions/Settlement.lean, settlement_conserves",
+      "relationship": "Pinned upstream conservation lemma under 2 hypotheses (minimumGas coverage, baseFee <= effectiveGasPrice). This result drops both hypotheses and replaces them with the exact 2-term defect and its zero iff."
+    }
+  ],
+  "research_direction": "IV-H EIP-8141/EIP-1559 fee escrow over pinned EthLib settlement and effectiveGasPrice: exact defect accounting, 0 hypotheses",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/212d502f4cdecf59985e427a7c31e5a623be5416/EthLib/Execution/Transactions",
+        "title": "EthLib Execution Transactions Settlement (pinned 212d502f)",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Pinned definitions of settlement, effectiveGasPrice, priorityFeeOf, Transaction.maxFeePerGas and gasUsed that the theorem is stated over; imported, not transcribed.",
+        "priority_evidence": "Policy v7 pin EthLib@212d502f4cdecf59985e427a7c31e5a623be5416 per FULL-LEAN.md."
+      },
+      {
+        "reference": "https://eips.ethereum.org/EIPS/eip-1559",
+        "title": "EIP-1559: Fee market change for ETH 1.0 chain",
+        "authors": [
+          "Vitalik Buterin",
+          "Eric Conner",
+          "Rick Dudley",
+          "Matthew Slipper",
+          "Ian Norden",
+          "Abdelhamid Bakhta"
+        ],
+        "relationship": "Defines the effective gas price, priority fee and base-fee burn whose escrow accounting is proved here.",
+        "priority_evidence": "EIP-1559, Final, activated in London."
+      }
+    ],
+    "discovery_basis": "Read the 2026-12-11 verdict analysis (anchoring gate: fiber/iff and exact escrow accounting over pinned EthLib, extending a credited record) and the pq-evm-blueprints AGENTS territory (EthLib execution fees/gas). Searched the local investigation snapshot (224 open PR titles+bodies, 502 evidence entries with 313 credited, 400 closed PRs) for effectiveGasPrice, settlement_conserves, priorityFeeOf, senderRefund, escrow, settlement and refund: nearest credited are frame-level PR #363/#626/#541, none states the transaction-level defect. Cloned ethereum/EthLib at pinned 212d502f4cdecf59985e427a7c31e5a623be5416, read Transactions/Settlement.lean and its Proofs settlement_conserves (2 hypotheses), derived the unconditional 2-term defect identity, and compiled locally with Lean 4.36.0 --trust=0 against the 61 cloned source modules imported by EthLib.Execution.Transactions.Settlement at 212d502f and again against the track pq pin EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c (66 modules, where the frame transaction kind is present and also covered), axioms propext, Classical.choice, Quot.sound."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-settlement-escrow-defect-zero-hypotheses.json",
+    "reproduce": "pnp check research/submissions/ethlib-settlement-escrow-defect-zero-hypotheses.json --lean under Policy v7; locally the artifact source with its single EthLib.Execution.Transactions.Settlement import compiles with Lean 4.36.0 --trust=0 -DwarningAsError=true against EthLib@212d502f and EthLib@7e6e4b91 source modules, no sorry or native_decide."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x9f18ef7f6f7b7823785deAe710E4ac303e525ddb",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "AI-assisted: duplication check against open/credited/closed pq-evm-blueprints records, derivation of the defect identity over pinned EthLib settlement, Lean proof and this record."
+  },
+  "limitations": "Scope is the pinned settlement accounting function: the identity prices the three settlement payments against the gas-limit escrow for every input, including inputs block validity would reject. Balance updates in buyGas/settleGas, the separate blob-fee escrow (calculateTotalBlobGas times blobGasPriceOf), and reachability of defect inputs in valid blocks are outside this statement; the zero-defect iff marks exactly the boundary where conservation holds."
+}
