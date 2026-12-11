@@ -1,0 +1,103 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8483: ordered projection of the builder registration fold",
+  "research_direction": "IV-G (EthLib #5566): ordered builder PQ registration projection in the Heze parent request phase",
+  "claim": "Given a compatible partition, the builder fold of a successful Heze parent PQ registration phase replays in order for either group. In pinned EthLib, assume .hegota <= fork < .pq and processParentPqRegistrations state requests = .ok after. Compatibility means the two caller-supplied Boolean functions keep on builder BLS public keys and keepData on full 32-byte PQ data agree on each key/data pair in every initial builder registration and every builder registration request, including requests ignored by the transition. Let middle be the successful output of the original validator fold from state. That fold keeps the builder registration array, so alignment on entry to the phase suffices. Filter only middle's builder PQ registration array and the original builder request sequence to the selected group, preserving both orders. The actual processBuilderPqRegistrationRequest fold consumes that subsequence and returns .ok of the exact final BeaconState after with only its builder PQ registration array filtered to the same group. Validator writes are kept and the complement follows by negating both functions.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8483-builder-registration-projection.json",
+    "reproduce": "Run pnp check research/submissions/eip8483-builder-registration-projection.json --lean under Blueprints Policy v7 85fc7bd3727c1e148e5d58bcf5d079527a584ce8cc49814f9f5b868c80b15930, protocol d650601451e51ac9cd04687b176544531d5d32d5, and the pinned Lean 4.36.0 image ghcr.io/muncleuscles/open-math-full-lean-v7@sha256:ba418ed153df7860f7e42dd2d1bac0f94513c6b27a8518174c01b3e24521de2b. Select BuilderRegistrationProjection.processParentPqRegistrations_builderProjection. The exact artifact SHA-256 is 77692abf2eba119be94929aa356c9a40a417e6b612025f7037294544482646eb."
+  },
+  "dependencies": [],
+  "novelty": "The finite partition argument and fold induction are standard. The new result combines them with the evolving duplicate-data guard and the ordered write within the same builder PQ registration array. The proof derives a step form from the pinned function. Filtering leaves the builder list and its first-match lookup, checked UInt64 index, FAR_FUTURE_EPOCH and source-address checks unchanged. At each prefix Array.any compares the full Bytes32 in the current registration array, including the request's own builder row. Every matching row of a retained request is retained by compatibility and byte equality, and matches in the restricted array are also present in the full one, giving equal guards. Filtering may renumber the first matching row but keeps that row first; a retained append follows the retained rows, while a dropped write has no projected effect. Every successful step, kept or dropped, preserves row alignment. Given the split, a replay checker can therefore recover one exact ordered view while omitting the other group's requests. The proof permits multiple writes and reused PQ data after a retained request frees it.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/483",
+      "relationship": "The credited interchange theorem transports each fold across changes to the other registry field, separating the validator and builder read/write sets. This separation is prior work. The projection filters the field that the builder fold itself scans and writes, so it must preserve the same-pass duplicate-data guard."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/484",
+      "relationship": "The credited payload provenance result gives possible sources for final rows and restricts which named rows may disappear. It does not determine the duplicate check at intermediate prefixes, which request writes, or the exact ordered output of a restricted replay."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/505",
+      "relationship": "The credited validator theorem permutes authorized replacements at distinct occupied slots with distinct initially fresh keys and gives equality of the full states. The builder projection keeps the selected group's chronology, including appends, repeated requests, and data that only become fresh later."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/586",
+      "relationship": "The credited validator handoff result gives the exact two orders for releasing and reacquiring an occupied key. A within-group handoff illustrates the dependencies that the projection retains; it is not a new handoff result or a separate builder analogue."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/600",
+      "relationship": "The credited one-value theorem gives first effective binding and fixed-point replay from the final state. The unchanged builder registry across the validator phase and the duplicate-data guard are shared facts. Here the replay starts from a filtered intermediate state and allows multiple writes, builder keys, and PQ values."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/605",
+      "relationship": "The credited last-unreserved rule treats authorized requests to one builder with invariant foreign reservations and distinct initial owner keys. The projection can retain several builders whose reservations change during the pass and requires no distinctness. A singleton projection does not replace the rule when another group initially reserves requested data."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/606",
+      "relationship": "The archived verdict accepted kernel validity and scope but rejected, as a routine analogue, the commutation of two authorized occupied-row builder updates with distinct fresh data. It cites both #505 and #600. This theorem preserves the evolving guard when dropping other-group requests and rows and replaying the retained sequence. Archived verdict: https://github.com/MuncleUscles/pq-evm-blueprints/blob/96f6ee1a928c9151f9e319faae3cedb9eb53533a/reports/pr-606-075bd5b013ba-87803148033b.json"
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/560",
+      "relationship": "The credited Hegota Engine and request boundary theorem concerns the pinned execution routes. The projection starts with consensus-layer ExecutionRequests and concerns the builder fold inside processParentPqRegistrations."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md#builder-pq-registration-request",
+        "title": "EIP-8483: Post-Quantum Material Registration",
+        "authors": [
+          "Potuz",
+          "Justin Traglia",
+          "Ignacio Hagopian"
+        ],
+        "relationship": "The draft specifies the builder's BLS public key, source address, and 32-byte PQ data. The result concerns the pinned EthLib consensus treatment of those requests.",
+        "priority_evidence": "Builder PQ registration request section at EIP repository commit edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/PqRegistrations.lean#L65-L93",
+        "title": "Pinned EthLib builder PQ registration transition",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Supplies the model and actual transition consumed by the selected builder fold. The bundle proves a step form directly from the pinned lookup, checked index conversion, authorization, duplicate-data guard, and first-match replace-or-append function.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, the Blueprints Policy v7 proof pin."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Transition/ParentPayload.lean#L165-L178",
+        "title": "Pinned EthLib parent PQ registration phase",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Supplies the original validator-then-builder folds. The proof uses EthLib's bind_ok_iff from Base.Except to recover both successful folds, and foldlM_ok_invariant from Base.Proofs.MapM with processValidatorPqRegistrationRequest_eq to keep the builder registry through the validator fold. The frame and decomposition are prior infrastructure.",
+        "priority_evidence": "EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c, ParentPayload.lean, Proofs/Transition/PqRegistrations.lean, Base/Except.lean, and Base/Proofs/MapM.lean."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/f20c26e5ae66c93dfdf5d5d1047205884907d2b8/EthLib/Consensus/Proofs/Transition",
+        "title": "EthLib pq branch registration proofs surveyed for prior work",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "At f20c26e5, EthLib #5909 (PqBuilderRegistrationReplay) gives one-value final-state replay, #5910 (PqRegistrationInterchange) separates the validator and builder phases, PqRegistrationRefresh covers validator refresh and handoff, and PqRegistrations gives step cases, write frames, distinctness, and provenance. The live builder transition retains the core lookup, guard, and write; the live validator guards differ from the policy pin. These are comparison sources; the receipt binds only the policy pin.",
+        "priority_evidence": "Merged EthLib pq snapshot f20c26e5ae66c93dfdf5d5d1047205884907d2b8, examined with the canonical Blueprints research snapshot a9a1adc3c8971a28c157cbeca4f2bd87663b01a7."
+      }
+    ],
+    "discovery_basis": "Start from the pinned transition and its prior write-frame and fold infrastructure. The bundle proves its builder step form, equality of the current guard on a compatible restriction, and ordered projection of the actual first-match write, then lifts these facts to the successful fold. The novelty comparison covered 307 canonical merged Blueprints records at a9a1adc3, the policy-pinned EthLib tree, and live EthLib at f20c26e5; open comparisons were by title and number only."
+  },
+  "limitations": "Original success is the only success premise; it can include no-op requests. There is no Nodup, freshness, pre-authorization, or request-count premise, but the caller must supply compatible groups even for ignored requests. The result is one-way from original success and does not compare failed runs. It establishes neither existence of a useful split in arbitrary batches nor a speedup or unconditional sharding rule. It preserves order within the selected group without reconstructing the interleaving, proving general permutation invariance, or establishing validity of a filtered payload's commitment. The statement uses imported consensus state and request types without wrappers and covers only the pinned Heze registration phase. It does not verify execution-layer admission, the predeploy or proof of possession, the full parent or block transition, or later PQ preregistration. It does not close CL-B1, EL-B2, or any exact enrolled statement. Verification is local at the policy pin.",
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "using-system with GPT-6.2 Sol in OpenCode formalized the builder step, equality of the same-pass duplicate-data guard under restriction, ordered replace-or-append projection, and replay of the actual fold. EthLib contributors supplied the transition model, validator write-frame lemma, bind_ok_iff and fold infrastructure. The record cites earlier work; no pnp.fun bundle is imported.",
+    "agent": {
+      "model": "gpt-6.2-sol",
+      "harness": "OpenCode"
+    }
+  }
+}
