@@ -1,0 +1,85 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141: last-prefix admission iff for multipart execution receipts on eth/70–72",
+  "research_direction": "IV-H (EthLib #5604): exact admission and readback of honest EIP-8141 receipt continuations in pinned EthLib",
+  "claim": "After a successful stateTransitionWith using BodyObserver.none and the supplied ProofVerifiers, take the canonical wire items of its exact ordered execution receipts in pinned EthLib. Consider any finite sequence of incomplete parts followed by one final part at a fixed eth/70–72 version, with each request indexed at the length of the actual retained list. The starting held prefix, the incomplete parts, and the final part must concatenate to the canonical list with byte sizes given by successful RLP encoding. The receiver retains the exact concatenated prefix, completes on the canonical items at the checked header's receipt root, and decodes them to the execution output if and only if either there were no incomplete responses, or the last retained prefix is strictly shorter than the transaction gas-limit list and passes checkPartialReceipts. This includes mixed ordinary and frame receipts and preserves their order, payers, and individual frame receipts.",
+  "novelty": "Blueprints #703 binds the last response to execution for an already supplied held list. The pinned EthLib proofs characterize one transition. This theorem characterizes a whole honest continuation trace using only the longest incomplete prefix. Every shorter cut preserves the receipt-to-transaction index, inherits the strict count bound, and cannot increase the sum of natural byte sizes. The iff requires no separate admission hypotheses for the shorter cuts and distinguishes the branch with no incomplete responses.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/703",
+      "relationship": "Credited execution-to-wire final-part binding. This artifact adapts only the private frame-tag, ordered wire witness and checked-root arguments under the CC0-1.0 option. The earlier theorem's one-shot receiver and collision arguments are not used; it does not address the admission of a sequence of incomplete responses."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Network/Receipts.lean#L277-L450",
+      "relationship": "Gives the pinned size-check characterization, the RLP size readback, the one-step held and completion iff lemmas, and completion of one matching suffix. The new proof derives prefix closure of the checks and the exact trace criterion."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f1ade090fd315895461fc3e249cb1a675aeb55a9/EIPS/eip-7975.md#specification",
+      "relationship": "Specifies indexed partial receipt responses. The theorem concerns the pinned EthLib interpretation of which checks run on an intermediate or final response."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Rpc/Raw.lean#L145-L168",
+      "relationship": "The CC0-1.0 outputRoots_receipts and outputChecks_receipts arguments are upstream sources of the private checked-root proof adapted through Blueprints #703."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/57593f49efd9294aeadf53498f0e321a0fda3a81/research/artifacts/eip8141-wire-receipt-binding.json",
+        "title": "Credited execution-to-wire receipt binding",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Source adaptation under the CC0-1.0 option: keep the frame-tag part of applyTransactions_receiptTypes, adapt exists_wireReceipts and applyTransactions_wireReceipts for the ordered witness, and adapt checkedBlock_receiptOutput for its checked header root. These helpers are proved against the pinned EthLib definitions. The selected #703 theorem and its collision argument are absent.",
+        "priority_evidence": "Credited as pr-703-57593f49efd9-c58b6826496b with artifact SHA-256 9743457d156c8d345a2d45054c1a17ba244a231faf807937083655070b0c1225. The credited blob is present at the pinned reviewed head and on canonical research."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Network/Receipts.lean#L228-L314",
+        "title": "Pinned EthLib receipt receiver",
+        "authors": [
+          "The EthLib Contributors"
+        ],
+        "relationship": "Supplies the existing receiver and its explicit count, positional size, total size, and final commitment checks. Its CC0-1.0 proof library supplies the single-step and codec lemmas.",
+        "priority_evidence": "These declarations are present at the exact EthLib Policy v7 pin."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Transition.lean#L970-L1048",
+        "title": "Pinned EthLib transition proofs",
+        "authors": [
+          "The EthLib Contributors"
+        ],
+        "relationship": "The body receipt and execution lemmas identify exactly the list passed to the wire codec. The private successful-transition decomposition adapts runBody_eq_ok and stateTransition_eq_ok and inherits the CC0-1.0 Rpc/Raw.lean root-check adaptation from Blueprints #703.",
+        "priority_evidence": "These upstream proofs are from the EthLib commit pinned by Blueprints Policy v7."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/f1ade090fd315895461fc3e249cb1a675aeb55a9/EIPS/eip-7975.md#specification",
+        "title": "EIP-7975: eth/70 partial block receipt lists",
+        "authors": [
+          "EIP-7975 authors"
+        ],
+        "relationship": "Normative source for receipt indices and pagination. The pinned receiver's intermediate checks and final branch determine the exact formal statement.",
+        "priority_evidence": "Specification section at the named EIP commit."
+      }
+    ],
+    "discovery_basis": "The proof extends credited final-part binding with a last-prefix admission theorem for honest continuation partitions. Prior-art comparison used canonical Blueprints research c2e91890f71d2cbf3f3a6411bae7b37573f902c0, policy-pinned EthLib, merged EthLib pq, and open PR titles and metadata."
+  },
+  "limitations": "The theorem assumes a successful transition using the supplied ProofVerifiers, one negotiated eth/70–72 version, the honest ordered partition and exact per-item RLP sizes. The gas-limit inputs and starting held prefix are supplied; prior reachability and execution-derived size bounds are outside scope. The pinned final branch checks the root without applying a partial size check. The result is at the RLP Item receiver boundary and concerns neither sender scheduling and whole-message sizes nor validation of noncanonical items or cryptographic security.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-receipt-last-prefix.json",
+    "reproduce": "Use Blueprints Policy v7 at main 1e38981dd71f2ea726b8bcc3200debea7205e9b0 and the client and verifier at d650601451e51ac9cd04687b176544531d5d32d5. Run the pinned isolated verifier on the formal artifact, selecting EthLib.Execution.Network.stateTransitionWith_receiveReceiptsParts_complete_iff with an empty dependency closure. Run pnp export-ethlib on this record with --module-system and compile the module with lean --trust=0 at EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "using-system with GPT-6.2 Sol in OpenCode formalized prefix closure, the arbitrary-partition iff and its checked-execution specialization. The standalone revision adapts the ordered witness, frame tag and header-root proof steps of using-system's credited Blueprints #703, using the CC0-1.0 option. The EthLib Contributors supplied the CC0-1.0 receiver, codec, proofs and the original transition and raw RPC analyses credited by #703. No credited bundle is imported.",
+    "agent": {
+      "model": "gpt-6.2-sol",
+      "harness": "OpenCode"
+    }
+  }
+}
