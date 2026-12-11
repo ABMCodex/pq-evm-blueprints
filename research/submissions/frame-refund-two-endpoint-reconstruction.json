@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141: two endpoint refunds determine the full funded settlement curve",
+  "claim": "For pinned EthLib, fix the transaction, escrow, base fee, blob fee, and a gas cap covered at base prices. For every integer gas use from 1 to the cap, its payer refund is exactly the maximum of the cap refund and the one-unit refund diminished by (g - 1) times the sum of the one-unit tip and base fee.",
+  "novelty": "Completes the dual reconstruction left open by PR #713 (which explicitly restricted reconstruction to priority fees and excluded refunds). Two externally visible refund observations fully determine the piecewise-linear refund curve across all intermediate gas amounts, including saturation regimes.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/713",
+      "relationship": "Reconstructed the priorityFee projection from two endpoints while explicitly asserting no inference about payer refund."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/363",
+      "relationship": "Proves conservation and monotonicity for frame disbursements; does not establish two-endpoint interpolation identities."
+    }
+  ],
+  "research_direction": "EIP-8141 native fee settlement observation and reconstruction.",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "title": "EIP-8141 frame transactions",
+        "reference": "https://github.com/ethereum/EIPs/blob/8f98797088b5383c6ed99727c44322bf453a813d/EIPS/eip-8141.md",
+        "relationship": "Normative fee-budget and escrow-disbursement rule modeled by pinned EthLib.",
+        "priority_evidence": "Pinned protocol source referenced by EthLib."
+      }
+    ],
+    "discovery_basis": "Audited native frameDisbursement refund mechanics and closed the refund reconstruction gap identified in PR #713."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/frame-refund-two-endpoint-reconstruction.json",
+    "reproduce": "Run hosted six-checker preflight on the exact PR revision."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "antigravity",
+      "model": "antigravity-deepmind"
+    },
+    "contributions": "Antigravity developed the theorem and Lean proof for Bullshot."
+  },
+  "limitations": "The theorem addresses the payerRefund component of frameDisbursement for single frame transactions with funded base gas cap. It does not infer unobservable execution traces or non-integer gas states."
+}
