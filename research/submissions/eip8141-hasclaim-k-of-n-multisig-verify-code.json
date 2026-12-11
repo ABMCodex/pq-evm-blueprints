@@ -1,0 +1,64 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "IV-H (EthLib#5604): a k-of-n PQ multisig account in EVM code over EIP-8141 HASCLAIM approves iff k keys are proven, else reverts, in 29 + 15n gas (formal)",
+  "claim": "Theorem `MultisigVerifyFrame.multisig_verify_frame` (dependencies [], 5 EthLib imports) over ethereum/EthLib@7e6e4b91 (pq). `multisigCode verifier keys threshold scope` is branch-free account code: PUSH1 8 TXPARAM PUSH0 (signature hash, count 0); per key DUP2 PUSH32 key PUSH32 verifier HASCLAIM ADD; then PUSH32 threshold GT PUSH1 2 SHL PUSH1 scope ADD PUSH0 PUSH0 APPROVE, so APPROVE gets the scope at or above the threshold and scope + 4 (which APPROVE refuses) below it. For every fork >= Hegota and every frame `evm` of the FrameGasMeter interpreter at pc 0 with an empty stack, running, no error, code = multisigCode ..., in a frame view `view` (txEnv.frame = some view, not pure) whose frame is no ASSERT frame, with count = the number of keys k with view.env.hasClaim verifier k sigHash (sigHash = U256.fromBeBytes view.env.signatureHash), keys.length < 2^256 and 29 + 15 * keys.length <= gasLeft, and for every message bound and runner, the result of EthLib's runFrame (step fork) satisfies: (1) a result without an error implies threshold <= count; (2) if count < threshold the frame halts with REVERT, with the state and the substate it started with and exactly 29 + 15n execution gas used; (3) if threshold <= count, scope < 4, the running address is the resolved target of the frame and attemptApproval (EthLib's APPROVE rule) gives approved state pool st for that scope, the frame halts without error with that state, substate.frame = st and exactly 29 + 15n gas used. So with distinct keys and verifier = 0x81a3 (leanSPHINCS) the account approves execution or payment only when at least `threshold` of its keys signed the signature hash in proof frames, at 15 gas per key (74 gas for 2-of-3). Proof: per-opcode lemmas over EthLib's Holds byte templates and Step/Reaches, induction over the key blocks, runFrame_of_reaches.",
+  "novelty": "EIP-8141 moves PQ signature checks into proof frames and lets later frames read them with HASCLAIM, so a PQ multisig account is a few opcodes of VERIFY-frame code. No machine-checked statement of such code exists: on this track #177 is a research note with an unverified gas estimate (363 gas at 2-of-3) for the EIPAA.VerifyFrameGasRecord node; #418 and #429 are k-of-n ECRECOVER multisig liveness under EIP-8151 (precompile 0x01, a different mechanism); #208 and #50 model a k-of-n leanSPHINCS Yul wallet that verifies the signatures itself; #467 proves introspection facts (the complete HASCLAIM set) but no account code; #544 (ours) gives the meaning of HASCLAIM(0x81a3) at transaction level. Upstream EthLib@7e6e4b91 proves the default VERIFY code (1-of-1 secp256k1) and bytecode logic (Holds, Template, Reach) but no contract code that uses HASCLAIM. This result is the first exact, interpreter-level account of a k-of-n PQ threshold account under EIP-8141: generic in the verifier, the key list (any n) and the threshold, with both directions (approval only at the threshold, approval at the threshold) and exact gas.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Evm/Instructions/FrameData.lean",
+      "relationship": "Semantics used unchanged: txparamStep (TXPARAM 8 = signature hash), hasclaimStep (HASCLAIM over FrameTxEnv.hasClaim) and approveStep (scope >= 4 reverts, attemptApproval otherwise)."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Evm/Logic/Template.lean",
+      "relationship": "Holds byte templates (getElem, pushData, left/right) used to prove each block once for any offset; Reach.lean runFrame_of_reaches closes the run."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/f1bcca1b56ee91fe115d2a8d8fd731fd6ca38bb3/EIPS/eip-8141.md",
+      "relationship": "Normative source (the pin EthLib cites) of proof frames, HASCLAIM, TXPARAM and APPROVE."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/177",
+      "relationship": "Research note estimating k-of-n VERIFY-frame introspection gas (363 at 2-of-3) without a proof; this result gives exact, proven 29 + 15n gas for a HASCLAIM account."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/544",
+      "relationship": "Ours: HASCLAIM(0x81a3, key, msg) = 1 in a processed frame transaction means the leanSPHINCS check accepted a proof; combined with this code it gives k leanSPHINCS signatures per approval (stated in prose, not imported)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/429",
+      "relationship": "k-of-n multisig liveness over ECRECOVER at 0x01 under EIP-8151; different mechanism (legacy precompile, liveness), no HASCLAIM code."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/467",
+      "relationship": "EIP-8141 introspection facts (complete HASCLAIM set, TXPARAM domain); no account code or threshold logic."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/208",
+      "relationship": "Gas model of a k-of-n leanSPHINCS Yul wallet that verifies signatures in the contract; here the verification is in proof frames and only HASCLAIM runs in the account."
+    }
+  ],
+  "research_direction": "IV-H / EIPAA: EIP-8141 account code over HASCLAIM; k-of-n PQ threshold accounts with exact gas in EthLib runFrame.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read EthLib@7e6e4b91 FrameData.lean (TXPARAM, HASCLAIM, APPROVE), FrameContext.lean (txParam, hasClaim) and the bytecode logic (Holds, Template, Reach, Symbolic); searched open, merged and closed pq-evm-blueprints PRs for multisig, threshold, k-of-n, HASCLAIM and VerifyFrameGasRecord (#50 #132 #177 #208 #418 #429 #467 #544), none with HASCLAIM account code."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-hasclaim-k-of-n-multisig-verify-code.json",
+    "reproduce": "pnp check research/submissions/eip8141-hasclaim-k-of-n-multisig-verify-code.json --lean (Policy v7, six checkers). Standalone: lake env lean --trust=0 on the artifact source with its five imports (EthLib.Execution.Proofs.Evm.Logic.Template, .Logic.Symbolic, .Instructions.MemoryData, .Machine.Memory, EthLib.Execution.Evm.Machine.FrameGas) inside ethereum/EthLib@7e6e4b91."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent designed the branch-free account code, chose the statement, proved the opcode, block, induction and APPROVE lemmas and machine-checked them. Interpreter and opcode definitions come unchanged from ethereum/EthLib@7e6e4b91 (CC0-1.0)."
+  },
+  "limitations": "(1) The run is the frame's code from its first step (pc 0, empty stack, as a call starts it); the lift through executeFrame and the frame loop to processFrameTransaction is not stated. (2) At the threshold the conclusion assumes EthLib's attemptApproval approves (scope allowed by the frame flags, pool and nonce); its refusal or halt cases are as EthLib defines them and not restated. (3) The count runs over the key list as given: with repeated keys one claim counts more than once, so distinct keys are the deployer's duty. (4) What HASCLAIM means (that a proof frame's verifier accepted a signature) comes from EthLib's proof-frame processing and #544 for 0x81a3, not from this file. (5) Gas is exact for execution gas; the state-gas pool change of an approval is not stated. keys.length < 2^256 is assumed. (6) Not a claim on the EIPAA.VerifyFrameGasRecord ratchet, which is stated over EIP-8504 FRAMEDATACOPY introspection rather than HASCLAIM; no optimality claim."
+}
