@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "KoalaBear^5 sum-check round of the leanPCS verifier as EVM code in EthLib runFrame: accept iff claim = h(0)+h(1), h(alpha) in 4,512 gas, else revert",
+  "claim": "Selected theorem `SpxR.result` (= `pgR_round`), over EthLib@7e6e4b91 at Fusaka (Osaka) with EthLib's Nat gas meter, on top of acastellana's symbolic executor (PR 198/214), PR 381's REVERT step and PR 522's ADDMOD/MULMOD step. `pgR` is a 2,727-byte EVM program for the round test that every sum-check round of LeanPcs8288Verifier runs (three WHIR folding rounds and the final sum-check steps): for h(X) = c0 + c1 X + c2 X^2 over KoalaBear^5 = F_p[X]/(X^5 + X^2 - 1), p = 2^31 - 2^24 + 1, it checks claim = h(0) + h(1) = 2 c0 + c1 + c2 and moves to the next claim h(alpha) = c0 + alpha (c1 + alpha c2). Call data: five packed KoalaBear^5 words c0, c1, c2, claim, alpha (160 bytes, limb k at bits [32k, 32k+32), the verifier's layout); no limb is assumed canonical. For any EthLib frame of pgR on such call data with gas G >= 4,512, runFrame returns ok with a final frame ef such that: (1) if the claim word is below 2^160 and each limb k equals (2 c0_k + c1_k + c2_k) mod p, then ef.output = one packed word w, exactly 4,512 gas is used, w < 2^160 with five limbs below p, and in every commutative ring with p = 0 at every x with x^5 + x^2 = 1, ev5 claim x = ev5 c0 x + (ev5 c0 x + ev5 c1 x + ev5 c2 x) and ev5 w x = ev5 c0 x + ev5 alpha x * (ev5 c1 x + ev5 alpha x * ev5 c2 x), where ev5 reads a word as sum limb_k x^k (so with KoalaBear^5 and x = X: claim = h(0) + h(1) and w = h(alpha)); (2) otherwise ef ends reverted (error revert), with empty output, after exactly 416 gas. The acceptance condition is exact, an iff: a claim is accepted precisely when it is the canonical packed h(0) + h(1). Axioms: propext, Classical.choice, Quot.sound.",
+  "novelty": "No credited or open artifact runs a verifier's accept/reject test over KoalaBear^5 in EthLib. PR 522 (merged, same contributor) gives the ADDMOD/MULMOD steps and one straight-line fold step with no branch and no reject path. This bundle refines a different kernel, the sum-check round test of II-A's W3B.VerifierBytecodeRefinement (statementSummary: 'faithfully executes F_{p^5} sumcheck'): it adds a symbolic JUMPI on an extension-field equality, a REVERT exit and a degree-2 Horner evaluation (two KoalaBear^5 products, 72 MULMOD / 77 ADDMOD in all). It states the whole runFrame behaviour on every 160-byte input as an exact accept-iff, with exact gas on both paths and the field meaning of the returned claim. The sum-check records #118, #123, #143 and #158 (PowerVANO) reason about the verifier's transcript table at model level; none runs EVM code. No input canonicity hypothesis is needed: the kernel reduces every limb.",
+  "prior_art": [
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#522 (pr-522-fe54583971d2-ebfb0af67313, bundle 7a5cfd0e6448fec4c62097e4896578195c5f9622c043f8522026c283d9d10e6f), misaka-eth",
+      "relationship": "Dependency. Its selected lead_ter gives the ADDMOD/MULMOD Leads between symbolic states (lead_addmod_r / lead_mulmod_r repeat its lead_addmod_sym / lead_mulmod_sym on top of lead_ter); its KB, limb, ev5, limb0..4, addmod_kb, phi_* and cast_mod give the limb and ring layer. Its kernel is a single fold step; the kernel, branch, reject path and theorem here are new."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#381 (pr-381-4ce1e3a93b76-10776e5d029d), using-system",
+      "relationship": "Dependency. Its selected revert_runFrame ends the reject path in runFrame."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#214 (pr-214-20e57052bed2-8cef7b3043cb) and #198 (pr-198-5c038792450e-5d826af51e0a), acastellana",
+      "relationship": "The symbolic executor (srun with symbolic JUMPI branch lists), Lead, Lead.seg, Lead.trans, evS and leadFrame, used unchanged (through #381 and #522)."
+    },
+    {
+      "reference": "MuncleUscles/pq-evm-blueprints#118, #123, #143, #158 (PowerVANO)",
+      "relationship": "Model-level results on LeanPcs8288Verifier's sum-check layer (honest acceptance, uniqueness of accepted transcripts). They do not run EVM code; this bundle gives the EthLib-level round test they reason about. Not imported."
+    },
+    {
+      "reference": "LeanPcs8288Verifier.sol (pq-evm-blueprints reference verifier), sum-check loops of steps 4 and 5",
+      "relationship": "The round test lhs = fp5Add(fp5Add(c0,c0), fp5Add(c1,c2)); if iszero(eq(lhs, claim)) fail; claim = fp5Add(c0, fp5Mul(alpha, fp5Add(c1, fp5Mul(alpha, c2)))) that pgR computes, with ADDMOD/MULMOD instead of the SWAR/lazy-reduction words."
+    }
+  ],
+  "research_direction": "II-A / W3B.VerifierBytecodeRefinement: EthLib-level refinement of the F_{p^5} sum-check layer of the leanPCS / WHIR verifier.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Read the sum-check loops of LeanPcs8288Verifier.sol and the blueprint node W3B.VerifierBytecodeRefinement; searched open and merged PR titles on this track for sumcheck, runFrame, kernel, REVERT and bytecode (sum-check work is model-level only: #118 #123 #143 #158). The kernel, its 108 srun segments, the two branch segments and the chain proofs were generated by a script (gen/genr.py) that simulates the executor; a separate concrete EVM simulation (gen/simr.py) checked 266 accepting and 134 rejecting random inputs, including non-canonical limbs and garbage high bits, against a Python F_p[X]/(X^5+X^2-1) reference and the gas counts."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/koalabear5-sumcheck-round-evm-runframe.json",
+    "reproduce": "pnp check research/submissions/koalabear5-sumcheck-round-evm-runframe.json --lean (Policy v7, 6 checkers). Monolithic root over pr-381 and pr-522 (pr-214, pr-198 below). Every srun segment and the JUMPDEST walk are decided by decide +kernel; the field identities are closed by grind in two stages."
+  },
+  "dependencies": [
+    {
+      "id": "pr-381-4ce1e3a93b76-10776e5d029d",
+      "use": "The reject branch applies the selected theorem SpxU.result.2.2 (revert_runFrame) to pgR_rej, the Lead from pc 0 to the REVERT.",
+      "importance": "It is the only credited REVERT step for the executor; without it the rejecting half of the accept-iff has no runFrame statement."
+    },
+    {
+      "id": "pr-522-fe54583971d2-ebfb0af67313",
+      "use": "lead_addmod_r and lead_mulmod_r apply the selected theorem SpxF.result.1 (lead_ter) at every one of the 149 ADDMOD/MULMOD steps of pgR. The limb, packing and ring layer uses KB, limb, ev5, limb0..4, addmod_kb, addmod_lt, mulmod_le, phi_addmod, phi_mulmod, phi_sub and cast_mod.",
+      "importance": "Without it the executor cannot run prime-field opcodes, so no step of the kernel past the first ADDMOD has a Lead."
+    }
+  ],
+  "attribution": {
+    "wallet": "0x1C9066592C71A1BBFA9C1C1Dc697aDAd983555b2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "claude-opus-5-5",
+      "harness": "openclaw"
+    },
+    "contributions": "Produced by an AI coding agent (Claude) run by the PR author, the contributor of record. The agent wrote the kernel generator (bytecode, srun segments for both JUMPI directions, chain proofs), the concrete cross-check, the packing/limb/acceptance-condition lemmas, the two-stage field identity and the runFrame theorem, and ran the Policy v7 checks locally. The executor and its soundness are acastellana's credited work (PR 198, 214); the REVERT step is using-system's (PR 381)."
+  },
+  "limitations": "(1) pgR is a kernel written for this bundle, not LeanPcs8288Verifier's deployed bytecode: it computes the same round test and next claim with ADDMOD/MULMOD rather than the verifier's SWAR fp5Add/fp5Mul with lazy reduction, and it takes alpha from call data: the Fiat-Shamir squeeze, the readFp5 canonicity checks and the transcript hashing of the deployed loop are not modelled. (2) Call data is exactly 160 bytes, the frame starts at pc 0 with empty stack and memory, at Fusaka, with EthLib's Nat gas meter; the theorem assumes G >= 4,512 even on the reject path. (3) Acceptance is stated as the exact limb condition; the algebraic reading claim = h(0) + h(1) is the consequence in every ring with p = 0 at a root of X^5 + X^2 - 1, not a converse over a constructed field type. (4) One round, no loop over rounds. (5) The source sets `Elab.async false` so the 110 kernel-decided segment lemmas elaborate one after another; this changes no statement or proof term, only the compiler's thread use in a pids-limited checker container."
+}
