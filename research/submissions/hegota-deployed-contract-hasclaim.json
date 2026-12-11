@@ -1,0 +1,79 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 contract HASCLAIM certifies byte-exact leanSPHINCS signatures against entry-state verifier code",
+  "claim": "For a validated and settled Hegota frame transaction, a HASCLAIM query at the deployed verifier is true iff an indexed proof frame carries an exact signature accepted by Sphincs.verify for the queried words. Every matching frame verifies, including duplicate claims. The witness is the deployed code from PR 527. Code is looked up at transaction entry, and the proof uses the default block precompile map.",
+  "novelty": "Transports the entry-state account and code lookups through every earlier proof frame and the transient reset. Connects contract-frame EVM success to the resolved ABI fields and both directions of the opcode query.",
+  "research_direction": "IV-H Frontier, EIP-8141 contract proof-frame isolation at ethereum/EthLib@pq. Distinct from the repaired single-frame milestone.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/411",
+      "relationship": "Shows a contract frame succeeds exactly when the static call returns without error."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/527",
+      "relationship": "Supplies deployable bytecode and its honest-meter message semantics."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/544",
+      "relationship": "Selects the matching frame of a settled transaction and establishes prefix order."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/622",
+      "relationship": "For a proof-only suffix, establishes pure and static message fields and receipts."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Transactions/FrameProcess.lean#L136-L211",
+        "title": "EthLib contract proof frame and message",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Defines the state reads, dispatch and static verifier call.",
+        "priority_evidence": "Pinned upstream source predates the submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md#proof-frames",
+        "title": "EIP-8141 proof frames",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Specifies claim resolution and verifier execution.",
+        "priority_evidence": "Pinned EIP text predates the submission."
+      }
+    ],
+    "discovery_basis": "Follow successful frame execution up to a matching index, keeping account and code lookups invariant. Decode the two 32-byte ABI fields and the remaining signature using injectivity of array concatenation."
+  },
+  "limitations": "Assumes static validation, successful settlement, deployment at a non-native non-precompile address, sufficient per-frame verifier gas and data below the EVM word-size bound. This establishes signature verification, not cryptographic unforgeability or transaction inclusion. The existential gas bound comes from PR 527. No fresh runtime or milestone bonus is claimed.",
+  "dependencies": [
+    {
+      "id": "pr-411-918ef1f87960-aa09de6d7b58",
+      "use": "Shows a contract frame succeeds exactly when the static call returns without error.",
+      "importance": "Links a successful proof to the actual verifier invocation."
+    },
+    {
+      "id": "pr-527-dbc018664b15-51329eeb3c7c",
+      "use": "Supplies deployable bytecode and its honest-meter message semantics.",
+      "importance": "Turns EVM success into a typed signature accepted by Sphincs.verify."
+    },
+    {
+      "id": "pr-544-dbcb76daebbf-294464a88ee1",
+      "use": "Selects the matching frame of a settled transaction and establishes prefix order.",
+      "importance": "Connects the opcode result to the transaction frame list and real execution."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hegota-deployed-contract-hasclaim.json",
+    "reproduce": "pnp check research/submissions/hegota-deployed-contract-hasclaim.json --lean"
+  },
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars Nemše directed the research. Codex proved the entry-state invariant, byte-exact decoding and transaction-level composition."
+  }
+}
