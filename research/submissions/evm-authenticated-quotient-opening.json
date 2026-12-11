@@ -1,0 +1,116 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8479 arbitrary-point quotient openings with authenticated EVM inputs and an exact 20,166-gas field check",
+  "claim": "For every LeanDA row p and point z, its true value admits an encodable quotient row. A noncodeword passes at most 8191 native membership challenges. On codewords a wrong value passes at most 8192 of 16384 slots, hence at most 8192^t ordered t-samples without a concrete Keccak collision. Two Fusaka processMessage calls authenticate the cells. A 388-byte derived input makes the field kernel return y+(x-z)q(x) in 20,166 frame gas.",
+  "novelty": "Combines native quotient existence, two genuine EVM cell openings, byte-exact field arithmetic, and a wrong-value root bound. Reuses the quotient identity, membership bound, hash correspondence and deployed runtimes.",
+  "research_direction": "IV-C / Frontier 6, DAS.RollupPointOpeningBridge. A sampled arbitrary-point opening protocol over the pinned LeanDA code and EVM semantics.",
+  "prior_art": [
+    {
+      "reference": "https://iacr.org/archive/asiacrypt2010/6477178/6477178.pdf",
+      "relationship": "Classical evaluation-quotient witness used here over the native binary field."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/350",
+      "relationship": "Identifies the native and EthLib Keccak digest bytes."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/438",
+      "relationship": "Supplies both processMessage authentication calls."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/441",
+      "relationship": "Supplies the fold bytecode, its field semantics and exact frame gas."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/181",
+      "relationship": "Proves a sparse identifiability criterion for evaluations."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/653",
+      "relationship": "Our earlier two-payload disagreement bound did not check a scalar in the EVM."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/558",
+      "relationship": "Its finite-series argument motivated our use of the known native membership bound."
+    },
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/lean_da/LeanDa/SimWorld.lean",
+      "relationship": "Supplies the dual-code identities and explicit path-collision extractor."
+    }
+  ],
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://iacr.org/archive/asiacrypt2010/6477178/6477178.pdf",
+        "title": "Constant-Size Commitments to Polynomials and Their Applications",
+        "authors": [
+          "Aniket Kate",
+          "Gregory M. Zaverucha",
+          "Ian Goldberg"
+        ],
+        "relationship": "Provides the classical polynomial quotient identity.",
+        "priority_evidence": "Published at ASIACRYPT 2010."
+      },
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e6792f81be77b6b6bef8baae539a0426fe48/formal/Statement/LeanDa.lean",
+        "title": "Pinned leanVM LeanDA encoding and Merkle interfaces",
+        "authors": [
+          "leanEthereum/leanVM contributors"
+        ],
+        "relationship": "Defines the native rows, evaluation points and commitments.",
+        "priority_evidence": "Pinned in the track’s v7 toolchain."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/438",
+        "title": "LeanDA cell verifier in EthLib",
+        "authors": [
+          "using-system"
+        ],
+        "relationship": "Provides the cell verifier and processMessage refinement.",
+        "priority_evidence": "Credited in the linked research PR."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/441",
+        "title": "EthLib runFrame refinement for the GF(2^128) fold runtime",
+        "authors": [
+          "using-system",
+          "instasamer"
+        ],
+        "relationship": "Provides the deployed fold runtime and runFrame bound.",
+        "priority_evidence": "Credited in the linked research PR."
+      }
+    ],
+    "discovery_basis": "Fix twelve ABI words to evaluate y+(x-z)q(x). Authenticate both symbols and apply a degree-8192 root bound."
+  },
+  "limitations": "The gas count covers one arithmetic frame. Authentication, calldata, comparison and transaction costs are extra. The 2^-t bound assumes fixed commitments and independent uniform position draws. Coordination bytecode, full WHIR, Fiat–Shamir/QROM security and data availability remain open.",
+  "dependencies": [
+    {
+      "id": "pr-350-33ebb243f7e1-ecc43d5010fc",
+      "use": "Identifies native path digests with EthLib Keccak bytes.",
+      "importance": "Transfers a native collision witness to the EVM hash function."
+    },
+    {
+      "id": "pr-438-c08dbb39e688-90b10df2eddb",
+      "use": "Applies its processMessage theorem to two canonical cell calls.",
+      "importance": "Binds returned words to native openings under both roots."
+    },
+    {
+      "id": "pr-441-8e1cd137d07f-7e5b466da73a",
+      "use": "Specializes pr69 to the encoded quotient, node, claim and query point.",
+      "importance": "Gives the field result and exact 20,166-gas frame cost."
+    }
+  ],
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/evm-authenticated-quotient-opening.json",
+    "reproduce": "pnp check research/submissions/evm-authenticated-quotient-opening.json --lean"
+  },
+  "attribution": {
+    "wallet": "0x8562799a4d8AC66F732fd47aF5c20018FF509f8F",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Edgars Nemše directed the research. Codex constructed and formalized the opening."
+  }
+}
