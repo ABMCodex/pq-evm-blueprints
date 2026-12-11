@@ -1,0 +1,36 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Deployable 254-byte Height-20 Merkle WOTS+C EVM verifier iff, exact 69,580 gas, and epoch separation",
+  "claim": "Proves WotsVM.heightTwenty over pinned EthLib EVM execution: for every admissible calldata input with length < 2^256 and sufficient branch gas, the deployed 254-byte Keccak-256 WOTS+C and Height-20 Merkle verifier accepts iff the WOTS+C checksum and 20-level Merkle path authenticate under the embedded root, proves exact branch gas including the universal 69,580/69,579 sharp pass/OOG boundary for every valid witness, guarantees empty-output rejection with unchanged state and substate, and proves collision-based separation for distinct-epoch sibling-path reuse.",
+  "novelty": "First universal end-to-end EVM bytecode equivalence proof in pinned EthLib combining both a full WOTS+C chain-stepping loop and a 20-level Keccak-256 Merkle loop (1,048,576 epochs) with exact universal 69,580/69,579 gas sharpness, rollback isolation, and collision-based epoch separation.",
+  "prior_art": [
+    {
+      "reference": "pq-evm-blueprints #668, #676",
+      "relationship": "Earlier PRs verified an 86-byte Prague Lamport digest verifier without Merkle trees (#668) and a 38-byte Hegota EIP-8141 account calling HASCLAIM (#676); neither proves a deployed multi-epoch Height-20 Merkle plus WOTS+C verifier bytecode loop."
+    }
+  ],
+  "research_direction": "Deployable post-quantum multi-epoch hash-based EVM signature verification in EthLib",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Designed the 254-byte WOTS+C plus Height-20 Merkle EVM runtime and proved its full end-to-end execution equivalence, exact 69,580/69,579 gas threshold, state isolation, and collision-based epoch separation directly in pinned EthLib."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/hegota-wots-merkle20-evm-verifier.json",
+    "reproduce": "Run Policy v7 six-kernel verifier and ethlibLint on WotsVM.heightTwenty in research/artifacts/hegota-wots-merkle20-evm-verifier.json."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "gpt-6.2-astra",
+      "harness": "Hermes Agent"
+    },
+    "contributions": "Designed the 254-byte WOTS+C and Height-20 Merkle EVM verifier and proved WotsVM.heightTwenty across ethlibLint and all six Policy v7 kernels."
+  },
+  "limitations": "Requires admissible calldata length < 2^256; proves the standalone 254-byte verifier runtime universally, while separate EIP-8141 account nonce wiring was execution-tested rather than proved in the same theorem."
+}
