@@ -1,0 +1,93 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141: execution-to-wire receipt binding for eth/69–72 in pinned EthLib",
+  "research_direction": "IV-H (EthLib #5604): bind final EIP-8141 receipts on eth/69–72 to checked block execution",
+  "claim": "In pinned EthLib, a successful stateTransitionWith using BodyObserver.none and the supplied ProofVerifiers produces an ordered receipt list with a canonical WireReceipt representation. Its consensus projection is the exact execution output, including each frame transaction's payer and all ordered frame receipts. At eth/69–72 in this pin, a permitted receiveReceiptsPart continuation with the last-part flag clear completes against the checked block header's receipt root if the held and received items concatenate to that canonical list. The request starts at the held list's length. Eth/69 requires an empty held list and index zero; eth/70–72 permit a nonempty held prefix. Conversely, if receiveReceiptsPart completes, consensus decoding succeeds, and each decoded type is below 0xc0, the received items are exactly canonical and decode to the executed receipts, or EthLib's existing findIndexedCollision gives a valid Keccak-256 collision on the two exact consensus encoding lists. This is a conditional implication.",
+  "novelty": "The pinned execution and network proofs cover different stages. This lemma derives receipt type/form and Bloom compatibility from actual mixed execution, obtains the root from the checked block header, and lifts the codec and root-binding results to equality of the completed RLP item list. It covers one-part answers on eth/69–72 and legal final continuations of a nonempty held prefix on eth/70–72. The frame case preserves payer, status, execution gas, state gas, and logs in their original order. The pinned trie proof and collision implication are reused; the new assertion is the execution-to-network composition.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Network/Receipts.lean",
+      "relationship": "The wire codec and receiveReceiptsPart already characterize item decoding and completion relative to a supplied receipt root. They neither obtain the root from checked block execution nor identify the accepted item list with the execution output."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Roots.lean#L318-L344",
+      "relationship": "receiptsRoot_binding is the prior result for two decoded consensus receipt lists with in-range types. The new proof connects those inputs to a successful block and to the received RLP items by using the lawful codec for eth/69–72 in this pin."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Rpc/Raw.lean#L145-L189",
+      "relationship": "Valid.rawReceipts_root concerns raw RPC encodings from a valid chain view. The private root-check proof steps are adapted under CC0-1.0; the selected theorem concerns devp2p receipt finalization at the RLP item boundary."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/532",
+      "relationship": "The credited theorem and EthLib #5870 connect frame receipts to execution and state gas accounting. They do not identify the complete network receipt list with those execution receipts."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/3bfe8b23248744be80eafd3bcc6f007d65a5e24d/research/submissions/eip8141-frame-receipt-discipline.json",
+      "relationship": "The credited per-frame discipline proves status, alignment, skip provenance and logs during execution. This result carries the already produced receipt values through the checked header and the network item decoder."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/3bfe8b23248744be80eafd3bcc6f007d65a5e24d/research/submissions/mixed-block-receipt-supply.json",
+      "relationship": "The credited mixed-block theorem uses receipt differences to reconcile ETH supply and gas between transaction cuts. It does not compare the checked execution receipts to a completed network answer."
+    }
+  ],
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/f1bcca1b56ee91fe115d2a8d8fd731fd6ca38bb3/EIPS/eip-8141.md#networking",
+        "title": "EIP-8141 networking and frame receipt encoding",
+        "authors": [
+          "EIP-8141 authors"
+        ],
+        "relationship": "Defines the frame transaction receipt form used by the pinned EthLib wire codec and its representation of individual frame receipts.",
+        "priority_evidence": "Normative Networking section at the EIP commit cited by the pinned EthLib codec."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Blocks/Transition.lean#L997-L1048",
+        "title": "Pinned EthLib transition proofs",
+        "authors": [
+          "The EthLib Contributors"
+        ],
+        "relationship": "The private transition decomposition adapts runBody_eq_ok and stateTransition_eq_ok under CC0-1.0 to retain the observed body, its configured protocol verifiers and its checked receipt root. The transaction fold imports the prior receipt and execution lemmas.",
+        "priority_evidence": "The proofs and transition interface are in exact policy-pinned EthLib commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Rpc/Raw.lean#L145-L168",
+        "title": "Pinned EthLib raw RPC receipt root proofs",
+        "authors": [
+          "The EthLib Contributors"
+        ],
+        "relationship": "The private helper adapts the output and header receipt-root checks from outputRoots_receipts and outputChecks_receipts. Those proof steps remain attributed to the EthLib Contributors under CC0-1.0.",
+        "priority_evidence": "Both private proof steps appear in the raw RPC receipt proofs at the exact EthLib policy commit."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Execution/Proofs/Network/Receipts.lean#L71-L130",
+        "title": "Pinned EthLib network codec proofs",
+        "authors": [
+          "The EthLib Contributors"
+        ],
+        "relationship": "Supplies the prior lawful wire codec, per-item consensus round-trip, and inverse used to lift equality at the trie root to the exact network items.",
+        "priority_evidence": "The codec, completion characterization and associated proof lemmas are present in the exact EthLib policy tree."
+      }
+    ],
+    "discovery_basis": "The proof links three already defined stages: executed mixed transaction receipts, EthLib's checked header root, and the network receiver's final continuation. The novelty comparison covered canonical research through d7aa05e55e9072e4b4911c1fecd9126a4ad69c85, the pinned EthLib tree, and merged pq at 02836cd53d156aa71e7602dd4b6b27fcd778611b. Open competitor comparisons were limited to title and slug metadata."
+  },
+  "limitations": "The theorem assumes a successful transition with BodyObserver.none and does not establish correctness of the supplied ProofVerifiers. It covers final receipt verification at the RLP Item boundary with the last-part flag clear. Eth/69 requires an empty held list; a nonempty held prefix is allowed on eth/70–72 when the request starts at its length. The converse requires successful consensus decoding and a bound below 0xc0 on all decoded peer types; execution establishes the bound for its own output. Admission and reachability of held prefixes, EIP-7975 size budgets, sender fragmentation and byte-level codecs are outside the statement. The collision branch reuses the existing conditional implication on two encoded lists and asserts no collision search result or cryptographic security bound.",
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-wire-receipt-binding.json",
+    "reproduce": "At the contribution head, verify SHA-256 9743457d156c8d345a2d45054c1a17ba244a231faf807937083655070b0c1225 for research/artifacts/eip8141-wire-receipt-binding.json. With the Blueprints Policy v7 config at main 1e38981dd71f2ea726b8bcc3200debea7205e9b0 (policy SHA-256 85fc7bd3727c1e148e5d58bcf5d079527a584ce8cc49814f9f5b868c80b15930) and pnp.fun client and verifier at d650601451e51ac9cd04687b176544531d5d32d5, run pnp check research/submissions/eip8141-wire-receipt-binding.json. On the open contribution PR targeting research, run pnp preflight PR_NUMBER --wait and check the isolated result is bound to the exact PR head. Selected theorem: EthLib.Execution.Network.stateTransitionWith_receiveWireReceipts."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x283094CaDEc3919f34718C5ec47691e5B5512646",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "using-system with GPT-6.2 Sol in OpenCode formalized the execution-to-wire receipt theorem, the mixed receipt type/form invariant, and the recovery of exact wire items from consensus equality. The EthLib Contributors supplied the model and library proofs, including receiptsRoot_binding, the codec laws and the completion characterization. The private transition and root-check helper adapts proof steps from Transition.lean and Rpc/Raw.lean under CC0-1.0 at EthLib 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c; the source marks those adaptations. No credited submission bundle is imported.",
+    "agent": {
+      "model": "gpt-6.2-sol",
+      "harness": "OpenCode"
+    }
+  }
+}
