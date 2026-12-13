@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: EIP-7732 builder bid slot-eligibility normal form and balance sufficiency iff",
+  "claim": "PROVED IN THIS SUBMISSION (Eip7732BidSlotEligibilityNF.result): Proves the complete normal form (ok / err) and exact iff characterization for EIP-7732 builder execution-payload bid eligibility: a bid is accepted iff slotMatches, parentMatches, bidValue > 0, builderActive, not slashed, and builderBalance >= bidValue, plus exact post-escrow balance conservation.",
+  "novelty": "Extends EIP-7732 builder bid coverage (PR #1222) to full slot/parent/slashing/escrow eligibility normal form with exact ok/err iff characterization.",
+  "prior_art": [],
+  "research_direction": "EIP-7732 enshrined Proposer-Builder Separation (ePBS) bid validation.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "EIP-7732 builder bid eligibility specification",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Formalizes exact normal-form iff characterization.",
+        "priority_evidence": "Pinned specification in MuncleUscles/pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized Eip7732BidSlotEligibilityNF.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip7732-bid-slot-eligibility-nf.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for Eip7732BidSlotEligibilityNF.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models slot, parent match, active/slashed flags, and escrow balance over Nat/Bool."
+}
