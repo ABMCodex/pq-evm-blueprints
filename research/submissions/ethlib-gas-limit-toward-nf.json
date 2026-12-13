@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: Complete bounds, exact fixed-point iff, and idempotence of EthLib.Base.gasLimitToward (EthLib@7e6e4b91)",
+  "claim": "PROVED IN THIS SUBMISSION (EthLibGasLimitTowardNF.result): Characterizes EthLib.Base.gasLimitToward (EthLib/Base/GasLimit.lean at EthLib@7e6e4b91) completely for all parentGasLimit and target : Nat: (1) lower bound parentGasLimit - step <= gasLimitToward parentGasLimit target, (2) upper bound gasLimitToward parentGasLimit target <= parentGasLimit + step, (3) exact fixed-point iff gasLimitToward parentGasLimit target = target <-> parentGasLimit - step <= target /\\ target <= parentGasLimit + step, and (4) idempotence gasLimitToward parentGasLimit (gasLimitToward parentGasLimit target) = gasLimitToward parentGasLimit target.",
+  "novelty": "Directly proves bounds, exact fixed-point iff, and idempotence over pinned EthLib.Base.gasLimitToward (EthLib@7e6e4b91) with zero custom wrapper structs.",
+  "prior_art": [],
+  "research_direction": "EthLib@7e6e4b91 EIP-1559 / Gloas builder bid gas-limit step validation.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "EthLib/Base/GasLimit.lean (EthLib@7e6e4b91)",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b91",
+        "relationship": "Directly characterizes pinned EthLib@7e6e4b91 definition.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91 in MuncleUscles/pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized EthLibGasLimitTowardNF.result over EthLib@7e6e4b91 in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-gas-limit-toward-nf.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for EthLibGasLimitTowardNF.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 formalization over EthLib@7e6e4b91 by ABMCodex."
+  },
+  "limitations": "Characterizes EthLib.Base.gasLimitToward over Nat."
+}

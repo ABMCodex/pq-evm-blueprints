@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Base.GasLimit"
+  ],
+  "source": "namespace EthLibGasLimitTowardNF\n\nopen EthLib.Base\n\ntheorem gasLimitToward_bounds (p t : Nat) :\n    p - (p / 1024 - 1) ≤ gasLimitToward p t ∧\n    gasLimitToward p t ≤ p + (p / 1024 - 1) := by\n  unfold gasLimitToward\n  by_cases h1 : t < p - (p / 1024 - 1) <;>\n  by_cases h2 : p + (p / 1024 - 1) < t <;>\n  simp [h1, h2] <;> omega\n\ntheorem gasLimitToward_eq_iff (p t : Nat) :\n    gasLimitToward p t = t ↔\n      p - (p / 1024 - 1) ≤ t ∧ t ≤ p + (p / 1024 - 1) := by\n  unfold gasLimitToward\n  by_cases h1 : t < p - (p / 1024 - 1) <;>\n  by_cases h2 : p + (p / 1024 - 1) < t <;>\n  simp [h1, h2] <;> omega\n\ntheorem gasLimitToward_idempotent (p t : Nat) :\n    gasLimitToward p (gasLimitToward p t) = gasLimitToward p t :=\n  (gasLimitToward_eq_iff p (gasLimitToward p t)).mpr (gasLimitToward_bounds p t)\n\ntheorem result :\n    (∀ p t : Nat, p - (p / 1024 - 1) ≤ gasLimitToward p t ∧ gasLimitToward p t ≤ p + (p / 1024 - 1)) ∧\n    (∀ p t : Nat, gasLimitToward p t = t ↔ p - (p / 1024 - 1) ≤ t ∧ t ≤ p + (p / 1024 - 1)) ∧\n    (∀ p t : Nat, gasLimitToward p (gasLimitToward p t) = gasLimitToward p t) :=\n  ⟨gasLimitToward_bounds, gasLimitToward_eq_iff, gasLimitToward_idempotent⟩\n\nend EthLibGasLimitTowardNF\n",
+  "theorem": "EthLibGasLimitTowardNF.result",
+  "dependencies": []
+}
