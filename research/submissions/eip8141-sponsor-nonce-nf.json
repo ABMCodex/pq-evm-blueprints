@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: EIP-8141 sponsor balance, frame-count, and nonce-sequence normal form",
+  "claim": "PROVED IN THIS SUBMISSION (Eip8141SponsorNonceNF.result): Proves the exact normal form (ok / err) and iff characterization for EIP-8141 frame-transaction sponsor and nonce validation: a frame batch is admissible iff frameCount > 0, frameCount <= maxFrames, nonceMatches, gasLimit >= intrinsicGas, and sponsorBalance >= maxCost, plus exact spent + refund = maxCost conservation.",
+  "novelty": "Complements EIP-8141 mempool fee-prefix validation (PR #1238) with exact sponsor pre-funding, frame-count bounds, nonce-sequence iff, and refund conservation.",
+  "prior_art": [],
+  "research_direction": "EIP-8141 Frame Transactions sponsorship and mempool admission.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "EIP-8141 Frame Transaction sponsorship specification",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Formalizes exact normal-form iff characterization.",
+        "priority_evidence": "Pinned specification in MuncleUscles/pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized Eip8141SponsorNonceNF.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-sponsor-nonce-nf.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for Eip8141SponsorNonceNF.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models frame count, nonce match, gas bounds, and sponsor balance over Nat/Bool."
+}
