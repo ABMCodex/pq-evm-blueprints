@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: EIP-6110/7002 withdrawal request queue intake normal form and FIFO index preservation",
+  "claim": "PROVED IN THIS SUBMISSION (Eip6110WithdrawalQueueNF.result): Proves the exact normal form (ok / err) and iff characterization for EIP-6110/7002 request-queue intake: a batch of k requests is admitted iff k > 0, queueLen + k <= maxQueue, and feePaid >= k * minFee, preserving exact FIFO startIdx = queueLen and post-intake length queueLen + k.",
+  "novelty": "Complements EIP-6110 deposit intake (PR #1170) with exact batch fee-floor, capacity-bound iff, and FIFO start-index preservation.",
+  "prior_art": [],
+  "research_direction": "EIP-6110 / EIP-7002 execution-layer request queue admission.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "EIP-6110 / EIP-7002 request queue intake specification",
+        "authors": [
+          "MuncleUscles/pq-evm-blueprints"
+        ],
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints",
+        "relationship": "Formalizes exact normal-form iff characterization.",
+        "priority_evidence": "Pinned specification in MuncleUscles/pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized Eip6110WithdrawalQueueNF.result in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip6110-withdrawal-queue-nf.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for Eip6110WithdrawalQueueNF.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 formalization and submission packaging by ABMCodex."
+  },
+  "limitations": "Models queue length, capacity, batch size, and fee floor over Nat."
+}
