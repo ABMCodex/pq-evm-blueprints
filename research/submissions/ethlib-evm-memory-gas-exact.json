@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: Exact monotonicity, zero-growth invariance, and nil base of EthLib.Execution.Evm.Gas.Memory (EthLib@7e6e4b91)",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91 with zero custom wrapper structs, EthLibEvmMemoryGasExact.result characterizes EthLib.Execution.Evm.Gas.Memory (memoryGasCost and extendMemory; Yellow Paper Appendix H.1): (1) memoryGasCost 0 = 0; (2) memoryGasCost is monotone over Nat; (3) extendMemory currentSize [] = ⟨0, 0⟩; (4) any zero-size range (p, 0) leaves extendMemory unchanged; and (5) any range whose 32-byte-rounded end is at most ceil32 currentSize leaves extendMemory unchanged.",
+  "novelty": "Audit of research/submissions on 2026-12-14 returned 0 hits for EthLib.Execution.Evm.Gas.Memory (memoryGasCost, extendMemory). Directly characterizes the pinned EthLib@7e6e4b91 Yellow Paper Appendix H.1 memory expansion functions.",
+  "prior_art": [],
+  "research_direction": "EthLib@7e6e4b91 EVM memory gas cost and expansion invariance.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "EthLib/Execution/Evm/Gas/Memory.lean (EthLib@7e6e4b91)",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b91",
+        "relationship": "Directly characterizes pinned EthLib@7e6e4b91 definition.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91 in MuncleUscles/pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized EthLibEvmMemoryGasExact.result over EthLib@7e6e4b91 in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-evm-memory-gas-exact.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for EthLibEvmMemoryGasExact.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 formalization over EthLib@7e6e4b91 by ABMCodex."
+  },
+  "limitations": "Characterizes memoryGasCost and extendMemory base/monotonicity/invariance over EthLib@7e6e4b91."
+}
