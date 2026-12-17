@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "imports": [
+    "EthLib.Execution.Evm.Gas.Memory"
+  ],
+  "source": "namespace EthLibEvmMemoryGasExactV2\n\nopen EthLib.Base (U256)\nopen EthLib.Execution.Evm\nopen EthLib.Execution.Evm.GasCosts\n\ntheorem wordCount_mono {a b : Nat} (h : a ≤ b) :\n    wordCount a ≤ wordCount b := by\n  unfold wordCount\n  apply Nat.div_le_div_right\n  omega\n\ntheorem memoryGasCost_mono {a b : Nat} (h : a ≤ b) :\n    memoryGasCost a ≤ memoryGasCost b := by\n  unfold memoryGasCost\n  have hw : wordCount a ≤ wordCount b := wordCount_mono h\n  have hlin : wordCount a * MEMORY_PER_WORD ≤ wordCount b * MEMORY_PER_WORD :=\n    Nat.mul_le_mul_right _ hw\n  have hsq : wordCount a ^ 2 ≤ wordCount b ^ 2 := by\n    rw [Nat.pow_two, Nat.pow_two]\n    exact Nat.mul_le_mul hw hw\n  have hquad : wordCount a ^ 2 / 512 ≤ wordCount b ^ 2 / 512 :=\n    Nat.div_le_div_right hsq\n  omega\n\ntheorem extendMemory_zero_size (s : Nat) (p : U256) (xs : List (U256 × U256)) :\n    extendMemory s ((p, 0) :: xs) = extendMemory s xs := by\n  rw [extendMemory]\n  simp\n\ntheorem extendMemory_no_grow (s : Nat) (p l : U256) (xs : List (U256 × U256))\n    (hle : ceil32 (p.toNat + l.toNat) ≤ ceil32 s) :\n    extendMemory s ((p, l) :: xs) = extendMemory s xs := by\n  rw [extendMemory]\n  by_cases hl : l = 0\n  · rw [if_pos hl]\n  · rw [if_neg hl, if_pos hle]\n\ntheorem result :\n    (∀ a b : Nat, a ≤ b → memoryGasCost a ≤ memoryGasCost b) ∧\n    (∀ s p xs, extendMemory s ((p, 0) :: xs) = extendMemory s xs) ∧\n    (∀ s p l xs, ceil32 (p.toNat + l.toNat) ≤ ceil32 s →\n      extendMemory s ((p, l) :: xs) = extendMemory s xs) :=\n  ⟨fun _ _ h => memoryGasCost_mono h, extendMemory_zero_size, extendMemory_no_grow⟩\n\nend EthLibEvmMemoryGasExactV2\n",
+  "theorem": "EthLibEvmMemoryGasExactV2.result",
+  "dependencies": []
+}
