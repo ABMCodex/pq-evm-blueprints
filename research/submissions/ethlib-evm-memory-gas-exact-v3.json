@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: Exact monotonicity, 32-byte alignment invariant, and word-rounding bounds of EthLib.Execution.Evm.Gas.Memory (EthLib@7e6e4b91)",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91 with zero custom wrapper structs, EthLibEvmMemoryGasExactV3.result characterizes EthLib.Execution.Evm.Gas.Memory (ceil32, wordCount, memoryGasCost, extendMemory; Yellow Paper Appendix H.1): (1) n <= ceil32 n and ceil32 n % 32 = 0 for all n : Nat; (2) ceil32 is monotone and idempotent over Nat; (3) memoryGasCost is monotone over Nat; and (4) (extendMemory s xs).expandBy % 32 = 0 for every initial size s and range list xs.",
+  "novelty": "Audit of research/submissions on 2026-12-19 returned 0 hits for EthLib.Execution.Evm.Gas.Memory (memoryGasCost, extendMemory). Directly proves monotonicity, ceil32 idempotence/alignment, and the inductive 32-byte alignment invariant of extendMemory over EthLib@7e6e4b91.",
+  "prior_art": [],
+  "research_direction": "EthLib@7e6e4b91 EVM memory gas cost and 32-byte expansion alignment.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "EthLib/Execution/Evm/Gas/Memory.lean (EthLib@7e6e4b91)",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b91",
+        "relationship": "Directly characterizes pinned EthLib@7e6e4b91 definition.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91 in MuncleUscles/pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized EthLibEvmMemoryGasExactV3.result over EthLib@7e6e4b91 in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-evm-memory-gas-exact-v3.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for EthLibEvmMemoryGasExactV3.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 formalization over EthLib@7e6e4b91 by ABMCodex."
+  },
+  "limitations": "Characterizes ceil32, memoryGasCost monotonicity, and extendMemory 32-byte alignment over EthLib@7e6e4b91."
+}
