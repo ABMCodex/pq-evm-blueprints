@@ -1,0 +1,37 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Formal: Complete availability iff and EIP-7688 size-limit upper bound of EthLib.Consensus.ReqResp.ResponseBounds (EthLib@7e6e4b91)",
+  "claim": "Over pinned ethereum/EthLib@7e6e4b91 with zero custom wrapper structs, EthLibReqRespResponseBoundsNF.result characterizes EthLib.Consensus.ReqResp.ResponseBounds (responseDesc, ReqRespProtocol.sizeLimit, responseBounds; EIP-7688): (1) (responseBounds preset config chunkFork id).isSome <-> (responseDesc preset config chunkFork id).isSome; (2) (id.protocol.sizeLimit preset config chunkFork).isSome <-> (id.protocol = .dataColumnSidecarsByRange \\/ id.protocol = .dataColumnSidecarsByRoot) /\\ .glamsterdam <= chunkFork; (3) whenever sizeLimit = some limit and responseBounds = some b, b.2 <= limit; and (4) responseDesc is none iff protocol = .status with unknown statusFork or protocol = .metadata with unknown metadataFork.",
+  "novelty": "Audit of research/submissions on 2026-12-22 returned 0 hits for EthLib.Consensus.ReqResp.ResponseBounds (responseDesc, ReqRespProtocol.sizeLimit, responseBounds). Directly characterizes the pinned EthLib@7e6e4b91 EIP-7688 response-chunk bounds.",
+  "prior_art": [],
+  "research_direction": "EthLib@7e6e4b91 Consensus ReqResp EIP-7688 chunk type and size-limit bounds.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "title": "EthLib/Consensus/ReqResp/ResponseBounds.lean (EthLib@7e6e4b91)",
+        "authors": [
+          "ethereum/EthLib"
+        ],
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b91",
+        "relationship": "Directly characterizes pinned EthLib@7e6e4b91 definition.",
+        "priority_evidence": "Pinned EthLib@7e6e4b91 in MuncleUscles/pq-evm-blueprints."
+      }
+    ],
+    "discovery_basis": "Formalized EthLibReqRespResponseBoundsNF.result over EthLib@7e6e4b91 in Lean 4.36.0."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-reqresp-response-bounds-nf.json",
+    "reproduce": "Run pnp preflight PR_NUMBER --wait for EthLibReqRespResponseBoundsNF.result (Lean 4.36.0, --trust=0). Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x612d98d29a68cE8d835Ca067bA2399448b82361E",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Lean 4.36.0 formalization over EthLib@7e6e4b91 by ABMCodex."
+  },
+  "limitations": "Characterizes responseBounds availability iff, sizeLimit iff, upper-bound enforcement, and responseDesc none iff over EthLib@7e6e4b91."
+}
